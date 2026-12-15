@@ -393,7 +393,7 @@ AtariAPI::getCachedInfo() const
 CartTraits
 AtariAPI::getCartTraits() const
 {
-    return atari->cartPort.cart->traits;
+    return atari->cartPort.traits;
 }
 
 MediaFile *

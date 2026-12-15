@@ -15,6 +15,7 @@
 #include "CartPortTypes.h"
 #include "SubComponent.h"
 #include "Cartridge.h"
+#include "CartFile.h"
 
 namespace tiara {
 
@@ -36,10 +37,31 @@ class CartPort final : public SubComponent {
     // Current configuration
     CartPortConfig config = { };
 
+    // The attached cartridge (nullptr if none is attached or the type is unsupported)
+    std::unique_ptr<Cartridge> cartridge;
+
+    // The image file of the attached cartridge (needed to change the type)
+    Buffer<u8> image;
+
 public:
 
-    // The plugged-in cartridge
-    std::unique_ptr<Cartridge> cart = std::make_unique<Cartridge>(atari);
+    // Describes the attached cartridge
+    CartTraits traits = {
+
+        .cartType       = CART_NONE,
+        .sha1           = "",
+        .name           = "",
+        .manufacturer   = "",
+        .year           = 0,
+        .supported      = false
+    };
+
+    // The predicted type (as provided by the CartFile)
+    CartType predictedCartType = CART_NONE;
+
+    // Video standard and controller (as provided by the CartFile)
+    CartVideo video = CartVideo::UNKNOWN;
+    CartController controller = CartController::UNKNOWN;
 
 
     //
@@ -51,12 +73,7 @@ public:
     CartPort(Atari &ref);
     const Descriptions &getDescriptions() const override { return descriptions; }
 
-    CartPort& operator= (const CartPort& other) {
-
-        CLONE(config)
-
-        return *this;
-    }
+    CartPort& operator= (const CartPort& other);
 
 
     //
@@ -70,11 +87,21 @@ public:
     {
         if (isResetter(worker)) return;
 
-        // worker
+        worker
 
-        // << config.type;
+        << traits.cartType
+        << traits.sha1
+        << predictedCartType
+        << video
+        << controller
+        << image;
+    }
 
-    } SERIALIZERS(serialize);
+    void operator << (SerChecker &worker) override { serialize(worker); if (cartridge) *cartridge << worker; }
+    void operator << (SerCounter &worker) override { serialize(worker); if (cartridge) *cartridge << worker; }
+    void operator << (SerResetter &worker) override { serialize(worker); if (cartridge) *cartridge << worker; }
+    void operator << (SerWriter &worker) override { serialize(worker); if (cartridge) *cartridge << worker; }
+    void operator << (SerReader &worker) override;
 
 
     //
@@ -85,7 +112,8 @@ private:
 
     void _dump(Category category, std::ostream& os) const override;
     void _isReady() const override;
-    
+    void _didReset(bool hard) override;
+
 
     //
     // Methods from Configurable
@@ -118,6 +146,9 @@ private:
     // Adapts the video standard and the controllers to the attached cartridge
     void configureConsole();
 
+    // Takes the name and the manufacturer from the cartridge database
+    void lookupTraits();
+
 public:
 
     // Reverts to the predicted cartridge type
@@ -138,6 +169,22 @@ public:
     // Reads the reset vector from the plugged-in cartridge
     u16 resetVector() const;
 
+
+    //
+    // Accessing
+    //
+
+public:
+
+    // Returns the number of the selected bank
+    isize getBank() const { return cartridge ? cartridge->getBank() : 0; }
+
+    u8 peek(u16 addr);
+    u8 spy(u16 addr) const;
+    void poke(u16 addr, u8 value) { if (cartridge) cartridge->poke(addr, value); }
+
+    // Lets the cartridge see all accesses, including the ones it is not part of
+    void snoop(u16 addr, u8 value, bool write) { if (cartridge) cartridge->snoop(addr, value, write); }
 };
 
 }

@@ -68,7 +68,6 @@
 		5041044C2CA691410004860E /* TIAComponents.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5041044B2CA6913E0004860E /* TIAComponents.cpp */; };
 		5041044D2CA691410004860E /* TIAComponents.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5041044B2CA6913E0004860E /* TIAComponents.cpp */; };
 		50461BBE26B522450019CEDF /* Thread.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 50461BBC26B522450019CEDF /* Thread.cpp */; };
-		504C436124AF29AC00E69CAE /* StdCartridge.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 504C42A024AF29AB00E69CAE /* StdCartridge.cpp */; };
 		504C437024AF29AC00E69CAE /* Cartridge.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 504C42C024AF29AB00E69CAE /* Cartridge.cpp */; };
 		504C437324AF29AC00E69CAE /* CartFile.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 504C42C724AF29AB00E69CAE /* CartFile.cpp */; };
 		504C437924AF29AC00E69CAE /* Snapshot.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 504C42D524AF29AB00E69CAE /* Snapshot.cpp */; };
@@ -139,7 +138,6 @@
 		50726F742961C9D10031F2F5 /* Memory.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 504C42E124AF29AB00E69CAE /* Memory.cpp */; };
 		50726F7D2961C9E80031F2F5 /* Joystick.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5085D89B25B848940043B15C /* Joystick.cpp */; };
 		50726F842961C9F10031F2F5 /* Cartridge.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 504C42C024AF29AB00E69CAE /* Cartridge.cpp */; };
-		50726FA12961CA0D0031F2F5 /* StdCartridge.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 504C42A024AF29AB00E69CAE /* StdCartridge.cpp */; };
 		50726FA32961CA1C0031F2F5 /* CartFile.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 504C42C724AF29AB00E69CAE /* CartFile.cpp */; };
 		50726FA92961CA1C0031F2F5 /* AnyFile.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 504C42D624AF29AB00E69CAE /* AnyFile.cpp */; };
 		50726FAA2961CA1C0031F2F5 /* Snapshot.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 504C42D524AF29AB00E69CAE /* Snapshot.cpp */; };
@@ -172,8 +170,6 @@
 		508C1E5E2C0B31320097473C /* LogicAnalyzerBase.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 508C1E5C2C0B31320097473C /* LogicAnalyzerBase.cpp */; };
 		508C1E662C0B5F770097473C /* MonitorBase.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 508C1E652C0B5F770097473C /* MonitorBase.cpp */; };
 		508C1E672C0B5F770097473C /* MonitorBase.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 508C1E652C0B5F770097473C /* MonitorBase.cpp */; };
-		508C1E692C0C507D0097473C /* CartridgeBase.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 508C1E682C0C507D0097473C /* CartridgeBase.cpp */; };
-		508C1E6A2C0C507D0097473C /* CartridgeBase.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 508C1E682C0C507D0097473C /* CartridgeBase.cpp */; };
 		508C1E6D2C0C58FF0097473C /* Paddle.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 508C1E6B2C0C58FF0097473C /* Paddle.cpp */; };
 		508C1E6E2C0C58FF0097473C /* Paddle.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 508C1E6B2C0C58FF0097473C /* Paddle.cpp */; };
 		508C1E722C0C59A20097473C /* PaddleBase.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 508C1E712C0C59A20097473C /* PaddleBase.cpp */; };
@@ -562,6 +558,17 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		7A1B00002026C0DE00000001 /* ActivisionCartridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ActivisionCartridge.h; sourceTree = "<group>"; };
+		7A1B00002026C0DE00000002 /* AtariCartridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = AtariCartridge.h; sourceTree = "<group>"; };
+		7A1B00002026C0DE00000003 /* CommaVidCartridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = CommaVidCartridge.h; sourceTree = "<group>"; };
+		7A1B00002026C0DE00000004 /* MNetworkCartridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MNetworkCartridge.h; sourceTree = "<group>"; };
+		7A1B00002026C0DE00000005 /* MegaboyCartridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MegaboyCartridge.h; sourceTree = "<group>"; };
+		7A1B00002026C0DE00000006 /* MultiCartridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MultiCartridge.h; sourceTree = "<group>"; };
+		7A1B00002026C0DE00000007 /* ParkerCartridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ParkerCartridge.h; sourceTree = "<group>"; };
+		7A1B00002026C0DE00000008 /* PlainCartridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PlainCartridge.h; sourceTree = "<group>"; };
+		7A1B00002026C0DE00000009 /* TigervisionCartridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TigervisionCartridge.h; sourceTree = "<group>"; };
+		7A1B00002026C0DE0000000A /* UACartridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = UACartridge.h; sourceTree = "<group>"; };
+		7A1B00002026C0DE0000000B /* Jigo2600-COPYING */ = {isa = PBXFileReference; lastKnownFileType = text; path = "Jigo2600-COPYING"; sourceTree = "<group>"; };
 		025229EE0AF27E740024DAB3 /* CoreAudio.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreAudio.framework; path = /System/Library/Frameworks/CoreAudio.framework; sourceTree = "<absolute>"; };
 		1058C7A7FEA54F5311CA2CBB /* Cocoa.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Cocoa.framework; path = /System/Library/Frameworks/Cocoa.framework; sourceTree = "<absolute>"; };
 		13E42FBA07B3F13500E4EEF1 /* CoreData.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreData.framework; path = /System/Library/Frameworks/CoreData.framework; sourceTree = "<absolute>"; };
@@ -599,7 +606,6 @@
 		501B80C225B1702500C90284 /* MyDocumentController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyDocumentController.swift; sourceTree = "<group>"; };
 		501C46BC2965C54200C4B27B /* StrWriter.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = StrWriter.h; sourceTree = "<group>"; };
 		501C46BD2965C54200C4B27B /* StrWriter.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = StrWriter.cpp; sourceTree = "<group>"; };
-		501CE22C2CA9BB31002FC18C /* Cartridges.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Cartridges.h; sourceTree = "<group>"; };
 		501E427720D975AC000BB48D /* IconD64.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = IconD64.icns; sourceTree = "<group>"; };
 		501E427820D975AC000BB48D /* IconCRT.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = IconCRT.icns; sourceTree = "<group>"; };
 		501E427920D975AD000BB48D /* IconT64.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = IconT64.icns; sourceTree = "<group>"; };
@@ -663,8 +669,6 @@
 		50461BBC26B522450019CEDF /* Thread.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Thread.cpp; sourceTree = "<group>"; };
 		50461BBD26B522450019CEDF /* Thread.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Thread.h; sourceTree = "<group>"; };
 		50461BBF26B522A50019CEDF /* ThreadTypes.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ThreadTypes.h; sourceTree = "<group>"; };
-		504C429E24AF29AB00E69CAE /* StdCartridge.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = StdCartridge.h; sourceTree = "<group>"; };
-		504C42A024AF29AB00E69CAE /* StdCartridge.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = StdCartridge.cpp; sourceTree = "<group>"; };
 		504C42C024AF29AB00E69CAE /* Cartridge.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = Cartridge.cpp; sourceTree = "<group>"; };
 		504C42C424AF29AB00E69CAE /* Cartridge.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = Cartridge.h; sourceTree = "<group>"; };
 		504C42C724AF29AB00E69CAE /* CartFile.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = CartFile.cpp; sourceTree = "<group>"; };
@@ -766,7 +770,6 @@
 		508C1E522C0B20610097473C /* ControlPortBase.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ControlPortBase.cpp; sourceTree = "<group>"; };
 		508C1E5C2C0B31320097473C /* LogicAnalyzerBase.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = LogicAnalyzerBase.cpp; sourceTree = "<group>"; };
 		508C1E652C0B5F770097473C /* MonitorBase.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = MonitorBase.cpp; sourceTree = "<group>"; };
-		508C1E682C0C507D0097473C /* CartridgeBase.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = CartridgeBase.cpp; sourceTree = "<group>"; };
 		508C1E6B2C0C58FF0097473C /* Paddle.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Paddle.cpp; sourceTree = "<group>"; };
 		508C1E6C2C0C58FF0097473C /* Paddle.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Paddle.h; sourceTree = "<group>"; };
 		508C1E702C0C59910097473C /* PaddleTypes.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PaddleTypes.h; sourceTree = "<group>"; };
@@ -1488,13 +1491,20 @@
 			isa = PBXGroup;
 			children = (
 				5078BEC4264D746C00EDA161 /* CMakeLists.txt */,
-				501CE22C2CA9BB31002FC18C /* Cartridges.h */,
 				50B1A61925A209A200201A2C /* CartridgeTypes.h */,
 				504C42C424AF29AB00E69CAE /* Cartridge.h */,
-				508C1E682C0C507D0097473C /* CartridgeBase.cpp */,
+				7A1B00002026C0DE00000001 /* ActivisionCartridge.h */,
+				7A1B00002026C0DE00000002 /* AtariCartridge.h */,
+				7A1B00002026C0DE00000003 /* CommaVidCartridge.h */,
+				7A1B00002026C0DE00000004 /* MNetworkCartridge.h */,
+				7A1B00002026C0DE00000005 /* MegaboyCartridge.h */,
+				7A1B00002026C0DE00000006 /* MultiCartridge.h */,
+				7A1B00002026C0DE00000007 /* ParkerCartridge.h */,
+				7A1B00002026C0DE00000008 /* PlainCartridge.h */,
+				7A1B00002026C0DE00000009 /* TigervisionCartridge.h */,
+				7A1B00002026C0DE0000000A /* UACartridge.h */,
+				7A1B00002026C0DE0000000B /* Jigo2600-COPYING */,
 				504C42C024AF29AB00E69CAE /* Cartridge.cpp */,
-				504C429E24AF29AB00E69CAE /* StdCartridge.h */,
-				504C42A024AF29AB00E69CAE /* StdCartridge.cpp */,
 			);
 			path = Cartridges;
 			sourceTree = "<group>";
@@ -2691,7 +2701,6 @@
 				50BB3E922B7A232800B2D87B /* Inspectable.cpp in Sources */,
 				5010346C2CBD38BC007DEEE0 /* Playfield.cpp in Sources */,
 				50B01F692CE88BA10091D1C1 /* AudioStream.cpp in Sources */,
-				508C1E6A2C0C507D0097473C /* CartridgeBase.cpp in Sources */,
 				50A1947F2BDA597A0046849E /* PIABase.cpp in Sources */,
 				50B98B4B2BFDF5FC00FA1EC6 /* AudioPortBase.cpp in Sources */,
 				50726FA32961CA1C0031F2F5 /* CartFile.cpp in Sources */,
@@ -2721,7 +2730,6 @@
 				508C1E6E2C0C58FF0097473C /* Paddle.cpp in Sources */,
 				50726F562961C99A0031F2F5 /* SymbolTable.cpp in Sources */,
 				50FFB54E2B8262BA00042771 /* Serializable.cpp in Sources */,
-				50726FA12961CA0D0031F2F5 /* StdCartridge.cpp in Sources */,
 				504104492CA68BBD0004860E /* TIABase.cpp in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -2956,7 +2964,6 @@
 				505F8FE72580BD780066ACE4 /* AudioConf.swift in Sources */,
 				50A1949F2BDA84710046849E /* MemoryBase.cpp in Sources */,
 				505F8FE92582435E0066ACE4 /* PeripheralsConf.swift in Sources */,
-				508C1E692C0C507D0097473C /* CartridgeBase.cpp in Sources */,
 				50D3092824C71B0A00B92563 /* LogicAnalyzer.swift in Sources */,
 				50A194932BDA709D0046849E /* CPUBase.cpp in Sources */,
 				506F30472B7692180083EAEA /* Tiara.cpp in Sources */,
@@ -3016,7 +3023,6 @@
 				50EAFFEA24B2600D00024CD2 /* MyToolbar.swift in Sources */,
 				5A71B0C22F00000100A1B2C3 /* MyToolbarItems.swift in Sources */,
 				5018BFB124B48DC400551848 /* Renderer.swift in Sources */,
-				504C436124AF29AC00E69CAE /* StdCartridge.cpp in Sources */,
 				504C438524AF29AC00E69CAE /* MsgQueue.cpp in Sources */,
 				50FBB62D28294C29001366F9 /* WaveformView.swift in Sources */,
 				50A1948D2BDA6F490046849E /* EmulatorBase.cpp in Sources */,

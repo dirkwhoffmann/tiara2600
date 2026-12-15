@@ -30,11 +30,6 @@ extension ConfigurationController {
             type.rawValue <= CartType._X07.rawValue
         }
 
-        func supportedCartType(_ type: CartType) -> Bool {
-
-            return type == ._4K
-        }
-        
         if let emu = emu {
 
             let traits = emu.atari.romTraits
@@ -44,7 +39,7 @@ extension ConfigurationController {
             let known = hasCart && type != ._UNKNOWN
             let name = traits.name != nil ? String(cString: traits.name) : ""
             let manufacturer = traits.manufacturer != nil ? String(cString: traits.manufacturer) : ""
-            let supported = supportedCartType(type)
+            let supported = traits.supported
 
             let romMissing = NSImage(named: "cart_missing")
             let romDefault = NSImage(named: "cart_original")

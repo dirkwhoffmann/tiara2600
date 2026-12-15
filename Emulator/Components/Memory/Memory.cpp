@@ -77,14 +77,17 @@ Memory::peek(u16 addr, MemoryType source)
         case M_TIA:     result = tia.peek(addr); break;
         case M_PIA:     result = pia.peekReg(addr); break;
         case M_RAM:     result = pia.peekRam(addr); break;
-        case M_CRT:     result = cartPort.cart->peek(addr); break;
+        case M_CRT:     result = cartPort.peek(addr); break;
 
         default:
             fatalError;
     }
 
     // The bus keeps this value until the next access (see TIA::spy)
-    return atari.dataBus = result;
+    atari.dataBus = result;
+
+    cartPort.snoop(addr, result, false);
+    return result;
 }
 
 u8
@@ -97,7 +100,7 @@ Memory::spy(u16 addr, MemoryType source) const
         case M_TIA: return tia.spy(addr);
         case M_PIA: return pia.spyReg(addr);
         case M_RAM: return pia.spyRam(addr);
-        case M_CRT: return cartPort.cart->spy(addr);
+        case M_CRT: return cartPort.spy(addr);
 
         default:
             fatalError;
@@ -119,11 +122,13 @@ Memory::poke(u16 addr, u8 val, MemoryType target)
         case M_TIA: tia.poke(TIARegister(addr & 0x3F), val); break;
         case M_PIA: pia.pokeReg(addr, val); break;
         case M_RAM: pia.pokeRam(addr, val); break;
-        case M_CRT: cartPort.cart->poke(addr, val); break;
+        case M_CRT: cartPort.poke(addr, val); break;
 
         default:
             fatalError;
     }
+
+    cartPort.snoop(addr, val, true);
 
     /*
     switch(target) {

@@ -165,6 +165,7 @@ typedef struct {
     const char *name;           // Title from the cartridge database ("" if not listed)
     const char *manufacturer;   // From the cartridge database ("" if unknown)
     u16 year;                   // From the cartridge database (0 if unknown)
+    bool supported;             // Indicates whether the emulator supports the type
 }
 CartTraits;
 

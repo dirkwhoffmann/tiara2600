@@ -31,7 +31,7 @@ VideoPort::predict() const
     /* The number of lines reveals the refresh rate, but not the color palette.
      * If the standard of the cartridge is known, it decides.
      */
-    switch (cartPort.cart->video) {
+    switch (cartPort.video) {
 
         case CartVideo::PAL:
 

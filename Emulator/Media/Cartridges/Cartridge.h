@@ -1,5 +1,5 @@
 // -----------------------------------------------------------------------------
-// This file is part of Tiara2600
+// This file is part of Tiara
 //
 // Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
 // This FILE is dual-licensed. You are free to choose between:
@@ -12,205 +12,147 @@
 
 #pragma once
 
+#include "Serializable.h"
 #include "CartridgeTypes.h"
-#include "Carts/CartTypes.h"
-#include "SubComponent.h"
-#include "CartFile.h"
+#include "utl/storage/Buffer.h"
+#include <memory>
+#include <span>
 
 namespace tiara {
 
-using retro::vault::CartVideo;
-using retro::vault::CartController;
-using retro::vault::CartVideoEnum;
-using retro::vault::CartControllerEnum;
+/* Base class of all cartridges
+ *
+ * A cartridge is selected by address line A12 and decides on its own what to do
+ * with an access. The Atari 2600 has no bank switching logic. If a cartridge
+ * contains more than 4 KB, it watches the bus for certain addresses. These are
+ * called hotspots. The cartridge port has no R/W line, so most hotspots react to
+ * read and write accesses alike.
+ *
+ * For the same reason, cartridge RAM shows up in two areas: one for reading and
+ * one for writing. Reading from the area for writing stores whatever is on the
+ * data bus.
+ */
+class Cartridge : public Serializable {
 
-class Cartridge : public SubComponent, public Inspectable<CartridgeInfo> {
+protected:
 
-    friend class CartPort;
+    // Rom contents, extended to the size the cartridge type requires
+    utl::Buffer<u8> rom;
 
-    Descriptions descriptions = {{
+    // Additional RAM (empty for most cartridge types)
+    utl::Buffer<u8> ram;
 
-        .type           = CartridgeClass,
-        .name           = "Cartridge",
-        .description    = "Cartridge",
-        .shell          = "cartridge"
-    }};
-
-    Options options{};
-
-public:
-
-    CartTraits traits {
-
-        .cartType       = CART_NONE,
-        .sha1           = "",
-        .name           = "",
-        .manufacturer   = "",
-        .year           = 0
-    };
+    // Selected banks (the meaning depends on the cartridge type)
+    isize bank[3] = { };
 
 
     //
-    // ROM
+    // Creating
     //
 
 public:
 
-    Buffer<u8> rom;
+    // Checks whether a cartridge type is supported
+    static bool isSupported(CartType type);
 
-    // The predicted type (as provided by the CartFile)
-    CartType predictedCartType{};
+    // Creates a cartridge without or with contents (nullptr if unsupported)
+    static std::unique_ptr<Cartridge> make(CartType type);
+    static std::unique_ptr<Cartridge> make(CartType type, std::span<const u8> image);
 
-    // Video standard and controller (as provided by the CartFile)
-    CartVideo video = CartVideo::UNKNOWN;
-    CartController controller = CartController::UNKNOWN;
+    virtual ~Cartridge() = default;
 
 
     //
-    // Interface
+    // Serializing
+    //
+
+private:
+
+    template <class T> void serialize(T& worker)
+    {
+        if (isResetter(worker)) return;
+
+        worker
+
+        << rom
+        << ram
+        << bank;
+    }
+
+public:
+
+    virtual void operator << (SerChecker &worker) { serialize(worker); }
+    virtual void operator << (SerCounter &worker) { serialize(worker); }
+    virtual void operator << (SerResetter &worker) { serialize(worker); }
+    virtual void operator << (SerReader &worker) { serialize(worker); }
+    virtual void operator << (SerWriter &worker) { serialize(worker); }
+
+
+    //
+    // Cloning
     //
 
 public:
 
-    // Chip Select (1 = selected)
-    bool cs;
+    // Creates an exact copy
+    virtual std::unique_ptr<Cartridge> clone() const = 0;
 
-    // Read-write (1 = read)
-    bool rw;
-
-
-    //
-    // Class methods
-    //
-
-public:
-
-    // Checks whether this cartridge is a supported by the emulator
-    static bool isSupportedType(CartType type);
-
-    // Factory methods
-    static std::unique_ptr<Cartridge> makeWithType(Atari &c64, CartType type);
-    static std::unique_ptr<Cartridge> makeWithFile(Atari &c64, const CartFile &file);
-
-
-    //
-    // Methods
-    //
-
-public:
-
-    Cartridge(Atari &ref);
-    ~Cartridge();
-
-    virtual void init();
-    void dealloc();
-
-public:
-
-    Cartridge& operator= (const Cartridge& other) {
-
-        return *this;
+    // Copies everything but the Rom from a cartridge with the same contents
+    virtual void cloneState(const Cartridge &other)
+    {
+        ram = other.ram;
+        CLONE_ARRAY(bank)
     }
 
 
     //
-    // Methods from Serializable
+    // Accessing
     //
-
-public:
-
-    template <class T>
-    void serialize(T& worker)
-    {
-        /*
-        worker
-
-        << chipL
-        << chipH
-        << mappedBytesL
-        << mappedBytesH
-        << offsetL
-        << offsetH
-        << led;
-        */
-
-        if (isResetter(worker)) return;
-
-        /*
-        worker
-
-        << gameLineInCrtFile
-        << exromLineInCrtFile
-        << numPackets
-        << ramCapacity
-        << writes
-        << control
-        << switchPos;
-        */
-    } SERIALIZERS(serialize);
-
-
-    //
-    // Methods from CoreComponent
-    //
-
-public:
-
-    const Descriptions &getDescriptions() const override { return descriptions; }
 
 protected:
 
-    // const char *objectName() const override { return getCartridgeTraits().title; }
-    void _dump(Category category, std::ostream& os) const override;
+    // Returns the Rom size of this cartridge type in bytes
+    virtual isize romSize(isize imageSize) const = 0;
 
+    // Returns the RAM size of this cartridge type in bytes
+    virtual isize ramSize() const { return 0; }
 
-    //
-    // Methods from Inspectable
-    //
+    /* Returns the 4 KB bank that is selected when the console is switched on
+     *
+     * On a real cartridge, this is a matter of chance. Robust programs start in
+     * each bank, others rely on a certain one. If there are two banks, most of
+     * the latter expect the second one. If there are more, they expect the
+     * first. Banks are skipped if their reset vector doesn't point into the
+     * cartridge.
+     */
+    isize startBank() const;
 
-public:
-
-    void cacheInfo(CartridgeInfo &result) const override;
-
-
-    //
-    // Methods from Configurable
-    //
-
-public:
-
-    const Options &getOptions() const override { return options; }
-
-
-    //
-    // Analyzing
-    //
+    // Reads a byte from Rom
+    u8 readRom(isize bankNr, isize bankSize, u16 addr) const
+    {
+        return rom[bankNr * bankSize + (addr & (bankSize - 1))];
+    }
 
 public:
 
-    // Checks whether this cartridge is supported by the emulator yet
-    virtual bool isSupported() const { return traits.cartType == CART_NONE; }
+    // Puts the cartridge in the state it has after switching on the console
+    virtual void reset();
 
-    //
-    // Accessing memory
-    //
+    // Returns the Rom contents
+    const utl::Buffer<u8> &getRom() const { return rom; }
 
-public:
+    // Returns the number of the selected bank (the first one if there are several)
+    isize getBank() const { return bank[0]; }
 
-    virtual u8 peek(u16 addr) { return 0; }
-    virtual u8 spy(u16 addr) const { return 0; }
-    virtual void poke(u16 addr, u8 val) { }
+    // Reads a byte. The second argument is the current value on the data bus
+    virtual u8 peek(u16 addr, u8 bus) { return spy(addr); }
+    virtual u8 spy(u16 addr) const = 0;
+    virtual void poke(u16 addr, u8 value) { }
 
-
-    //
-    // Execution
-    //
-
-    //
-    virtual void execute();
-
-    //
-    virtual void endOfFrame();
+    /* Watches the bus. This function is called at the end of each access, even
+     * if the cartridge was not selected (A12 = 0).
+     */
+    virtual void snoop(u16 addr, u8 value, bool write) { }
 };
 
 }

@@ -561,7 +561,6 @@ Atari::computeFrame()
 
         // Execute other components
         tia.execute<fastPaths>();
-        cartPort.cart->execute();
 
         // Process pending actions
         if (flags) {

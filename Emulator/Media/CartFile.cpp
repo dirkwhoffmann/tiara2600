@@ -129,12 +129,13 @@ void
 CartFile::predictTraits()
 {
     // Start from scratch
-    traits = { .sha1 = "", .name = "", .manufacturer = "", .year = 0 };
+    traits = { .cartType = CART_UNKNOWN, .sha1 = "", .name = "", .manufacturer = "", .year = 0 };
 
     // Look up the cartridge in the database or take what the file name offers
     if (auto info = CartManager::identify({ data.ptr, usize(data.size) }, path)) {
 
         info->sha1.copy(traits.sha1, 40);
+        traits.cartType = convert(info->type);
         video = info->video;
         controller = info->controller;
 
@@ -146,28 +147,18 @@ CartFile::predictTraits()
             traits.year = entry->year;
         }
     }
-
-    // Predict the cartridge type
-    traits.cartType = predictType();
 }
 
 CartType
-CartFile::predictType() const
+CartFile::convert(retro::vault::CartType type)
 {
-    CartType result = CART_UNKNOWN;
+    // Both enumerations use the same names for the same types
+    auto key = string(retro::vault::CartTypeEnum::key(type));
 
-    // Get the type from the file extension if possible
-    auto extension = utl::uppercased(path.extension().string());
-    if (ext2type.contains(extension)) result = ext2type[extension];
-
-    if (result == CART_UNKNOWN) {
-
-        // Predict the type based on the cartridge size
-        if (data.size == 2_KB) result = CART_2K;
-        if (data.size == 4_KB) result = CART_4K;
+    for (auto i = CartTypeEnum::minVal; i <= CartTypeEnum::maxVal; i++) {
+        if (key == CartTypeEnum::key(CartType(i))) return CartType(i);
     }
-
-    return result;
+    return CART_UNKNOWN;
 }
 
 }

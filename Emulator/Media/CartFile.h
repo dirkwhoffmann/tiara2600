@@ -85,8 +85,9 @@ public:
     //
 
     void predictTraits();
-    CartType predictType() const;
 
+    // Translates a type of the cartridge database into the emulator's type
+    static CartType convert(retro::vault::CartType type);
 };
 
 }

@@ -21,17 +21,27 @@ CartPort::_dump(Category category, std::ostream& os) const
     if (category == Category::Config) {
 
         dumpConfig(os);
+    }
 
-    } else {
+    if (category == Category::State) {
 
-        cart->_dump(category, os);
+        os << tab("Cartridge type") << CartTypeEnum::key(traits.cartType);
+        os << " (" << CartTypeEnum::key(predictedCartType) << ")" << std::endl;
+        os << tab("Supported") << bol(traits.supported) << std::endl;
+        os << tab("Selected bank") << dec(getBank()) << std::endl;
+        os << tab("SHA-1") << traits.sha1 << std::endl;
+        os << tab("Name") << traits.name << std::endl;
+        os << tab("Manufacturer") << traits.manufacturer << std::endl;
+        os << tab("Year") << dec(traits.year) << std::endl;
+        os << tab("Video") << CartVideoEnum::key(video) << std::endl;
+        os << tab("Controller") << CartControllerEnum::key(controller) << std::endl;
     }
 }
 
 void
 CartPort::_isReady() const
 {
-    if (cart->traits.cartType == CART_NONE) throw Error(TIARA_ERROR_CART_MISSING);
+    if (traits.cartType == CART_NONE) throw Error(TIARA_ERROR_CART_MISSING);
 }
 
 i64
@@ -39,7 +49,7 @@ CartPort::getOption(Option option) const
 {
     switch (option) {
 
-        case OPT_CART_TYPE: return cart->traits.cartType;
+        case OPT_CART_TYPE: return traits.cartType;
 
         default:
             fatalError;
