@@ -100,8 +100,8 @@ class MyController: NSWindowController, MessageReceiver {
     @IBOutlet weak var activityBar: NSLevelIndicator!
     @IBOutlet weak var speedStepper: NSStepper!
 
-    // Toolbar
-    @IBOutlet weak var toolbar: MyToolbar!
+    // Toolbar (created in windowDidLoad)
+    var toolbar: MyToolbar { (window?.toolbar as? MyToolbar)! }
 }
 
 extension MyController {
@@ -138,6 +138,9 @@ extension MyController {
 
         debug(.lifetime)
         
+        // Create toolbar
+        window?.toolbar = MyToolbar(controller: self)
+
         // Create keyboard controller
         keyboard = KeyboardController(parent: self)
         assert(keyboard != nil, "Failed to create keyboard controller")

@@ -269,6 +269,11 @@ class GamePadManager {
     }
     
     func refresh(popup: NSPopUpButton, hide: Bool = false) {
+
+        if let menu = popup.menu { refresh(menu: menu, hide: hide) }
+    }
+
+    func refresh(menu: NSMenu, hide: Bool = false) {
         
         let slots = [
             InputDevice.mouse,
@@ -279,7 +284,7 @@ class GamePadManager {
         ]
         
         for s in slots {
-            if let item = popup.menu?.item(withTag: s) {
+            if let item = menu.item(withTag: s) {
                 item.title = name(slot: s)
                 item.image = icon(slot: s)
                 item.isEnabled = isUsed(slot: s)

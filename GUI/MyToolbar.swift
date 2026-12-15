@@ -7,150 +7,338 @@
 // See https://www.gnu.org for license information
 // -----------------------------------------------------------------------------
 
-class MyToolbar: NSToolbar {
-    
-    var emu: EmulatorProxy? { parent.emu }
+extension NSToolbarItem.Identifier {
 
-    @IBOutlet weak var parent: MyController!
+    static let inspectors = NSToolbarItem.Identifier("Inspectors")
+    static let snapshots = NSToolbarItem.Identifier("Snapshots")
+    static let screenshots = NSToolbarItem.Identifier("Screenshots")
+    static let port1 = NSToolbarItem.Identifier("Port1")
+    static let port2 = NSToolbarItem.Identifier("Port2")
+    static let switches = NSToolbarItem.Identifier("Switches")
+    static let preferences = NSToolbarItem.Identifier("Preferences")
+    static let controls = NSToolbarItem.Identifier("Controls")
+}
 
-    // References to toolbar items
-    @IBOutlet weak var controlPort1Item: NSToolbarItem!
-    @IBOutlet weak var controlPort2Item: NSToolbarItem!
-    @IBOutlet weak var slidersItem: NSToolbarItem!
-    @IBOutlet weak var preferencesItem: NSToolbarItem!
-    @IBOutlet weak var controlsItem: NSToolbarItem!
+class MyToolbar: NSToolbar, NSToolbarDelegate {
 
-    // Reference to toolbar item objects
-    @IBOutlet weak var controlPort1: NSPopUpButton!
-    @IBOutlet weak var controlPort2: NSPopUpButton!
-    @IBOutlet weak var snapshotSegCtrl: NSSegmentedControl!
-    @IBOutlet weak var screenshotSegCtrl: NSSegmentedControl!
-    @IBOutlet weak var controlsSegCtrl: NSSegmentedControl!
-    
-    override func validateVisibleItems() {
+    var controller: MyController!
+    var emu: EmulatorProxy? { controller.emu }
 
-        // Update input devices
-        parent.gamePadManager.refresh(popup: controlPort1)
-        parent.gamePadManager.refresh(popup: controlPort2)
-        controlPort1.selectItem(withTag: parent.config.gameDevice1)
-        controlPort2.selectItem(withTag: parent.config.gameDevice2)
+    // Toolbar items (nil if not part of the toolbar)
+    var inspectors: MyToolbarItemGroup?
+    var snapshots: MyToolbarItemGroup?
+    var screenshots: MyToolbarItemGroup?
+    var port1: MyToolbarMenuItem?
+    var port2: MyToolbarMenuItem?
+    var switches: MyToolbarItem?
+    var preferences: MyToolbarItemGroup?
+    var controls: MyToolbarItemGroup?
 
-        controlPort1Item.menuFormRepresentation = nil
-        controlPort2Item.menuFormRepresentation = nil
-        slidersItem.menuFormRepresentation = nil
-        preferencesItem.menuFormRepresentation = nil
-        controlsItem.menuFormRepresentation = nil
+    override init(identifier: NSToolbar.Identifier) {
+
+        super.init(identifier: identifier)
+        self.delegate = self
+        self.allowsUserCustomization = true
+        self.displayMode = .iconAndLabel
     }
-    
-    func updateToolbar() {
-        
-        if emu != nil {
 
-            if emu!.poweredOn {
-                controlsSegCtrl.setEnabled(true, forSegment: 0) // Pause
-                controlsSegCtrl.setEnabled(true, forSegment: 1) // Reset
-                controlsSegCtrl.setToolTip("Power off", forSegment: 2) // Power
-            } else {
-                controlsSegCtrl.setEnabled(false, forSegment: 0) // Pause
-                controlsSegCtrl.setEnabled(false, forSegment: 1) // Reset
-                controlsSegCtrl.setToolTip("Power on", forSegment: 2) // Power
-            }
-            if emu!.running {
-                controlsSegCtrl.setToolTip("Pause", forSegment: 0)
-                controlsSegCtrl.setImage(NSImage(named: "pauseTemplate"), forSegment: 0)
-            } else {
-                controlsSegCtrl.setToolTip("Run", forSegment: 0)
-                controlsSegCtrl.setImage(NSImage(named: "runTemplate"), forSegment: 0)
-            }
+    convenience init(controller: MyController) {
+
+        self.init(identifier: "MyToolbar")
+        self.controller = controller
+    }
+
+    func toolbarAllowedItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
+
+        return [ .inspectors,
+                 .snapshots,
+                 .screenshots,
+                 .port1,
+                 .port2,
+                 .switches,
+                 .preferences,
+                 .controls,
+                 .space,
+                 .flexibleSpace ]
+    }
+
+    func toolbarDefaultItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
+
+        return [ .inspectors,
+                 .flexibleSpace,
+                 .snapshots,
+                 .flexibleSpace,
+                 .port1,
+                 .port2,
+                 .flexibleSpace,
+                 .switches,
+                 .flexibleSpace,
+                 .preferences,
+                 .flexibleSpace,
+                 .controls ]
+    }
+
+    func toolbar(_ toolbar: NSToolbar,
+                 itemForItemIdentifier itemIdentifier: NSToolbarItem.Identifier,
+                 willBeInsertedIntoToolbar flag: Bool) -> NSToolbarItem? {
+
+        // The tags are the slot numbers used by the game pad manager
+        let portItems = [ (Symbol.devNone, "None", InputDevice.none),
+                          (Symbol.devPaddle, "Mouse", InputDevice.mouse),
+                          (Symbol.devKeyset1, "Keyset 1", InputDevice.keyset1),
+                          (Symbol.devKeyset2, "Keyset 2", InputDevice.keyset2),
+                          (Symbol.devGamepad1, "USB Joystick 1", InputDevice.joystick1),
+                          (Symbol.devGamepad2, "USB Joystick 2", InputDevice.joystick2) ]
+
+        switch itemIdentifier {
+
+        case .inspectors:
+
+            let item = MyToolbarItemGroup(identifier: .inspectors,
+                                          images: [.magnifyingglass, .waveform, .console],
+                                          actions: [#selector(inspectorAction),
+                                                    #selector(monitorAction),
+                                                    #selector(consoleAction)],
+                                          target: self,
+                                          label: "Inspectors")
+            item.setToolTip("Open the hardware inspector", forSegment: 0)
+            item.setToolTip("Open the logic analyzer", forSegment: 1)
+            item.setToolTip("Open the debug console", forSegment: 2)
+            inspectors = item
+            return item
+
+        case .snapshots:
+
+            let item = MyToolbarItemGroup(identifier: .snapshots,
+                                          images: [.arrowDown, .arrowUp, .arrowClock],
+                                          actions: [#selector(takeSnapshotAction),
+                                                    #selector(restoreSnapshotAction),
+                                                    #selector(browseSnapshotsAction)],
+                                          target: self,
+                                          label: "Snapshots")
+            item.setToolTip("Take a snapshot", forSegment: 0)
+            item.setToolTip("Revert to the most recent snapshot", forSegment: 1)
+            item.setToolTip("Open the snapshot browser", forSegment: 2)
+            snapshots = item
+            return item
+
+        case .screenshots:
+
+            let item = MyToolbarItemGroup(identifier: .screenshots,
+                                          images: [.camera, .gallery],
+                                          actions: [#selector(takeScreenshotAction),
+                                                    #selector(browseScreenshotsAction)],
+                                          target: self,
+                                          label: "Screenshots")
+            item.setToolTip("Take a screenshot", forSegment: 0)
+            item.setToolTip("Open the screenshot browser", forSegment: 1)
+            screenshots = item
+            return item
+
+        case .port1:
+
+            let item = MyToolbarMenuItem(identifier: .port1,
+                                         menuItems: portItems,
+                                         image: .devNone,
+                                         action: #selector(port1Action(_:)),
+                                         target: self,
+                                         label: "Port 1")
+            item.button.toolTip = "Joystick port 1"
+            port1 = item
+            return item
+
+        case .port2:
+
+            let item = MyToolbarMenuItem(identifier: .port2,
+                                         menuItems: portItems,
+                                         image: .devNone,
+                                         action: #selector(port2Action(_:)),
+                                         target: self,
+                                         label: "Port 2")
+            item.button.toolTip = "Joystick port 2"
+            port2 = item
+            return item
+
+        case .switches:
+
+            let item = MyToolbarItem(identifier: .switches,
+                                     image: .switches,
+                                     action: #selector(switchesAction),
+                                     target: self,
+                                     label: "Switches")
+            switches = item
+            return item
+
+        case .preferences:
+
+            let item = MyToolbarItemGroup(identifier: .preferences,
+                                          images: [.gear, .sliders],
+                                          actions: [#selector(preferencesAction),
+                                                    #selector(configureAction)],
+                                          target: self,
+                                          label: "Preferences")
+            item.setToolTip("Open the preferences window", forSegment: 0)
+            item.setToolTip("Configure the virtual machine", forSegment: 1)
+            preferences = item
+            return item
+
+        case .controls:
+
+            let item = MyToolbarItemGroup(identifier: .controls,
+                                          images: [.pause, .reset, .power],
+                                          actions: [#selector(runAction),
+                                                    #selector(resetAction),
+                                                    #selector(powerAction)],
+                                          target: self,
+                                          label: "Controls")
+            item.setToolTip("Pause or run", forSegment: 0)
+            item.setToolTip("Perform a hard reset", forSegment: 1)
+            item.setToolTip("Power on or off", forSegment: 2)
+            controls = item
+            updateToolbar()
+            return item
+
+        default:
+            return nil
         }
     }
-    
+
+    override func validateVisibleItems() {
+
+        // AppKit calls this function, too, possibly before the window is set up
+        guard let manager = controller?.gamePadManager, let config = controller.config else { return }
+
+        // Update input devices
+        for (item, device) in [(port1, config.gameDevice1),
+                               (port2, config.gameDevice2)] {
+
+            if let item = item {
+
+                manager.refresh(menu: item.menu)
+                item.selectItem(withTag: device)
+            }
+        }
+
+        // Remove the text-only representations (shown in overflow menus)
+        for item in items { item.menuFormRepresentation = nil }
+    }
+
+    func updateToolbar() {
+
+        guard let emu = emu, let controls = controls else { return }
+
+        if emu.poweredOn {
+
+            controls.setEnabled(true, forSegment: 0) // Pause
+            controls.setEnabled(true, forSegment: 1) // Reset
+            controls.setToolTip("Power off", forSegment: 2) // Power
+
+        } else {
+
+            controls.setEnabled(false, forSegment: 0) // Pause
+            controls.setEnabled(false, forSegment: 1) // Reset
+            controls.setToolTip("Power on", forSegment: 2) // Power
+        }
+
+        if emu.running {
+
+            controls.setToolTip("Pause", forSegment: 0)
+            controls.setImage(Symbol.get(.pause), forSegment: 0)
+
+        } else {
+
+            controls.setToolTip("Run", forSegment: 0)
+            controls.setImage(Symbol.get(.play), forSegment: 0)
+        }
+    }
+
     //
     // Action methods
     //
-    
-    @IBAction func inspectAction(_ sender: NSSegmentedControl) {
-        
-        switch sender.selectedSegment {
-            
-        case 0: parent.inspectorAction(sender)
-        case 1: parent.monitorAction(sender)
-        case 2: parent.consoleAction(sender)
-            
-        default: assert(false)
-        }
-    }
-    
-    @IBAction func snapshotAction(_ sender: NSSegmentedControl) {
-        
-        switch sender.selectedSegment {
-        
-        case 0: parent.takeSnapshotAction(self)
-        case 1: parent.restoreSnapshotAction(self)
-        case 2: parent.browseSnapshotsAction(self)
-            
-        default: assert(false)
-        }
-    }
-    
-    @IBAction func screenshotAction(_ sender: NSSegmentedControl) {
-                
-        switch sender.selectedSegment {
-            
-        case 0: parent.takeScreenshotAction(self)
-        case 1: parent.browseScreenshotsAction(self)
-            
-        default: assert(false)
-        }
-    }
-    
-    @IBAction func port1Action(_ sender: Any) {
 
-        if let obj = sender as? NSPopUpButton {
-            parent.config.gameDevice1 = obj.selectedTag()
-        }
-    }
- 
-    @IBAction func port2Action(_ sender: Any) {
+    @objc private func inspectorAction() {
 
-        if let obj = sender as? NSPopUpButton {
-            parent.config.gameDevice2 = obj.selectedTag()
-        }
+        controller.inspectorAction(self)
     }
 
-    @IBAction func slidersAction(_ sender: Any!) {
+    @objc private func monitorAction() {
 
-        if parent.renderer.dropZone.isVisible {
+        controller.monitorAction(self)
+    }
+
+    @objc private func consoleAction() {
+
+        controller.consoleAction(self)
+    }
+
+    @objc private func takeSnapshotAction() {
+
+        controller.takeSnapshotAction(self)
+    }
+
+    @objc private func restoreSnapshotAction() {
+
+        controller.restoreSnapshotAction(self)
+    }
+
+    @objc private func browseSnapshotsAction() {
+
+        controller.browseSnapshotsAction(self)
+    }
+
+    @objc private func takeScreenshotAction() {
+
+        controller.takeScreenshotAction(self)
+    }
+
+    @objc private func browseScreenshotsAction() {
+
+        controller.browseScreenshotsAction(self)
+    }
+
+    @objc private func port1Action(_ sender: NSMenuItem) {
+
+        controller.config.gameDevice1 = sender.tag
+    }
+
+    @objc private func port2Action(_ sender: NSMenuItem) {
+
+        controller.config.gameDevice2 = sender.tag
+    }
+
+    @objc private func switchesAction() {
+
+        if controller.renderer.dropZone.isVisible {
             print("Closing drop zone...")
-            parent.renderer.dropZone.close()
+            controller.renderer.dropZone.close()
         } else {
             print("Opening drop zone...")
-            parent.renderer.dropZone.open(type: .CART, delay: 0.25)
+            controller.renderer.dropZone.open(type: .CART, delay: 0.25)
         }
     }
-    
-    @IBAction func preferencesAction(_ sender: Any) {
 
-        if let obj = sender as? NSSegmentedControl {
+    @objc private func preferencesAction() {
 
-            switch obj.selectedSegment {
-            case 0: parent.preferencesAction(obj)
-            case 1: parent.configureAction(obj)
-            default: assert(false)
-            }
-        }
+        controller.preferencesAction(self)
     }
-    
-    @IBAction func controlsAction(_ sender: Any) {
 
-        if let obj = sender as? NSSegmentedControl {
+    @objc private func configureAction() {
 
-            switch obj.selectedSegment {
-            case 0: parent.stopAndGoAction(self)
-            case 1: parent.resetAction(self)
-            case 2: parent.powerAction(self)
-            default: assert(false)
-            }
-        }
+        controller.configureAction(self)
+    }
+
+    @objc private func runAction() {
+
+        controller.stopAndGoAction(self)
+    }
+
+    @objc private func resetAction() {
+
+        controller.resetAction(self)
+    }
+
+    @objc private func powerAction() {
+
+        controller.powerAction(self)
     }
 }
