@@ -16,7 +16,7 @@
 #include "HeadlessScripts.h"
 #include "Atari.h"
 #include "Script.h"
-#include "IOUtils.h"
+#include "utl/io.h"
 #include <chrono>
 #include <iostream>
 
@@ -119,7 +119,7 @@ Headless::checkArguments()
     if (keys.find("arg1") != keys.end()) {
 
         // The input file must exist
-        if (!util::fileExists(keys["arg1"])) {
+        if (!utl::fileExists(keys["arg1"])) {
             throw SyntaxError("File " + keys["arg1"] + " does not exist");
         }
 
@@ -160,7 +160,7 @@ Headless::runScript(const std::filesystem::path &path)
     c64.launch(this, tiara::process);
 
     // Execute script
-    const auto timeout = util::Time::seconds(500.0);
+    const auto timeout = utl::Time::seconds(500.0);
     c64.retroShell.execScript(script);
     waitForWakeUp(timeout);
 }

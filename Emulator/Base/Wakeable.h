@@ -12,7 +12,7 @@
 
 #pragma once
 
-#include "Concurrency.h"
+#include "utl/concurrency.h"
 
 namespace tiara {
 
@@ -26,7 +26,7 @@ class Wakeable
 
 public:
 
-    void waitForWakeUp(util::Time timeout);
+    void waitForWakeUp(utl::Time timeout);
     void wakeUp();
 };
 

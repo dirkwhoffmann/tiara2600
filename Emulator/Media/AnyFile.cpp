@@ -12,8 +12,8 @@
 
 #include "config.h"
 #include "AnyFile.h"
-#include "Checksum.h"
-#include "IOUtils.h"
+#include "utl/abilities/Hashable.h"
+#include "utl/io.h"
 #include "CartFile.h"
 #include "Script.h"
 #include "Snapshot.h"
@@ -136,7 +136,7 @@ AnyFile::writeToStream(std::ostream &stream, isize offset, isize len)
 isize
 AnyFile::writeToFile(const std::filesystem::path &path, isize offset, isize len)
 {
-    if (util::isDirectory(path)) {
+    if (utl::isDirectory(path)) {
         throw Error(TIARA_ERROR_FILE_IS_DIRECTORY);
     }
 

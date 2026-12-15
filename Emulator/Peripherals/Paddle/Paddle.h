@@ -35,7 +35,7 @@ class ShakeDetector {
 
     // Time stamps
     u64 lastTurn = 0;
-    util::Time lastShake;
+    utl::Time lastShake;
 
 public:
 

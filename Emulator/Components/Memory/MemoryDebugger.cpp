@@ -13,7 +13,7 @@
 #include "config.h"
 #include "MemoryDebugger.h"
 #include "Atari.h"
-#include "IOUtils.h"
+#include "utl/io.h"
 
 namespace tiara {
 
@@ -220,8 +220,6 @@ MemoryDebugger::save(fs::path& path, u16 addr, isize count)
 void
 MemoryDebugger::convertNumeric(std::ostream& os, u8 value) const
 {
-    using namespace util;
-
     os << std::setw(10) << std::right << std::setfill(' ') << dec(value) << " | ";
     os << hex(value) << " | ";
     os << bin(value) << " | ";
@@ -231,8 +229,6 @@ MemoryDebugger::convertNumeric(std::ostream& os, u8 value) const
 void
 MemoryDebugger::convertNumeric(std::ostream& os, u16 value) const
 {
-    using namespace util;
-
     os << std::setw(10) << std::right << std::setfill(' ') << dec(value) << " | ";
     os << hex(value) << " | ";
     os << bin(value) << " | ";
@@ -242,8 +238,6 @@ MemoryDebugger::convertNumeric(std::ostream& os, u16 value) const
 void
 MemoryDebugger::convertNumeric(std::ostream& os, u32 value) const
 {
-    using namespace util;
-
     os << std::setw(10) << std::right << std::setfill(' ') << dec(value) << " | ";
     os << hex(value) << " | ";
     os << bin(value) << " | ";

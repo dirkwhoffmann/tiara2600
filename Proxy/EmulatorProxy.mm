@@ -32,9 +32,9 @@ using namespace tiara;
     return self;
 }
 
-- (void)save:(const Error &)exception
+- (void)save:(const tiara::Error &)exception
 {
-    errorCode = ErrorCode(exception.data);
+    errorCode = ErrorCode(exception.payload);
     what = @(exception.what());
 }
 
@@ -75,13 +75,13 @@ using namespace tiara;
 - (void)load:(NSURL *)url exception:(ExceptionWrapper *)ex
 {
     try { return [self props]->load([url fileSystemRepresentation]); }
-    catch (Error &error) { [ex save:error]; }
+    catch (tiara::Error &error) { [ex save:error]; }
 }
 
 - (void)save:(NSURL *)url exception:(ExceptionWrapper *)ex
 {
     try { return [self props]->save([url fileSystemRepresentation]); }
-    catch (Error &error) { [ex save:error]; }
+    catch (tiara::Error &error) { [ex save:error]; }
 }
 
 - (void)register:(NSString *)key value:(NSString *)value
@@ -185,19 +185,19 @@ using namespace tiara;
 - (void)setAt:(NSInteger)addr exception:(ExceptionWrapper *)ex
 {
     try { [self guards]->setAt((u32)addr); }
-    catch (Error &error) { [ex save:error]; }
+    catch (tiara::Error &error) { [ex save:error]; }
 }
 
 - (void)remove:(NSInteger)nr exception:(ExceptionWrapper *)ex
 {
     try { [self guards]->remove(nr); }
-    catch (Error &error) { [ex save:error]; }
+    catch (tiara::Error &error) { [ex save:error]; }
 }
 
 - (void)removeAt:(NSInteger)addr exception:(ExceptionWrapper *)ex
 {
     try { [self guards]->removeAt((u32)addr); }
-    catch (Error &error) { [ex save:error]; }
+    catch (tiara::Error &error) { [ex save:error]; }
 }
 
 - (void)removeAll
@@ -208,7 +208,7 @@ using namespace tiara;
 - (void)replace:(NSInteger)nr addr:(NSInteger)addr exception:(ExceptionWrapper *)ex
 {
     try { [self guards]->moveTo(nr, (u32)addr); }
-    catch (Error &error) { [ex save:error]; }
+    catch (tiara::Error &error) { [ex save:error]; }
 }
 
 - (BOOL)isEnabled:(NSInteger)nr
@@ -238,25 +238,25 @@ using namespace tiara;
 - (void)enable:(NSInteger)nr exception:(ExceptionWrapper *)ex
 {
     try { [self guards]->enable(nr); }
-    catch (Error &error) { [ex save:error]; }
+    catch (tiara::Error &error) { [ex save:error]; }
 }
 
 - (void)enableAt:(NSInteger)addr exception:(ExceptionWrapper *)ex
 {
     try { [self guards]->enableAt((u32)addr); }
-    catch (Error &error) { [ex save:error]; }
+    catch (tiara::Error &error) { [ex save:error]; }
 }
 
 - (void)disable:(NSInteger)nr exception:(ExceptionWrapper *)ex
 {
     try { [self guards]->disable(nr); }
-    catch (Error &error) { [ex save:error]; }
+    catch (tiara::Error &error) { [ex save:error]; }
 }
 
 - (void)disableAt:(NSInteger)addr exception:(ExceptionWrapper *)ex
 {
     try { [self guards]->disableAt((u32)addr); }
-    catch (Error &error) { [ex save:error]; }
+    catch (tiara::Error &error) { [ex save:error]; }
 }
 
 @end
@@ -844,7 +844,7 @@ using namespace tiara;
                    exception:(ExceptionWrapper *)ex
 {
     try { return [self make: MediaFile::make([path fileSystemRepresentation])]; }
-    catch (Error &error) { [ex save:error]; return nil; }
+    catch (tiara::Error &error) { [ex save:error]; return nil; }
 }
 
 + (instancetype)makeWithFile:(NSString *)path
@@ -852,7 +852,7 @@ using namespace tiara;
                    exception:(ExceptionWrapper *)ex
 {
     try { return [self make: MediaFile::make([path fileSystemRepresentation], type)]; }
-    catch (Error &error) { [ex save:error]; return nil; }
+    catch (tiara::Error &error) { [ex save:error]; return nil; }
 }
 
 + (instancetype)makeWithBuffer:(const void *)buf length:(NSInteger)len
@@ -860,7 +860,7 @@ using namespace tiara;
                      exception:(ExceptionWrapper *)ex
 {
     try { return [self make: MediaFile::make((u8 *)buf, len, type)]; }
-    catch (Error &error) { [ex save:error]; return nil; }
+    catch (tiara::Error &error) { [ex save:error]; return nil; }
 }
 
 + (instancetype)makeWithTiara:(EmulatorProxy *)proxy
@@ -892,7 +892,7 @@ using namespace tiara;
 - (void)writeToFile:(NSString *)path exception:(ExceptionWrapper *)ex
 {
     try { [self file]->writeToFile(string([path fileSystemRepresentation])); }
-    catch (Error &err) { [ex save:err]; }
+    catch (tiara::Error &err) { [ex save:err]; }
 }
 
 - (NSImage *)previewImage
@@ -1102,13 +1102,13 @@ using namespace tiara;
 - (void)isReady:(ExceptionWrapper *)ex
 {
     try { [self emu]->isReady(); }
-    catch (Error &error) { [ex save:error]; }
+    catch (tiara::Error &error) { [ex save:error]; }
 }
 
 - (void)powerOn:(ExceptionWrapper *)ex
 {
     try { [self emu]->powerOn(); }
-    catch (Error &error) { [ex save:error]; }
+    catch (tiara::Error &error) { [ex save:error]; }
 }
 
 - (void)powerOff
@@ -1174,7 +1174,7 @@ using namespace tiara;
 - (void)run:(ExceptionWrapper *)ex
 {
     try { [self emu]->run(); }
-    catch (Error &error) { [ex save:error]; }
+    catch (tiara::Error &error) { [ex save:error]; }
 }
 
 - (void)pause
@@ -1257,7 +1257,7 @@ using namespace tiara;
     try {
         [self emu]->set(opt, val);
         return true;
-    } catch (Error &exception) {
+    } catch (tiara::Error &exception) {
         return false;
     }
 }
@@ -1267,7 +1267,7 @@ using namespace tiara;
     try {
         [self emu]->set(opt, val ? 1 : 0);
         return true;
-    } catch (Error &exception) {
+    } catch (tiara::Error &exception) {
         return false;
     }
 }
@@ -1277,7 +1277,7 @@ using namespace tiara;
     try {
         [self emu]->set(opt, val, id);
         return true;
-    } catch (Error &exception) {
+    } catch (tiara::Error &exception) {
         return false;
     }
 }
@@ -1287,7 +1287,7 @@ using namespace tiara;
     try {
         [self emu]->set(opt, val ? 1 : 0, id);
         return true;
-    } catch (Error &exception) {
+    } catch (tiara::Error &exception) {
         return false;
     }
 }
@@ -1297,7 +1297,7 @@ using namespace tiara;
     try {
         [self emu]->set(opt, val, (long)id);
         return true;
-    } catch (Error &exception) {
+    } catch (tiara::Error &exception) {
         return false;
     }
 }
@@ -1307,7 +1307,7 @@ using namespace tiara;
     try {
         [self emu]->set(opt, val ? 1 : 0, (long)id);
         return true;
-    } catch (Error &exception) {
+    } catch (tiara::Error &exception) {
         return false;
     }
 }
@@ -1315,7 +1315,7 @@ using namespace tiara;
 - (void)exportConfig:(NSURL *)url exception:(ExceptionWrapper *)ex
 {
     try { [self emu]->exportConfig([url fileSystemRepresentation]); }
-    catch (Error &error) { [ex save:error]; }
+    catch (tiara::Error &error) { [ex save:error]; }
 }
 
 - (void)wakeUp
@@ -1357,7 +1357,7 @@ using namespace tiara;
 - (void) attachCart:(NSURL *)url reset:(BOOL)reset exception:(ExceptionWrapper *)e
 {
     try { [self emu]->atari.attachCart(string([url fileSystemRepresentation]), reset); }
-    catch (Error &error) { [e save:error]; }
+    catch (tiara::Error &error) { [e save:error]; }
 }
 
 - (void) attachCart:(MediaFileProxy *)proxy reset:(BOOL)reset
@@ -1378,7 +1378,7 @@ using namespace tiara;
 - (void)flash:(MediaFileProxy *)proxy exception:(ExceptionWrapper *)ex
 {
     try { [self emu]->atari.flash(*(MediaFile *)proxy->obj); }
-    catch (Error &error) { [ex save:error]; }
+    catch (tiara::Error &error) { [ex save:error]; }
 }
 
 - (void)put:(CmdType)type

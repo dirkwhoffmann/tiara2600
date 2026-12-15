@@ -12,7 +12,7 @@
 
 #pragma once
 
-#include "Reflection.h"
+#include "BasicTypes.h"
 
 namespace tiara {
 
@@ -32,7 +32,7 @@ enum_long(SRV_STATE)
 typedef SRV_STATE SrvState;
 
 #ifdef __cplusplus
-struct SrvStateEnum : util::Reflection<SrvStateEnum, SrvState>
+struct SrvStateEnum : utl::Reflectable<SrvStateEnum, SrvState>
 {
     static constexpr long minVal = 0;
     static constexpr long maxVal = SRV_STATE_ERROR;
@@ -61,7 +61,7 @@ enum_long(SRVPROT)
 typedef SRVPROT ServerProtocol;
 
 #ifdef __cplusplus
-struct ServerProtocolEnum : util::Reflection<ServerProtocolEnum, ServerProtocol>
+struct ServerProtocolEnum : utl::Reflectable<ServerProtocolEnum, ServerProtocol>
 {
     static constexpr long minVal = 0;
     static constexpr long maxVal = SRVPROT_DEFAULT;

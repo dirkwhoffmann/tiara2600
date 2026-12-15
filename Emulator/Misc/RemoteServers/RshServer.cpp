@@ -14,15 +14,13 @@
 #include "RshServer.h"
 #include "Atari.h"
 #include "RetroShell.h"
-#include "StringUtils.h"
+#include "utl/support/Strings.h"
 
 namespace tiara {
 
 void
 RshServer::_dump(Category category, std::ostream& os) const
 {
-    using namespace util;
-    
     RemoteServer::_dump(category, os);
 }
 
@@ -56,7 +54,7 @@ RshServer::doReceive()
     string payload = connection.recv();
     
     // Remove LF and CR (if present)
-    payload = util::rtrim(payload, "\n\r");
+    payload = utl::rtrim(payload, "\n\r");
 
     // Ask the client to delete the input (will be replicated by RetroShell)
     connection.send("\033[A\33[2K\r");

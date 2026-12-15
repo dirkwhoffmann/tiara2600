@@ -4,10 +4,10 @@ target_sources(tiaraCore PRIVATE
 
 AudioPort.cpp
 AudioPortBase.cpp
+CartPort.cpp
+CartPortBase.cpp
 ControlPort.cpp
 ControlPortBase.cpp
-ExpansionPort.cpp
-ExpansionPortBase.cpp
 VideoPort.cpp
 VideoPortBase.cpp
 

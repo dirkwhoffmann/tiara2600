@@ -13,7 +13,7 @@
 
 #pragma once
 
-#include "Reflection.h"
+#include "BasicTypes.h"
 
 namespace tiara {
 
@@ -47,7 +47,7 @@ enum_long(PROBE)
 };
 typedef PROBE Probe;
 
-struct ProbeEnum : util::Reflection<ProbeEnum, Probe> {
+struct ProbeEnum : utl::Reflectable<ProbeEnum, Probe> {
 
     static constexpr long minVal = 0;
     static constexpr long maxVal = PROBE_INTIM;
@@ -85,7 +85,7 @@ enum_long(LA_DISPLAY_MODE)
 };
 typedef LA_DISPLAY_MODE LaDisplayMode;
 
-struct LaDisplayModeEnum : util::Reflection<LaDisplayModeEnum, LaDisplayMode> {
+struct LaDisplayModeEnum : utl::Reflectable<LaDisplayModeEnum, LaDisplayMode> {
     
     static constexpr long minVal = 0;
     static constexpr long maxVal = LA_DISPLAY_MODE_ODD_EVEN_LAYERS;

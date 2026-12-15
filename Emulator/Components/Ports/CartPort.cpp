@@ -59,8 +59,8 @@ CartPort::configureConsole()
     if (tia.getConfig().autoDetect) {
 
         auto revision =
-        cart->video == CART_VIDEO_PAL ? TIA_PAL :
-        cart->video == CART_VIDEO_SECAM ? TIA_SECAM : TIA_NTSC;
+        cart->video == CartVideo::PAL ? TIA_PAL :
+        cart->video == CartVideo::SECAM ? TIA_SECAM : TIA_NTSC;
 
         tia.setOption(OPT_TIA_REVISION, revision);
     }
@@ -70,7 +70,7 @@ CartPort::configureConsole()
      */
     for (auto *port : { &port1, &port2 }) {
 
-        if (cart->controller == CART_CONTROLLER_PADDLE) {
+        if (cart->controller == CartController::PADDLE) {
             port->device = CPDEVICE_PADDLE;
         } else if (port->device == CPDEVICE_PADDLE) {
             port->device = CPDEVICE_NONE;

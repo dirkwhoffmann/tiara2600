@@ -12,6 +12,13 @@
 
 #pragma once
 
+#include "utl/common.h"
+#include "utl/hints.h"
+#include "utl/support/Bits.h"
+
+// Make the utility library available inside the emulator
+namespace tiara { using namespace utl; }
+
 //
 // Release settings
 //

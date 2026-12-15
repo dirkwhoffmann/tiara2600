@@ -13,7 +13,7 @@
 #include "config.h"
 #include "TIA.h"
 #include "Atari.h"
-#include "IOUtils.h"
+#include "utl/io.h"
 
 namespace tiara {
 
@@ -152,15 +152,13 @@ TIA::cacheStats(TIAStats &result) const
 void
 TIA::_dump(Category category, std::ostream& os) const
 {
-    using namespace util;
-
     auto dumpReg = [&](TIARegister reg) {
 
         std::vector<string> vec;
 
         if (config.lockMask & (1LL << reg)) vec.push_back("locked");
         if (config.watchMask & (1LL << reg)) vec.push_back("watched");
-        auto attributes = util::concat(vec, ", ");
+        auto attributes = utl::concat(vec, ", ");
 
         std::stringstream ss;
         ss << TIARegisterEnum::key(reg) << " (0x" << std::hex << reg << ")";

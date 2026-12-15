@@ -13,15 +13,13 @@
 #include "config.h"
 #include "Memory.h"
 #include "Atari.h"
-#include "IOUtils.h"
+#include "utl/io.h"
 
 namespace tiara {
 
 void
 Memory::_dump(Category category, std::ostream& os) const
 {
-    using namespace util;
-
     if (category == Category::Config) {
 
         dumpConfig(os);

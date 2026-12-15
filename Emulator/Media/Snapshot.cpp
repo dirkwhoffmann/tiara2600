@@ -13,7 +13,7 @@
 #include "config.h"
 #include "Snapshot.h"
 #include "Atari.h"
-#include "IOUtils.h"
+#include "utl/io.h"
 
 namespace tiara {
 
@@ -55,15 +55,15 @@ Thumbnail::take(const Atari &c64, isize dx, isize dy)
 bool
 Snapshot::isCompatible(const fs::path &path)
 {
-    auto s = util::uppercased(path.extension().string());
+    auto s = utl::uppercased(path.extension().string());
     return s == ".TIARA";
 }
 
 bool
 Snapshot::isCompatible(const u8 *buf, isize len)
 {
-    if (len < isizeof(SnapshotHeader)) return false;
-    return util::matchingBufferHeader(buf, string("VC64"));
+    if (len < isize(sizeof(SnapshotHeader))) return false;
+    return utl::matchingBufferHeader(buf, string("VC64"));
 }
 
 bool
@@ -186,7 +186,7 @@ Snapshot::compress()
 
         debug(SNP_DEBUG, "Compressing %ld bytes (hash: 0x%x)...\n", data.size, data.fnv32());
 
-        data.compress(2, sizeof(SnapshotHeader));
+        data.compress(Compressor::RLE2, sizeof(SnapshotHeader));
         getHeader()->compressed = true;
 
         debug(SNP_DEBUG, "Compressed size: %ld bytes\n", data.size);
@@ -199,7 +199,7 @@ Snapshot::uncompress()
 
         debug(SNP_DEBUG, "Uncompressing %ld bytes...\n", data.size);
 
-        data.uncompress(2, sizeof(SnapshotHeader));
+        data.uncompress(Compressor::RLE2, sizeof(SnapshotHeader));
         getHeader()->compressed = false;
 
         debug(SNP_DEBUG, "Uncompressed size: %ld bytes (hash: 0x%x)\n", data.size, data.fnv32());

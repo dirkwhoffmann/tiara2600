@@ -16,7 +16,7 @@
 #include "CmdQueueTypes.h"
 #include "CoreObject.h"
 #include "Synchronizable.h"
-#include "RingBuffer.h"
+#include "utl/storage/RingBuffer.h"
 #include <atomic>
 
 namespace tiara {
@@ -25,7 +25,7 @@ namespace tiara {
 class CmdQueue final : CoreObject, Synchronizable {
 
     /// Ring buffer storing all pending commands
-    util::RingBuffer <Cmd, 128> queue;
+    utl::RingBuffer <Cmd, 128> queue;
 
 public:
     

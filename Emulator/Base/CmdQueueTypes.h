@@ -15,7 +15,7 @@
 
 #include "JoystickTypes.h"
 #include "AtariTypes.h"
-#include "Reflection.h"
+#include "BasicTypes.h"
 #include "Option.h"
 
 namespace tiara {
@@ -59,7 +59,7 @@ enum_long(CMD_TYPE)
 };
 typedef CMD_TYPE CmdType;
 
-struct CmdTypeEnum : util::Reflection<CmdTypeEnum, CmdType> {
+struct CmdTypeEnum : utl::Reflectable<CmdTypeEnum, CmdType> {
 
     static constexpr long minVal = 0;
     static constexpr long maxVal = CMD_FOCUS;

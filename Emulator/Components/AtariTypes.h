@@ -13,7 +13,7 @@
 
 #pragma once
 
-#include "Reflection.h"
+#include "BasicTypes.h"
 
 namespace tiara {
 
@@ -38,7 +38,7 @@ enum_long(SLIDER)
 };
 typedef SLIDER Slider;
 
-struct SliderEnum : util::Reflection<SliderEnum, Slider>
+struct SliderEnum : utl::Reflectable<SliderEnum, Slider>
 {
     static constexpr long minVal = 0;
     static constexpr long maxVal = SLIDER_DIFFB;
@@ -66,7 +66,7 @@ enum_long(WARP_MODE)
 };
 typedef WARP_MODE WarpMode;
 
-struct WarpModeEnum : util::Reflection<WarpModeEnum, WarpMode>
+struct WarpModeEnum : utl::Reflectable<WarpModeEnum, WarpMode>
 {
     static constexpr long minVal = 0;
     static constexpr long maxVal = WARP_ALWAYS;
@@ -109,7 +109,7 @@ enum_long(SLOT)
 };
 typedef SLOT EventSlot;
 
-struct EventSlotEnum : util::Reflection<EventSlotEnum, EventSlot>
+struct EventSlotEnum : utl::Reflectable<EventSlotEnum, EventSlot>
 {
     static constexpr long minVal = 0;
     static constexpr long maxVal = SLOT_COUNT - 1;

@@ -13,20 +13,18 @@
 #include "config.h"
 #include "Emulator.h"
 #include "Option.h"
-#include "IOUtils.h"
+#include "utl/io.h"
 
 namespace tiara {
 
 void
 Emulator::_dump(Category category, std::ostream& os) const
 {
-    using namespace util;
-
     if (category == Category::Debug) {
 
         for (isize i = DebugFlagEnum::minVal; i < DebugFlagEnum::maxVal; i++) {
 
-            os << tab(DebugFlagEnum::key(i));
+            os << tab(DebugFlagEnum::key(DebugFlag(i)));
             os << bol(getDebugVariable(DebugFlag(i))) << std::endl;
         }
     }

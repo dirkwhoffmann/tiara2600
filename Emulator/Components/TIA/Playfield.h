@@ -30,6 +30,14 @@ class Playfield final : CoreObject, public Serializable {
     // REF bit (reflect playfield bit in CTRLPF)
     bool ref = false;
 
+    // Register PF1 is shifted out in reverse order
+    static constexpr u8 reversed(u8 value)
+    {
+        u8 result = 0;
+        for (isize i = 0; i < 8; i++) if (value & (1 << i)) result |= u8(0x80 >> i);
+        return result;
+    }
+
     // Bit selection masks
     u32 fwdMask = 0;
     u32 bwdMask = 0;

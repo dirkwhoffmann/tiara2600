@@ -12,7 +12,7 @@
 
 #pragma once
 
-#include "Reflection.h"
+#include "BasicTypes.h"
 #include "PeddleTypes.h"
 
 namespace tiara {
@@ -33,7 +33,7 @@ namespace tiara {
 // Enumerations
 //
 
-struct CPUModelEnum : util::Reflection<CPUModelEnum, tiara::peddle::CPUModel> {
+struct CPUModelEnum : utl::Reflectable<CPUModelEnum, tiara::peddle::CPUModel> {
 
     static constexpr long minVal = 0;
     static constexpr long maxVal = long(tiara::peddle::CPUModel::MOS_8502);

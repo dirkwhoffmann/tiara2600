@@ -13,7 +13,7 @@
 #include "config.h"
 #include "Paddle.h"
 #include "Emulator.h"
-#include "IOUtils.h"
+#include "utl/io.h"
 
 namespace tiara {
 
@@ -42,8 +42,6 @@ Paddle::operator << (SerReader &worker)
 void
 Paddle::_dump(Category category, std::ostream& os) const
 {
-    using namespace util;
-
     if (category == Category::Config) {
 
         dumpConfig(os);

@@ -13,7 +13,7 @@
 #pragma once
 
 #include "BasicTypes.h"
-#include "Reflection.h"
+#include "BasicTypes.h"
 
 namespace tiara {
 
@@ -30,7 +30,7 @@ enum_long(SMP_METHOD)
 typedef SMP_METHOD SamplingMethod;
 
 #ifdef __cplusplus
-struct SamplingMethodEnum : util::Reflection<SamplingMethodEnum, SamplingMethod>
+struct SamplingMethodEnum : utl::Reflectable<SamplingMethodEnum, SamplingMethod>
 {
     static constexpr long minVal = 0;
     static constexpr long maxVal = SMP_LINEAR;

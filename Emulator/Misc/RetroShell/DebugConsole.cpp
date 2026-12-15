@@ -108,11 +108,11 @@ DebugConsole::initCommands(Command &root)
 
         for (isize i = DebugFlagEnum::minVal; i < DebugFlagEnum::maxVal; i++) {
 
-            root.add({"debug", DebugFlagEnum::key(i)}, { Arg::boolean },
+            root.add({"debug", DebugFlagEnum::key(DebugFlag(i))}, { Arg::boolean },
                      DebugFlagEnum::help(i),
                      [](Arguments& argv, long value) {
 
-                Emulator::setDebugVariable(DebugFlag(value), util::parseBool(argv[0]));
+                Emulator::setDebugVariable(DebugFlag(value), utl::parseBool(argv[0]));
 
             }, i);
         }
@@ -476,11 +476,11 @@ DebugConsole::initCommands(Command &root)
 
         for (isize i = DebugFlagEnum::minVal; i < DebugFlagEnum::maxVal; i++) {
 
-            root.add({"debug", DebugFlagEnum::key(i)}, { Arg::boolean },
+            root.add({"debug", DebugFlagEnum::key(DebugFlag(i))}, { Arg::boolean },
                      DebugFlagEnum::help(i),
                      [](Arguments& argv, long value) {
 
-                Emulator::setDebugVariable(DebugFlag(value), int(util::parseNum(argv[0])));
+                Emulator::setDebugVariable(DebugFlag(value), int(utl::parseNum(argv[0])));
 
             }, i);
         }
@@ -489,7 +489,7 @@ DebugConsole::initCommands(Command &root)
                  "Set the verbosity level for generated debug output",
                  [](Arguments& argv, long value) {
 
-            CoreObject::verbosity = isize(util::parseNum(argv[0]));
+            CoreObject::verbosity = isize(utl::parseNum(argv[0]));
         });
     }
 

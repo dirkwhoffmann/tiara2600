@@ -12,7 +12,7 @@
 
 #include "config.h"
 #include "Command.h"
-#include "StringUtils.h"
+#include "utl/support/Strings.h"
 #include <algorithm>
 #include <utility>
 
@@ -74,7 +74,7 @@ Command::add(const std::vector<string> &rawtokens,
     assert(!rawtokens.empty());
 
     // Cleanse the token list (convert { "aaa bbb" } into { "aaa", "bbb" }
-    auto tokens = util::split(rawtokens, ' ');
+    auto tokens = utl::split(rawtokens, ' ');
 
     // Traverse the node tree
     Command *cmd = seek(std::vector<string> { tokens.begin(), tokens.end() - 1 });
@@ -165,13 +165,13 @@ std::vector<const Command *>
 Command::filterPrefix(const string& prefix) const
 {
     std::vector<const Command *> result;
-    auto uprefix = util::uppercased(prefix);
+    auto uprefix = utl::uppercased(prefix);
 
     for (auto &it : subCommands) {
         
         if (it.hidden) continue;
         auto substr = it.name.substr(0, prefix.size());
-        if (util::uppercased(substr) == uprefix) result.push_back(&it);
+        if (utl::uppercased(substr) == uprefix) result.push_back(&it);
     }
 
     return result;

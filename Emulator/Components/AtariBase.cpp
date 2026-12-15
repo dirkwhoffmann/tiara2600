@@ -14,7 +14,7 @@
 #include "Atari.h"
 #include "Option.h"
 #include "Emulator.h"
-#include "IOUtils.h"
+#include "utl/io.h"
 
 namespace tiara {
 
@@ -55,7 +55,6 @@ Atari::~Atari()
 void
 Atari::_dump(Category category, std::ostream& os) const
 {
-    using namespace util;
     auto append = [&](const string &s1, const string &s2) {
         return s1.empty() ? s2 : s1 + ", " + s2;
     };

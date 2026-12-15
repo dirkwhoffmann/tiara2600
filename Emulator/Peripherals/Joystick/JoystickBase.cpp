@@ -13,7 +13,7 @@
 #include "config.h"
 #include "Joystick.h"
 #include "Emulator.h"
-#include "IOUtils.h"
+#include "utl/io.h"
 
 namespace tiara {
 
@@ -42,8 +42,6 @@ Joystick::operator << (SerReader &worker)
 void
 Joystick::_dump(Category category, std::ostream& os) const
 {
-    using namespace util;
-
     if (category == Category::Config) {
 
         dumpConfig(os);

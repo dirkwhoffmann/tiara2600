@@ -13,7 +13,7 @@
 #include "config.h"
 #include "CoreComponent.h"
 #include "Emulator.h"
-#include "Checksum.h"
+#include "utl/abilities/Hashable.h"
 #include "Option.h"
 
 namespace tiara {

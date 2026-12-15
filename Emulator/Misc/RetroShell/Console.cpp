@@ -436,25 +436,25 @@ Console::autoComplete(Arguments &argv)
 bool
 Console::isBool(const string &argv)
 {
-    return util::isBool(argv);
+    return utl::isBool(argv);
 }
 
 bool
 Console::isOnOff(const string  &argv)
 {
-    return util::isOnOff(argv);
+    return utl::isOnOff(argv);
 }
 
 long
 Console::isNum(const string &argv)
 {
-    return util::isNum(argv);
+    return utl::isNum(argv);
 }
 
 bool
 Console::parseBool(const string &argv)
 {
-    return util::parseBool(argv);
+    return utl::parseBool(argv);
 }
 
 bool
@@ -472,7 +472,7 @@ Console::parseBool(const Arguments &argv, long nr, long fallback)
 bool
 Console::parseOnOff(const string &argv)
 {
-    return util::parseOnOff(argv);
+    return utl::parseOnOff(argv);
 }
 
 bool
@@ -490,7 +490,7 @@ Console::parseOnOff(const Arguments &argv, long nr, long fallback)
 long
 Console::parseNum(const string &argv)
 {
-    return util::parseNum(argv);
+    return utl::parseNum(argv);
 }
 
 long
@@ -508,7 +508,7 @@ Console::parseNum(const Arguments &argv, long nr, long fallback)
 string
 Console::parseSeq(const string &argv)
 {
-    return util::parseSeq(argv);
+    return utl::parseSeq(argv);
 }
 
 string
@@ -561,7 +561,7 @@ Console::exec(const Arguments &argv, bool verbose)
 
     // Error out if no command handler is present
     if (!current->callback && !args.empty()) {
-        throw util::ParseError(args.front());
+        throw UnknownCommandError(args.front());
     }
     if (!current->callback && args.empty()) {
         throw TooFewArgumentsError(current->fullName);
@@ -672,37 +672,16 @@ Console::describe(const std::exception &e, isize line, const string &cmd)
         return;
     }
 
-    if (auto err = dynamic_cast<const util::EnumParseError *>(&e)) {
-
-        *this << err->token << " is not a valid key" << '\n';
-        *this << "Expected: " << err->expected << '\n';
-        return;
-    }
-
-    if (auto err = dynamic_cast<const util::ParseNumError *>(&e)) {
-
-        *this << err->token << " is not a number";
-        *this << '\n';
-        return;
-    }
-
-    if (auto err = dynamic_cast<const util::ParseBoolError *>(&e)) {
-
-        *this << err->token << " must be true or false";
-        *this << '\n';
-        return;
-    }
-
-    if (auto err = dynamic_cast<const util::ParseOnOffError *>(&e)) {
-
-        *this << "'" << err->token << "' must be on or off";
-        *this << '\n';
-        return;
-    }
-
-    if (auto err = dynamic_cast<const util::ParseError *>(&e)) {
+    if (auto err = dynamic_cast<const UnknownCommandError *>(&e)) {
 
         *this << err->what() << ": Syntax error";
+        *this << '\n';
+        return;
+    }
+
+    if (auto err = dynamic_cast<const utl::ParseError *>(&e)) {
+
+        *this << err->what();
         *this << '\n';
         return;
     }

@@ -16,8 +16,8 @@
 #include "SamplerTypes.h"
 #include "AtariTypes.h"
 #include "Constants.h"
-#include "RingBuffer.h"
-#include "Reflection.h"
+#include "utl/storage/RingBuffer.h"
+#include "BasicTypes.h"
 
 namespace tiara {
 
@@ -28,7 +28,7 @@ namespace tiara {
  * host machine.
  */
 
-struct Sampler : util::SortedRingBuffer <i16, Texture::texels> {
+struct Sampler : utl::SortedRingBuffer <i16, Texture::texels> {
 
     // Initializes the ring buffer with a single dummy element
     void reset();

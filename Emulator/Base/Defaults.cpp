@@ -13,8 +13,8 @@
 #include "config.h"
 #include "Defaults.h"
 #include "Atari.h"
-#include "StringUtils.h"
-#include "IOUtils.h"
+#include "utl/support/Strings.h"
+#include "utl/io.h"
 
 namespace tiara {
 
@@ -120,12 +120,12 @@ Defaults::_dump(Category category, std::ostream& os) const
 
         if (values.contains(key)) {
 
-            os << util::tab(key);
+            os << utl::tab(key);
             os << values.at(key) << std::endl;
 
         } else {
 
-            os << util::tab(key);
+            os << utl::tab(key);
             os << fallbacks.at(key) << " (Default)" << std::endl;
         }
     }
@@ -171,7 +171,7 @@ Defaults::load(std::stringstream &stream)
             line++;
 
             // Remove white spaces
-            util::trim(input);
+            utl::trim(input);
 
             // Ignore empty lines
             if (input == "") continue;
@@ -194,8 +194,8 @@ Defaults::load(std::stringstream &stream)
                 auto value = input.substr(pos + 1, std::string::npos);
 
                 // Remove white spaces
-                util::trim(key);
-                util::trim(value);
+                utl::trim(key);
+                utl::trim(value);
 
                 // Assemble the key
                 auto delimiter = section.empty() ? "" : ".";
@@ -323,11 +323,11 @@ Defaults::get(Option option, isize nr) const
 {
     try {
 
-        return get(string(OptionEnum::rawkey(option)) + std::to_string(nr));
+        return get(string(OptionEnum::fullKey(option)) + std::to_string(nr));
 
     } catch (...) {
 
-        return get(string(OptionEnum::rawkey(option)));
+        return get(string(OptionEnum::fullKey(option)));
     }
 }
 
@@ -360,11 +360,11 @@ Defaults::getFallback(Option option, isize nr) const
 {
     try {
 
-        return getFallback(string(OptionEnum::rawkey(option)) + std::to_string(nr));
+        return getFallback(string(OptionEnum::fullKey(option)) + std::to_string(nr));
 
     } catch (...) {
 
-        return getFallback(string(OptionEnum::rawkey(option)));
+        return getFallback(string(OptionEnum::fullKey(option)));
     }
 }
 
@@ -389,13 +389,13 @@ Defaults::set(const string &key, const string &value)
 void
 Defaults::set(Option option, const string &value)
 {
-    set(OptionEnum::rawkey(option), value);
+    set(OptionEnum::fullKey(option), value);
 }
 
 void
 Defaults::set(Option option, const string &value, std::vector <isize> objids)
 {
-    auto key = string(OptionEnum::rawkey(option));
+    auto key = string(OptionEnum::fullKey(option));
 
     for (auto &nr : objids) {
         set(key + std::to_string(nr), value);
@@ -427,13 +427,13 @@ Defaults::setFallback(const string &key, const string &value)
 void
 Defaults::setFallback(Option option, const string &value)
 {
-    setFallback(OptionEnum::rawkey(option), value);
+    setFallback(OptionEnum::fullKey(option), value);
 }
 
 void
 Defaults::setFallback(Option option, const string &value, std::vector <isize> objids)
 {
-    auto key = string(OptionEnum::rawkey(option));
+    auto key = string(OptionEnum::fullKey(option));
 
     for (auto &nr : objids) {
         setFallback(key + std::to_string(nr), value);
@@ -478,14 +478,14 @@ Defaults::remove(const string &key)
 void
 Defaults::remove(Option option)
 {
-    remove(string(OptionEnum::rawkey(option)));
+    remove(string(OptionEnum::fullKey(option)));
 }
 
 void
 Defaults::remove(Option option, std::vector <isize> nrs)
 {
     for (auto &nr : nrs) {
-        remove(string(OptionEnum::rawkey(option)) + std::to_string(nr));
+        remove(string(OptionEnum::fullKey(option)) + std::to_string(nr));
     }
 }
 

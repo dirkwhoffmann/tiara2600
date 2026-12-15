@@ -14,7 +14,7 @@
 #include "Console.h"
 #include "Emulator.h"
 #include "Option.h"
-#include "IOUtils.h"
+#include "utl/io.h"
 
 namespace tiara {
 

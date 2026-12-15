@@ -13,7 +13,7 @@
 #pragma once
 
 #include "OptionTypes.h"
-#include "Reflection.h"
+#include "BasicTypes.h"
 #include "Defaults.h"
 #include <algorithm>
 

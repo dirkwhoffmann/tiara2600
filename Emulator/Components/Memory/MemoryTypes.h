@@ -13,7 +13,7 @@
 
 #pragma once
 
-#include "Reflection.h"
+#include "BasicTypes.h"
 
 namespace tiara {
 
@@ -49,7 +49,7 @@ enum_long(M_TYPE)
 };
 typedef M_TYPE MemoryType;
 
-struct MemoryTypeEnum : util::Reflection<MemoryTypeEnum, MemoryType> {
+struct MemoryTypeEnum : utl::Reflectable<MemoryTypeEnum, MemoryType> {
 
     static constexpr long minVal = 1;
     static constexpr long maxVal = M_NONE;

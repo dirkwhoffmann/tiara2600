@@ -13,12 +13,13 @@
 #include "config.h"
 #include "CartFile.h"
 #include "Atari.h"
-#include "IOUtils.h"
-#include "RomDatabase.h"
-#include "CartDatabase.h"
-#include <algorithm>
+#include "utl/io.h"
+#include "Carts/CartManager.h"
+#include "utl/types/Literals.h"
 
 namespace tiara {
+
+using retro::vault::CartManager;
 
 std::map<string, CartType>
 CartFile::ext2type = {
@@ -103,7 +104,7 @@ CartFile::ext2type = {
 bool
 CartFile::isCompatible(const fs::path &path)
 {
-    return ext2type.contains(util::uppercased(path.extension().string()));
+    return ext2type.contains(utl::uppercased(path.extension().string()));
 }
 
 bool
@@ -127,58 +128,27 @@ CartFile::finalizeRead()
 void
 CartFile::predictTraits()
 {
-    auto hash = data.md5();
-
     // Start from scratch
-    traits = { };
+    traits = { .sha1 = "", .name = "", .manufacturer = "", .year = 0 };
 
-    // Crawl through the database
-    for (auto &item : roms) if (item.md5 == hash) { traits = item; break; }
+    // Look up the cartridge in the database or take what the file name offers
+    if (auto info = CartManager::identify({ data.ptr, usize(data.size) }, path)) {
 
-    // Copy the hash
-    hash.copy(md5, 128); md5[128] = 0;
+        info->sha1.copy(traits.sha1, 40);
+        video = info->video;
+        controller = info->controller;
 
-    // Replace null pointers by empty strings
-    if (!traits.name) traits.name = "";
-    if (!traits.manufacturer) traits.manufacturer = "";
-    if (!traits.type) traits.type = "";
-    if (!traits.model) traits.model = "";
-    if (!traits.format) traits.format = "";
-    if (!traits.note) traits.note = "";
-    if (!traits.left) traits.left = "";
-    if (!traits.right) traits.right = "";
+        // The database entry refers to static strings
+        if (auto entry = CartManager::resolve(info->sha1)) {
 
-    // Predict the cartridge type if not known yet
-    if (!traits.cartType) traits.cartType = predictType();
-
-    predictVideoAndController();
-}
-
-void
-CartFile::predictVideoAndController()
-{
-    auto hash = data.sha1();
-
-    // Look up the cartridge in the database
-    auto begin = std::begin(cartDatabase), end = std::end(cartDatabase);
-    auto it = std::lower_bound(begin, end, hash, [](const CartDatabaseEntry &e, const string &s) {
-        return string(e.sha1) < s;
-    });
-
-    if (it != end && hash == it->sha1) {
-
-        video = it->video;
-        controller = it->controller;
-
-    } else {
-
-        // Take what the file name has to offer, e.g., "Foo (1982) (PAL).a26"
-        auto name = util::uppercased(path.stem().string());
-
-        if (name.find("(PAL") != string::npos)          video = CART_VIDEO_PAL;
-        else if (name.find("(NTSC") != string::npos)    video = CART_VIDEO_NTSC;
-        else if (name.find("(SECAM") != string::npos)   video = CART_VIDEO_SECAM;
+            traits.name = entry->title;
+            traits.manufacturer = entry->vendor;
+            traits.year = entry->year;
+        }
     }
+
+    // Predict the cartridge type
+    traits.cartType = predictType();
 }
 
 CartType
@@ -187,14 +157,14 @@ CartFile::predictType() const
     CartType result = CART_UNKNOWN;
 
     // Get the type from the file extension if possible
-    auto extension = util::uppercased(path.extension().string());
+    auto extension = utl::uppercased(path.extension().string());
     if (ext2type.contains(extension)) result = ext2type[extension];
 
     if (result == CART_UNKNOWN) {
 
         // Predict the type based on the cartridge size
-        if (data.size == KB(2)) result = CART_2K;
-        if (data.size == KB(4)) result = CART_4K;
+        if (data.size == 2_KB) result = CART_2K;
+        if (data.size == 4_KB) result = CART_4K;
     }
 
     return result;

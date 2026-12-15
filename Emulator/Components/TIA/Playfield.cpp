@@ -32,7 +32,7 @@ Playfield::spyPF1() const
     // -- -- -- -- -- -- -- -- xx xx xx xx xx xx xx xx -- -- -- --
     //                               (reversed)
 
-    return (u8)REVERSE_BYTE((u8)(playfield >> 4 & 0xFF));
+    return reversed(u8(playfield >> 4 & 0xFF));
 }
 
 u8
@@ -61,7 +61,7 @@ Playfield::setPF1(u8 val) {
     // -- -- -- -- -- -- -- -- xx xx xx xx xx xx xx xx -- -- -- --
     //                               (reversed)
 
-    u32 bits = u32(REVERSE_BYTE(val)) << 4;
+    u32 bits = u32(reversed(val)) << 4;
     playfield = (playfield & 0xFF00F) | bits;
 }
 

@@ -107,7 +107,7 @@ public:
 public:
 
     // Attaches a cartrige
-    void attachCartridge(const fs::path &path, bool reset = true) throws;
+    void attachCartridge(const fs::path &path, bool reset = true);
     void attachCartridge(const MediaFile &file, bool reset = true);
 
     // Detaches the current cartridge

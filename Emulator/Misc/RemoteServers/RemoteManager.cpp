@@ -12,7 +12,7 @@
 
 #include "config.h"
 #include "RemoteManager.h"
-#include "IOUtils.h"
+#include "utl/io.h"
 #include "Atari.h"
 
 namespace tiara {
@@ -28,8 +28,6 @@ RemoteManager::RemoteManager(Atari& ref) : SubComponent(ref)
 void
 RemoteManager::_dump(Category category, std::ostream& os) const
 {
-    using namespace util;
-    
     if (category == Category::State) {
 
         os << "Remote server status: " << std::endl << std::endl;

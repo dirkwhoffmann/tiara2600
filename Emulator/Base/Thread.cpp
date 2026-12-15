@@ -12,7 +12,7 @@
 
 #include "config.h"
 #include "Thread.h"
-#include "Chrono.h"
+#include "utl/chrono.h"
 #include <iostream>
 
 namespace tiara {
@@ -41,7 +41,7 @@ Thread::assertLaunched()
 void
 Thread::resync()
 {
-    baseTime = util::Time::now();
+    baseTime = utl::Time::now();
     frameCounter = 0;
 }
 
@@ -67,7 +67,7 @@ Thread::execute()
             try { computeFrame(); } catch (StateChangeException &exc) {
                 
                 // Serve a state change request
-                switchState((ExecState)exc.data);
+                switchState((ExecState)exc.payload);
             }
             
             lock.unlock();
@@ -95,7 +95,7 @@ Thread::sleep()
     if (warp && isRunning()) return;
 
     // Set a timeout to prevent the thread from stalling
-    auto timeout = util::Time::milliseconds(50);
+    auto timeout = utl::Time::milliseconds(50);
 
     // Wait for the next pulse
     waitForWakeUp(timeout);
@@ -123,7 +123,7 @@ Thread::computeStats()
 void
 Thread::runLoop()
 {
-    baseTime = util::Time::now();
+    baseTime = utl::Time::now();
 
     while (state != STATE_HALTED) {
 

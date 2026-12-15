@@ -12,7 +12,7 @@
 
 #pragma once
 
-#include "Reflection.h"
+#include "BasicTypes.h"
 
 namespace tiara {
 
@@ -27,7 +27,7 @@ enum_long(SERVER_TYPE)
 typedef SERVER_TYPE ServerType;
 
 #ifdef __cplusplus
-struct ServerTypeEnum : util::Reflection<ServerTypeEnum, ServerType>
+struct ServerTypeEnum : utl::Reflectable<ServerTypeEnum, ServerType>
 {
     static constexpr long minVal = 0;
     static constexpr long maxVal = SERVER_RSH;

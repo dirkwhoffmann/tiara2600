@@ -33,13 +33,13 @@ VideoPort::predict() const
      */
     switch (cartPort.cart->video) {
 
-        case CART_VIDEO_PAL:
+        case CartVideo::PAL:
 
             if (is50Hz) return TIA_PAL;
             if (is60Hz) return TIA_PAL60;
             break;
 
-        case CART_VIDEO_SECAM:
+        case CartVideo::SECAM:
 
             if (is50Hz) return TIA_SECAM;
             if (is60Hz) return TIA_SECAM60;

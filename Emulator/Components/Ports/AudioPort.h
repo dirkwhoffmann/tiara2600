@@ -14,11 +14,11 @@
 
 #include "AudioPortTypes.h"
 #include "SubComponent.h"
-#include "Animated.h"
+#include "utl/wrappers/Animated.h"
 #include "AudioStream.h"
-#include "Chrono.h"
-#include "Concurrency.h"
-#include "RingBuffer.h"
+#include "utl/chrono.h"
+#include "utl/concurrency.h"
+#include "utl/storage/RingBuffer.h"
 #include "Sampler.h"
 
 /* Architecture of the audio pipeline
@@ -70,10 +70,10 @@ class AudioPort final : public SubComponent, public Inspectable<AudioPortInfo, A
     double fraction = 0.0;
 
     // Time stamp of the last write pointer alignment
-    util::Time lastAlignment;
+    utl::Time lastAlignment;
 
     // Records the number of requested samples and their time stamps
-    util::RingBuffer<double, 16> requests;
+    utl::RingBuffer<double, 16> requests;
 
     // Sample rate adjustment
     double sampleRateCorrection = 0.0;
@@ -85,15 +85,15 @@ class AudioPort final : public SubComponent, public Inspectable<AudioPortInfo, A
     float pan[2] ={ };
 
     // Master volumes (fadable)
-    util::Animated<float> volL;
-    util::Animated<float> volR;
+    utl::Animated<float> volL;
+    utl::Animated<float> volR;
 
     // Used to determine if a MSG_MUTE should be send
     bool muted = false;
 
     // (sample rate prediction)
     // isize cnt = 0;
-    // util::Time base = 0;
+    // utl::Time base = 0;
 
 
     //

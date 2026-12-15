@@ -13,7 +13,7 @@
 #include "config.h"
 #include "RemoteServer.h"
 #include "Emulator.h"
-#include "IOUtils.h"
+#include "utl/io.h"
 
 namespace tiara {
 
@@ -32,8 +32,6 @@ RemoteServer::shutDownServer()
 void
 RemoteServer::_dump(Category category, std::ostream& os) const
 {
-    using namespace util;
-
     if (category == Category::Config) {
         
         dumpConfig(os);

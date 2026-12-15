@@ -13,10 +13,16 @@
 #pragma once
 
 #include "CartridgeTypes.h"
+#include "Carts/CartTypes.h"
 #include "SubComponent.h"
 #include "CartFile.h"
 
 namespace tiara {
+
+using retro::vault::CartVideo;
+using retro::vault::CartController;
+using retro::vault::CartVideoEnum;
+using retro::vault::CartControllerEnum;
 
 class Cartridge : public SubComponent, public Inspectable<CartridgeInfo> {
 
@@ -37,15 +43,10 @@ public:
     CartTraits traits {
 
         .cartType       = CART_NONE,
-        .md5            = "",
+        .sha1           = "",
         .name           = "",
         .manufacturer   = "",
-        .type           = "",
-        .model          = "",
-        .format         = "",
-        .note           = "",
-        .left           = "",
-        .right          = ""
+        .year           = 0
     };
 
 
@@ -61,8 +62,8 @@ public:
     CartType predictedCartType{};
 
     // Video standard and controller (as provided by the CartFile)
-    CartVideo video = CART_VIDEO_UNKNOWN;
-    CartController controller = CART_CONTROLLER_UNKNOWN;
+    CartVideo video = CartVideo::UNKNOWN;
+    CartController controller = CartController::UNKNOWN;
 
 
     //
@@ -88,8 +89,8 @@ public:
     static bool isSupportedType(CartType type);
 
     // Factory methods
-    static std::unique_ptr<Cartridge> makeWithType(Atari &c64, CartType type) throws;
-    static std::unique_ptr<Cartridge> makeWithFile(Atari &c64, const CartFile &file) throws;
+    static std::unique_ptr<Cartridge> makeWithType(Atari &c64, CartType type);
+    static std::unique_ptr<Cartridge> makeWithFile(Atari &c64, const CartFile &file);
 
 
     //

@@ -13,7 +13,7 @@
 
 #pragma once
 
-#include "Reflection.h"
+#include "BasicTypes.h"
 #include "ThreadTypes.h"
 #include "AtariTypes.h"
 
@@ -88,7 +88,7 @@ enum_long(DEBUG_FLAG)
 };
 typedef DEBUG_FLAG DebugFlag;
 
-struct DebugFlagEnum : util::Reflection<DebugFlagEnum, DebugFlag>
+struct DebugFlagEnum : utl::Reflectable<DebugFlagEnum, DebugFlag>
 {
     static constexpr long minVal = 0;
     static constexpr long maxVal = FLAG_FORCE_CRT_UNSUPPORTED;

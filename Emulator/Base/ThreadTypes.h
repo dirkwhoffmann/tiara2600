@@ -13,7 +13,7 @@
 
 #pragma once
 
-#include "Reflection.h"
+#include "BasicTypes.h"
 
 namespace tiara {
 
@@ -28,7 +28,7 @@ enum_long(EXEC_STATE)
 };
 typedef EXEC_STATE ExecState;
 
-struct ExecStateEnum : util::Reflection<ExecStateEnum, ExecState>
+struct ExecStateEnum : utl::Reflectable<ExecStateEnum, ExecState>
 {
     static constexpr long minVal = 0;
     static constexpr long maxVal = STATE_HALTED;

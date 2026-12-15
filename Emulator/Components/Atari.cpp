@@ -12,8 +12,8 @@
 
 #include "config.h"
 #include "Emulator.h"
-#include "Checksum.h"
-#include "IOUtils.h"
+#include "utl/abilities/Hashable.h"
+#include "utl/io.h"
 #include <algorithm>
 #include <queue>
 
@@ -424,7 +424,7 @@ Atari::set(Option opt, const string &value, const std::vector<isize> objids)
 void
 Atari::set(const string &opt, const string &value, const std::vector<isize> objids)
 {
-    set(Option(util::parseEnum<OptionEnum>(opt)), value, objids);
+    set(Option(utl::parseEnum<OptionEnum>(opt)), value, objids);
 }
 
 Configurable *
@@ -964,7 +964,7 @@ Atari::scheduleNextSNPEvent()
 
 /*
 void
-Atari::attachCartridge(const fs::path &path, bool reset) throws
+Atari::attachCartridge(const fs::path &path, bool reset)
 {
     CartFile file(path);
     attachCartridge(file, reset);

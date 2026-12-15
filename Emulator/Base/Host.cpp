@@ -13,7 +13,7 @@
 #include "config.h"
 #include "Host.h"
 #include "Emulator.h"
-#include "IOUtils.h"
+#include "utl/io.h"
 
 namespace tiara {
 
@@ -81,8 +81,6 @@ Host::setOption(Option opt, i64 value)
 void
 Host::_dump(Category category, std::ostream& os) const
 {
-    using namespace util;
-
     if (category == Category::Config) {
 
         dumpConfig(os);
@@ -130,7 +128,7 @@ Host::tmp(const string &name, bool unique) const
     auto result = base / name;
 
     // Make the file name unique if requested
-    if (unique) result = fs::path(util::makeUniquePath(result.string()));
+    if (unique) result = fs::path(utl::makeUniquePath(result.string()));
 
     return result;
 }

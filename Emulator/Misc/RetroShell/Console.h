@@ -15,22 +15,31 @@
 #include "RetroShellTypes.h"
 #include "SubComponent.h"
 #include "Command.h"
-#include "Parser.h"
+#include "utl/io/Parser.h"
 #include "TextStorage.h"
 
 namespace tiara {
 
 typedef std::pair<isize, string> QueuedCmd;
 
-struct TooFewArgumentsError : public util::ParseError {
-    using ParseError::ParseError;
+// Errors thrown by the command parser (what() returns the command or token)
+struct ShellError : public utl::Error {
+    ShellError(const string &s) : Error(0, s) { }
 };
 
-struct TooManyArgumentsError : public util::ParseError {
-    using ParseError::ParseError;
+struct UnknownCommandError : public ShellError {
+    using ShellError::ShellError;
 };
 
-struct ScriptInterruption: util::Exception {
+struct TooFewArgumentsError : public ShellError {
+    using ShellError::ShellError;
+};
+
+struct TooManyArgumentsError : public ShellError {
+    using ShellError::ShellError;
+};
+
+struct ScriptInterruption: utl::Exception {
     using Exception::Exception;
 };
 
@@ -276,16 +285,16 @@ protected:
     string parseSeq(const string &argv, const string &fallback);
 
     template <typename T> long parseEnum(const string &argv) {
-        return util::parseEnum<T>(argv);
+        return utl::parseEnum<T>(argv);
     }
     template <typename T> long parseEnum(const string &argv, long fallback) {
-        try { return util::parseEnum<T>(argv); } catch(...) { return fallback; }
+        try { return utl::parseEnum<T>(argv); } catch(...) { return fallback; }
     }
     template <typename E, typename T> E parseEnum(const string &argv) {
-        return (E)util::parseEnum<T>(argv);
+        return (E)utl::parseEnum<T>(argv);
     }
     template <typename E, typename T> long parseEnum(const string &argv, E fallback) {
-        try { return (E)util::parseEnum<T>(argv); } catch(...) { return fallback; }
+        try { return (E)utl::parseEnum<T>(argv); } catch(...) { return fallback; }
     }
 
 
@@ -301,8 +310,8 @@ public:
 protected:
 
     // Executes a single command
-    void exec(const string& userInput, bool verbose = false) throws;
-    void exec(const Arguments &argv, bool verbose = false) throws;
+    void exec(const string& userInput, bool verbose = false);
+    void exec(const Arguments &argv, bool verbose = false);
 
     // Prints a usage string for a command
     void usage(const Command &command);

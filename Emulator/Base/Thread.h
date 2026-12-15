@@ -15,7 +15,8 @@
 
 #include "ThreadTypes.h"
 #include "CoreComponent.h"
-#include "Chrono.h"
+#include "utl/chrono.h"
+#include <thread>
 #include "Wakeable.h"
 
 namespace tiara {
@@ -25,7 +26,7 @@ namespace tiara {
  *  execution in the middle of frame. This happens when a breakpoint or
  *  watchpoint is hit, or when the CPU halts due to the execution of a jamming
  *  instruction */
-typedef util::Exception StateChangeException;
+typedef utl::GenericException<i64> StateChangeException;
 
 /** Implements the emulator's state model.
  *  This class is one of the base classes of the Emulator class and provides
@@ -45,7 +46,7 @@ protected:
     std::atomic_flag stateChangeRequest {};
 
     // Synchronization mutex
-    util::ReentrantMutex lock;
+    utl::ReentrantMutex lock;
     
     // Warp and track state
     u8 warp = 0;
@@ -57,11 +58,11 @@ protected:
     isize statsCounter = 0;
 
     // Time stamps
-    util::Time baseTime;
+    utl::Time baseTime;
 
     // Clocks for measuring the CPU load
-    util::Clock nonstopClock;
-    util::Clock loadClock;
+    utl::Clock nonstopClock;
+    utl::Clock loadClock;
 
     // Statistical information (CPU load, frames per second, thread resyncs)
     double cpuLoad = 0.0;
@@ -69,7 +70,7 @@ protected:
     isize resyncs = 0;
 
     // Debug clocks
-    util::Clock wakeupClock;
+    utl::Clock wakeupClock;
 
     
     //
@@ -174,7 +175,7 @@ public:
 
     void powerOn();
     void powerOff();
-    void run() throws;
+    void run();
     void pause();
     void halt();
 
@@ -200,7 +201,7 @@ private:
     void changeStateTo(ExecState requestedState);
 
     // Returns if the emulator is ready to runs, throws an exception otherwise
-    virtual void isReady() throws = 0;
+    virtual void isReady() = 0;
 
 
     //

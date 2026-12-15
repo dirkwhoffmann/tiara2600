@@ -13,7 +13,7 @@
 #include "config.h"
 #include "Memory.h"
 #include "Emulator.h"
-#include "IOUtils.h"
+#include "utl/io.h"
 
 #include <random>
 
@@ -179,10 +179,10 @@ Memory::memdump(u16 addr, isize num, bool hex, isize pads, MemoryType src) const
             for (isize j = 0; j < pads; j++) *p++ = ' ';
 
             if (hex) {
-                util::sprint8x(p, spy(addr++, src));
+                snprintf(p, 3, "%02X", spy(addr++, src));
                 p += 2;
             } else {
-                util::sprint8d(p, spy(addr++, src));
+                snprintf(p, 4, "%03d", spy(addr++, src));
                 p += 3;
             }
         }

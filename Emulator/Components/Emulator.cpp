@@ -249,7 +249,7 @@ Emulator::missingFrames() const
     if (config.vsync) return 1;
 
     // Compute the elapsed time and elapsed cycles
-    auto elapsedTime = util::Time::now() - baseTime;
+    auto elapsedTime = utl::Time::now() - baseTime;
     auto elapsedCycles = main.cpu.clock - baseCycle;
 
     // Compute the number of missing cycles
@@ -320,7 +320,7 @@ Emulator::recreateRunAheadInstance()
 
     // Clone the main instance
     if (RUA_DEBUG) {
-        util::StopWatch watch("Run-ahead: Clone");
+        utl::StopWatch watch("Run-ahead: Clone");
         cloneRunAheadInstance();
     } else {
         cloneRunAheadInstance();
@@ -328,7 +328,7 @@ Emulator::recreateRunAheadInstance()
 
     // Advance to the proper frame
     if (RUA_DEBUG) {
-        util::StopWatch watch("Run-ahead: Fast-forward");
+        utl::StopWatch watch("Run-ahead: Fast-forward");
         ahead.fastForward(config.runAhead - 1);
     } else {
         ahead.fastForward(config.runAhead - 1);

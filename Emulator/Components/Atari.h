@@ -407,17 +407,17 @@ public:
 public:
 
     // Queries an option
-    i64 get(Option opt, isize objid = 0) const throws;
+    i64 get(Option opt, isize objid = 0) const;
 
     // Checks an option
-    void check(Option opt, i64 value, const std::vector<isize> objids = { }) throws;
+    void check(Option opt, i64 value, const std::vector<isize> objids = { });
 
     // Sets an option
-    void set(Option opt, i64 value, const std::vector<isize> objids = { }) throws;
+    void set(Option opt, i64 value, const std::vector<isize> objids = { });
 
     // Convenience wrappers
-    void set(Option opt, const string &value, const std::vector<isize> objids = { }) throws;
-    void set(const string &opt, const string &value, const std::vector<isize> objids = { }) throws;
+    void set(Option opt, const string &value, const std::vector<isize> objids = { });
+    void set(const string &opt, const string &value, const std::vector<isize> objids = { });
 
 public: // private
 
@@ -642,7 +642,7 @@ public:
     MediaFile *takeSnapshot();
 
     // Loads the current state from a snapshot file
-    void loadSnapshot(const MediaFile &snapshot) throws;
+    void loadSnapshot(const MediaFile &snapshot);
 
 private:
 
@@ -664,7 +664,7 @@ public:
 
     /*
     // Attaches a cartrige
-    void attachCartridge(const fs::path &path, bool reset = true) throws;
+    void attachCartridge(const fs::path &path, bool reset = true);
     void attachCartridge(const MediaFile &file, bool reset = true);
 
     // Detaches the current cartridge
@@ -691,7 +691,7 @@ private:
 public:
 
     // Installs a Rom
-    [[deprecated]] void loadRom(const fs::path &path) throws;
+    [[deprecated]] void loadRom(const fs::path &path);
     [[deprecated]] void loadRom(const MediaFile &file);
 
     // Erases an installed Rom or all Roms
@@ -703,7 +703,7 @@ public:
     //
 
     // Flashes a single file into memory
-    void flash(const MediaFile &file) throws;
+    void flash(const MediaFile &file);
 
 
     //

@@ -12,7 +12,7 @@
 
 #include "config.h"
 #include "LogicAnalyzer.h"
-#include "IOUtils.h"
+#include "utl/io.h"
 #include "TIA.h"
 #include "MsgQueue.h"
 
@@ -21,8 +21,6 @@ namespace tiara {
 void
 LogicAnalyzer::_dump(Category category, std::ostream& os) const
 {
-    using namespace util;
-
     auto print = [&]() {
 
         for (int i = 0; i < beamtraps.elements(); i++) {

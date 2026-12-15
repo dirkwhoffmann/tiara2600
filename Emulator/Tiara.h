@@ -795,20 +795,20 @@ public:
      *  @param  key     The key of the key-value pair.
      *  @throw  VC64Error (#TIARA_ERROR_INVALID_KEY)
      */
-    void remove(const string &key) throws;
+    void remove(const string &key);
 
     /** @brief  Deletes a key-value pair
      *  @param  option  The option's name forms the key.
      *  @throw  VC64Error (#TIARA_ERROR_INVALID_KEY)
      */
-    void remove(Option option) throws;
+    void remove(Option option);
 
     /** @brief  Deletes multiple key-value pairs.
      *  @param  option  The option's name forms the prefix of the keys.
      *  @param  objids  The keys are parameterized by adding the vector values as suffixes.
      *  @throw  VC64Error (#TIARA_ERROR_INVALID_KEY)
      */
-    void remove(Option option, std::vector <isize> objids) throws;
+    void remove(Option option, std::vector <isize> objids);
 
     /// @}
 };
@@ -1235,7 +1235,7 @@ public:
      *  @note If this function is called for an options that applies to multiple
      *  components, all components are configured with the specified value.
      */
-    void set(Option opt, i64 value) throws;
+    void set(Option opt, i64 value);
 
     /** @brief  Configures a component.
      *

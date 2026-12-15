@@ -13,7 +13,7 @@
 
 #pragma once
 
-#include "Reflection.h"
+#include "BasicTypes.h"
 
 namespace tiara {
 
@@ -101,7 +101,7 @@ enum_long(MSG_TYPE)
 
 typedef MSG_TYPE MsgType;
 
-struct MsgTypeEnum : util::Reflection<MsgTypeEnum, MsgType> {
+struct MsgTypeEnum : utl::Reflectable<MsgTypeEnum, MsgType> {
 
     static constexpr long minVal = 0;
     static constexpr long maxVal = MSG_SRV_SEND;

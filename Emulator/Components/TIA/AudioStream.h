@@ -14,8 +14,8 @@
 
 // #include "Types.h"
 #include "CoreObject.h"
-#include "Concurrency.h"
-#include "RingBuffer.h"
+#include "utl/concurrency.h"
+#include "utl/storage/RingBuffer.h"
 #include "Synchronizable.h"
 
 namespace tiara {
@@ -41,7 +41,7 @@ struct SamplePair
 // AudioStream
 //
 
-class AudioStream : public CoreObject, public Synchronizable, public util::RingBuffer <SamplePair, 12288> {
+class AudioStream : public CoreObject, public Synchronizable, public utl::RingBuffer <SamplePair, 12288> {
 
 public:
 

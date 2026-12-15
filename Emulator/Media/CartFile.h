@@ -16,9 +16,15 @@
 #include "AtariTypes.h"
 #include "MemoryTypes.h"
 #include "CartridgeTypes.h"
+#include "Carts/CartTypes.h"
 #include <map>
 
 namespace tiara {
+
+using retro::vault::CartVideo;
+using retro::vault::CartController;
+using retro::vault::CartVideoEnum;
+using retro::vault::CartControllerEnum;
 
 class CartFile : public AnyFile {
 
@@ -26,24 +32,17 @@ class CartFile : public AnyFile {
 
 public:
 
-    char md5[129];
-
     CartTraits traits = {
 
-        .md5            = md5,
+        .sha1           = "",
         .name           = "",
         .manufacturer   = "",
-        .type           = "",
-        .model          = "",
-        .format         = "",
-        .note           = "",
-        .left           = "",
-        .right          = ""
+        .year           = 0
     };
 
     // Video standard and controller (from the cartridge database or the file name)
-    CartVideo video = CART_VIDEO_UNKNOWN;
-    CartController controller = CART_CONTROLLER_UNKNOWN;
+    CartVideo video = CartVideo::UNKNOWN;
+    CartController controller = CartController::UNKNOWN;
 
 
     //
@@ -59,9 +58,9 @@ public:
     // Initializing
     //
     
-    CartFile(const fs::path &path) throws { init(path); predictTraits(); }
-    // CartFile(const u8 *buf, isize len) throws { init(buf, len); predictTraits(); }
-    // CartFile(const Buffer<u8> &buf) throws { init(buf.ptr, buf.size); }
+    CartFile(const fs::path &path) { init(path); predictTraits(); }
+    // CartFile(const u8 *buf, isize len) { init(buf, len); predictTraits(); }
+    // CartFile(const Buffer<u8> &buf) { init(buf.ptr, buf.size); }
 
     
     //
@@ -87,7 +86,6 @@ public:
 
     void predictTraits();
     CartType predictType() const;
-    void predictVideoAndController();
 
 };
 

@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.16 FATAL_ERROR)
+cmake_minimum_required(VERSION 3.20 FATAL_ERROR)
 
 # Set the project name
 project(tiaraCore)
@@ -53,12 +53,13 @@ add_subdirectory(Components)
 add_subdirectory(Media)
 add_subdirectory(Misc)
 add_subdirectory(Peripherals)
-add_subdirectory(Utilities)
+add_subdirectory(utlib)
+add_subdirectory(rvlib)
 
 # Add libraries
 set(THREADS_PREFER_PTHREAD_FLAG ON)
 find_package(Threads REQUIRED)
-target_link_libraries(tiaraCore Threads::Threads)
+target_link_libraries(tiaraCore utlib rvlib Threads::Threads)
 
 # Add tests
 add_test(NAME SelfTest1 COMMAND tiaraConsole --verbose --footprint)

@@ -13,26 +13,24 @@
 #include "config.h"
 #include "CPU.h"
 #include "Emulator.h"
-#include "IOUtils.h"
+#include "utl/io.h"
 
 namespace tiara {
 
 void
 CPU::_dump(Category category, std::ostream& os) const
 {
-    using namespace util;
-
     auto print = [&](const string &name, const Guards &guards) {
 
         for (int i = 0; i < guards.elements(); i++) {
 
             auto guard = guards.guardNr(i);
 
-            os << util::tab(name + " " + std::to_string(i));
-            os << util::hex(guard->addr);
+            os << utl::tab(name + " " + std::to_string(i));
+            os << utl::hex(guard->addr);
 
             if (!guard->enabled) os << " (Disabled)";
-            else if (guard->ignore) os << " (Disabled for " << util::dec(guard->ignore) << " hits)";
+            else if (guard->ignore) os << " (Disabled for " << utl::dec(guard->ignore) << " hits)";
             os << std::endl;
         }
     };

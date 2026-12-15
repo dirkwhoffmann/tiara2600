@@ -13,7 +13,7 @@
 
 #pragma once
 
-#include "Reflection.h"
+#include "BasicTypes.h"
 
 namespace tiara {
 
@@ -31,7 +31,7 @@ enum_long(PADDLE_ORIENTATION)
 };
 typedef PADDLE_ORIENTATION PaddleOrientation;
 
-struct PaddleOrientationEnum : util::Reflection<PaddleOrientationEnum, PaddleOrientation> {
+struct PaddleOrientationEnum : utl::Reflectable<PaddleOrientationEnum, PaddleOrientation> {
 
     static constexpr long minVal = 0;
     static constexpr long maxVal = PADDLE_VERTICAL_FLIPPED;

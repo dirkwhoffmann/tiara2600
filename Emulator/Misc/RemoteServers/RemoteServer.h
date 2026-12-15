@@ -148,20 +148,20 @@ public:
 public:
 
     // Launch the remote server
-    void start() throws { SUSPENDED _start(); }
+    void start() { SUSPENDED _start(); }
     
     // Shuts down the remote server
-    void stop() throws { SUSPENDED _stop(); }
+    void stop() { SUSPENDED _stop(); }
 
     // Disconnects the client
-    void disconnect() throws { SUSPENDED _disconnect(); }
+    void disconnect() { SUSPENDED _disconnect(); }
 
 protected:
 
     // Called from disconnect(), start() and stop()
-    void _start() throws;
-    void _stop() throws;
-    void _disconnect() throws;
+    void _start();
+    void _stop();
+    void _disconnect();
     
     // Switches the internal state
     void switchState(SrvState newState);
@@ -182,7 +182,7 @@ private:
     void main();
 
     // Inner loops (called from main)
-    void mainLoop() throws;
+    void mainLoop();
     void sessionLoop();
     
     
@@ -193,14 +193,14 @@ private:
 public:
     
     // Receives or packet
-    string receive() throws;
+    string receive();
     
     // Sends a packet
-    void send(const string &payload) throws;
-    void send(char payload) throws;
-    void send(int payload) throws;
-    void send(long payload) throws;
-    void send(std::stringstream &payload) throws;
+    void send(const string &payload);
+    void send(char payload);
+    void send(int payload);
+    void send(long payload);
+    void send(std::stringstream &payload);
     
     // Operator overloads
     RemoteServer &operator<<(char payload) { send(payload); return *this; }
@@ -210,7 +210,7 @@ public:
     RemoteServer &operator<<(std::stringstream &payload) { send(payload); return *this; }
 
     // Processes a package
-    void process(const string &payload) throws;
+    void process(const string &payload);
     
 private:
 
@@ -224,9 +224,9 @@ private:
 
 private:
     
-    virtual string doReceive() throws = 0;
-    virtual void doSend(const string &payload) throws = 0;
-    virtual void doProcess(const string &payload) throws = 0;
+    virtual string doReceive() = 0;
+    virtual void doSend(const string &payload) = 0;
+    virtual void doProcess(const string &payload) = 0;
     
     
     //

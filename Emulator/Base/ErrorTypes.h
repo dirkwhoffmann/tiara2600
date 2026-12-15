@@ -13,7 +13,7 @@
 
 #pragma once
 
-#include "Reflection.h"
+#include "BasicTypes.h"
 
 namespace tiara {
 
@@ -117,7 +117,7 @@ enum_long(TIARA_ERROR_CODE)
 };
 typedef TIARA_ERROR_CODE ErrorCode;
 
-struct ErrorCodeEnum : util::Reflection<ErrorCodeEnum, ErrorCode> {
+struct ErrorCodeEnum : utl::Reflectable<ErrorCodeEnum, ErrorCode> {
 
     static constexpr long minVal = 0;
     static constexpr long maxVal = TIARA_ERROR_FS_EXPECTED_MAX;

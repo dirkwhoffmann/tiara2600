@@ -13,7 +13,7 @@
 
 #pragma once
 
-#include "Reflection.h"
+#include "BasicTypes.h"
 
 namespace tiara {
 
@@ -39,7 +39,7 @@ enum_long(RSKEY_KEY)
 };
 typedef RSKEY_KEY RetroShellKey;
 
-struct RetroShellKeyEnum : util::Reflection<RetroShellKeyEnum, RetroShellKey>
+struct RetroShellKeyEnum : utl::Reflectable<RetroShellKeyEnum, RetroShellKey>
 {
     static constexpr long minVal = 0;
     static constexpr long maxVal = RSKEY_CR;

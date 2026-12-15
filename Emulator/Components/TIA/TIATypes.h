@@ -14,7 +14,7 @@
 #pragma once
 
 #include "AudioTypes.h"
-// #include "Reflection.h"
+// #include "BasicTypes.h"
 
 namespace tiara {
 
@@ -34,7 +34,7 @@ enum_long(TIA_REV)
 };
 typedef TIA_REV TIARevision;
 
-struct TIARevisionEnum : util::Reflection<TIARevisionEnum, TIARevision> {
+struct TIARevisionEnum : utl::Reflectable<TIARevisionEnum, TIARevision> {
 
     static constexpr long minVal = 0;
     static constexpr long maxVal = TIA_SECAM60;
@@ -65,7 +65,7 @@ enum_long(TIA_PALETTE)
 };
 typedef TIA_PALETTE TIAPalette;
 
-struct TIAPaletteEnum : util::Reflection<TIAPaletteEnum, TIAPalette> {
+struct TIAPaletteEnum : utl::Reflectable<TIAPaletteEnum, TIAPalette> {
 
     static constexpr long minVal = 0;
     static constexpr long maxVal = TIA_PALETTE_SECAM;
@@ -164,7 +164,7 @@ enum_long(TIA_REGISTER)
 };
 typedef TIA_REGISTER TIARegister;
 
-struct TIARegisterEnum : util::Reflection<TIARegisterEnum, TIARegister> {
+struct TIARegisterEnum : utl::Reflectable<TIARegisterEnum, TIARegister> {
 
     static constexpr long minVal = 0;
     static constexpr long maxVal = TIA_VOID;
@@ -259,7 +259,7 @@ enum_long(TIA_OBJECT)
 };
 typedef TIA_OBJECT TIAObject;
 
-struct TIAObjectEnum : util::Reflection<TIAObjectEnum, TIAObject> {
+struct TIAObjectEnum : utl::Reflectable<TIAObjectEnum, TIAObject> {
 
     static constexpr long minVal = 0;
     static constexpr long maxVal = TIA_P1;
@@ -289,7 +289,7 @@ enum_i8(TIA_COLOR)
 };
 typedef TIA_COLOR TIAColor;
 
-struct TIAColorEnum : util::Reflection<TIAColorEnum, TIAColor> {
+struct TIAColorEnum : utl::Reflectable<TIAColorEnum, TIAColor> {
 
     static constexpr long minVal = 0;
     static constexpr long maxVal = TIA_COLOR_BK;

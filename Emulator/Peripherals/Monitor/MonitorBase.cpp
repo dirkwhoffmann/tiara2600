@@ -260,8 +260,6 @@ Monitor::setOption(Option opt, i64 value)
 void
 Monitor::_dump(Category category, std::ostream& os) const
 {
-    using namespace util;
-    
     if (category == Category::Config) {
         
         dumpConfig(os);

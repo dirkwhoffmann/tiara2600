@@ -44,8 +44,6 @@ extension ConfigurationController {
             let known = hasCart && type != ._UNKNOWN
             let name = traits.name != nil ? String(cString: traits.name) : ""
             let manufacturer = traits.manufacturer != nil ? String(cString: traits.manufacturer) : ""
-            let model = traits.model != nil ? String(cString: traits.model) : ""
-            let hash = traits.md5 != nil ? String(cString: traits.md5) : ""
             let supported = supportedCartType(type)
 
             let romMissing = NSImage(named: "cart_missing")
@@ -60,7 +58,7 @@ extension ConfigurationController {
 
                 cartName.stringValue = name == "" ? "Unknown cartridge" : name
                 cartManufacturer.stringValue = manufacturer
-                cartModel.stringValue = model
+                cartModel.stringValue = ""
                 cartType.stringValue = type.description
 
             } else {

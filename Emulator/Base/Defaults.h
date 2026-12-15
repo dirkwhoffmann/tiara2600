@@ -14,7 +14,7 @@
 
 #include "CoreObject.h"
 #include "OptionTypes.h"
-#include "Concurrency.h"
+#include "utl/concurrency.h"
 #include "Synchronizable.h"
 #include <map>
 
@@ -59,14 +59,14 @@ private:
 public:
 
     // Loads a properties file from disk
-    void load(const fs::path &path) throws;
-    void load(std::ifstream &stream) throws;
-    void load(std::stringstream &stream) throws;
+    void load(const fs::path &path);
+    void load(std::ifstream &stream);
+    void load(std::stringstream &stream);
 
     // Saves a properties file to disk
-    void save(const fs::path &path) throws;
-    void save(std::ofstream &stream) throws;
-    void save(std::stringstream &stream) throws;
+    void save(const fs::path &path);
+    void save(std::ofstream &stream);
+    void save(std::stringstream &stream);
 
 
     //
@@ -76,9 +76,9 @@ public:
 public:
 
     // Queries a key-value pair
-    string getRaw(const string &key) const throws;
-    i64 get(const string &key) const throws;
-    i64 get(Option option, isize nr = 0) const throws;
+    string getRaw(const string &key) const;
+    i64 get(const string &key) const;
+    i64 get(Option option, isize nr = 0) const;
 
     // Queries a fallback key-value pair
     string getFallbackRaw(const string &key) const;
@@ -113,9 +113,9 @@ public:
     void remove();
 
     // Deletes selected key-value pairs
-    void remove(const string &key) throws;
-    void remove(Option option) throws;
-    void remove(Option option, std::vector <isize> objids) throws;
+    void remove(const string &key);
+    void remove(Option option);
+    void remove(Option option, std::vector <isize> objids);
 };
 
 }

@@ -13,7 +13,7 @@
 #include "config.h"
 #include "ControlPort.h"
 #include "Atari.h"
-#include "IOUtils.h"
+#include "utl/io.h"
 
 namespace tiara {
 

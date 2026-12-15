@@ -13,7 +13,7 @@
 #include "config.h"
 #include "PIA.h"
 #include "Emulator.h"
-#include "IOUtils.h"
+#include "utl/io.h"
 
 namespace tiara {
 
@@ -54,7 +54,7 @@ PIA::peekReg(u16 addr)
             break;
     }
 
-    debug(PIA_REG_DEBUG, "PIA::peek(%s) = %02x\n", PIARegisterEnum::key(addr), result);
+    debug(PIA_REG_DEBUG, "PIA::peek(%s) = %02x\n", PIARegisterEnum::key(PIARegister(addr)), result);
 
     return result;
 }
@@ -98,14 +98,14 @@ PIA::pokeReg(u16 addr, u8 val, Cycle delay)
     if (delay) {
 
         debug(PIA_REG_DEBUG, "PIA::poke(%s, %02x) delayed by %lld cycles\n",
-              PIARegisterEnum::key(addr), val, delay);
+              PIARegisterEnum::key(PIARegister(addr)), val, delay);
 
         assert(!atari.hasEvent<SLOT_REG>());
         atari.scheduleRel<SLOT_REG>(delay, REG_WRITE_PIA, HI_LO(addr, val));
         return;
     }
 
-    debug(PIA_REG_DEBUG, "PIA::poke(%s, %02x)\n", PIARegisterEnum::key(addr), val);
+    debug(PIA_REG_DEBUG, "PIA::poke(%s, %02x)\n", PIARegisterEnum::key(PIARegister(addr)), val);
 
     // 000x x0xx: IO
     // 0001 x1xx: Interval timer

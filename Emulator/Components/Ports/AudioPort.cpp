@@ -153,8 +153,8 @@ AudioPort::handleBufferUnderflow()
     stream.alignWritePtr();
 
     // Determine the elapsed seconds since the last pointer adjustment
-    auto elapsedTime = util::Time::now() - lastAlignment;
-    lastAlignment = util::Time::now();
+    auto elapsedTime = utl::Time::now() - lastAlignment;
+    lastAlignment = utl::Time::now();
 
     // Check for condition (1)
     if (elapsedTime.asSeconds() > 10.0) {
@@ -181,8 +181,8 @@ AudioPort::handleBufferOverflow()
     stream.alignWritePtr();
 
     // Determine the number of elapsed seconds since the last adjustment
-    auto elapsedTime = util::Time::now() - lastAlignment;
-    lastAlignment = util::Time::now();
+    auto elapsedTime = utl::Time::now() - lastAlignment;
+    lastAlignment = utl::Time::now();
 
     // Adjust the sample rate, if condition (1) holds
     if (elapsedTime.asSeconds() > 10.0) {
@@ -263,19 +263,19 @@ void
 AudioPort::recordRequest(isize n)
 {
     static isize cnt = 0;
-    static util::Time base = util::Time::now();
+    static utl::Time base = utl::Time::now();
 
     SYNCHRONIZED
 
     if (cnt >= 16384) {
 
         if (requests.isFull()) (void)requests.read();
-        requests.write((double)cnt / (util::Time::now() - base).asSeconds());
+        requests.write((double)cnt / (utl::Time::now() - base).asSeconds());
 
         // debug(true, "Predicted frequency: %f\n", requests.latest());
 
         cnt = 0;
-        base = util::Time::now();
+        base = utl::Time::now();
     }
 
     cnt += n;

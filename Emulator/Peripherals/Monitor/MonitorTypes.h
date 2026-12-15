@@ -13,7 +13,7 @@
 
 #pragma once
 
-#include "Reflection.h"
+#include "BasicTypes.h"
 
 namespace tiara {
 
@@ -33,7 +33,7 @@ enum_long(PALETTE)
 };
 typedef PALETTE Palette;
 
-struct PaletteEnum : util::Reflection<PaletteEnum, Palette> {
+struct PaletteEnum : utl::Reflectable<PaletteEnum, Palette> {
 
     static constexpr long minVal = 0;
     static constexpr long maxVal = PALETTE_SEPIA;
@@ -63,7 +63,7 @@ enum_long(UPSCALER)
 };
 typedef UPSCALER Upscaler;
 
-struct UpscalerEnum : util::Reflection<UpscalerEnum, Upscaler> {
+struct UpscalerEnum : utl::Reflectable<UpscalerEnum, Upscaler> {
 
     static constexpr long minVal = 0;
     static constexpr long maxVal = UPSCALER_XBR_4X;
@@ -92,7 +92,7 @@ enum_long(DOTMASK)
 };
 typedef DOTMASK Dotmask;
 
-struct DotmaskEnum : util::Reflection<DotmaskEnum, Dotmask> {
+struct DotmaskEnum : utl::Reflectable<DotmaskEnum, Dotmask> {
 
     static constexpr long minVal = 0;
     static constexpr long maxVal = DOTMASK_TRISECTED_SHIFTED;
@@ -121,7 +121,7 @@ enum_long(SCANLINES)
 };
 typedef SCANLINES Scanlines;
 
-struct ScanlinesEnum : util::Reflection<ScanlinesEnum, Scanlines> {
+struct ScanlinesEnum : utl::Reflectable<ScanlinesEnum, Scanlines> {
 
     static constexpr long minVal = 0;
     static constexpr long maxVal = SCANLINES_SUPERIMPOSE;

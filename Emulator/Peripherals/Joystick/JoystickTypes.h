@@ -13,7 +13,7 @@
 
 #pragma once
 
-#include "Reflection.h"
+#include "BasicTypes.h"
 
 namespace tiara {
 
@@ -40,7 +40,7 @@ enum_long(GAME_PAD_ACTION)
 };
 typedef GAME_PAD_ACTION GamePadAction;
 
-struct GamePadActionEnum : util::Reflection<GamePadActionEnum, GamePadAction> {
+struct GamePadActionEnum : utl::Reflectable<GamePadActionEnum, GamePadAction> {
 
     static constexpr long minVal = 0;
     static constexpr long maxVal = RELEASE_RIGHT;

@@ -13,8 +13,8 @@
 #include "config.h"
 #include "MediaFile.h"
 #include "Tiara.h"
-#include "StringUtils.h"
-#include "Checksum.h"
+#include "utl/support/Strings.h"
+#include "utl/abilities/Hashable.h"
 #include "CartFile.h"
 #include "Script.h"
 #include "Snapshot.h"
@@ -76,7 +76,7 @@ MediaFile::make(const u8 *buf, isize len, FileType type)
 string
 MediaFile::getSizeAsString() const
 {
-    return util::byteCountAsString(getSize());
+    return utl::byteCountAsString(getSize());
 }
 
 }

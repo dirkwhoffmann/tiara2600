@@ -10,6 +10,7 @@ CoreComponent.cpp
 Defaults.cpp
 Dumpable.cpp
 Error.cpp
+GuardList.cpp
 Host.cpp
 Inspectable.cpp
 MsgQueue.cpp

@@ -12,7 +12,7 @@
 
 #include "config.h"
 #include "ControlPort.h"
-#include "IOUtils.h"
+#include "utl/io.h"
 
 namespace tiara {
 
@@ -30,8 +30,6 @@ ControlPort::ControlPort(Atari &ref, isize id) : SubComponent(ref, id)
 void
 ControlPort::_dump(Category category, std::ostream& os) const
 {
-    using namespace util;
-
     if (category == Category::State) {
 
         os << tab("Port Nr");

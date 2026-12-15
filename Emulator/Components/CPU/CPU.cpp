@@ -15,7 +15,7 @@
 #include "CPU.h"
 #include "CartPort.h"
 #include "Emulator.h"
-#include "IOUtils.h"
+#include "utl/io.h"
 
 namespace tiara {
 

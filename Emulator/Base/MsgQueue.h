@@ -15,14 +15,14 @@
 #include "MsgQueueTypes.h"
 #include "CoreObject.h"
 #include "Synchronizable.h"
-#include "RingBuffer.h"
+#include "utl/storage/RingBuffer.h"
 
 namespace tiara {
 
 class MsgQueue final : CoreObject, Synchronizable {
 
     // Ring buffer storing all pending messages
-    util::RingBuffer <Message, 128> queue;
+    utl::RingBuffer <Message, 128> queue;
 
     // The registered listener
     const void *listener = nullptr;

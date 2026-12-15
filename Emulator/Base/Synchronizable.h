@@ -12,7 +12,7 @@
 
 #pragma once
 
-#include "Concurrency.h"
+#include "utl/concurrency.h"
 
 namespace tiara {
 
@@ -24,7 +24,7 @@ public:
      * to prevent multiple threads to enter the same code block. It mimics the
      * behaviour of the well known Java construct 'synchronized(this) { }'.
      */
-    mutable util::ReentrantMutex mutex;
+    mutable utl::ReentrantMutex mutex;
 
 };
 
@@ -38,6 +38,6 @@ public:
  *          ...
  *     }
  */
-#define SYNCHRONIZED util::AutoMutex _am(mutex);
+#define SYNCHRONIZED utl::AutoMutex _am(mutex);
 
 }

@@ -13,7 +13,7 @@
 
 #pragma once
 
-#include "Reflection.h"
+#include "BasicTypes.h"
 
 namespace tiara {
 
@@ -134,7 +134,7 @@ enum_long(OPT)
 };
 typedef OPT Option;
 
-struct OptionEnum : util::Reflection<OptionEnum, Option> {
+struct OptionEnum : utl::Reflectable<OptionEnum, Option> {
 
     static constexpr long minVal = 0;
     static constexpr long maxVal = OPT_DBG_WATCHDOG;

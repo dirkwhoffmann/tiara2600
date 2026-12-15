@@ -12,7 +12,7 @@
 
 #pragma once
 
-#include "Macros.h"
+#include "utl/support/Bits.h"
 #include <sstream>
 #include <fstream>
 #include <vector>

@@ -13,7 +13,7 @@
 
 #pragma once
 
-#include "Reflection.h"
+#include "BasicTypes.h"
 
 namespace tiara {
 
@@ -30,7 +30,7 @@ enum_long(FILETYPE)
 };
 typedef FILETYPE FileType;
 
-struct FileTypeEnum : util::Reflection<FileTypeEnum, FileType> {
+struct FileTypeEnum : utl::Reflectable<FileTypeEnum, FileType> {
 
     static constexpr long minVal = 0;
     static constexpr long maxVal = FILETYPE_SCRIPT;

@@ -13,13 +13,11 @@
 #include "config.h"
 #include "Configurable.h"
 #include "Option.h"
-#include "Parser.h"
-#include "IOUtils.h"
+#include "utl/io/Parser.h"
+#include "utl/io.h"
 #include <algorithm>
 
 namespace tiara {
-
-using namespace util;
 
 bool
 Configurable::isValidOption(Option opt) const
@@ -39,7 +37,7 @@ Configurable::checkOption(Option opt, const string &value)
 void
 Configurable::checkOption(const string &opt, const string &value)
 {
-    checkOption(Option(util::parseEnum<OptionEnum>(opt)), value);
+    checkOption(Option(utl::parseEnum<OptionEnum>(opt)), value);
 }
 
 void
@@ -51,7 +49,7 @@ Configurable::setOption(Option opt, const string &value)
 void
 Configurable::setOption(const string &opt, const string &value)
 {
-    setOption(Option(util::parseEnum<OptionEnum>(opt)), value);
+    setOption(Option(utl::parseEnum<OptionEnum>(opt)), value);
 }
 
 void
@@ -65,8 +63,6 @@ Configurable::resetConfig(const Defaults &defaults, isize objid)
 void
 Configurable::dumpConfig(std::ostream& os) const
 {
-    using namespace util;
-
     for (auto &opt: getOptions()) {
 
         auto name = OptionEnum::key(opt);

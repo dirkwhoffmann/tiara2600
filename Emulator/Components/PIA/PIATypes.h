@@ -13,7 +13,7 @@
 
 #pragma once
 
-#include "Reflection.h"
+#include "BasicTypes.h"
 #include "AtariTypes.h"
 
 namespace tiara {
@@ -63,7 +63,7 @@ enum_long(PIA_REGISTER)
 };
 typedef PIA_REGISTER PIARegister;
 
-struct PIARegisterEnum : util::Reflection<PIARegisterEnum, PIARegister> {
+struct PIARegisterEnum : utl::Reflectable<PIARegisterEnum, PIARegister> {
 
     static constexpr long minVal = 0;
     static constexpr long maxVal = PIA_VOID;
@@ -125,7 +125,7 @@ enum_long(RAM_PATTERN)
 };
 typedef RAM_PATTERN RamPattern;
 
-struct RamPatternEnum : util::Reflection<RamPatternEnum, RamPattern> {
+struct RamPatternEnum : utl::Reflectable<RamPatternEnum, RamPattern> {
 
     static constexpr long minVal = 0;
     static constexpr long maxVal = RAM_PATTERN_ATARI_7800;

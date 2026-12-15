@@ -72,9 +72,9 @@ public:
     // Initializing
     //
 
-    Snapshot(const Snapshot &other) throws { init(other.data.ptr, other.data.size); }
-    Snapshot(const fs::path &path) throws { init(path); }
-    Snapshot(const u8 *buf, isize len) throws { init(buf, len); }
+    Snapshot(const Snapshot &other) { init(other.data.ptr, other.data.size); }
+    Snapshot(const fs::path &path) { init(path); }
+    Snapshot(const u8 *buf, isize len) { init(buf, len); }
     Snapshot(isize capacity);
     Snapshot(Atari &c64);
 
@@ -93,7 +93,7 @@ public:
     FileType type() const override { return FILETYPE_SNAPSHOT; }
     bool isCompatiblePath(const fs::path &path) override { return isCompatible(path); }
     bool isCompatibleBuffer(const u8 *buf, isize len) override { return isCompatible(buf, len); }
-    void finalizeRead() throws override;
+    void finalizeRead() override;
 
 
     //

@@ -13,15 +13,13 @@
 #include "config.h"
 #include "AudioPort.h"
 #include "Emulator.h"
-#include "IOUtils.h"
+#include "utl/io.h"
 
 namespace tiara {
 
 void
 AudioPort::_dump(Category category, std::ostream& os) const
 {
-    using namespace util;
-
     if (category == Category::Config) {
 
         dumpConfig(os);

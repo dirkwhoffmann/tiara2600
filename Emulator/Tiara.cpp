@@ -314,7 +314,7 @@ Tiara::get(Option option, long id) const
 }
 
 void
-Tiara::set(Option opt, i64 value) throws
+Tiara::set(Option opt, i64 value)
 {
     emu->check(opt, value);
     put(CMD_CONFIG_ALL, ConfigCmd { .option = opt, .value = value });

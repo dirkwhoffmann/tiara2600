@@ -14,13 +14,13 @@
 #pragma once
 
 #include "ErrorTypes.h"
-#include "Exception.h"
+#include "utl/types/Exception.h"
 #include <filesystem>
 
 namespace tiara {
 
 /// Emulator exception
-struct Error : public util::Exception
+struct Error : public utl::Error
 {
     Error(ErrorCode code, const string &s);
     Error(ErrorCode code, const char *s) : Error(code, string(s)) { };
@@ -28,8 +28,6 @@ struct Error : public util::Exception
     Error(ErrorCode code, long v) : Error(code, std::to_string(v)) { };
     Error(ErrorCode code) : Error(code, "") { }
 
-    /// Returns a textual description of this error
-    const char *what() const throw() override;    
 };
 
 }

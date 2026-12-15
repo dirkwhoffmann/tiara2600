@@ -14,7 +14,7 @@
 #include "PIA.h"
 #include "Atari.h"
 // #include "CPU.h"
-#include "IOUtils.h"
+#include "utl/io.h"
 
 namespace tiara {
 
@@ -87,8 +87,6 @@ PIA::_didReset(bool hard)
 void
 PIA::_dump(Category category, std::ostream& os) const
 {
-    using namespace util;
-
     if (category == Category::Config) {
 
         dumpConfig(os);

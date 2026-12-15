@@ -13,7 +13,7 @@
 
 #pragma once
 
-#include "Reflection.h"
+#include "BasicTypes.h"
 
 namespace tiara {
 
@@ -47,7 +47,7 @@ enum_long(CPDEVICE)
 };
 typedef CPDEVICE ControlPortDevice;
 
-struct ControlPortDeviceEnum : util::Reflection<ControlPortDeviceEnum, ControlPortDevice> {
+struct ControlPortDeviceEnum : utl::Reflectable<ControlPortDeviceEnum, ControlPortDevice> {
 
     static constexpr long minVal = 0;
     static constexpr long maxVal = CPDEVICE_PADDLE;

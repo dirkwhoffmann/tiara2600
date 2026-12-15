@@ -14,8 +14,8 @@
 #include "Option.h"
 #include "TiaraTypes.h"
 #include "Error.h"
-#include "IOUtils.h"
-#include "Macros.h"
+#include "utl/io.h"
+#include "utl/support/Bits.h"
 
 namespace tiara {
 
