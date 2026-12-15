@@ -113,6 +113,13 @@ public:
     // Detaches the current cartridge
     void detachCartridge();
 
+private:
+
+    // Adapts the video standard and the controllers to the attached cartridge
+    void configureConsole();
+
+public:
+
     // Reverts to the predicted cartridge type
     void revertCartType();
 

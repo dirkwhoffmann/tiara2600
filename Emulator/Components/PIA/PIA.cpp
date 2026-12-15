@@ -43,8 +43,9 @@ PIA::peekReg(u16 addr)
         case 0x05: case 0x0D: case 0x15: case 0x1D:
         case 0x07: case 0x0F: case 0x17: case 0x1F:
 
+            // Only clears the PA7 flag. The timer flag is cleared by the timer.
             result = instat;
-            CLR_BIT(instat, 7);
+            CLR_BIT(instat, 6);
             break;
 
         default:
@@ -230,7 +231,7 @@ PIA::updatePB(u8 val)
 u8
 PIA::paExternal() const
 {
-    return port1.joystick.getPiaBits() & port2.joystick.getPiaBits();
+    return port1.getPiaBits() & port2.getPiaBits();
 }
 
 u8
@@ -240,7 +241,9 @@ PIA::pbExternal() const
 
     if (atari.slider[SLIDER_RESET]) CLR_BIT(result, 0);
     if (atari.slider[SLIDER_SELECT]) CLR_BIT(result, 1);
-    if (atari.slider[SLIDER_COLOR]) CLR_BIT(result, 3);
+    // In SECAM consoles, this line is hard-wired to the position for black and white
+    auto secam = tia.getTraits().palette == TIA_PALETTE_SECAM;
+    if (atari.slider[SLIDER_COLOR] || secam) CLR_BIT(result, 3);
     if (atari.slider[SLIDER_DIFFA]) CLR_BIT(result, 6);
     if (atari.slider[SLIDER_DIFFB]) CLR_BIT(result, 7);
 

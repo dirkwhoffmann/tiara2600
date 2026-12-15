@@ -24,6 +24,7 @@ class ControlPort final : public SubComponent {
 
     friend class Joystick;
     friend class Paddle;
+    friend class CartPort;
 
     Descriptions descriptions = {
         {
@@ -124,6 +125,9 @@ public:
 
     // Reads the port bits that show up in the TIA's input registers
     u8 getTiaBits() const;
+
+    // Returns how fast a pot input is charged (0 = not connected)
+    i32 getPotRate(isize nr) const;
 
     // Updates the pot bits (must be called before reading)
     void updatePotX();

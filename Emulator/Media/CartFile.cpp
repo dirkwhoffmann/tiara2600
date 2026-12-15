@@ -15,6 +15,8 @@
 #include "Atari.h"
 #include "IOUtils.h"
 #include "RomDatabase.h"
+#include "CartDatabase.h"
+#include <algorithm>
 
 namespace tiara {
 
@@ -148,6 +150,35 @@ CartFile::predictTraits()
 
     // Predict the cartridge type if not known yet
     if (!traits.cartType) traits.cartType = predictType();
+
+    predictVideoAndController();
+}
+
+void
+CartFile::predictVideoAndController()
+{
+    auto hash = data.sha1();
+
+    // Look up the cartridge in the database
+    auto begin = std::begin(cartDatabase), end = std::end(cartDatabase);
+    auto it = std::lower_bound(begin, end, hash, [](const CartDatabaseEntry &e, const string &s) {
+        return string(e.sha1) < s;
+    });
+
+    if (it != end && hash == it->sha1) {
+
+        video = it->video;
+        controller = it->controller;
+
+    } else {
+
+        // Take what the file name has to offer, e.g., "Foo (1982) (PAL).a26"
+        auto name = util::uppercased(path.stem().string());
+
+        if (name.find("(PAL") != string::npos)          video = CART_VIDEO_PAL;
+        else if (name.find("(NTSC") != string::npos)    video = CART_VIDEO_NTSC;
+        else if (name.find("(SECAM") != string::npos)   video = CART_VIDEO_SECAM;
+    }
 }
 
 CartType
@@ -162,6 +193,7 @@ CartFile::predictType() const
     if (result == CART_UNKNOWN) {
 
         // Predict the type based on the cartridge size
+        if (data.size == KB(2)) result = CART_2K;
         if (data.size == KB(4)) result = CART_4K;
     }
 

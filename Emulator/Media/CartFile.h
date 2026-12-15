@@ -41,6 +41,10 @@ public:
         .right          = ""
     };
 
+    // Video standard and controller (from the cartridge database or the file name)
+    CartVideo video = CART_VIDEO_UNKNOWN;
+    CartController controller = CART_CONTROLLER_UNKNOWN;
+
 
     //
     // Class methods
@@ -83,6 +87,7 @@ public:
 
     void predictTraits();
     CartType predictType() const;
+    void predictVideoAndController();
 
 };
 

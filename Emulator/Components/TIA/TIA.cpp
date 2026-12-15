@@ -173,7 +173,8 @@ TIA::spy(TIARegister reg) const
             debug(TIA_REG_DEBUG,
                   "Ignoring READ from TIA register %lx (%s)\n", reg, TIARegisterEnum::key(reg));
 
-            return 0;
+            // The TIA does not drive the lower data lines
+            return atari.dataBus & 0x3F;
     }
 }
 
@@ -222,8 +223,9 @@ TIA::poke(TIARegister reg, u8 val, Cycle delay)
 
         case TIA_VBLANK:    strobe = reg; break;
         case TIA_WSYNC:     strobe = reg; break;
-        case TIA_NUSIZ0:    p0.pokeNUSIZ(val); m0.pokeNUSIZ(val); break;
-        case TIA_NUSIZ1:    p1.pokeNUSIZ(val); m1.pokeNUSIZ(val); break;
+        case TIA_RSYNC:     strobe = reg; break;
+        case TIA_NUSIZ0:    strobe = reg; break;
+        case TIA_NUSIZ1:    strobe = reg; break;
 
         case TIA_COLUP0:
 
@@ -276,8 +278,8 @@ TIA::poke(TIARegister reg, u8 val, Cycle delay)
         case TIA_AUDV0:     audio[0].pokeAUDV(val); break;
         case TIA_AUDV1:     audio[1].pokeAUDV(val); break;
 
-        case TIA_GRP0:      p0.pokeGRP(val); p1.vshift(); break;
-        case TIA_GRP1:      p1.pokeGRP(val); p0.vshift(); bl.vshift(); break;
+        case TIA_GRP0:      strobe = reg; break;
+        case TIA_GRP1:      strobe = reg; break;
         case TIA_ENAM0:     m0.pokeENAM(val); break;
         case TIA_ENAM1:     m1.pokeENAM(val); break;
         case TIA_ENABL:     bl.pokeENABL(val); break;
@@ -341,23 +343,40 @@ TIA::updateInpt()
     inpt[5] &= port2.getTiaBits();
 }
 
+void
+TIA::updatePots()
+{
+    /* Each input is connected to a capacitor. The game discharges all of them
+     * by setting the highest bit in VBLANK. After clearing this bit, they are
+     * charged via the paddles. The game counts the lines until the input is seen
+     * as 1.
+     */
+    for (isize i = 0; i < 4; i++) {
+
+        auto rate = (i < 2 ? port1 : port2).getPotRate(i & 1);
+
+        charge[i] = (vblank & 0x80) ? 0 : std::clamp(charge[i] + rate, 0, POT_CHARGED);
+        inpt[i] = charge[i] == POT_CHARGED ? 0x80 : 0x00;
+    }
+}
+
 template <bool fastPath> void
 TIA::execute()
 {
     // Cycle 0
-    hc.execute();
+    hc.execute(true, strobe == TIA_RSYNC);
     hc.phi1() ? execute <fastPath, 1, 0> (0) :
     hc.phi2() ? execute <fastPath, 0, 1> (0) : execute <fastPath, 0, 0> (0);
 
     // Cycle 1
-    hc.execute();
+    hc.execute(true, strobe == TIA_RSYNC);
     hc.phi1() ? execute <fastPath, 1, 0> (1) :
     hc.phi2() ? execute <fastPath, 0, 1> (1) : execute <fastPath, 0, 0> (1);
 
     strobe = TIA_VOID;
 
     // Cycle 2
-    hc.execute();
+    hc.execute(true, strobe == TIA_RSYNC);
     hc.phi1() ? execute <fastPath, 1, 0> (2) :
     hc.phi2() ? execute <fastPath, 0, 1> (2) : execute <fastPath, 0, 0> (2);
 
@@ -377,6 +396,11 @@ TIA::execute(isize cycle)
     bool shb = hc.res;
 
     if (phi2 && shb) {
+
+        // Fill up the line if it was cut short by RSYNC
+        for (; x < Texture::width; x++) {
+            emuTexture[y * Texture::width + x] = 0xFF000000;
+        }
 
         x = 0;
         y++;
@@ -452,21 +476,11 @@ TIA::execute(isize cycle)
     // RDY logic
     //
 
-    if (rdy) {
+    // The start of a new line has priority over WSYNC
+    if (bool value = shb || (rdy && strobe != TIA_WSYNC); value != rdy) {
 
-        if (strobe == TIA_WSYNC) {
-
-            rdy = false;
-            cpu.pullDownRdyLine(1);
-        }
-
-    } else {
-
-        if (shb) {
-
-            rdy = true;
-            cpu.releaseRdyLine(1);
-        }
+        rdy = value;
+        rdy ? cpu.releaseRdyLine(1) : cpu.pullDownRdyLine(1);
     }
 
 
@@ -474,10 +488,15 @@ TIA::execute(isize cycle)
     // Audio logic
     //
 
-    if (phi2 && (hc.current == 9 || hc.current == 37)) {
+    if (phi2) {
 
-        audio[0].execute();
-        audio[1].execute();
+        if (hc.current == 0) updatePots();
+
+        if (hc.current == 9 || hc.current == 37) {
+
+            audio[0].execute();
+            audio[1].execute();
+        }
     }
 
 
@@ -509,10 +528,11 @@ TIA::execute(isize cycle)
     // Drawing and collison detection
     //
 
-    if (!vb) {
+    assert(y < Texture::height);
 
-        assert(x < Texture::width);
-        assert(y < Texture::height);
+    u32 texel = 0xFF000000;
+
+    if (!vb) {
 
         isize index =
         (pf.get() ? (1 << TIA_PF) : 0) |
@@ -529,17 +549,12 @@ TIA::execute(isize cycle)
             TIAColor color = colorTable[pfp][score][x >= 148][index];
             assert(color >= 0 && color < 4);
 
-            emuTexture[y * Texture::width + x] = rgba[color];
-
-        } else {
-
-            emuTexture[y * Texture::width + x] = 0xFF000000;
+            texel = rgba[color];
         }
-
-    } else {
-
-        emuTexture[y * Texture::width + x] = 0xFF000000;
     }
+
+    // Strobing RSYNC at the end of a line makes it a little longer
+    if (x < Texture::width) emuTexture[y * Texture::width + x] = texel;
 
 
     //
@@ -576,11 +591,15 @@ TIA::execute(isize cycle)
                 updateInpt();
                 break;
 
-            case TIA_HMP0:  p0ec.setHM(dataBus); break;
-            case TIA_HMP1:  p1ec.setHM(dataBus); break;
-            case TIA_HMM0:  m0ec.setHM(dataBus); break;
-            case TIA_HMM1:  m1ec.setHM(dataBus); break;
-            case TIA_HMBL:  blec.setHM(dataBus); break;
+            case TIA_NUSIZ0:    p0.pokeNUSIZ(dataBus); m0.pokeNUSIZ(dataBus); break;
+            case TIA_NUSIZ1:    p1.pokeNUSIZ(dataBus); m1.pokeNUSIZ(dataBus); break;
+            case TIA_GRP0:      p0.pokeGRP(dataBus); p1.vshift(); break;
+            case TIA_GRP1:      p1.pokeGRP(dataBus); p0.vshift(); bl.vshift(); break;
+            case TIA_HMP0:      p0ec.setHM(dataBus); break;
+            case TIA_HMP1:      p1ec.setHM(dataBus); break;
+            case TIA_HMM0:      m0ec.setHM(dataBus); break;
+            case TIA_HMM1:      m1ec.setHM(dataBus); break;
+            case TIA_HMBL:      blec.setHM(dataBus); break;
 
             default:
 
@@ -593,7 +612,7 @@ TIA::execute(isize cycle)
     // Logic analyzer
     //
 
-    if (emulator.isTracking()) logicAnalyzer.recordSignals();
+    if (emulator.isTracking() && x < Texture::width) logicAnalyzer.recordSignals();
 
 
     //

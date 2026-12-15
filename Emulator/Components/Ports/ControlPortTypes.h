@@ -26,6 +26,14 @@ static constexpr auto PORT_2 = 1;
 
 
 //
+// Constants
+//
+
+// Charge of a fully charged paddle capacitor (see TIA::updatePots)
+static constexpr i32 POT_CHARGED = 1 << 24;
+
+
+//
 // Enumerations
 //
 
@@ -34,14 +42,15 @@ enum_long(CPDEVICE)
 {
     CPDEVICE_NONE,      ///< No device
     CPDEVICE_MOUSE,     ///< Mouse
-    CPDEVICE_JOYSTICK   ///< Joystick
+    CPDEVICE_JOYSTICK,  ///< Joystick
+    CPDEVICE_PADDLE     ///< Pair of paddles
 };
 typedef CPDEVICE ControlPortDevice;
 
 struct ControlPortDeviceEnum : util::Reflection<ControlPortDeviceEnum, ControlPortDevice> {
 
     static constexpr long minVal = 0;
-    static constexpr long maxVal = CPDEVICE_JOYSTICK;
+    static constexpr long maxVal = CPDEVICE_PADDLE;
 
     static const char *prefix() { return "CPDEVICE"; }
     static const char *_key(long value)
@@ -51,6 +60,7 @@ struct ControlPortDeviceEnum : util::Reflection<ControlPortDeviceEnum, ControlPo
             case CPDEVICE_NONE:      return "NONE";
             case CPDEVICE_MOUSE:     return "MOUSE";
             case CPDEVICE_JOYSTICK:  return "JOYSTICK";
+            case CPDEVICE_PADDLE:    return "PADDLE";
         }
         return "???";
     }

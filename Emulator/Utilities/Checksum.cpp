@@ -13,6 +13,8 @@
 #include "config.h"
 #include "Checksum.h"
 #include "Macros.h"
+#include <bit>
+#include <cstring>
 #include <iomanip>
 #include <sstream>
 #include <vector>
@@ -414,6 +416,84 @@ string md5(const string& str)
 {
   std::vector<u8> vec(str.begin(), str.end());
   return md5(vec.data(), vec.size());
+}
+
+// Processes a single 64-byte block of the SHA-1 algorithm
+static void
+sha1Block(u32 (&state)[5], const u8 *p)
+{
+    u32 w[80];
+
+    // Read the block as sixteen big-endian words and expand them to eighty
+    for (isize i = 0; i < 16; i++, p += 4) {
+        w[i] = u32(p[0]) << 24 | u32(p[1]) << 16 | u32(p[2]) << 8 | u32(p[3]);
+    }
+    for (isize i = 16; i < 80; i++) {
+        w[i] = std::rotl(w[i - 3] ^ w[i - 8] ^ w[i - 14] ^ w[i - 16], 1);
+    }
+
+    u32 a = state[0], b = state[1], c = state[2], d = state[3], e = state[4];
+
+    for (isize i = 0; i < 80; i++) {
+
+        u32 f, k;
+
+        if (i < 20)      { f = (b & c) | (~b & d);          k = 0x5A827999; }
+        else if (i < 40) { f = b ^ c ^ d;                   k = 0x6ED9EBA1; }
+        else if (i < 60) { f = (b & c) | (b & d) | (c & d); k = 0x8F1BBCDC; }
+        else             { f = b ^ c ^ d;                   k = 0xCA62C1D6; }
+
+        const u32 next = std::rotl(a, 5) + f + e + k + w[i];
+
+        e = d;
+        d = c;
+        c = std::rotl(b, 30);
+        b = a;
+        a = next;
+    }
+
+    state[0] += a;
+    state[1] += b;
+    state[2] += c;
+    state[3] += d;
+    state[4] += e;
+}
+
+string
+sha1(const u8 *addr, isize size)
+{
+    if (addr == nullptr) size = 0;
+
+    u32 state[5] = { 0x67452301, 0xEFCDAB89, 0x98BADCFE, 0x10325476, 0xC3D2E1F0 };
+
+    // Process all complete blocks
+    isize pos = 0;
+    for (; size - pos >= 64; pos += 64) sha1Block(state, addr + pos);
+
+    /* Pad the remaining bytes with a single 1 bit, zeroes, and the message
+     * length in bits. This takes a second block if the length doesn't fit.
+     */
+    u8 tail[128] = { };
+    const auto rest = size - pos;
+    const isize padded = rest < 56 ? 64 : 128;
+
+    if (rest) std::memcpy(tail, addr + pos, size_t(rest));
+    tail[rest] = 0x80;
+    for (isize i = 0; i < 8; i++) tail[padded - 1 - i] = u8((u64(size) * 8) >> (8 * i));
+    for (isize i = 0; i < padded; i += 64) sha1Block(state, tail + i);
+
+    // Write the digest in big-endian order
+    static constexpr char hex[] = "0123456789abcdef";
+    string result;
+
+    for (isize i = 0; i < 20; i++) {
+
+        auto byte = u8(state[i / 4] >> (24 - 8 * (i % 4)));
+        result += hex[byte >> 4];
+        result += hex[byte & 0xF];
+    }
+
+    return result;
 }
 
 }

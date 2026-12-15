@@ -69,19 +69,22 @@ Memory::peek(u16 addr, MemoryType source)
     if (config.heatmap) stats.reads[addr]++;
 
     atari.addrBus = addr;
-    
+
+    u8 result;
+
     switch (source) {
 
-        case M_TIA:     return tia.peek(addr);
-        case M_PIA:     return pia.peekReg(addr);
-        case M_RAM:     return pia.peekRam(addr);
-        case M_CRT:     return cartPort.cart->peek(addr);
+        case M_TIA:     result = tia.peek(addr); break;
+        case M_PIA:     result = pia.peekReg(addr); break;
+        case M_RAM:     result = pia.peekRam(addr); break;
+        case M_CRT:     result = cartPort.cart->peek(addr); break;
 
         default:
             fatalError;
     }
 
-    return 0;
+    // The bus keeps this value until the next access (see TIA::spy)
+    return atari.dataBus = result;
 }
 
 u8

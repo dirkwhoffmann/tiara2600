@@ -135,8 +135,11 @@ static const long FIRST_VISIBLE_LINE    = 16;       ///< First line after VBLANK
  */
 namespace Texture {
 
-/// Height of the emulator texture in texels
-static const long height                = 312;
+/* Height of the emulator texture in texels. Many PAL games draw more lines
+ * than they should, some up to 341. If the beam reaches the end of the texture,
+ * the TIA starts a new frame on its own.
+ */
+static const long height                = 342;
 
 /// Width of the emulator texture in texels
 static const long width                 = 228;

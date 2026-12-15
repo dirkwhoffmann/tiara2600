@@ -12,6 +12,8 @@
 
 #include "config.h"
 #include "CartPort.h"
+#include "TIA.h"
+#include "ControlPort.h"
 
 namespace tiara {
 
@@ -38,11 +40,41 @@ CartPort::attachCartridge(const MediaFile &file, bool reset)
         auto newCartridge = Cartridge::makeWithFile(atari, romFile);
         cart = std::move(newCartridge);
 
+        configureConsole();
+
         if (reset) hardReset();
 
     } catch (...) {
 
         throw Error(TIARA_ERROR_FILE_TYPE_MISMATCH);
+    }
+}
+
+void
+CartPort::configureConsole()
+{
+    /* The choice is preliminary if the standard is unknown. The video port
+     * corrects it as soon as it has seen enough frames (see VideoPort::predict).
+     */
+    if (tia.getConfig().autoDetect) {
+
+        auto revision =
+        cart->video == CART_VIDEO_PAL ? TIA_PAL :
+        cart->video == CART_VIDEO_SECAM ? TIA_SECAM : TIA_NTSC;
+
+        tia.setOption(OPT_TIA_REVISION, revision);
+    }
+
+    /* Connect paddles if the game is played with them. Otherwise, the device
+     * is detected by the first input event (see Joystick::trigger).
+     */
+    for (auto *port : { &port1, &port2 }) {
+
+        if (cart->controller == CART_CONTROLLER_PADDLE) {
+            port->device = CPDEVICE_PADDLE;
+        } else if (port->device == CPDEVICE_PADDLE) {
+            port->device = CPDEVICE_NONE;
+        }
     }
 }
 
@@ -76,6 +108,8 @@ CartPort::setCartType(CartType newType)
         newCart->rom = cart->rom;
         newCart->traits = cart->traits;
         newCart->predictedCartType = cart->predictedCartType;
+        newCart->video = cart->video;
+        newCart->controller = cart->controller;
 
         // Assign the new type
         newCart->traits.cartType = newType;

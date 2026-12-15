@@ -13,6 +13,7 @@
 #include "config.h"
 #include "VideoPort.h"
 #include "TIA.h"
+#include "CartPort.h"
 
 namespace tiara {
 
@@ -24,12 +25,34 @@ VideoPort::VideoPort(Atari &ref) : SubComponent(ref)
 TIARevision
 VideoPort::predict() const
 {
-    auto current = tia.getConfig().revision;
+    auto is50Hz = pal == 32;
+    auto is60Hz = ntsc == 32;
 
-    if (pal == 32) return current == TIA_SECAM ? TIA_SECAM : TIA_PAL;
-    if (ntsc == 32) return TIA_NTSC;
+    /* The number of lines reveals the refresh rate, but not the color palette.
+     * If the standard of the cartridge is known, it decides.
+     */
+    switch (cartPort.cart->video) {
 
-    return current;
+        case CART_VIDEO_PAL:
+
+            if (is50Hz) return TIA_PAL;
+            if (is60Hz) return TIA_PAL60;
+            break;
+
+        case CART_VIDEO_SECAM:
+
+            if (is50Hz) return TIA_SECAM;
+            if (is60Hz) return TIA_SECAM60;
+            break;
+
+        default:
+
+            if (is50Hz) return tia.getConfig().revision == TIA_SECAM ? TIA_SECAM : TIA_PAL;
+            if (is60Hz) return TIA_NTSC;
+            break;
+    }
+
+    return tia.getConfig().revision;
 }
 
 u32 *

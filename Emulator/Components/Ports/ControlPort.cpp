@@ -42,6 +42,7 @@ ControlPort::getPiaBits() const
     switch (device) {
             
         case CPDEVICE_JOYSTICK: return joystick.getPiaBits();
+        case CPDEVICE_PADDLE:   return paddle.getPiaBits();
 
         default:
             return 0xFF;
@@ -57,6 +58,18 @@ ControlPort::getTiaBits() const
 
         default:
             return 0xFF;
+    }
+}
+
+i32
+ControlPort::getPotRate(isize nr) const
+{
+    switch (device) {
+
+        case CPDEVICE_PADDLE:   return paddle.getPotRate(nr);
+
+        default:
+            return 0;
     }
 }
 
@@ -113,7 +126,23 @@ ControlPort::processCommand(const Cmd &cmd)
 {
     switch (cmd.type) {
 
-        case CMD_JOY_EVENT:         joystick.trigger(cmd.action.action); break;
+        case CMD_JOY_EVENT:
+
+            // Paddles can be operated with a joystick or the keyboard, too
+            if (device == CPDEVICE_PADDLE) {
+                paddle.processJoystickEvent(cmd.action.action);
+            } else {
+                joystick.trigger(cmd.action.action);
+            }
+            break;
+
+        case CMD_MOUSE_MOVE_REL:    paddle.processMouseMove(cmd.coord.x, cmd.coord.y); break;
+        case CMD_MOUSE_EVENT:       paddle.processMouseEvent(cmd.action.action); break;
+
+        case CMD_MOUSE_MOVE_ABS:
+
+            // Absolute coordinates are not supported
+            break;
 
         default:
             fatalError;

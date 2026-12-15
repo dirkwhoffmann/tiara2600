@@ -76,11 +76,17 @@ class Paddle final : public SubComponent, public Inspectable<PaddleInfo> {
     // Shake detector
     ShakeDetector shakeDetector;
 
-    // Paddle positions in the range [-1...1]
+    /* Paddle positions in the range [-1...1]. -1 means that the knob is turned
+     * to the right as far as it goes, which is the position with the lowest
+     * resistance (see getPotRate).
+     */
     double pos[2] = { };
 
     // Button states
     bool button[2] = { };
+
+    // Direction the first knob is turned in by a joystick (-1, 0, 1)
+    isize turn = 0;
 
 
     //
@@ -94,6 +100,10 @@ public:
     Paddle& operator= (const Paddle& other) {
 
         CLONE(config)
+
+        CLONE_ARRAY(pos)
+        CLONE_ARRAY(button)
+        CLONE(turn)
 
         return *this;
     }
@@ -170,12 +180,21 @@ public:
     void setPosXY(isize nr, double x, double y);
     void setPosDxDy(isize nr, double x, double y);
 
-    // Reads the port bits that show up in the CIA's data port registers
-    u8 readControlPort() const;
+    // Processes a mouse movement (first knob) or a mouse button
+    void processMouseMove(double dx, double dy);
+    void processMouseEvent(GamePadAction action);
 
-    // Reads the pot bits that show up in the SID registers
-    u8 readPotX() const;
-    u8 readPotY() const;
+    // Processes a joystick event (turns the first knob, fires the first button)
+    void processJoystickEvent(GamePadAction action);
+
+    // Called at the end of each frame
+    void eofHandler();
+
+    // Returns the button bits that show up in port A of the PIA
+    u8 getPiaBits() const;
+
+    // Returns how fast the capacitor of a pot input is charged per scanline
+    i32 getPotRate(isize nr) const;
 
     // Runs the shake detector
     bool detectShakeXY(double x, double y);

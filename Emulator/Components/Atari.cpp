@@ -554,12 +554,12 @@ Atari::computeFrame()
         // Process all pending events
         if (nextTrigger <= cycle) processEvents(cycle);
 
-        // Execute the CPU
+        // Execute the CPU. The timer counts before the CPU gets access to it.
         cycle = ++cpu.clock;
+        pia.execute<fastPaths>();
         cpu.phi2<CPUModel::MOS_6507>();
 
         // Execute other components
-        pia.execute<fastPaths>();
         tia.execute<fastPaths>();
         cartPort.cart->execute();
 
@@ -696,6 +696,8 @@ Atari::eofHandler()
 
     tia.eofHandler();
     pia.eofHandler();
+    port1.paddle.eofHandler();
+    port2.paddle.eofHandler();
     audioPort.eofHandler();
     videoPort.eofHandler();
     logicAnalyzer.eofHandler();

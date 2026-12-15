@@ -60,6 +60,10 @@ public:
     // The predicted type (as provided by the CartFile)
     CartType predictedCartType{};
 
+    // Video standard and controller (as provided by the CartFile)
+    CartVideo video = CART_VIDEO_UNKNOWN;
+    CartController controller = CART_CONTROLLER_UNKNOWN;
+
 
     //
     // Interface

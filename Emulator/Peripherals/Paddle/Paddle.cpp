@@ -27,6 +27,7 @@ Paddle::setButton(isize nr, bool value)
     assert(nr == 0 || nr == 1);
 
     button[nr] = value;
+    pia.updatePA();
 }
 
 void 
@@ -68,27 +69,86 @@ Paddle::setPosDxDy(isize nr, double x, double y)
     if (pos[nr] > 1.0) pos[nr] = 1.0;
 }
 
+void
+Paddle::processMouseMove(double dx, double dy)
+{
+    /* The GUI scales the coordinates such that the window is 102400 units
+     * wide. With this factor, moving the mouse by half the window width turns
+     * the knob from one end to the other.
+     */
+    constexpr double scale = 2.0 / 51200.0;
+
+    setPosDxDy(0, dx * scale, dy * scale);
+    port.device = CPDEVICE_PADDLE;
+}
+
+void
+Paddle::processMouseEvent(GamePadAction action)
+{
+    port.device = CPDEVICE_PADDLE;
+
+    switch (action) {
+
+        case PRESS_LEFT:    setButton(0, true); break;
+        case RELEASE_LEFT:  setButton(0, false); break;
+        case PRESS_RIGHT:   setButton(1, true); break;
+        case RELEASE_RIGHT: setButton(1, false); break;
+
+        default:
+            break;
+    }
+}
+
+void
+Paddle::processJoystickEvent(GamePadAction action)
+{
+    switch (action) {
+
+        case PULL_LEFT:     turn = 1; break;
+        case PULL_RIGHT:    turn = -1; break;
+        case RELEASE_X:
+        case RELEASE_XY:    turn = 0; break;
+        case PRESS_FIRE:    setButton(0, true); break;
+        case RELEASE_FIRE:  setButton(0, false); break;
+
+        default:
+            break;
+    }
+}
+
+void
+Paddle::eofHandler()
+{
+    // It takes about a second to turn the knob from one end to the other
+    if (turn) pos[0] = std::clamp(pos[0] + 0.03 * double(turn), -1.0, 1.0);
+}
+
 u8
-Paddle::readControlPort() const
+Paddle::getPiaBits() const
 {
     u8 result = 0xFF;
 
-    if (button[0]) CLR_BIT(result, 2);
-    if (button[1]) CLR_BIT(result, 3);
+    // The buttons are wired to the pins for right and left
+    isize shift = objid == 0 ? 4 : 0;
+
+    if (button[0]) CLR_BIT(result, shift + 3);
+    if (button[1]) CLR_BIT(result, shift + 2);
 
     return result;
 }
 
-u8
-Paddle::readPotX() const
+i32
+Paddle::getPotRate(isize nr) const
 {
-    return u8((pos[0] + 1.0) * 127.5);
-}
+    assert(nr == 0 || nr == 1);
 
-u8
-Paddle::readPotY() const
-{
-    return u8((pos[1] + 1.0) * 127.5);
+    // Scanlines needed to charge the capacitor via the highest resistance
+    constexpr double maxLines = 380.0;
+
+    // The resistance decreases if the knob is turned to the right
+    auto lines = std::max(1.0, maxLines * (1.0 + pos[nr]) / 2.0);
+
+    return i32(double(POT_CHARGED) / lines) + 1;
 }
 
 bool

@@ -24,8 +24,9 @@ StdCartridge::peek(u16 addr)
 u8
 StdCartridge::spy(u16 addr) const
 {
-    assert(rom.size >= 0x1000);
-    return rom[addr & 0xFFF];
+    // A 2K Rom appears twice in the 4K window
+    assert(rom.size == 0x800 || rom.size == 0x1000);
+    return rom[addr & (rom.size - 1)];
 }
 
 void
@@ -35,7 +36,7 @@ StdCartridge::execute()
 
         if (rw) {
 
-            auto addr = atari.addrBus & 0xFFF;
+            auto addr = atari.addrBus & (rom.size - 1);
             printf("Reading from %x -> %x \n", atari.addrBus, rom[addr]);
         }
 

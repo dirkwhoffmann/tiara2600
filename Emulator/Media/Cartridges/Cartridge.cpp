@@ -23,6 +23,7 @@ Cartridge::isSupportedType(CartType type)
 
     switch (type) {
 
+        case CART_2K:
         case CART_4K:
 
             return true;
@@ -41,6 +42,7 @@ Cartridge::makeWithType(Atari &c64, CartType type)
 
     switch (type) {
 
+        case CART_2K:
         case CART_4K:           cart = std::make_unique<StdCartridge>(c64); break;
         default:                cart = std::make_unique<Cartridge>(c64); break;
     }
@@ -59,6 +61,8 @@ Cartridge::makeWithFile(Atari &atari, const CartFile &file)
     newCart->rom = file.data;
     newCart->traits = file.traits;
     newCart->predictedCartType = file.traits.cartType;
+    newCart->video = file.video;
+    newCart->controller = file.controller;
 
     if (CART_DEBUG) newCart->dump(Category::State);
     return newCart;

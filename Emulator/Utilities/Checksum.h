@@ -38,4 +38,7 @@ string md5(const string& str);
 
 string _md5(const u8 *addr, isize size);
 
+// Computes a SHA-1 hash for a given buffer (lower-case hex digits)
+string sha1(const u8 *addr, isize size);
+
 }

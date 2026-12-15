@@ -228,6 +228,9 @@ public:
     // Latch mode for INPT.4 and INPT.5
     bool inptLatched = false;
 
+    // Charge of the capacitors connected to INPT0 ... INPT3 (paddles)
+    i32 charge[4]{};
+
 
     //
     // Chip interface
@@ -354,6 +357,7 @@ public:
 
         CLONE_ARRAY(inpt)
         CLONE(inptLatched)
+        CLONE_ARRAY(charge)
               
         CLONE(cs)
         CLONE(rw)
@@ -415,6 +419,7 @@ public:
 
         << inpt
         << inptLatched
+        << charge
         
         << cs
         << rw
@@ -554,6 +559,7 @@ public:
 
     void latchInpt45(bool value);
     void updateInpt();
+    void updatePots();
 
 
     //

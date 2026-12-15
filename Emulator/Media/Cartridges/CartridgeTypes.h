@@ -154,6 +154,67 @@ struct CartTypeEnum : util::Reflection<CartTypeEnum, CartType> {
 };
 
 
+/// Video standard of a cartridge
+enum_long(CART_VIDEO)
+{
+    CART_VIDEO_UNKNOWN,
+    CART_VIDEO_NTSC,
+    CART_VIDEO_PAL,
+    CART_VIDEO_SECAM
+};
+typedef CART_VIDEO CartVideo;
+
+struct CartVideoEnum : util::Reflection<CartVideoEnum, CartVideo> {
+
+    static constexpr long minVal = 0;
+    static constexpr long maxVal = CART_VIDEO_SECAM;
+
+    static const char *prefix() { return "CART_VIDEO"; }
+    static const char *_key(long value)
+    {
+        switch (value) {
+
+            case CART_VIDEO_UNKNOWN:    return "UNKNOWN";
+            case CART_VIDEO_NTSC:       return "NTSC";
+            case CART_VIDEO_PAL:        return "PAL";
+            case CART_VIDEO_SECAM:      return "SECAM";
+        }
+        return "???";
+    }
+};
+
+/// Controller a cartridge is played with
+enum_long(CART_CONTROLLER)
+{
+    CART_CONTROLLER_UNKNOWN,
+    CART_CONTROLLER_JOYSTICK,
+    CART_CONTROLLER_PADDLE,
+    CART_CONTROLLER_KEYPAD,
+    CART_CONTROLLER_LIGHTGUN
+};
+typedef CART_CONTROLLER CartController;
+
+struct CartControllerEnum : util::Reflection<CartControllerEnum, CartController> {
+
+    static constexpr long minVal = 0;
+    static constexpr long maxVal = CART_CONTROLLER_LIGHTGUN;
+
+    static const char *prefix() { return "CART_CONTROLLER"; }
+    static const char *_key(long value)
+    {
+        switch (value) {
+
+            case CART_CONTROLLER_UNKNOWN:   return "UNKNOWN";
+            case CART_CONTROLLER_JOYSTICK:  return "JOYSTICK";
+            case CART_CONTROLLER_PADDLE:    return "PADDLE";
+            case CART_CONTROLLER_KEYPAD:    return "KEYPAD";
+            case CART_CONTROLLER_LIGHTGUN:  return "LIGHTGUN";
+        }
+        return "???";
+    }
+};
+
+
 //
 // Structures
 //
