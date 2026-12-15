@@ -7,12 +7,13 @@
 
 #include "PeddleConfig.h"
 #include "Peddle.h"
+#include <algorithm>
 #include <iostream>
 #include <iomanip>
 #include <fstream>
 #include <cassert>
 
-namespace tiara::peddle {
+namespace PEDDLE_NAMESPACE {
 
 //
 // Guard
@@ -22,18 +23,11 @@ bool
 Guard::eval(u32 addr)
 {
     if (this->addr == addr && this->enabled) {
-        if (++hits > ignore) {
-            return true;
-        }
+
+        if (!ignore) return true;
+        ignore--;
     }
     return false;
-}
-
-void 
-Guard::moveTo(u32 newAddr)
-{
-    addr = newAddr;
-    hits = 0;
 }
 
 
@@ -48,9 +42,9 @@ Guards::~Guards()
 }
 
 Guard *
-Guards::guardNr(long nr) const
+Guards::guardNr(isize nr) const
 {
-    return nr < count ? &guards[nr] : nullptr;
+    return nr >= 0 && nr < count ? &guards[nr] : nullptr;
 }
 
 Guard *
@@ -63,32 +57,36 @@ Guards::guardAt(u32 addr) const
     return nullptr;
 }
 
+std::optional<u32>
+Guards::guardAddr(isize nr) const
+{
+    if (nr >= 0 && nr < count) return guards[nr].addr;
+    return { };
+}
+
 void
-Guards::setAt(u32 addr, long skip)
+Guards::setAt(u32 addr, isize skip)
 {
     if (isSetAt(addr)) return;
 
     if (count >= capacity) {
 
         Guard *newguards = new Guard[2 * capacity];
-        for (long i = 0; i < capacity; i++) newguards[i] = guards[i];
+        for (isize i = 0; i < capacity; i++) newguards[i] = guards[i];
         delete [] guards;
         guards = newguards;
         capacity *= 2;
     }
 
-    guards[count].addr = addr;
-    guards[count].enabled = true;
-    guards[count].hits = 0;
-    guards[count].ignore = skip;
+    guards[count] = Guard { .addr = addr, .enabled = true, .ignore = skip };
     count++;
     setNeedsCheck(true);
 }
 
 void
-Guards::remove(long nr)
+Guards::remove(isize nr)
 {
-    if (nr < count) removeAt(guards[nr].addr);
+    if (nr >= 0 && nr < count) removeAt(guards[nr].addr);
 }
 
 void
@@ -107,14 +105,14 @@ Guards::removeAt(u32 addr)
 }
 
 void
-Guards::moveTo(long nr, u32 newAddr)
+Guards::replace(isize nr, u32 addr)
 {
-    if (nr >= count || isSetAt(newAddr)) return;
-    guards[nr].moveTo(newAddr);
+    if (nr < 0 || nr >= count || isSetAt(addr)) return;
+    guards[nr].addr = addr;
 }
 
 bool
-Guards::isEnabled(long nr) const
+Guards::isEnabled(isize nr) const
 {
     Guard *guard = guardNr(nr);
     return guard != nullptr && guard->enabled;
@@ -128,7 +126,7 @@ Guards::isEnabledAt(u32 addr) const
 }
 
 bool
-Guards::isDisabled(long nr) const
+Guards::isDisabled(isize nr) const
 {
     Guard *guard = guardNr(nr);
     return guard != nullptr && !guard->enabled;
@@ -142,9 +140,9 @@ Guards::isDisabledAt(u32 addr) const
 }
 
 void
-Guards::setEnable(long nr, bool val)
+Guards::setEnable(isize nr, bool val)
 {
-    if (nr < count) guards[nr].enabled = val;
+    if (nr >= 0 && nr < count) guards[nr].enabled = val;
 }
 
 void
@@ -164,7 +162,7 @@ Guards::setEnableAll(bool val)
 }
 
 void
-Guards::ignore(long nr, long count)
+Guards::ignore(isize nr, isize count)
 {
     Guard *guard = guardNr(nr);
     if (guard) guard->ignore = count;
@@ -173,9 +171,14 @@ Guards::ignore(long nr, long count)
 bool
 Guards::eval(u32 addr)
 {
-    for (int i = 0; i < count; i++)
-        if (guards[i].eval(addr)) return true;
+    for (int i = 0; i < count; i++) {
 
+        if (guards[i].eval(addr)) {
+
+            hit = guards[i];
+            return true;
+        }
+    }
     return false;
 }
 
@@ -212,81 +215,44 @@ Debugger::reset()
 }
 
 void
-Debugger::setSoftStop(u64 addr)
+Debugger::stepInto()
 {
-    softStop = addr;
+    softStop = UINT64_MAX;
     breakpoints.setNeedsCheck(true);
 }
 
 void
-Debugger::setSoftStopAtNextInstr()
+Debugger::stepOver()
 {
-    setSoftStop(cpu.getAddressOfNextInstruction());
+    softStop = cpu.getAddressOfNextInstruction();
+    breakpoints.setNeedsCheck(true);
 }
 
 bool
-Debugger::breakpointMatches(u32 addr)
+Debugger::softstopMatches(u32 addr)
 {
-    // Check if a soft breakpoint has been reached
     if (addr == softStop || softStop == UINT64_MAX) {
 
-        // Soft breakpoints are deleted when reached
+        // Soft stops are deleted when reached
         softStop = UINT64_MAX - 1;
         breakpoints.setNeedsCheck(breakpoints.elements() != 0);
 
         return true;
     }
 
-    if (!breakpoints.eval(addr)) return false;
+    return false;
+}
 
-    breakpointPC = cpu.reg.pc;
-    return true;
+bool
+Debugger::breakpointMatches(u32 addr)
+{
+    return breakpoints.eval(addr);
 }
 
 bool
 Debugger::watchpointMatches(u32 addr)
 {
-    addr &= cpu.addrMask();
-
-    if (!watchpoints.eval(addr)) return false;
-    
-    watchpointPC = cpu.reg.pc0;
-    return true;
-}
-
-void
-Debugger::dumpLogBuffer(std::ostream& os, isize count)
-{
-    isize num = loggedInstructions();
-
-    char pc[16];
-    char instr[16];
-    char flags[16];
-
-    for (isize i = num - count; i < num ; i++) {
-
-        if (i >= 0) {
-
-            cpu.debugger.disassembleRecordedPC(i, pc);
-            cpu.debugger.disassembleRecordedInstr(i, instr);
-            cpu.debugger.disassembleRecordedFlags(i, flags);
-
-            os << std::setfill('0');
-            os << "   ";
-            os << std::right << std::setw(4) << pc;
-            os << "   ";
-            os << flags;
-            os << "    ";
-            os << instr;
-            os << std::endl;
-        }
-    }
-}
-
-void
-Debugger::dumpLogBuffer(std::ostream& os)
-{
-    dumpLogBuffer(os, loggedInstructions());
+    return watchpoints.eval(addr);
 }
 
 void
@@ -312,7 +278,7 @@ Debugger::logInstruction()
 {
     u16 pc = cpu.getPC0();
     u8 opcode = cpu.readDasm(pc);
-    isize length = cpu.getLengthOfInstruction(opcode);
+    isize length = cpu.lengthOf(opcode);
 
     isize i = logCnt++ % LOG_BUFFER_CAPACITY;
     
@@ -356,58 +322,74 @@ Debugger::loggedPC0Abs(isize n) const
     return loggedPC0Rel(loggedInstructions() - n - 1);
 }
 
-isize
-Debugger::disassRecorded(char *dst, const char *fmt, isize nr) const
+std::string
+Debugger::disassembleRecorded(const std::string &fmt, isize nr, int *len) const
 {
-    RecordedInstruction instr = logEntryAbs(nr);
-    
-    return cpu.disassembler.disass(dst, fmt, instr);
+    return disassembleRecorded(fmt, nr, cpu.disassembler.style, len);
 }
 
-isize
-Debugger::disassembleRecordedInstr(isize i, char *str) const
+std::string
+Debugger::disassembleRecorded(const std::string &fmt, isize nr, const DasmStyle &style, int *len) const
 {
-    RecordedInstruction instr = logEntryAbs(i);
+    Disassembler::validate(style);
 
-    return cpu.disassembler.disassemble(str,
-                                        instr.pc,
-                                        instr.byte1,
-                                        instr.byte2,
-                                        instr.byte3);
-}
+    auto &instr = logEntryAbs(nr);
 
-isize
-Debugger::disassembleRecordedBytes(isize i, char *str) const
-{
-    RecordedInstruction instr = logEntryAbs(i);
-
-    u8 bytes[] = {instr.byte1, instr.byte2, instr.byte3 };
-    isize len = cpu.getLengthOfInstruction(instr.byte1);
-
-    cpu.disassembler.dumpBytes(str, bytes, len);
-    return len;
+    if (len) *len = int(cpu.lengthOf(instr.byte1));
+    return cpu.disassembler.format(fmt, instr, style);
 }
 
 void
-Debugger::disassembleRecordedFlags(isize i, char *str) const
+Debugger::dumpLogBuffer(std::ostream &os, isize count, const std::string &fmt) const
 {
-    cpu.disassembler.disassembleFlags(str, logEntryAbs(i).flags);
+    isize num = loggedInstructions();
+
+    for (isize i = std::max<isize>(num - count, 0); i < num; i++) {
+        os << disassembleRecorded(fmt, i) << std::endl;
+    }
 }
 
 void
-Debugger::disassembleRecordedPC(isize i, char *str) const
+Debugger::dumpLogBuffer(std::ostream &os, const std::string &fmt) const
 {
-    cpu.disassembler.dumpWord(str, logEntryAbs(i).pc);
+    dumpLogBuffer(os, loggedInstructions(), fmt);
+}
+
+void
+Debugger::disassembleRange(std::ostream &os, u16 addr, isize count, const std::string &fmt) const
+{
+    disassembleRange(os, std::pair<u16, u16>(addr, UINT16_MAX), count, fmt);
+}
+
+void
+Debugger::disassembleRange(std::ostream &os, std::pair<u16, u16> range, isize max, const std::string &fmt) const
+{
+    u32 addr = range.first;
+    int numBytes = 0;
+    auto pc = cpu.getPC0();
+
+    for (isize i = 0; i < max && addr <= range.second; i++, addr += u32(numBytes)) {
+
+        auto line = cpu.disassemble(fmt, u16(addr), &numBytes);
+
+        os << (addr == pc ? "->" : "  ");
+
+        if (breakpoints.isDisabledAt(addr)) {
+            os << "b";
+        } else if (breakpoints.isSetAt(addr)) {
+            os << "B";
+        } else {
+            os << " ";
+        }
+
+        os << line << std::endl;
+    }
 }
 
 void
 Debugger::jump(u16 addr)
 {
-    cpu.reg.pc = addr;
-    cpu.reg.pc0 = addr;
-    cpu.next = fetch;
-
-    cpu.jumpedTo(addr);
+    cpu.jump(addr);
 }
 
 }

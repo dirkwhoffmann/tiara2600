@@ -16,55 +16,6 @@
 
 // Read
 
-#if PEDDLE_ASYNC_READS == true
-
-#define LATCH_INSTR(x) pendingRead = Async::IR; (void)x;
-#define LATCH_ADL(x) pendingRead = Async::ADL; (void)x;
-#define LATCH_ADH(x) pendingRead = Async::ADH; (void)x;
-#define LATCH_IDL(x) pendingRead = Async::IDL; (void)x;
-#define LATCH_D(x) pendingRead = Async::D; (void)x;
-#define LATCH_PCL(x) pendingRead = Async::PCL; (void)x;
-#define LATCH_PCH(x) pendingRead = Async::PCH; (void)x;
-#define LATCH_P(x) pendingRead = Async::P; (void)x;
-#define LATCH_A(x) pendingRead = Async::A; (void)x;
-
-void
-Peddle::concludeRead(u8 x)
-{
-    switch (pendingRead) {
-
-        case Async::IR:     reg.ir = x; next = actionFunc[x]; break;
-        case Async::ADL:    reg.adl = x; break;
-        case Async::ADH:    reg.adh = x; break;
-        case Async::IDL:    reg.idl = x; break;
-        case Async::D:      reg.d = x; break;
-        case Async::PCL:    reg.pc = (u16)((reg.pc & 0xff00) | (x)); break;
-        case Async::PCH:    reg.pc = (u16)((reg.pc & 0x00ff) | (x) << 8); break;
-        case Async::P:      setPWithoutB(x); break;
-        case Async::A:      loadA(x); break;
-        default:            break;
-    }
-
-    switch (pendingRead) {
-
-        case Async::IDLE:   trace(true, "Async::IDLE\n"); break;
-        case Async::IR:     trace(true, "Async::IR (%x)\n", reg.ir); break;
-        case Async::ADL:    trace(true, "Async::ADL (%x)\n", reg.adl); break;
-        case Async::ADH:    trace(true, "Async::ADH (%x)\n", reg.adh); break;
-        case Async::IDL:    trace(true, "Async::IDL (%x)\n", reg.idl); break;
-        case Async::D:      trace(true, "Async::D (%x)\n", reg.d); break;
-        case Async::PCL:    trace(true, "Async::PCL (%x)\n", reg.pc); break;
-        case Async::PCH:    trace(true, "Async::PCH (%x)\n", reg.pc); break;
-        case Async::P:      trace(true, "Async::P \n"); break;
-        case Async::A:      trace(true, "Async::A (%x)\n", reg.a); break;
-        default:            break;
-    }
-
-    pendingRead = Async::IDLE;
-}
-
-#else
-
 #define LATCH_INSTR(x) reg.ir = (x)
 #define LATCH_ADL(x) reg.adl = (x)
 #define LATCH_ADH(x) reg.adh = (x)
@@ -74,10 +25,6 @@ Peddle::concludeRead(u8 x)
 #define LATCH_PCH(x) reg.pc = (u16)((reg.pc & 0x00ff) | (x) << 8)
 #define LATCH_P(x) setPWithoutB(x)
 #define LATCH_A(x) loadA(x)
-
-void Peddle::concludeRead(u8 x) { }
-
-#endif
 
 #define FETCH_IR \
 if (likely(!rdyLine)) { LATCH_INSTR(read<C>(reg.pc++)); } else return;
@@ -115,6 +62,28 @@ if (likely(!rdyLine)) readIdle<C>(reg.pc++); else return;
 if (likely(!rdyLine)) readIdle<C>(x); else return;
 #define IDLE_READ_FROM_ADDRESS \
 if (likely(!rdyLine)) readIdle<C>(HI_LO(reg.adh, reg.adl)); else return;
+
+/* Reads of the indexed addressing modes that are repeated if the indexing has
+ * crossed a page boundary. If RDY has stalled the CPU in this cycle, the high
+ * byte of the address is fixed before the read takes place (verified with
+ * perfect6502). Note: rdyLineUp equals the clock only if this cycle has been
+ * stalled, because the cycle before is a read cycle, too.
+ */
+#define INDEXED_ADDRESS \
+HI_LO(u8(reg.adh + (unlikely(rdyLineUp == clock) && PAGE_BOUNDARY_CROSSED)), reg.adl)
+#define READ_FROM_INDEXED_ADDRESS \
+if (likely(!rdyLine)) { LATCH_D(read<C>(INDEXED_ADDRESS)); } else return;
+#define IDLE_READ_FROM_INDEXED_ADDRESS \
+if (likely(!rdyLine)) readIdle<C>(INDEXED_ADDRESS); else return;
+
+/* Dummy reads of SHA, SHX, SHY and TAS. If the indexing has crossed a page
+ * boundary, the high byte of the target address becomes value & (H + 1). If
+ * RDY has stalled the CPU in this cycle, this happens before the read takes
+ * place (verified with perfect6502).
+ */
+#define IDLE_READ_FROM_UNSTABLE_ADDRESS(value) \
+if (likely(!rdyLine)) readIdle<C>(unlikely(rdyLineUp == clock) && PAGE_BOUNDARY_CROSSED ? \
+HI_LO(u8((value) & (reg.adh + 1)), reg.adl) : HI_LO(reg.adh, reg.adl)); else return;
 #define IDLE_READ_FROM_ZERO_PAGE \
 if (likely(!rdyLine)) readZeroPageIdle<C>(reg.adl); else return;
 #define IDLE_READ_FROM_ADDRESS_INDIRECT \
@@ -159,6 +128,28 @@ writeZeroPage<C>(reg.adl, reg.d); setN(reg.d & 0x80); setZ(reg.d == 0);
 #define POLL_INT_AGAIN doIrq |= (levelDetector.delayed() != 0 && !getI()); \
 doNmi |= (edgeDetector.delayed() != 0);
 
+/* NMI latch handling inside the microcode
+ *
+ * The microcode only sees NMI edges that have been detected before the
+ * current cycle (edgeDetector.delayed()). An edge that is detected in the
+ * current cycle is handled as if it occurred between this cycle and the next.
+ * This matters for applications that change the NMI line in the first clock
+ * phase of a cycle (see phi1()). For applications that change the
+ * line between two cycles, current() and delayed() agree.
+ *
+ * CLEAR_NMI clears a detected NMI edge. An edge that is detected in the
+ * current cycle is kept, as it belongs to the next cycle.
+ *
+ * RECHECK_NMI is used by the IRQ and BRK sequences, which clear a pending NMI
+ * while the vector is fetched. An NMI that occurs too late for hijacking is
+ * lost, unless the NMI line is still low when the vector has been fetched. If
+ * no NMI is pending, nothing happens. In particular, an NMI line that has been
+ * held low since an earlier NMI does not trigger again (verified with
+ * perfect6502).
+ */
+#define CLEAR_NMI if (edgeDetector.delayed()) edgeDetector.clearPast();
+#define RECHECK_NMI if (edgeDetector.delayed()) { edgeDetector.clearPast(); if (nmiLine) edgeDetector.write(1); }
+
 // Misc
 
 #define ADD_INDEX_X reg.ovl = ((int)reg.adl + (int)reg.x > 0xFF); reg.adl += reg.x;
@@ -168,6 +159,9 @@ doNmi |= (edgeDetector.delayed() != 0);
 
 #define PAGE_BOUNDARY_CROSSED reg.ovl
 #define FIX_ADDR_HI reg.adh++;
+
+// Informs the application about a non-sequential change of the program counter
+#define NOTIFY_PC if constexpr (PEDDLE_NOTIFY_PC) didChangePC(reg.pc);
 
 #define CONTINUE next = (MicroInstruction)((int)next+1); return;
 #define DONE     done<C>(); return;
@@ -281,24 +275,24 @@ Peddle::sbcBcd(u8 op)
 }
 
 isize
-Peddle::getLengthOfInstruction(u8 opcode) const
+Peddle::lengthOf(u8 opcode) const
 {
     switch(addressingMode[opcode]) {
 
-        case ADDR_IMPLIED:
-        case ADDR_ACCUMULATOR:  return 1;
-        case ADDR_IMMEDIATE:
-        case ADDR_ZERO_PAGE:
-        case ADDR_ZERO_PAGE_X:
-        case ADDR_ZERO_PAGE_Y:
-        case ADDR_INDIRECT_X:
-        case ADDR_INDIRECT_Y:
-        case ADDR_RELATIVE:     return 2;
-        case ADDR_ABSOLUTE:
-        case ADDR_ABSOLUTE_X:
-        case ADDR_ABSOLUTE_Y:
-        case ADDR_DIRECT:
-        case ADDR_INDIRECT:     return 3;
+        case AddrMode::ADDR_IMPLIED:
+        case AddrMode::ADDR_ACCUMULATOR:  return 1;
+        case AddrMode::ADDR_IMMEDIATE:
+        case AddrMode::ADDR_ZERO_PAGE:
+        case AddrMode::ADDR_ZERO_PAGE_X:
+        case AddrMode::ADDR_ZERO_PAGE_Y:
+        case AddrMode::ADDR_INDIRECT_X:
+        case AddrMode::ADDR_INDIRECT_Y:
+        case AddrMode::ADDR_RELATIVE:     return 2;
+        case AddrMode::ADDR_ABSOLUTE:
+        case AddrMode::ADDR_ABSOLUTE_X:
+        case AddrMode::ADDR_ABSOLUTE_Y:
+        case AddrMode::ADDR_DIRECT:
+        case AddrMode::ADDR_INDIRECT:     return 3;
 
         default:
             fatalError;
@@ -306,43 +300,21 @@ Peddle::getLengthOfInstruction(u8 opcode) const
 }
 
 isize
-Peddle::getLengthOfInstructionAt(u16 addr) const
+Peddle::instrLength(u16 addr) const
 {
-    return getLengthOfInstruction(readDasm(addr));
-}
-
-isize
-Peddle::getLengthOfCurrentInstruction() const
-{
-    return getLengthOfInstructionAt(getPC0());
+    return lengthOf(readDasm(addr));
 }
 
 u16
 Peddle::getAddressOfNextInstruction() const
 {
-    return (u16)(getPC0() + getLengthOfCurrentInstruction());
+    return (u16)(getPC0() + instrLength(getPC0()));
 }
 
 void
-Peddle::reset()
-{
-    switch (cpuModel) {
-
-        case MOS_6502: reset<MOS_6502>(); break;
-        case MOS_6507: reset<MOS_6507>(); break;
-        case MOS_6510: reset<MOS_6510>(); break;
-        case MOS_8502: reset<MOS_8502>(); break;
-
-        default:
-            fatalError;
-    }
-}
-
-template <CPURevision C> void
-Peddle::reset()
+Peddle::clearState()
 {
     clock = 0;
-    flags = 0;
     next = fetch;
     rdyLine = 0;
     rdyLineUp = 0;
@@ -353,48 +325,119 @@ Peddle::reset()
     levelDetector.reset(0);
     doNmi = false;
     doIrq = false;
-
     reg = { };
-    reg.pport.data = 0xFF;
-    setB(1);
-    setI(1);
-
-    reg.pc = reg.pc0 = readResetVector() & addrMask<C>();
-    printf("Setting PC to %x (PC0: %x)\n", reg.pc, reg.pc0);
-
-    debugger.reset();
 }
 
 void
-Peddle::execute()
+Peddle::hardReset()
 {
     switch (cpuModel) {
 
-        case MOS_6502: execute<MOS_6502>(); break;
-        case MOS_6507: execute<MOS_6507>(); break;
-        case MOS_6510: execute<MOS_6510>(); break;
-        case MOS_8502: execute<MOS_8502>(); break;
+        case CPUModel::MOS_6502: hardReset<CPUModel::MOS_6502>(); break;
+        case CPUModel::MOS_6507: hardReset<CPUModel::MOS_6507>(); break;
+        case CPUModel::MOS_6510: hardReset<CPUModel::MOS_6510>(); break;
+        case CPUModel::MOS_8502: hardReset<CPUModel::MOS_8502>(); break;
 
         default:
             fatalError;
     }
 }
 
-template <CPURevision C> void
-Peddle::execute()
+template <CPUModel C> void
+Peddle::hardReset()
+{
+    // Restore the power-up state, but keep the clock
+    auto cycle = clock;
+    clearState();
+    clock = cycle;
+
+    reg.pport.data = 0xFF;
+    setB(1);
+    setI(1);
+
+    /* Run the reset sequence. The CPU executes it in the next 7 cycles. It
+     * reads the reset vector from memory and starts the first instruction
+     * in the cycle after. The registers can be changed in the meantime to
+     * emulate a CPU whose power-up state differs from the cleared state.
+     */
+    next = res_1;
+
+    debugger.reset();
+}
+
+void
+Peddle::softReset()
+{
+    /* Emulate the release of the RES line. The registers (except SP, which
+     * decreases by 3 during the reset sequence) and the clock are kept, and
+     * the dummy reads of the reset sequence go to the current program
+     * counter. The interrupt detectors are kept, too. A detected NMI edge is
+     * cleared by the reset sequence (see res_5).
+     */
+    doNmi = false;
+    doIrq = false;
+
+    // The processor port pins become inputs (6510 and 8502)
+    reg.pport.direction = 0;
+
+    // Run the reset sequence (this also ends a JAM halt)
+    next = res_1;
+}
+
+void
+Peddle::executeCycle()
+{
+    switch (cpuModel) {
+
+        case CPUModel::MOS_6502: executeCycle<CPUModel::MOS_6502>(); break;
+        case CPUModel::MOS_6507: executeCycle<CPUModel::MOS_6507>(); break;
+        case CPUModel::MOS_6510: executeCycle<CPUModel::MOS_6510>(); break;
+        case CPUModel::MOS_8502: executeCycle<CPUModel::MOS_8502>(); break;
+
+        default:
+            fatalError;
+    }
+}
+
+template <CPUModel C> void
+Peddle::executeCycle()
+{
+    // Advance the clock (both phases see the number of the current cycle)
+    clock++;
+
+    phi1();
+    phi2<C>();
+}
+
+void
+Peddle::phi2()
+{
+    switch (cpuModel) {
+
+        case CPUModel::MOS_6502: phi2<CPUModel::MOS_6502>(); break;
+        case CPUModel::MOS_6507: phi2<CPUModel::MOS_6507>(); break;
+        case CPUModel::MOS_6510: phi2<CPUModel::MOS_6510>(); break;
+        case CPUModel::MOS_8502: phi2<CPUModel::MOS_8502>(); break;
+
+        default:
+            fatalError;
+    }
+}
+
+template <CPUModel C> void
+Peddle::phi2()
 {
     switch (next) {
             
         case fetch:
 
-            if constexpr (C != MOS_6507) {
+            if constexpr (C != CPUModel::MOS_6507) {
 
                 // Check interrupt lines
                 if (unlikely(doNmi)) {
 
-                    nmiWillTrigger();
+                    willInterrupt(IntSource::NMI);
                     IDLE_FETCH
-                    edgeDetector.clear();
                     next = nmi_2;
                     doNmi = false;
                     doIrq = false; // NMI wins
@@ -402,7 +445,7 @@ Peddle::execute()
 
                 } else if (unlikely(doIrq)) {
 
-                    irqWillTrigger();
+                    willInterrupt(IntSource::IRQ);
                     IDLE_FETCH
                     next = irq_2;
                     doIrq = false;
@@ -419,15 +462,51 @@ Peddle::execute()
             // Illegal instructions
             //
             
+            /* JAM opcodes
+             *
+             * If PEDDLE_EMULATE_JAM is enabled, the CPU halts as on real
+             * hardware. It reads the byte behind the opcode, then $FFFF, $FFFE,
+             * $FFFE, and $FFFF in every cycle from then on. Interrupts are
+             * ignored. Only a reset (hardReset() or softReset()) leaves the
+             * halt state (verified with perfect6502).
+             */
         case JAM:
 
-            cpuDidJam();
-            CONTINUE
+            if constexpr (PEDDLE_EMULATE_JAM) {
+
+                IDLE_READ_IMMEDIATE
+                didHaltCPU();
+                CONTINUE
+
+            } else {
+
+                didHaltCPU();
+                CONTINUE
+            }
 
         case JAM_2:
-            
-            POLL_INT
-            DONE
+
+            if constexpr (PEDDLE_EMULATE_JAM) {
+
+                IDLE_READ_FROM(0xFFFF)
+                next = JAM_3;
+                return;
+
+            } else {
+
+                POLL_INT
+                DONE
+            }
+
+        case JAM_3: case JAM_4:
+
+            IDLE_READ_FROM(0xFFFE)
+            CONTINUE
+
+        case JAM_5:
+
+            IDLE_READ_FROM(0xFFFF)
+            return;
 
             //
             // IRQ handling
@@ -446,20 +525,20 @@ Peddle::execute()
         case irq_4:
             
             PUSH_PCL
-            // Check for interrupt hijacking
-            // If there is a positive edge on the NMI line ...
-            if (edgeDetector.current()) {
-                
-                // ... jump to the NMI vector instead of the IRQ vector.
-                edgeDetector.clear();
-                next = nmi_5;
-                return;
-            }
             CONTINUE
             
         case irq_5:
             
             write<C>(0x100+(reg.sp--), getPWithClearedB());
+
+            // Check for interrupt hijacking
+            // If there is a positive edge on the NMI line ...
+            if (edgeDetector.delayed()) {
+
+                // ... jump to the NMI vector instead of the IRQ vector.
+                next = nmi_6;
+                return;
+            }
             CONTINUE
             
         case irq_6:
@@ -473,9 +552,65 @@ Peddle::execute()
             
             READ_FROM(0xFFFF)
             SET_PCH(reg.d);
-            irqDidTrigger();
+            RECHECK_NMI
+            didJumpToVector(0xFFFE, reg.pc);
+            NOTIFY_PC
             DONE
             
+            //
+            // Reset sequence
+            //
+            // The sequence equals an IRQ sequence with the writes turned into
+            // reads: Two dummy reads from the PC, three stack accesses (the
+            // stack pointer decreases by 3) and two vector reads.
+            //
+
+        case res_1: case res_2:
+
+            IDLE_READ_IMPLIED
+            CONTINUE
+
+        case res_3: case res_4:
+
+            IDLE_PULL
+            reg.sp--;
+            CONTINUE
+
+        case res_5:
+
+            IDLE_PULL
+            reg.sp--;
+
+            /* Like the interrupt sequences, the reset sequence checks for
+             * hijacking. If an NMI edge has been detected, the sequence
+             * continues as an NMI sequence (with the reset vector). Its
+             * NMI latch is cleared at the end. Hence, all NMI edges up to
+             * this point are lost, even if the line stays low (verified with
+             * perfect6502).
+             */
+            if (edgeDetector.delayed()) { next = res_nmi_6; return; }
+            CONTINUE
+
+        case res_6:
+        case res_nmi_6:
+
+            READ_FROM(0xFFFC)
+            SET_PCL(reg.d);
+            setI(1);
+            CONTINUE
+
+        case res_7:
+        case res_nmi_7:
+
+            READ_FROM(0xFFFD)
+            SET_PCH(reg.d);
+            if (next == res_nmi_7) { CLEAR_NMI }
+            NOTIFY_PC
+            reg.pc0 = reg.pc;
+            next = fetch;
+            didResetCPU();
+            return;
+
             //
             // NMI handling
             //
@@ -511,14 +646,26 @@ Peddle::execute()
 
             READ_FROM(0xFFFB)
             SET_PCH(reg.d);
-            nmiDidTrigger();
+
+            /* The NMI latch is cleared while the vector is fetched. Hence,
+             * an NMI edge that occurs during the interrupt sequence gets lost.
+             */
+            CLEAR_NMI
+            didJumpToVector(0xFFFA, reg.pc);
+            NOTIFY_PC
             DONE
 
             //
             // Adressing mode: Immediate (shared behavior)
             //
 
-        case BRK: case RTI: case RTS:
+        case BRK:
+
+            willInterrupt(IntSource::BRK);
+            IDLE_READ_IMMEDIATE
+            CONTINUE
+
+        case RTI: case RTS:
             
             IDLE_READ_IMMEDIATE
             CONTINUE
@@ -682,7 +829,7 @@ Peddle::execute()
         case LSR_abs_y_3: case STA_abs_y_3: case DCP_abs_y_3: case ISC_abs_y_3:
         case RLA_abs_y_3: case RRA_abs_y_3: case SLO_abs_y_3: case SRE_abs_y_3:
             
-            READ_FROM_ADDRESS
+            READ_FROM_INDEXED_ADDRESS
             if (PAGE_BOUNDARY_CROSSED) { FIX_ADDR_HI }
             CONTINUE
             
@@ -783,7 +930,7 @@ Peddle::execute()
         case LSR_ind_y_4: case STA_ind_y_4: case DCP_ind_y_4: case ISC_ind_y_4:
         case RLA_ind_y_4: case RRA_ind_y_4: case SLO_ind_y_4: case SRE_ind_y_4:
             
-            READ_FROM_ADDRESS
+            READ_FROM_INDEXED_ADDRESS
             if (PAGE_BOUNDARY_CROSSED) { FIX_ADDR_HI }
             CONTINUE
             
@@ -803,6 +950,7 @@ Peddle::execute()
             IDLE_READ_IMPLIED
             u8 pc_hi = HI_BYTE(reg.pc);
             reg.pc += (i8)reg.d;
+            NOTIFY_PC
             
             if (unlikely(pc_hi != HI_BYTE(reg.pc))) {
                 next = (reg.d & 0x80) ? branch_3_underflow : branch_3_overflow;
@@ -812,14 +960,19 @@ Peddle::execute()
         }
             
         case branch_3_underflow:
-            
+
             IDLE_READ_FROM(reg.pc + 0x100)
             POLL_INT_AGAIN
             DONE
             
         case branch_3_overflow:
-            
-            IDLE_READ_FROM(reg.pc - 0x100)
+
+            /* The dummy read uses the unfixed high byte. If RDY has stalled
+             * the CPU in this cycle, the high byte is incremented before the
+             * read takes place (see READ_FROM_INDEXED_ADDRESS). This doesn't
+             * apply to backward branches (verified with perfect6502).
+             */
+            IDLE_READ_FROM(u16(rdyLineUp == clock ? reg.pc : reg.pc - 0x100))
             POLL_INT_AGAIN
             DONE
             
@@ -850,7 +1003,7 @@ Peddle::execute()
         case ADC_abs_y_3:
         case ADC_ind_y_4:
             
-            READ_FROM_ADDRESS
+            READ_FROM_INDEXED_ADDRESS
             if (PAGE_BOUNDARY_CROSSED) {
                 FIX_ADDR_HI
                 CONTINUE
@@ -898,7 +1051,7 @@ Peddle::execute()
         case AND_abs_y_3:
         case AND_ind_y_4:
             
-            READ_FROM_ADDRESS
+            READ_FROM_INDEXED_ADDRESS
             if (PAGE_BOUNDARY_CROSSED) {
                 FIX_ADDR_HI
                 CONTINUE
@@ -1124,23 +1277,20 @@ Peddle::execute()
         case BRK_3:
 
             PUSH_PCL
-            
-            // Check for interrupt hijacking
-            // If there is a positive edge on the NMI line, ...
-            if (edgeDetector.current()) {
-
-                // ... jump to the NMI vector instead of the IRQ vector.
-                edgeDetector.clear();
-                next = BRK_nmi_4;
-                return;
-                
-            } else {
-                CONTINUE
-            }
+            CONTINUE
             
         case BRK_4:
             
             PUSH_P
+
+            // Check for interrupt hijacking
+            // If there is a positive edge on the NMI line, ...
+            if (edgeDetector.delayed()) {
+
+                // ... jump to the NMI vector instead of the IRQ vector.
+                next = BRK_nmi_5;
+                return;
+            }
             CONTINUE
             
         case BRK_5:
@@ -1154,16 +1304,14 @@ Peddle::execute()
             
             READ_FROM(0xFFFF);
             SET_PCH(reg.d);
+            RECHECK_NMI
             POLL_INT
             doNmi = false; // Only the level detector is polled here. This is
             // the reason why only IRQs can be triggered right
             // after a BRK command, but not NMIs.
+            didJumpToVector(0xFFFE, reg.pc);
+            NOTIFY_PC
             DONE
-            
-        case BRK_nmi_4:
-            
-            PUSH_P
-            CONTINUE
             
         case BRK_nmi_5:
             
@@ -1176,7 +1324,10 @@ Peddle::execute()
             
             READ_FROM(0xFFFB);
             SET_PCH(reg.d);
+            CLEAR_NMI
             POLL_INT
+            didJumpToVector(0xFFFA, reg.pc);
+            NOTIFY_PC
             DONE
 
             
@@ -1304,7 +1455,7 @@ Peddle::execute()
         case CMP_abs_y_3:
         case CMP_ind_y_4:
             
-            READ_FROM_ADDRESS
+            READ_FROM_INDEXED_ADDRESS
             if (PAGE_BOUNDARY_CROSSED) {
                 FIX_ADDR_HI
                 CONTINUE
@@ -1482,7 +1633,7 @@ Peddle::execute()
         case EOR_abs_y_3:
         case EOR_ind_y_4:
             
-            READ_FROM_ADDRESS
+            READ_FROM_INDEXED_ADDRESS
             if (PAGE_BOUNDARY_CROSSED) {
                 FIX_ADDR_HI
                 CONTINUE
@@ -1591,6 +1742,7 @@ Peddle::execute()
             FETCH_ADDR_HI
             reg.pc = LO_HI(reg.adl, reg.adh);
             POLL_INT
+            NOTIFY_PC
             DONE
 
         case JMP_abs_ind:
@@ -1615,6 +1767,7 @@ Peddle::execute()
             READ_FROM_ADDRESS
             SET_PCH(reg.d);
             POLL_INT
+            NOTIFY_PC
             DONE
 
             
@@ -1650,6 +1803,7 @@ Peddle::execute()
             FETCH_ADDR_HI
             reg.pc = LO_HI(reg.adl, reg.adh);
             POLL_INT
+            NOTIFY_PC
             DONE
 
             
@@ -1679,7 +1833,7 @@ Peddle::execute()
         case LDA_abs_y_3:
         case LDA_ind_y_4:
             
-            READ_FROM_ADDRESS
+            READ_FROM_INDEXED_ADDRESS
             if (PAGE_BOUNDARY_CROSSED) {
                 FIX_ADDR_HI
                 CONTINUE
@@ -1726,7 +1880,7 @@ Peddle::execute()
         case LDX_abs_y_3:
         case LDX_ind_y_4:
             
-            READ_FROM_ADDRESS
+            READ_FROM_INDEXED_ADDRESS
             if (PAGE_BOUNDARY_CROSSED) {
                 FIX_ADDR_HI
                 CONTINUE
@@ -1772,7 +1926,7 @@ Peddle::execute()
         case LDY_abs_x_3:
         case LDY_ind_y_4:
             
-            READ_FROM_ADDRESS
+            READ_FROM_INDEXED_ADDRESS
             if (PAGE_BOUNDARY_CROSSED) {
                 FIX_ADDR_HI
                 CONTINUE
@@ -1870,7 +2024,7 @@ Peddle::execute()
             
         case NOP_abs_x_3:
             
-            IDLE_READ_FROM_ADDRESS
+            IDLE_READ_FROM_INDEXED_ADDRESS
             if (PAGE_BOUNDARY_CROSSED) {
                 FIX_ADDR_HI
                 CONTINUE
@@ -1913,7 +2067,7 @@ Peddle::execute()
         case ORA_abs_y_3:
         case ORA_ind_y_4:
             
-            READ_FROM_ADDRESS
+            READ_FROM_INDEXED_ADDRESS
             if (PAGE_BOUNDARY_CROSSED) {
                 FIX_ADDR_HI
                 CONTINUE
@@ -1972,6 +2126,7 @@ Peddle::execute()
             
         case PLA_2:
             
+            IDLE_PULL
             reg.sp++;
             CONTINUE
             
@@ -2131,6 +2286,7 @@ Peddle::execute()
             
             PULL_PCH
             POLL_INT
+            NOTIFY_PC
             DONE
 
 
@@ -2162,6 +2318,7 @@ Peddle::execute()
             
             IDLE_READ_IMMEDIATE
             POLL_INT
+            NOTIFY_PC
             DONE
 
             
@@ -2191,7 +2348,7 @@ Peddle::execute()
         case SBC_abs_y_3:
         case SBC_ind_y_4:
             
-            READ_FROM_ADDRESS
+            READ_FROM_INDEXED_ADDRESS
             if (PAGE_BOUNDARY_CROSSED) {
                 FIX_ADDR_HI
                 CONTINUE
@@ -2251,7 +2408,7 @@ Peddle::execute()
             //              - - - 1 - -
 
         case SEI:
-
+            
             POLL_IRQ
             setI(1);
             [[fallthrough]];
@@ -2630,7 +2787,7 @@ Peddle::execute()
             
         case LAS_abs_y_3:
             
-            READ_FROM_ADDRESS
+            READ_FROM_INDEXED_ADDRESS
             if (PAGE_BOUNDARY_CROSSED) {
                 FIX_ADDR_HI
                 CONTINUE
@@ -2673,7 +2830,7 @@ Peddle::execute()
         case LAX_abs_y_3:
         case LAX_ind_y_4:
             
-            READ_FROM_ADDRESS
+            READ_FROM_INDEXED_ADDRESS
             if (PAGE_BOUNDARY_CROSSED) {
                 FIX_ADDR_HI
                 CONTINUE
@@ -2816,7 +2973,7 @@ Peddle::execute()
             
         case SHA_abs_y_3:
             
-            IDLE_READ_FROM_ADDRESS
+            IDLE_READ_FROM_UNSTABLE_ADDRESS(reg.a & reg.x)
             
             /* "There are two unstable conditions, the first is when a DMA is
              *  going on while the instruction executes (the CPU is halted by
@@ -2845,7 +3002,7 @@ Peddle::execute()
             
         case SHA_ind_y_4:
             
-            IDLE_READ_FROM_ADDRESS
+            IDLE_READ_FROM_UNSTABLE_ADDRESS(reg.a & reg.x)
             
             /* "There are two unstable conditions, the first is when a DMA is
              *  going on while the instruction executes (the CPU is halted by
@@ -2882,7 +3039,7 @@ Peddle::execute()
 
         case SHX_abs_y_3:
             
-            IDLE_READ_FROM_ADDRESS
+            IDLE_READ_FROM_UNSTABLE_ADDRESS(reg.x)
             
             /* "There are two unstable conditions, the first is when a DMA is
              *  going on while the instruction executes (the CPU is halted by
@@ -2919,7 +3076,7 @@ Peddle::execute()
             
         case SHY_abs_x_3:
             
-            IDLE_READ_FROM_ADDRESS
+            IDLE_READ_FROM_UNSTABLE_ADDRESS(reg.y)
             
             /* "There are two unstable conditions, the first is when a DMA is
              *  going on while the instruction executes (the CPU is halted by
@@ -3048,7 +3205,7 @@ Peddle::execute()
             
         case TAS_abs_y_3:
             
-            IDLE_READ_FROM_ADDRESS
+            IDLE_READ_FROM_UNSTABLE_ADDRESS(reg.a & reg.x)
             
             reg.sp = reg.a & reg.x;
             
@@ -3113,71 +3270,47 @@ Peddle::execute()
     }
 }
 
-void
-Peddle::execute(int count)
+i64
+Peddle::execute()
 {
     switch (cpuModel) {
 
-        case MOS_6502: execute<MOS_6502>(count); break;
-        case MOS_6507: execute<MOS_6507>(count); break;
-        case MOS_6510: execute<MOS_6510>(count); break;
-        case MOS_8502: execute<MOS_8502>(count); break;
+        case CPUModel::MOS_6502: return execute<CPUModel::MOS_6502>();
+        case CPUModel::MOS_6507: return execute<CPUModel::MOS_6507>();
+        case CPUModel::MOS_6510: return execute<CPUModel::MOS_6510>();
+        case CPUModel::MOS_8502: return execute<CPUModel::MOS_8502>();
 
         default:
             fatalError;
     }
 }
 
-template <CPURevision C> void
-Peddle::execute(int count)
+template <CPUModel C> i64
+Peddle::execute()
 {
-    for (int j = 0; j < count; j++) { execute<C>(); }
-}
+    auto start = clock;
 
-void
-Peddle::executeInstruction()
-{
-    switch (cpuModel) {
-
-        case MOS_6502: executeInstruction<MOS_6502>(); break;
-        case MOS_6507: executeInstruction<MOS_6507>(); break;
-        case MOS_6510: executeInstruction<MOS_6510>(); break;
-        case MOS_8502: executeInstruction<MOS_8502>(); break;
-
-        default:
-            fatalError;
-    }
-}
-
-template <CPURevision C> void
-Peddle::executeInstruction()
-{
-    // Execute a singe cycle
-    execute<C>();
+    // Execute a single cycle
+    executeCycle<C>();
 
     // Execute more cycles until we reach the fetch phase
     finishInstruction<C>();
+
+    return clock - start;
 }
 
-void
-Peddle::executeInstruction(int count)
+i64
+Peddle::execute(i64 cycles)
 {
-    switch (cpuModel) {
-
-        case MOS_6502: executeInstruction<MOS_6502>(count); break;
-        case MOS_6507: executeInstruction<MOS_6507>(count); break;
-        case MOS_6510: executeInstruction<MOS_6510>(count); break;
-        case MOS_8502: executeInstruction<MOS_8502>(count); break;
-
-        default:
-            fatalError;
-    }
+    return executeUntil(clock + cycles);
 }
 
-template <CPURevision C> void
-Peddle::executeInstruction(int count)
+i64
+Peddle::executeUntil(i64 cycle)
 {
-    for (int j = 0; j < count; j++) { executeInstruction<C>(); }
+    auto start = clock;
+    while (clock < cycle) { execute(); }
+    return clock - start;
 }
 
 void
@@ -3185,23 +3318,23 @@ Peddle::finishInstruction()
 {
     switch (cpuModel) {
 
-        case MOS_6502: finishInstruction<MOS_6502>(); break;
-        case MOS_6507: finishInstruction<MOS_6507>(); break;
-        case MOS_6510: finishInstruction<MOS_6510>(); break;
-        case MOS_8502: finishInstruction<MOS_8502>(); break;
+        case CPUModel::MOS_6502: finishInstruction<CPUModel::MOS_6502>(); break;
+        case CPUModel::MOS_6507: finishInstruction<CPUModel::MOS_6507>(); break;
+        case CPUModel::MOS_6510: finishInstruction<CPUModel::MOS_6510>(); break;
+        case CPUModel::MOS_8502: finishInstruction<CPUModel::MOS_8502>(); break;
 
         default:
             fatalError;
     }
 }
 
-template <CPURevision C> void
+template <CPUModel C> void
 Peddle::finishInstruction()
 {
-    while (!inFetchPhase()) execute<C>();
+    while (!inFetchPhase() && !isHalted()) executeCycle<C>();
 }
 
-template <CPURevision C> void
+template <CPUModel C> void
 Peddle::done() {
 
     if (flags) {
@@ -3209,12 +3342,19 @@ Peddle::done() {
         if (flags & CPU_LOG_INSTRUCTION) {
 
             debugger.logInstruction();
-            instructionLogged();
+            didLogInstruction(debugger.logEntryRel(0));
         }
 
-        if ((flags & CPU_CHECK_BP) && debugger.breakpointMatches(reg.pc & addrMask<C>())) {
+        if (flags & CPU_CHECK_BP) {
 
-            breakpointReached(reg.pc);
+            if (debugger.softstopMatches(reg.pc)) {
+
+                didReachSoftstop(reg.pc);
+
+            } else if (debugger.breakpointMatches(reg.pc)) {
+
+                didReachBreakpoint(reg.pc);
+            }
         }
     }
 

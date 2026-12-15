@@ -22,7 +22,7 @@ using namespace tiara::peddle;
 
 namespace tiara {
 
-class CPU final : public Peddle, public Inspectable<CPUInfo> {
+class CPU final : public SubComponent, public Peddle, public Inspectable<CPUInfo> {
 
     friend class Atari;
 
@@ -39,6 +39,16 @@ class CPU final : public Peddle, public Inspectable<CPUInfo> {
     };
 
 public:
+
+    // Peddle keeps the clock and the registers protected
+    using Peddle::clock;
+    using Peddle::reg;
+
+    // The address of the most recently reached breakpoint (-1 if none)
+    i32 breakpointPC = -1;
+
+    // The PC of the instruction that hit the most recent watchpoint (-1 if none)
+    i32 watchpointPC = -1;
 
     // Breakpoints, Watchpoints, Catchpoints
     GuardList breakpoints;
@@ -79,31 +89,15 @@ public:
 public:
     
     CPU(Atari& ref);
-    CPU(CPURevision cpuModel, Atari& ref);
-
-    // void setID(isize id) { this->id = id; }
+    CPU(CPUModel cpuModel, Atari& ref);
 
     CPU& operator= (const CPU& other) {
 
-        CLONE(flags)
-        CLONE(next)
+        copyState(other);
 
-        CLONE(reg)
-
-        CLONE(rdyLine)
-        CLONE(rdyLineUp)
-        CLONE(rdyLineDown)
-        CLONE(nmiLine)
-        CLONE(irqLine)
-        CLONE(edgeDetector)
-        CLONE(levelDetector)
-        CLONE(doNmi)
-        CLONE(doIrq)
         CLONE(dischargeCycleBit3)
         CLONE(dischargeCycleBit6)
         CLONE(dischargeCycleBit7)
-
-        CLONE(clock)
 
         return *this;
     }
@@ -118,50 +112,16 @@ public:
     template <class T>
     void serialize(T& worker)
     {
+        // A soft reset keeps the state (see _didReset())
+        if (isSoftResetter(worker)) return;
+
+        Peddle::serialize(worker);
+
         worker
 
-        << flags
-        << next
-
-        << reg.pc
-        << reg.pc0
-        << reg.sp
-        << reg.a
-        << reg.x
-        << reg.y
-        << reg.adl
-        << reg.adh
-        << reg.idl
-        << reg.d
-        << reg.ovl
-        << reg.sr.n
-        << reg.sr.v
-        << reg.sr.b
-        << reg.sr.d
-        << reg.sr.i
-        << reg.sr.z
-        << reg.sr.c
-        << reg.pport.data
-        << reg.pport.direction
-
-        << rdyLine
-        << rdyLineUp
-        << rdyLineDown
-        << nmiLine
-        << irqLine
-        << edgeDetector
-        << levelDetector
-        << doNmi
-        << doIrq
         << dischargeCycleBit3
         << dischargeCycleBit6
         << dischargeCycleBit7;
-
-        if (isSoftResetter(worker)) return;
-
-        worker
-
-        << clock;
 
     } SERIALIZERS(serialize);
 
@@ -208,14 +168,12 @@ public:
 
     virtual u8 read(u16 addr) override;
     virtual void write(u16 addr, u8 val) override;
-    virtual u16 readResetVector() override;
     virtual u8 readDasm(u16 addr) const override;
 
-    virtual void cpuDidJam() override;
-    virtual void breakpointReached(u16 addr) const override;
-    virtual void watchpointReached(u16 addr) const override;
-    virtual void instructionLogged() const override;
-    virtual void jumpedTo(u16 addr) const override;
+    virtual void didHaltCPU() override;
+    virtual void didReachBreakpoint(u16 addr) override;
+    virtual void didReachWatchpoint(u16 addr) override;
+    virtual void didReachSoftstop(u16 addr) override;
 
 
     //

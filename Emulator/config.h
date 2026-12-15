@@ -25,7 +25,7 @@
 // Snapshot version number
 #define SNP_MAJOR 0
 #define SNP_MINOR 0
-#define SNP_SUBMINOR 1
+#define SNP_SUBMINOR 2
 #define SNP_BETA 2
 
 // Uncomment these settings in a release build
@@ -58,6 +58,13 @@
 //
 
 #define OVERRIDES { }
+
+
+//
+// Peddle settings (see PeddleConfig.h)
+//
+
+#define PEDDLE_NAMESPACE tiara::peddle
 
 
 //

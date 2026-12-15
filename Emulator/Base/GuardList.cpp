@@ -16,6 +16,16 @@
 
 namespace tiara {
 
+GuardList::GuardList(Atari &atari) : atari(atari), guards(_guards), _guards(atari.cpu)
+{
+
+}
+
+GuardList::GuardList(Atari &atari, peddle::Guards &guards) : atari(atari), guards(guards), _guards(atari.cpu)
+{
+
+}
+
 void
 GuardList::suspend()
 {
@@ -76,7 +86,7 @@ GuardList::moveTo(isize nr, u32 newTarget)
     {   SUSPENDED
 
         if (!guards.guardNr(nr)) throw Error(TIARA_ERROR_GUARD_NOT_FOUND, nr);
-        guards.moveTo(nr, newTarget);
+        guards.replace(nr, newTarget);
         update();
     }
     atari.msgQueue.put(MSG_GUARD_UPDATED);

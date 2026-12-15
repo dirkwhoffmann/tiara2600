@@ -101,7 +101,6 @@ Cartridge::execute()
         if (rw) {
 
             // Emulate a floating bus?
-            cpu.concludeRead(0);
         }
 
         cs = 0;

@@ -143,7 +143,7 @@
 		50726F522961C9940031F2F5 /* ControlPort.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 504C433E24AF29AC00E69CAE /* ControlPort.cpp */; };
 		50726F542961C99A0031F2F5 /* PeddleDebugger.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 50995F2824DBCDE400F40713 /* PeddleDebugger.cpp */; };
 		50726F552961C99A0031F2F5 /* Peddle.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 50AA48B0292F8EC30084401D /* Peddle.cpp */; };
-		50726F562961C99A0031F2F5 /* PeddleUtils.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 509280CD2930A1B6006E1966 /* PeddleUtils.cpp */; };
+		50726F562961C99A0031F2F5 /* SymbolTable.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 509280CD2930A1B6006E1966 /* SymbolTable.cpp */; };
 		50726F572961C9A10031F2F5 /* PIA.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 504C435824AF29AC00E69CAE /* PIA.cpp */; };
 		50726F5A2961C9AC0031F2F5 /* LogicAnalyzer.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 50DBB3CF2641101E006F45E6 /* LogicAnalyzer.cpp */; };
 		50726F672961C9B80031F2F5 /* AudioPort.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 50549B47257D288E006FE39C /* AudioPort.cpp */; };
@@ -191,7 +191,7 @@
 		508C1E732C0C59A20097473C /* PaddleBase.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 508C1E712C0C59A20097473C /* PaddleBase.cpp */; };
 		508C1E752C0C59BA0097473C /* JoystickBase.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 508C1E742C0C59BA0097473C /* JoystickBase.cpp */; };
 		508C1E762C0C59BA0097473C /* JoystickBase.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 508C1E742C0C59BA0097473C /* JoystickBase.cpp */; };
-		509280CF2930A1B6006E1966 /* PeddleUtils.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 509280CD2930A1B6006E1966 /* PeddleUtils.cpp */; };
+		509280CF2930A1B6006E1966 /* SymbolTable.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 509280CD2930A1B6006E1966 /* SymbolTable.cpp */; };
 		5092A5B1200BC4B70037754D /* DragAndDrop.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5092A5B0200BC4B70037754D /* DragAndDrop.swift */; };
 		5095C81C2BA09DE800A83825 /* MemoryDebugger.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5095C81A2BA08B0A00A83825 /* MemoryDebugger.cpp */; };
 		5095C81D2BA09DE800A83825 /* MemoryDebugger.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5095C81A2BA08B0A00A83825 /* MemoryDebugger.cpp */; };
@@ -578,7 +578,7 @@
 		508C1E712C0C59A20097473C /* PaddleBase.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = PaddleBase.cpp; sourceTree = "<group>"; };
 		508C1E742C0C59BA0097473C /* JoystickBase.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = JoystickBase.cpp; sourceTree = "<group>"; };
 		508C1E772C0C5A1D0097473C /* CMakeLists.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = CMakeLists.txt; sourceTree = "<group>"; };
-		509280CD2930A1B6006E1966 /* PeddleUtils.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = PeddleUtils.cpp; sourceTree = "<group>"; };
+		509280CD2930A1B6006E1966 /* SymbolTable.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = SymbolTable.cpp; sourceTree = "<group>"; };
 		509280CE2930A1B6006E1966 /* PeddleUtils.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PeddleUtils.h; sourceTree = "<group>"; };
 		509280D029312C00006E1966 /* CMakeLists.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = CMakeLists.txt; sourceTree = "<group>"; };
 		5092A5B0200BC4B70037754D /* DragAndDrop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DragAndDrop.swift; sourceTree = "<group>"; };
@@ -620,6 +620,10 @@
 		50AA48B0292F8EC30084401D /* Peddle.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Peddle.cpp; sourceTree = "<group>"; };
 		50AA48B1292F8EC30084401D /* Peddle.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Peddle.h; sourceTree = "<group>"; };
 		50AA48B3292F8F080084401D /* PeddleTypes.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PeddleTypes.h; sourceTree = "<group>"; };
+		5A71B0D12F00000100A1B2C3 /* PeddleInterface.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PeddleInterface.h; sourceTree = "<group>"; };
+		5A71B0D22F00000100A1B2C3 /* PeddleMacros.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PeddleMacros.h; sourceTree = "<group>"; };
+		5A71B0D32F00000100A1B2C3 /* PeddleSerialization.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PeddleSerialization.h; sourceTree = "<group>"; };
+		5A71B0D42F00000100A1B2C3 /* SymbolTable.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SymbolTable.h; sourceTree = "<group>"; };
 		50AA48B4292F8F1A0084401D /* PeddleConfig.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PeddleConfig.h; sourceTree = "<group>"; };
 		50AD303A28141F0B00D9A7A6 /* Buffer.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Buffer.cpp; sourceTree = "<group>"; usesTabs = 0; };
 		50AD303B28141F0B00D9A7A6 /* Buffer.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Buffer.h; sourceTree = "<group>"; };
@@ -1440,10 +1444,14 @@
 				509280D029312C00006E1966 /* CMakeLists.txt */,
 				50AA48B4292F8F1A0084401D /* PeddleConfig.h */,
 				50AA48B3292F8F080084401D /* PeddleTypes.h */,
+				5A71B0D12F00000100A1B2C3 /* PeddleInterface.h */,
+				5A71B0D22F00000100A1B2C3 /* PeddleMacros.h */,
+				5A71B0D32F00000100A1B2C3 /* PeddleSerialization.h */,
+				5A71B0D42F00000100A1B2C3 /* SymbolTable.h */,
 				50AA48B1292F8EC30084401D /* Peddle.h */,
 				50AA48B0292F8EC30084401D /* Peddle.cpp */,
 				509280CE2930A1B6006E1966 /* PeddleUtils.h */,
-				509280CD2930A1B6006E1966 /* PeddleUtils.cpp */,
+				509280CD2930A1B6006E1966 /* SymbolTable.cpp */,
 				5044C5D02931F94800F4A413 /* PeddleInit_cpp.h */,
 				504C42EA24AF29AB00E69CAE /* PeddleExec_cpp.h */,
 				5044C5D12931FA5F00F4A413 /* PeddleMemory_cpp.h */,
@@ -1802,7 +1810,7 @@
 				50A5B7D62C74E44C00D6DDAD /* Socket.cpp in Sources */,
 				506F30432B74C1C70083EAEA /* Wakeable.cpp in Sources */,
 				508C1E6E2C0C58FF0097473C /* Paddle.cpp in Sources */,
-				50726F562961C99A0031F2F5 /* PeddleUtils.cpp in Sources */,
+				50726F562961C99A0031F2F5 /* SymbolTable.cpp in Sources */,
 				50FFB54E2B8262BA00042771 /* Serializable.cpp in Sources */,
 				50726FA12961CA0D0031F2F5 /* StdCartridge.cpp in Sources */,
 				504104492CA68BBD0004860E /* TIABase.cpp in Sources */,
@@ -1897,7 +1905,7 @@
 				503393F82CDF862C00FB8379 /* Sampler.cpp in Sources */,
 				504C437A24AF29AC00E69CAE /* AnyFile.cpp in Sources */,
 				50C9B3C51F879A3900EA35C6 /* GamePadManager.swift in Sources */,
-				509280CF2930A1B6006E1966 /* PeddleUtils.cpp in Sources */,
+				509280CF2930A1B6006E1966 /* SymbolTable.cpp in Sources */,
 				507E7AA224FB897D00AB433C /* Screenshot.swift in Sources */,
 				50726F2F295C27360031F2F5 /* EventPanel.swift in Sources */,
 				50B1A61D25A2368D00201A2C /* DeviceDatabase.swift in Sources */,

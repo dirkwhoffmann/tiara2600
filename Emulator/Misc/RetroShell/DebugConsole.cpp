@@ -256,7 +256,7 @@ DebugConsole::initCommands(Command &root)
              [this](Arguments& argv, long value) {
 
         std::stringstream ss;
-        cpu.disassembler.disassembleRange(ss, parseAddr(argv, 0, cpu.getPC0()), 16);
+        cpu.debugger.disassembleRange(ss, parseAddr(argv, 0, cpu.getPC0()), 16, "%p   %11b %i");
         retroShell << '\n' << ss << '\n';
     });
 

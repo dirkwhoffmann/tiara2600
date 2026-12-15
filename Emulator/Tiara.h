@@ -17,6 +17,7 @@
 #include "Error.h"
 #include "MediaFile.h"
 #include "Suspendable.h"
+#include "PeddleDebuggerTypes.h"
 #include <filesystem>
 
 namespace tiara {

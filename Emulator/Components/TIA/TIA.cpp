@@ -457,7 +457,7 @@ TIA::execute(isize cycle)
         if (strobe == TIA_WSYNC) {
 
             rdy = false;
-            cpu.pullDownRdyLine();
+            cpu.pullDownRdyLine(1);
         }
 
     } else {
@@ -465,7 +465,7 @@ TIA::execute(isize cycle)
         if (shb) {
 
             rdy = true;
-            cpu.releaseRdyLine();
+            cpu.releaseRdyLine(1);
         }
     }
 

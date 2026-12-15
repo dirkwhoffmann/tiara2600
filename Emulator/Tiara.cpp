@@ -571,19 +571,26 @@ CPUAPI::clearLog()
 void
 CPUAPI::setNumberFormat(DasmNumberFormat instrFormat, DasmNumberFormat dataFormat)
 {
-    return cpu->disassembler.setNumberFormat(instrFormat, dataFormat);
+    auto style = cpu->getDasmStyle();
+    style.instr = instrFormat;
+    style.data = dataFormat;
+    cpu->setDasmStyle(style);
 }
 
 isize
 CPUAPI::disassemble(char *dst, const char *fmt, u16 addr) const
 {
-    return cpu->disassembler.disass(dst, fmt, addr);
+    int len = 0;
+    std::strcpy(dst, cpu->disassemble(fmt, addr, &len).c_str());
+    return len;
 }
 
 isize
 CPUAPI::disassembleRecorded(char *dst, const char *fmt, isize nr) const
 {
-    return cpu->debugger.disassRecorded(dst, fmt, nr);
+    int len = 0;
+    std::strcpy(dst, cpu->debugger.disassembleRecorded(fmt, nr, &len).c_str());
+    return len;
 }
 
 Guard *

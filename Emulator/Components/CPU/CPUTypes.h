@@ -33,20 +33,20 @@ namespace tiara {
 // Enumerations
 //
 
-struct CPURevisionEnum : util::Reflection<CPURevisionEnum, tiara::peddle::CPURevision> {
+struct CPUModelEnum : util::Reflection<CPUModelEnum, tiara::peddle::CPUModel> {
 
     static constexpr long minVal = 0;
-    static constexpr long maxVal = tiara::peddle::MOS_8502;
+    static constexpr long maxVal = long(tiara::peddle::CPUModel::MOS_8502);
 
     static const char *prefix() { return nullptr; }
     static const char *_key(long value)
     {
         switch (value) {
 
-            case tiara::peddle::MOS_6502:  return "MOS_6502";
-            case tiara::peddle::MOS_6507:  return "MOS_6507";
-            case tiara::peddle::MOS_6510:  return "MOS_6510";
-            case tiara::peddle::MOS_8502:  return "MOS_8502";
+            case long(tiara::peddle::CPUModel::MOS_6502):  return "MOS_6502";
+            case long(tiara::peddle::CPUModel::MOS_6507):  return "MOS_6507";
+            case long(tiara::peddle::CPUModel::MOS_6510):  return "MOS_6510";
+            case long(tiara::peddle::CPUModel::MOS_8502):  return "MOS_8502";
         }
         return "???";
     }

@@ -556,7 +556,7 @@ Atari::computeFrame()
 
         // Execute the CPU
         cycle = ++cpu.clock;
-        cpu.execute<MOS_6507>();
+        cpu.phi2<CPUModel::MOS_6507>();
 
         // Execute other components
         pia.execute<fastPaths>();
@@ -570,13 +570,13 @@ Atari::computeFrame()
 
             if (flags & RL::BREAKPOINT) {
 
-                msgQueue.put(MSG_BREAKPOINT_REACHED, CpuMsg {u16(cpu.debugger.breakpointPC)});
+                msgQueue.put(MSG_BREAKPOINT_REACHED, CpuMsg {u16(cpu.breakpointPC)});
                 pause = true;
             }
 
             if (flags & RL::WATCHPOINT) {
 
-                msgQueue.put(MSG_WATCHPOINT_REACHED, CpuMsg {u16(cpu.debugger.watchpointPC)});
+                msgQueue.put(MSG_WATCHPOINT_REACHED, CpuMsg {u16(cpu.watchpointPC)});
                 pause = true;
             }
 

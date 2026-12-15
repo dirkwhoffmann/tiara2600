@@ -8,42 +8,78 @@
 #include "Peddle.h"
 #include "PeddleUtils.h"
 
-namespace tiara::peddle {
+namespace PEDDLE_NAMESPACE {
 
 // Static lookup tables
 MicroInstruction Peddle::actionFunc[256] = { };
 const char *Peddle::mnemonic[256] = { };
-AddressingMode Peddle::addressingMode[256] = { };
+AddrMode Peddle::addressingMode[256] = { };
 
-Peddle::Peddle(Atari &ref) : SubComponent(ref)
+Peddle::Peddle()
 {
     static isize counter = 0;
 
     /* Assign a unique ID to this CPU. The ID is not needed for emulation. It
      * is merely provided to allow the client code to easily distinguish
-     * between different CPU instances.
+     * between different CPU instances. For instance, VirtualC64 uses it to
+     * distinguish the CPUs of the attached floppy drives.
      */
     id = counter++;
 
     // Initialize the microinstruction lookup table
     registerInstructions();
+
+    // Put the CPU into the power-up state
+    clearState();
+}
+
+std::string
+Peddle::version()
+{
+    std::string result;
+
+    result = std::to_string(Version::major) + "." + std::to_string(Version::minor);
+    if constexpr (Version::patch > 0) result += "." + std::to_string(Version::patch);
+    if constexpr (Version::beta > 0) result += 'b' + std::to_string(Version::beta);
+
+    return result;
+}
+
+std::string
+Peddle::build()
+{
+#ifdef NDEBUG
+    std::string db = "";
+#else
+    std::string db = " [DEBUG BUILD]";
+#endif
+
+    return version() + db + " (" + __DATE__ + " " + __TIME__ + ")";
 }
 
 void
-Peddle::setModel(CPURevision cpuModel)
+Peddle::jump(u16 addr)
+{
+    reg.pc = reg.pc0 = addr;
+    next = fetch;
+    if constexpr (PEDDLE_NOTIFY_PC) didChangePC(reg.pc);
+}
+
+void
+Peddle::setModel(CPUModel cpuModel)
 {
     this->cpuModel = cpuModel;
 }
 
-u16
+bool
 Peddle::hasProcessorPort() const
 {
     switch (cpuModel) {
 
-        case MOS_6502:  return hasProcessorPort<MOS_6502>();
-        case MOS_6507:  return hasProcessorPort<MOS_6507>();
-        case MOS_6510:  return hasProcessorPort<MOS_6510>();
-        case MOS_8502:  return hasProcessorPort<MOS_8502>();
+        case CPUModel::MOS_6502:  return hasProcessorPort<CPUModel::MOS_6502>();
+        case CPUModel::MOS_6507:  return hasProcessorPort<CPUModel::MOS_6507>();
+        case CPUModel::MOS_6510:  return hasProcessorPort<CPUModel::MOS_6510>();
+        case CPUModel::MOS_8502:  return hasProcessorPort<CPUModel::MOS_8502>();
 
         default:
             fatalError;
@@ -51,44 +87,44 @@ Peddle::hasProcessorPort() const
 
 }
 
-template <CPURevision C> u16
+template <CPUModel C> bool
 Peddle::hasProcessorPort() const
 {
-    return C == MOS_6510 || C == MOS_8502;
+    return C == CPUModel::MOS_6510 || C == CPUModel::MOS_8502;
 }
-template u16 Peddle::hasProcessorPort<MOS_6502>() const;
-template u16 Peddle::hasProcessorPort<MOS_6507>() const;
-template u16 Peddle::hasProcessorPort<MOS_6510>() const;
-template u16 Peddle::hasProcessorPort<MOS_8502>() const;
+template bool Peddle::hasProcessorPort<CPUModel::MOS_6502>() const;
+template bool Peddle::hasProcessorPort<CPUModel::MOS_6507>() const;
+template bool Peddle::hasProcessorPort<CPUModel::MOS_6510>() const;
+template bool Peddle::hasProcessorPort<CPUModel::MOS_8502>() const;
 
 u16
-Peddle::addrMask() const
+Peddle::getAddrMask() const
 {
     switch (cpuModel) {
 
-        case MOS_6502:  return addrMask<MOS_6502>();
-        case MOS_6507:  return addrMask<MOS_6507>();
-        case MOS_6510:  return addrMask<MOS_6510>();
-        case MOS_8502:  return addrMask<MOS_8502>();
+        case CPUModel::MOS_6502:  return addrMask<CPUModel::MOS_6502>();
+        case CPUModel::MOS_6507:  return addrMask<CPUModel::MOS_6507>();
+        case CPUModel::MOS_6510:  return addrMask<CPUModel::MOS_6510>();
+        case CPUModel::MOS_8502:  return addrMask<CPUModel::MOS_8502>();
 
         default:
             fatalError;
     }
 }
 
-template <CPURevision C> u16
+template <CPUModel C> u16
 Peddle::addrMask() const
 {
     switch (C) {
 
-        case MOS_6507:  return 0x1FFF;
-        default:        return 0xFFFF;
+        case CPUModel::MOS_6507: return 0x1FFF;
+        default:                    return 0xFFFF;
     }
 }
-template u16 Peddle::addrMask<MOS_6502>() const;
-template u16 Peddle::addrMask<MOS_6507>() const;
-template u16 Peddle::addrMask<MOS_6510>() const;
-template u16 Peddle::addrMask<MOS_8502>() const;
+template u16 Peddle::addrMask<CPUModel::MOS_6502>() const;
+template u16 Peddle::addrMask<CPUModel::MOS_6507>() const;
+template u16 Peddle::addrMask<CPUModel::MOS_6510>() const;
+template u16 Peddle::addrMask<CPUModel::MOS_8502>() const;
 
 void
 Peddle::pullDownNmiLine(u8 mask)
@@ -188,5 +224,52 @@ Peddle::setPWithoutB(u8 p)
 #include "PeddleInit_cpp.h"
 #include "PeddleExec_cpp.h"
 #include "PeddleMemory_cpp.h"
+
+// Instantiate the public model-specific execution functions for all models
+#define PEDDLE_INSTANTIATE(C) \
+template void Peddle::executeCycle<C>(); \
+template void Peddle::phi2<C>(); \
+template i64 Peddle::execute<C>();
+
+PEDDLE_INSTANTIATE(CPUModel::MOS_6502)
+PEDDLE_INSTANTIATE(CPUModel::MOS_6507)
+PEDDLE_INSTANTIATE(CPUModel::MOS_6510)
+PEDDLE_INSTANTIATE(CPUModel::MOS_8502)
+
+#undef PEDDLE_INSTANTIATE
+
+void
+Peddle::copyState(const Peddle &other)
+{
+    // Writing doesn't change the instance, although serialize() is not const
+    ByteWriter writer;
+    const_cast<Peddle &>(other).serialize(writer);
+
+    ByteReader reader(writer.data());
+    serialize(reader);
+
+    cpuModel = other.cpuModel;
+}
+
+u64
+Peddle::checksum() const
+{
+    // Inspecting doesn't change the instance, although serialize() is not const
+    Checksummer checksummer;
+    const_cast<Peddle *>(this)->serialize(checksummer);
+
+    return checksummer.checksum();
+}
+
+InstrInfo
+Peddle::getInstrInfo(u8 opcode) const
+{
+    return InstrInfo {
+
+        .mnemonic = mnemonic[opcode],
+        .mode = addressingMode[opcode],
+        .length = lengthOf(opcode)
+    };
+}
 
 }

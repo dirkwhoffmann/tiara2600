@@ -165,11 +165,11 @@ Console::printState()
 {
     std::stringstream ss;
 
-    cpu.debugger.dumpLogBuffer(ss, 8);
+    cpu.debugger.dumpLogBuffer(ss, 8, "   %p   %f    %i");
     ss << "\n";
     atari.dump(Category::Current, ss);
     ss << "\n";
-    cpu.disassembler.disassembleRange(ss, cpu.getPC0(), 8);
+    cpu.debugger.disassembleRange(ss, cpu.getPC0(), 8, "%p   %11b %i");
     ss << "\n";
 
     *this << ss;

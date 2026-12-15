@@ -37,7 +37,6 @@ StdCartridge::execute()
 
             auto addr = atari.addrBus & 0xFFF;
             printf("Reading from %x -> %x \n", atari.addrBus, rom[addr]);
-            cpu.concludeRead(rom[addr]);
         }
 
         cs = 0;

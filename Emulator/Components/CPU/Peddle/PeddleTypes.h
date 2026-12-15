@@ -7,10 +7,32 @@
 
 #pragma once
 
-#include "BasicTypes.h"
-#include "PeddleDebuggerTypes.h"
+#include "PeddleConfig.h"
+#include <stdint.h>
+#include <cstdbool>
+#include <string>
+#include <cstring>
 
-namespace tiara::peddle {
+namespace PEDDLE_NAMESPACE {
+
+//
+// Integers
+//
+
+// Signed integers
+typedef signed char        i8;
+typedef signed short       i16;
+typedef signed int         i32;
+typedef signed long long   i64;
+typedef signed long        isize;
+
+// Unsigned integers
+typedef unsigned char      u8;
+typedef unsigned short     u16;
+typedef unsigned int       u32;
+typedef unsigned long long u64;
+typedef unsigned long      usize;
+
 
 //
 // Constants
@@ -49,37 +71,44 @@ static constexpr int CPU_CHECK_CP           = (1 << 3);
 // Enumerations
 //
 
-/// CPU revision
-enum_long(CPUREV)
+/// CPU model
+enum class CPUModel
 {
     MOS_6502,       ///< PET 2001, VC 20, Atari 800, Apple I/II, BBC Micro
     MOS_6507,       ///< Atari 2600
     MOS_6510,       ///< C64
     MOS_8502        ///< C128
 };
-typedef CPUREV CPURevision;
 
-enum_long(ADDR_MODE)
+/// Interrupt source
+enum class IntSource
 {
-    ADDR_IMPLIED,
-    ADDR_ACCUMULATOR,
-    ADDR_IMMEDIATE,
-    ADDR_ZERO_PAGE,
-    ADDR_ZERO_PAGE_X,
-    ADDR_ZERO_PAGE_Y,
-    ADDR_ABSOLUTE,
-    ADDR_ABSOLUTE_X,
-    ADDR_ABSOLUTE_Y,
-    ADDR_INDIRECT_X,
-    ADDR_INDIRECT_Y,
-    ADDR_RELATIVE,
-    ADDR_DIRECT,
-    ADDR_INDIRECT
+    IRQ,            ///< Interrupt request (IRQ line)
+    NMI,            ///< Non-maskable interrupt (NMI line)
+    BRK             ///< Software interrupt (BRK instruction)
 };
-typedef ADDR_MODE AddressingMode;
 
-enum_long(MICRO_INSTRUCTION) {
+/// Addressing mode (see Peddle::getInstrInfo())
+enum class AddrMode : long
+{
+    ADDR_IMPLIED,       ///< No operand, e.g., `NOP`
+    ADDR_ACCUMULATOR,   ///< Accumulator, e.g., `ASL A`
+    ADDR_IMMEDIATE,     ///< Immediate, e.g., `LDA #$12`
+    ADDR_ZERO_PAGE,     ///< Zero page, e.g., `LDA $12`
+    ADDR_ZERO_PAGE_X,   ///< Zero page indexed with X, e.g., `LDA $12,X`
+    ADDR_ZERO_PAGE_Y,   ///< Zero page indexed with Y, e.g., `LDX $12,Y`
+    ADDR_ABSOLUTE,      ///< Absolute, e.g., `LDA $1234`
+    ADDR_ABSOLUTE_X,    ///< Absolute indexed with X, e.g., `LDA $1234,X`
+    ADDR_ABSOLUTE_Y,    ///< Absolute indexed with Y, e.g., `LDA $1234,Y`
+    ADDR_INDIRECT_X,    ///< Indexed indirect, e.g., `LDA ($12,X)`
+    ADDR_INDIRECT_Y,    ///< Indirect indexed, e.g., `LDA ($12),Y`
+    ADDR_RELATIVE,      ///< Relative (branches), e.g., `BNE $1234`
+    ADDR_DIRECT,        ///< Jump target, e.g., `JMP $1234`
+    ADDR_INDIRECT       ///< Indirect jump, e.g., `JMP ($1234)`
+};
 
+enum MicroInstruction {
+    
     fetch,
 
     JAM, JAM_2,
@@ -125,7 +154,7 @@ enum_long(MICRO_INSTRUCTION) {
     BPL_rel, BPL_rel_2,
 
     BRK, BRK_2, BRK_3, BRK_4, BRK_5, BRK_6,
-    BRK_nmi_4, BRK_nmi_5, BRK_nmi_6,
+    BRK_nmi_5, BRK_nmi_6,
 
     BVC_rel, BVC_rel_2,
     BVS_rel, BVS_rel_2,
@@ -369,96 +398,125 @@ enum_long(MICRO_INSTRUCTION) {
     SRE_ind_x, SRE_ind_x_2, SRE_ind_x_3, SRE_ind_x_4, SRE_ind_x_5, SRE_ind_x_6, SRE_ind_x_7,
     SRE_ind_y, SRE_ind_y_2, SRE_ind_y_3, SRE_ind_y_4, SRE_ind_y_5, SRE_ind_y_6, SRE_ind_y_7,
 
-    TAS_abs_y, TAS_abs_y_2, TAS_abs_y_3, TAS_abs_y_4
+    TAS_abs_y, TAS_abs_y_2, TAS_abs_y_3, TAS_abs_y_4,
+
+    // Reset sequence (appended to keep the values of the other entries)
+    res_1, res_2, res_3, res_4, res_5, res_6, res_7,
+
+    // JAM halt (only used if PEDDLE_EMULATE_JAM is enabled)
+    JAM_3, JAM_4, JAM_5, res_nmi_6, res_nmi_7
 };
-typedef MICRO_INSTRUCTION MicroInstruction;
-
-namespace Async {
-
-enum ReadTarget { IDLE, IR, ADL, ADH, IDL, D, PCL, PCH, P, A };
-
-}
 
 
 //
 // Structures
 //
 
+/// @brief The flags of the status register
 typedef struct
 {
-    bool n;                 // Negative flag
-    bool v;                 // Overflow flag
-    bool b;                 // Break flag
-    bool d;                 // Decimal flag
-    bool i;                 // Interrupt flag
-    bool z;                 // Zero flag
-    bool c;                 // Carry flag
+    bool n;                 ///< Negative flag
+    bool v;                 ///< Overflow flag
+    bool b;                 ///< Break flag
+    bool d;                 ///< Decimal flag
+    bool i;                 ///< Interrupt flag
+    bool z;                 ///< Zero flag
+    bool c;                 ///< Carry flag
 }
 StatusRegister;
 
+/// @brief The processor port of the 6510 and 8502 (addresses 0 and 1)
 typedef struct
 {
-    u8 data;                // Processor port register
-    u8 direction;           // Processor port direction register
+    u8 data;                ///< Processor port register
+    u8 direction;           ///< Processor port direction register
 }
 PPort;
 
+/// @brief The register set (see Peddle::getRegisters())
 typedef struct
 {
-    u16 pc;   // Program counter
-    u16 pc0;  // Frozen program counter (beginning of current instruction)
+    u16 pc;   ///< Program counter
+    u16 pc0;  ///< Frozen program counter (beginning of current instruction)
 
-    u8 ir;    // Instruction register
-    u8 sp;    // Stack pointer
+    u8 ir;    ///< Instruction register
+    u8 sp;    ///< Stack pointer
 
-    u8 a;     // Accumulator
-    u8 x;     // First index register
-    u8 y;     // Second index register
+    u8 a;     ///< Accumulator
+    u8 x;     ///< First index register
+    u8 y;     ///< Second index register
 
-    u8 adl;   // Address data (low byte)
-    u8 adh;   // Address data (high byte)
-    u8 idl;   // Input data latch (indirect addressing modes)
-    u8 d;     // Data buffer
+    u8 adl;   ///< Address data (low byte)
+    u8 adh;   ///< Address data (high byte)
+    u8 idl;   ///< Input data latch (indirect addressing modes)
+    u8 d;     ///< Data buffer
 
-    bool ovl; // Overflow indicator (page boundary crossings)
+    bool ovl; ///< Overflow indicator (page boundary crossings)
 
-    StatusRegister sr;
-    PPort pport;
+    StatusRegister sr;  ///< Status register
+    PPort pport;        ///< Processor port (6510 and 8502)
 }
 Registers;
 
+/// @brief An entry of the instruction log (see Debugger::logEntryAbs())
 typedef struct
 {
-    u64 cycle;
+    u64 cycle;  ///< Clock cycle in which the instruction was logged
 
-    u8 byte1;
-    u8 byte2;
-    u8 byte3;
+    u8 byte1;   ///< Opcode
+    u8 byte2;   ///< Second instruction byte
+    u8 byte3;   ///< Third instruction byte
 
-    u16 pc;
-    u8 sp;
-    u8 a;
-    u8 x;
-    u8 y;
-    u8 flags;
+    u16 pc;     ///< Instruction address
+    u8 sp;      ///< Stack pointer
+    u8 a;       ///< Accumulator
+    u8 x;       ///< X register
+    u8 y;       ///< Y register
+    u8 flags;   ///< Status register
 }
 RecordedInstruction;
 
+/// @brief Instruction metadata (see Peddle::getInstrInfo())
+struct InstrInfo
+{
+    const char *mnemonic;   ///< Mnemonic, e.g., "LDA"
+    AddrMode mode;          ///< Addressing mode
+    isize length;           ///< Length of the instruction in bytes
+};
+
+/// @brief The format of numbers in the disassembler output
 typedef struct
 {
-    const char *prefix;     // Prefix for hexidecimal numbers
-    u8 radix;               // 10 (decimal) or 16 (hexadecimal)
-    bool upperCase;         // Lettercase for hexadecimal digits A...F
-    char fill;              // Fill charachter: ' ', '0', or 0 (no fill)
-    bool plainZero;         // Determines whether 0 is printed with a prefix
+    const char *prefix;     ///< Prefix for hexidecimal numbers
+    u8 radix;               ///< 10 (decimal) or 16 (hexadecimal)
+    bool upperCase;         ///< Lettercase for hexadecimal digits A...F
+    char fill;              ///< Fill charachter: ' ', '0', or 0 (no fill)
+    bool plainZero;         ///< Determines whether 0 is printed with a prefix
 }
 DasmNumberFormat;
 
-typedef struct
+/** @brief The visual style of the disassembler output
+ *
+ * The style is passed to the disassembler functions. Functions without a
+ * style parameter use the style set with Peddle::setDasmStyle().
+ */
+struct DasmStyle
 {
-    DasmNumberFormat numberFormat;
-    int tab;
-}
-DasmStyle;
+    /// @brief Format for numbers inside instructions (operands, branch targets)
+    DasmNumberFormat instr = { .prefix = "", .radix = 16, .upperCase = true, .fill = '0' };
+
+    /// @brief Format for numbers in data dumps (bytes, words, registers, addresses)
+    DasmNumberFormat data = { .prefix = "", .radix = 16, .upperCase = true, .fill = '0' };
+
+    /// @brief Column at which the operand of an instruction starts
+    int tab = 4;
+
+    /// @brief Returns a style that prefixes hexadecimal numbers with '$'
+    static DasmStyle hex() {
+
+        DasmNumberFormat fmt = { .prefix = "$", .radix = 16, .upperCase = true, .fill = '0' };
+        return DasmStyle { .instr = fmt, .data = fmt, .tab = 4 };
+    }
+};
 
 }

@@ -145,7 +145,7 @@ CPU::cacheInfo(CPUInfo &result) const
         result.irq = irqLine;
         result.nmi = nmiLine;
         result.rdy = rdyLine;
-        result.jam = next == JAM || next == JAM_2;
+        result.jam = Peddle::isHalted();
 
         result.next = next;
         
@@ -157,7 +157,22 @@ CPU::cacheInfo(CPUInfo &result) const
 void
 CPU::_didReset(bool hard)
 {
-    Peddle::reset();
+    if (!hard) {
+
+        /* A soft reset emulates a pulse on the RES line. The CPU keeps its
+         * registers and runs the reset sequence (see Peddle::softReset()).
+         * The components driving the interrupt and RDY lines have been reset,
+         * too, so the lines are released.
+         */
+        if (irqLine) releaseIrqLine(irqLine);
+        if (nmiLine) releaseNmiLine(nmiLine);
+        if (rdyLine) releaseRdyLine(rdyLine);
+
+        Peddle::softReset();
+        return;
+    }
+
+    Peddle::hardReset();
 
     // Enable or disable CPU debugging
     atari.emulator.isTracking() ? debugger.enableLogging() : debugger.disableLogging();

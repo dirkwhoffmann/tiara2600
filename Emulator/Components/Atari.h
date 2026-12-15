@@ -115,7 +115,7 @@ public:
 
     // Components
     Memory mem = Memory(*this);
-    CPU cpu = CPU(MOS_6507, *this);
+    CPU cpu = CPU(CPUModel::MOS_6507, *this);
     PIA pia = PIA(*this);
     TIA tia = TIA(*this);
 

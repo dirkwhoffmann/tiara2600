@@ -13,7 +13,7 @@
 #pragma once
 
 #include "GuardListTypes.h"
-#include "PeddleDebugger.h"
+#include "Peddle.h"
 #include "Suspendable.h"
 
 namespace tiara {
@@ -48,8 +48,8 @@ protected:
 
 public:
 
-    GuardList(Atari &atari) : atari(atari), guards(_guards) { }
-    GuardList(Atari &atari, peddle::Guards &guards) : atari(atari), guards(guards) { }
+    GuardList(Atari &atari);
+    GuardList(Atari &atari, peddle::Guards &guards);
     virtual ~GuardList() { }
 
 
