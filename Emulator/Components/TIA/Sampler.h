@@ -33,8 +33,10 @@ struct Sampler : utl::SortedRingBuffer <i16, Texture::texels> {
     // Initializes the ring buffer with a single dummy element
     void reset();
 
-    // Interpolates a sound sample for the specified target cycle
-    template <SamplingMethod method> i16 interpolate(Cycle clock);
+    /* Computes a sound sample for the specified target cycle. The sample is
+     * valid until 'end', which is only taken into account by SMP_AVERAGE.
+     */
+    template <SamplingMethod method> i16 interpolate(Cycle clock, Cycle end);
 
     // Returns true if there are at least two sound samples
     bool isActive() { return count() != 1; }

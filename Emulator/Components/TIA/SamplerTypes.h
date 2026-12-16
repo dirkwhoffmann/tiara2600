@@ -25,7 +25,8 @@ enum_long(SMP_METHOD)
 {
     SMP_NONE,
     SMP_NEAREST,
-    SMP_LINEAR
+    SMP_LINEAR,
+    SMP_AVERAGE
 };
 typedef SMP_METHOD SamplingMethod;
 
@@ -33,7 +34,7 @@ typedef SMP_METHOD SamplingMethod;
 struct SamplingMethodEnum : utl::Reflectable<SamplingMethodEnum, SamplingMethod>
 {
     static constexpr long minVal = 0;
-    static constexpr long maxVal = SMP_LINEAR;
+    static constexpr long maxVal = SMP_AVERAGE;
 
     static const char *prefix() { return "SMP"; }
     static const char *_key(long value)
@@ -43,6 +44,7 @@ struct SamplingMethodEnum : utl::Reflectable<SamplingMethodEnum, SamplingMethod>
             case SMP_NONE:     return "NONE";
             case SMP_NEAREST:  return "NEAREST";
             case SMP_LINEAR:   return "LINEAR";
+            case SMP_AVERAGE:  return "AVERAGE";
         }
         return "???";
     }

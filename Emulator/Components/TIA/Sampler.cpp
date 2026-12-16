@@ -26,7 +26,7 @@ Sampler::reset()
 }
 
 template <SamplingMethod method> i16
-Sampler::interpolate(Cycle clock)
+Sampler::interpolate(Cycle clock, Cycle end)
 {
     /* Interploation involves two major steps. In the first step, the function
      * computes index position r1 with the following property:
@@ -82,10 +82,30 @@ Sampler::interpolate(Cycle clock)
 
         return (i16)(elements[r1] + weight * dy);
     }
+
+    if constexpr (method == SMP_AVERAGE) {
+
+        if (end <= clock) return elements[r1];
+
+        // Weight each value with the number of cycles it lasts
+        i64 sum = 0;
+        Cycle from = clock;
+        isize i = r1;
+
+        for (isize j = r2; j != w && keys[j] < end; i = j, j = next(j)) {
+
+            sum += i64(elements[i]) * i64(keys[j] - from);
+            from = keys[j];
+        }
+        sum += i64(elements[i]) * i64(end - from);
+
+        return (i16)(sum / i64(end - clock));
+    }
 }
 
-template i16 Sampler::interpolate<SMP_NONE>(Cycle clock);
-template i16 Sampler::interpolate<SMP_NEAREST>(Cycle clock);
-template i16 Sampler::interpolate<SMP_LINEAR>(Cycle clock);
+template i16 Sampler::interpolate<SMP_NONE>(Cycle clock, Cycle end);
+template i16 Sampler::interpolate<SMP_NEAREST>(Cycle clock, Cycle end);
+template i16 Sampler::interpolate<SMP_LINEAR>(Cycle clock, Cycle end);
+template i16 Sampler::interpolate<SMP_AVERAGE>(Cycle clock, Cycle end);
 
 }

@@ -93,6 +93,7 @@ AudioPort::synthesize(long count, double cyclesPerSample)
         case SMP_NONE:      synthesize <SMP_NONE>    (count, cyclesPerSample); break;
         case SMP_NEAREST:   synthesize <SMP_NEAREST> (count, cyclesPerSample); break;
         case SMP_LINEAR:    synthesize <SMP_LINEAR>  (count, cyclesPerSample); break;
+        case SMP_AVERAGE:   synthesize <SMP_AVERAGE> (count, cyclesPerSample); break;
 
         default:
             fatalError;
@@ -113,8 +114,8 @@ AudioPort::synthesize(long count, double cyclesPerSample)
 
     for (isize i = 0; i < count; i++) {
 
-        float ch0 = sampler[0].interpolate <method> (Cycle(cycle)) * vol0 * 4;
-        float ch1 = sampler[1].interpolate <method> (Cycle(cycle)) * vol1 * 4;
+        float ch0 = sampler[0].interpolate <method> (Cycle(cycle), Cycle(cycle + cyclesPerSample)) * vol0 * 4;
+        float ch1 = sampler[1].interpolate <method> (Cycle(cycle), Cycle(cycle + cyclesPerSample)) * vol1 * 4;
 
         // Compute left and right channel output
         double l = ch0 * (1 - pan0) + ch1 * (1 - pan1);
