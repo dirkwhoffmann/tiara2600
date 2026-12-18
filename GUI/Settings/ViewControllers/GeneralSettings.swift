@@ -129,10 +129,8 @@ class GeneralSettingsViewController: SettingsViewController {
     // Action methods (Misc)
     //
     
-    @IBAction func genPresetAction(_ sender: NSPopUpButton!) {
+    override func preset(tag: Int) {
         
-        assert(sender.selectedTag() == 0)
-
         // Revert to standard settings
         EmulatorProxy.defaults.removeGeneralUserDefaults()
 
@@ -140,5 +138,10 @@ class GeneralSettingsViewController: SettingsViewController {
         pref.applyGeneralUserDefaults()
 
         refresh()
+    }
+
+    override func save() {
+
+        pref.saveGeneralUserDefaults()
     }
 }

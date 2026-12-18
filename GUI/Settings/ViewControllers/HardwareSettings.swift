@@ -135,7 +135,7 @@ class HardwareSettingsViewController: SettingsViewController {
         config.ramPattern = sender.selectedTag()
     }
 
-    @IBAction func hwPresetAction(_ sender: NSPopUpButton!) {
+    override func preset(tag: Int) {
 
         if let emu = emu {
 
@@ -151,7 +151,7 @@ class HardwareSettingsViewController: SettingsViewController {
         }
     }
 
-    @IBAction func hwDefaultsAction(_ sender: NSButton!) {
+    override func save() {
         
         config.saveHardwareUserDefaults()
     }

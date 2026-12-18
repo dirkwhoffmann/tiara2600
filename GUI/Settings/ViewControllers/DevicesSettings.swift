@@ -192,10 +192,8 @@ class DevicesSettingsViewController: SettingsViewController {
         refresh()
     }
         
-    @IBAction func devPresetAction(_ sender: NSPopUpButton!) {
-        
-        assert(sender.selectedTag() == 0)
-        
+    override func preset(tag: Int) {
+                
         if let device = selectedDev {
             
             let db = myAppDelegate.database
@@ -206,5 +204,11 @@ class DevicesSettingsViewController: SettingsViewController {
         }
         
         refresh()
+    }
+
+    override func save() {
+
+        pref.saveDevicesUserDefaults()
+        myAppDelegate.database.save()
     }
 }

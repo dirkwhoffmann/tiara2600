@@ -93,7 +93,7 @@ class PeripheralsSettingsViewController: SettingsViewController {
         config.autofireFrequency = sender.integerValue
     }
 
-    @IBAction func perPresetAction(_ sender: NSPopUpButton!) {
+    override func preset(tag: Int) {
 
         if let emu = emu {
             
@@ -109,7 +109,7 @@ class PeripheralsSettingsViewController: SettingsViewController {
         }
     }
 
-    @IBAction func perDefaultsAction(_ sender: NSButton!) {
+    override func save() {
         
         config.savePeripheralsUserDefaults()
     }

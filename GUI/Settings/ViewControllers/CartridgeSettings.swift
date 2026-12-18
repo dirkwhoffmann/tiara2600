@@ -105,21 +105,10 @@ class CartridgeSettingsViewController: SettingsViewController {
         refresh()
     }
 
-    @IBAction func cartRevertTypeAction(_ sender: NSPopUpButton!) {
+    override func preset(tag: Int) {
 
         emu?.revertCartType()
         refresh()
     }
 
-    @IBAction func cartDefaultsAction(_ sender: NSButton!) {
-        
-        do {
-
-            try config.saveRomUserDefaults()
-
-        } catch {
-
-            controller?.showAlert(.cantSaveRoms, error: error, window: view.window)
-        }
-    }
 }

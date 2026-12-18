@@ -291,11 +291,11 @@ class VideoSettingsViewController: SettingsViewController {
     // Action methods (Misc)
     //
 
-    @IBAction func vidPresetAction(_ sender: NSMenuItem!) {
+    override func preset(tag: Int) {
 
         let defaults = EmulatorProxy.defaults!
 
-        switch sender.tag {
+        switch tag {
 
         case 0: // Recommended settings (all)
 
@@ -331,7 +331,7 @@ class VideoSettingsViewController: SettingsViewController {
         updatePalettePreviewImages()
     }
 
-    @IBAction func vidDefaultsAction(_ sender: NSButton!) {
+    override func save() {
         
         config.saveVideoUserDefaults()
     }

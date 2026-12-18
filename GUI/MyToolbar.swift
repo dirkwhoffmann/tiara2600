@@ -15,7 +15,7 @@ extension NSToolbarItem.Identifier {
     static let port1 = NSToolbarItem.Identifier("Port1")
     static let port2 = NSToolbarItem.Identifier("Port2")
     static let switches = NSToolbarItem.Identifier("Switches")
-    static let preferences = NSToolbarItem.Identifier("Preferences")
+    static let settings = NSToolbarItem.Identifier("Settings")
     static let controls = NSToolbarItem.Identifier("Controls")
 }
 
@@ -31,7 +31,7 @@ class MyToolbar: NSToolbar, NSToolbarDelegate {
     var port1: MyToolbarMenuItem?
     var port2: MyToolbarMenuItem?
     var switches: MyToolbarItem?
-    var preferences: MyToolbarItemGroup?
+    var settings: MyToolbarItem?
     var controls: MyToolbarItemGroup?
 
     override init(identifier: NSToolbar.Identifier) {
@@ -50,13 +50,13 @@ class MyToolbar: NSToolbar, NSToolbarDelegate {
 
     func toolbarAllowedItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
 
-        return [ .inspectors,
+        return [ .settings,
+                 .inspectors,
                  .snapshots,
                  .screenshots,
                  .port1,
                  .port2,
                  .switches,
-                 .preferences,
                  .controls,
                  .space,
                  .flexibleSpace ]
@@ -64,7 +64,8 @@ class MyToolbar: NSToolbar, NSToolbarDelegate {
 
     func toolbarDefaultItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
 
-        return [ .inspectors,
+        return [ .settings,
+                 .inspectors,
                  .flexibleSpace,
                  .snapshots,
                  .flexibleSpace,
@@ -72,8 +73,6 @@ class MyToolbar: NSToolbar, NSToolbarDelegate {
                  .port2,
                  .flexibleSpace,
                  .switches,
-                 .flexibleSpace,
-                 .preferences,
                  .flexibleSpace,
                  .controls ]
     }
@@ -169,17 +168,15 @@ class MyToolbar: NSToolbar, NSToolbarDelegate {
             switches = item
             return item
 
-        case .preferences:
+        case .settings:
 
-            let item = MyToolbarItemGroup(identifier: .preferences,
-                                          images: [.gear, .sliders],
-                                          actions: [#selector(preferencesAction),
-                                                    #selector(configureAction)],
-                                          target: self,
-                                          label: "Preferences")
-            item.setToolTip("Open the preferences window", forSegment: 0)
-            item.setToolTip("Configure the virtual machine", forSegment: 1)
-            preferences = item
+            let item = MyToolbarItem(identifier: .settings,
+                                     image: .gear,
+                                     action: #selector(settingsAction),
+                                     target: self,
+                                     label: "Settings")
+            item.button.toolTip = "Open the settings window"
+            settings = item
             return item
 
         case .controls:
@@ -317,14 +314,9 @@ class MyToolbar: NSToolbar, NSToolbarDelegate {
         }
     }
 
-    @objc private func preferencesAction() {
+    @objc private func settingsAction() {
 
         controller.preferencesAction(self)
-    }
-
-    @objc private func configureAction() {
-
-        controller.configureAction(self)
     }
 
     @objc private func runAction() {

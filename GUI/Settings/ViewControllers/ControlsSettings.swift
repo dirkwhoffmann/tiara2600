@@ -242,15 +242,18 @@ class ControlsSettingsViewController: SettingsViewController {
     // Action methods (Misc)
     //
     
-    @IBAction func conPresetAction(_ sender: NSPopUpButton!) {
+    override func preset(tag: Int) {
         
-        assert(sender.selectedTag() == 0)
-
         // Revert to standard settings
         EmulatorProxy.defaults.removeControlsUserDefaults()
 
         // Apply the new settings
         pref.applyControlsUserDefaults()
         refresh()
+    }
+
+    override func save() {
+
+        pref.saveControlsUserDefaults()
     }
 }

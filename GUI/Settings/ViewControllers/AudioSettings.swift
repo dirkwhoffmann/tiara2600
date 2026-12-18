@@ -82,7 +82,7 @@ class AudioSettingsViewController: SettingsViewController {
         config.audSampling = sender.selectedTag()
     }
 
-    @IBAction func audPresetAction(_ sender: NSPopUpButton!) {
+    override func preset(tag: Int) {
               
         if let emu = emu {
             
@@ -95,7 +95,7 @@ class AudioSettingsViewController: SettingsViewController {
             config.applyAudioUserDefaults()
 
             // Override some options
-            switch sender.selectedTag() {
+            switch tag {
 
             case 0: // Mono
                 config.pan0 = 0
@@ -113,7 +113,7 @@ class AudioSettingsViewController: SettingsViewController {
         }
     }
     
-    @IBAction func audDefaultsAction(_ sender: NSButton!) {
+    override func save() {
         
         config.saveAudioUserDefaults()
     }

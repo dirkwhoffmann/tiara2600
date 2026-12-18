@@ -136,7 +136,7 @@ class PerformanceSettingsViewController: SettingsViewController {
          config.tiaCollisions = coll
      }
 
-    @IBAction func prfPresetAction(_ sender: NSPopUpButton!) {
+    override func preset(tag: Int) {
         
         if let emu = emu {
             
@@ -152,7 +152,7 @@ class PerformanceSettingsViewController: SettingsViewController {
         }
     }
     
-    @IBAction func prfDefaultsAction(_ sender: NSButton!) {
+    override func save() {
         
         config.savePerformanceUserDefaults()
     }
