@@ -356,7 +356,7 @@ class Inspector: DialogController {
         // Enter debug mode
         emu?.trackOn()
         emu?.set(.MEM_HEATMAP, enable: true)
-        updateInspectionTarget()
+        atari?.autoInspectionMask = Int.max
     }
         
     func fullRefresh() {
@@ -553,39 +553,10 @@ extension Inspector {
 
 extension Inspector: NSTabViewDelegate {
     
-    func updateInspectionTarget() {
-
-        func mask(_ types: [CType]) -> Int {
-
-            var result = 0
-            for type in types { result = result | 1 << type.rawValue }
-            return result
-        }
-        func mask(_ type: CType) -> Int { return mask([type]) }
-
-        if let id = panel.selectedTabViewItem?.label {
-                    
-            switch id {
-                
-            case "CPU":     atari?.autoInspectionMask = mask([.CPUClass])
-            case "Memory":  atari?.autoInspectionMask = mask([.MemoryClass])
-            case "PIA":     atari?.autoInspectionMask = mask([.PIAClass])
-            case "TIA":     atari?.autoInspectionMask = mask([.TIAClass])
-            case "Audio":   atari?.autoInspectionMask = mask([.AudioClass])
-            case "Events":  atari?.autoInspectionMask = mask([.AtariClass])
-
-            default:
-                break
-            }
-            
-            fullRefresh()
-        }
-    }
-    
     func tabView(_ tabView: NSTabView, didSelect tabViewItem: NSTabViewItem?) {
 
         if tabView === panel {
-            updateInspectionTarget()
+            fullRefresh()
         }
         
         if tabView === cpuTab {
