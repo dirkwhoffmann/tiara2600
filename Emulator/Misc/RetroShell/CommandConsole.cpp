@@ -90,66 +90,6 @@ CommandConsole::initCommands(Command &root)
     Console::initCommands(root);
 
     //
-    // Regression tester
-    //
-
-    Command::currentGroup = "Regression testing";
-
-    auto cmd = registerComponent(regressionTester);
-    root.seek("regression")->hidden = releaseBuild;
-
-    // root.add({"regression"}, debugBuild ? "Runs the regression tester" : "");
-
-    root.add({"regression", "setup"},
-             "Initialize the test environment",
-             [this](Arguments& argv, long value) {
-
-        regressionTester.prepare(atari);
-    });
-
-    root.add({"regression", "run"}, { Arg::path },
-             "Launch a regression test",
-             [this](Arguments& argv, long value) {
-
-        regressionTester.run(argv.front());
-    });
-
-    root.add({"screenshot"}, debugBuild ? "Manages screenshots" : "");
-
-    root.add({"screenshot", "set"},
-             "Configure the screenshot");
-
-    root.add({"screenshot", "set", "path"}, { Arg::path },
-             "Assign the save directory",
-             [this](Arguments& argv, long value) {
-
-        regressionTester.screenshotPath = argv.front();
-    });
-
-    root.add({"screenshot", "set", "cutout"}, { Arg::value, Arg::value, Arg::value, Arg::value },
-             "Adjust the texture cutout",
-             [this](Arguments& argv, long value) {
-
-        isize x1 = parseNum(argv[0]);
-        isize y1 = parseNum(argv[1]);
-        isize x2 = parseNum(argv[2]);
-        isize y2 = parseNum(argv[3]);
-
-        regressionTester.x1 = x1;
-        regressionTester.y1 = y1;
-        regressionTester.x2 = x2;
-        regressionTester.y2 = y2;
-    });
-
-    root.add({"screenshot", "save"}, { Arg::path },
-             "Save a screenshot and exits the emulator",
-             [this](Arguments& argv, long value) {
-
-        regressionTester.dumpTexture(atari, argv.front());
-    });
-
-
-    //
     // Components
     //
 
@@ -159,7 +99,7 @@ CommandConsole::initCommands(Command &root)
     // Components (Atari)
     //
 
-    cmd = registerComponent(atari);
+    auto cmd = registerComponent(atari);
 
     root.add({cmd, "defaults"},
              "Display the user defaults storage",

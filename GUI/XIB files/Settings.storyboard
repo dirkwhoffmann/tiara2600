@@ -358,63 +358,16 @@
                                     <action selector="genScreenshotTargetAction:" target="pn0-vc-000" id="0fx-Tv-s2a" />
                                 </connections>
                             </popUpButton>
-                            <textField focusRingType="none" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="ZCE-Ts-7pP">
-                                <rect key="frame" x="8" y="64" width="231" height="17" />
-                                <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES" />
-                                <textFieldCell key="cell" refusesFirstResponder="YES" sendsActionOnEndEditing="YES" title="Snapshots" id="SJs-0z-guq">
-                                    <font key="font" metaFont="systemBold" />
-                                    <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog" />
-                                    <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog" />
-                                </textFieldCell>
-                            </textField>
-                            <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="DON-RP-HPW">
-                                <rect key="frame" x="8" y="32" width="161" height="25" />
-                                <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES" />
-                                <buttonCell key="cell" type="check" title="Take a snapshot every " bezelStyle="regularSquare" imagePosition="left" alignment="left" state="on" inset="2" id="PC6-8I-ova">
-                                    <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES" />
-                                    <font key="font" metaFont="system" />
-                                </buttonCell>
-                                <connections>
-                                    <action selector="genAutoSnapshotAction:" target="pn0-vc-000" id="EZS-Vb-sFw" />
-                                </connections>
-                            </button>
-                            <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="67N-11-Cx6">
-                                <rect key="frame" x="208" y="35" width="56" height="17" />
-                                <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES" />
-                                <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" title="seconds" id="0dS-cm-ZAr">
-                                    <font key="font" metaFont="system" />
-                                    <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog" />
-                                    <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog" />
-                                </textFieldCell>
-                            </textField>
-                            <textField focusRingType="none" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="ITl-Yu-WOZ">
-                                <rect key="frame" x="170" y="32" width="32" height="22" />
-                                <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES" />
-                                <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" state="on" borderStyle="bezel" title="255" drawsBackground="YES" id="jfw-f6-Alj">
-                                    <numberFormatter key="formatter" formatterBehavior="default10_4" numberStyle="decimal" minimumIntegerDigits="1" maximumIntegerDigits="2000000000" maximumFractionDigits="3" id="f6L-xT-cG0">
-                                        <real key="minimum" value="1" />
-                                        <real key="maximum" value="999" />
-                                    </numberFormatter>
-                                    <font key="font" metaFont="system" />
-                                    <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog" />
-                                    <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog" />
-                                </textFieldCell>
-                                <connections>
-                                    <action selector="genSnapshotIntervalAction:" target="pn0-vc-000" id="rtm-gu-JEo" />
-                                </connections>
-                            </textField>
                         </subviews>
                     </view>
                     <connections>
                         <outlet property="genAspectRatioButton" destination="XLu-74-7AG" id="Xjx-CV-MUc" />
-                        <outlet property="genAutoSnapshots" destination="DON-RP-HPW" id="bQG-hM-4dz" />
                         <outlet property="genCloseWithoutAskingButton" destination="f7R-rS-Csv" id="Htu-GY-zf4" />
                         <outlet property="genEjectUnasked" destination="TCJ-4m-Fvr" id="2tQ-by-wbz" />
                         <outlet property="genExitOnEscButton" destination="8tU-em-5LP" id="yfd-1d-BGx" />
                         <outlet property="genPauseInBackground" destination="UxY-mR-8ll" id="qPU-uQ-Fnx" />
                         <outlet property="genScreenshotSourcePopup" destination="UhB-rO-Fiw" id="j4T-T7-esc" />
                         <outlet property="genScreenshotTargetPopup" destination="LXm-7Y-K8D" id="tjb-Sp-IsE" />
-                        <outlet property="genSnapshotInterval" destination="ITl-Yu-WOZ" id="hfk-Lq-dZd" />
                     </connections>
                 </viewController>
                 <customObject id="pn0-fr-000" userLabel="First Responder" customClass="NSResponder" sceneMemberID="firstResponder" />

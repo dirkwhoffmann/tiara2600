@@ -35,8 +35,6 @@ enum_long(CMD_TYPE)
 
     // Atari
     CMD_SET_SLIDER,             ///< Operates a slider (console switch)
-    CMD_ALARM_ABS,              ///< Schedule an alarm (absolute cycle)
-    CMD_ALARM_REL,              ///< Schedule an alarm (relative cycle)
     CMD_INSPECTION_TARGET,      ///< Sets the auto-inspection component
     
     // CPU
@@ -75,8 +73,6 @@ struct CmdTypeEnum : utl::Reflectable<CmdTypeEnum, CmdType> {
             case CMD_CONFIG_ALL:            return "CONFIG_ALL";
 
             case CMD_SET_SLIDER:            return "SET_SLIDER";
-            case CMD_ALARM_ABS:             return "ALARM_ABS";
-            case CMD_ALARM_REL:             return "ALARM_REL";
             case CMD_INSPECTION_TARGET:     return "INSPECTION_TARGET";
 
             case CMD_CPU_BRK:               return "CPU_BRK";
@@ -139,13 +135,6 @@ TapeCmd;
 
 typedef struct
 {
-    i64 cycle;
-    i64 value;
-}
-AlarmCmd;
-
-typedef struct
-{
     Slider slider;
     bool value;
     double delay;
@@ -167,7 +156,6 @@ struct Cmd
     union {
 
         struct { i64 value; i64 value2; };
-        AlarmCmd alarm;
         SliderCmd slider;
         ConfigCmd config;
         CoordCmd coord;
@@ -179,7 +167,6 @@ struct Cmd
 
     Cmd() { }
     Cmd(CmdType type, i64 v1 = 0, i64 v2 = 0) : type(type), value(v1), value2(v2) { }
-    Cmd(CmdType type, const AlarmCmd &cmd) : type(type), alarm(cmd) { }
     Cmd(CmdType type, const SliderCmd &cmd) : type(type), slider(cmd) { }
     Cmd(CmdType type, const ConfigCmd &cmd) : type(type), config(cmd) { }
     Cmd(CmdType type, const CoordCmd &cmd) : type(type), coord(cmd) { }

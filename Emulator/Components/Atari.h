@@ -39,7 +39,6 @@
 
 // Misc
 #include "Host.h"
-#include "RegressionTester.h"
 #include "RemoteManager.h"
 #include "LogicAnalyzer.h"
 #include "RetroShell.h"
@@ -89,8 +88,6 @@ class Atari final : public CoreComponent, public Inspectable<AtariInfo> {
         OPT_ATARI_VSYNC,
         OPT_ATARI_RUN_AHEAD,
         OPT_ATARI_FAST_PATHS,
-        OPT_ATARI_SNAP_AUTO,
-        OPT_ATARI_SNAP_DELAY,
         OPT_ATARI_SNAP_COMPRESS
     };
     
@@ -135,7 +132,6 @@ public:
     LogicAnalyzer logicAnalyzer = LogicAnalyzer(*this);
     RetroShell retroShell = RetroShell(*this);
     RemoteManager remoteManager = RemoteManager(*this);
-    RegressionTester regressionTester = RegressionTester(*this);
 
     // Sliders (console switches)
     bool slider[5]{};
@@ -181,8 +177,6 @@ private:
 
 private:
 
-    typedef struct { Cycle trigger; i64 payload; } Alarm;
-    std::vector<Alarm> alarms;
 
 
     //
@@ -286,7 +280,6 @@ public:
         CLONE(nextTrigger)
 
         CLONE(flags)
-        // CLONE(alarms)
         
         CLONE(addrBus)
         CLONE(dataBus)
@@ -316,7 +309,6 @@ public:
         << data
         << nextTrigger
         << flags
-        // << alarms
         << addrBus
         << dataBus
         << rw
@@ -331,8 +323,6 @@ public:
         << config.warpMode
         << config.vsync
         << config.speedBoost
-        << config.snapshots
-        << config.snapshotDelay
         << config.runAhead;
     }
 
@@ -624,9 +614,6 @@ public:
 
 private:
 
-    // Processes a register event
-    void processREGEvent();
-
     // Services an inspection event
     void processINSEvent();
 
@@ -644,12 +631,6 @@ public:
     void loadSnapshot(const MediaFile &snapshot);
 
 private:
-
-    // Services a snapshot event
-    void processSNPEvent(EventID id);
-
-    // Schedules the next snapshot event
-    void scheduleNextSNPEvent();
 
     // Services a console switch event
     void processSWIEvent(EventID id);
@@ -703,28 +684,6 @@ public:
 
     // Flashes a single file into memory
     void flash(const MediaFile &file);
-
-
-    //
-    // Handling alarms
-    //
-
-public:
-
-    /* Alarms are scheduled notifications set by the client (GUI). Once the
-     * trigger cycle of an alarm has been reached, the emulator sends a
-     * MSG_ALARM to the client.
-     */
-    void setAlarmAbs(Cycle trigger, i64 payload);
-    void setAlarmRel(Cycle trigger, i64 payload);
-
-    // Services an alarm event
-    void processAlarmEvent();
-
-private:
-
-    // Schedules the next alarm event
-    void scheduleNextAlarm();
 
 
     //

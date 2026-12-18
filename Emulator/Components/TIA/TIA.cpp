@@ -181,12 +181,6 @@ TIA::spy(TIARegister reg) const
 void
 TIA::poke(TIARegister reg, u8 val)
 {
-    poke(reg, val, 0);
-}
-
-void
-TIA::poke(TIARegister reg, u8 val, Cycle delay)
-{
     if (config.lockMask & (1LL << reg)) {
 
         debug(TIA_REG_DEBUG, "Blocking write to %s\n", TIARegisterEnum::key(reg));
@@ -197,15 +191,6 @@ TIA::poke(TIARegister reg, u8 val, Cycle delay)
 
         atari.signalWatchpoint();
         debug(TIA_REG_DEBUG, "Interrupting write to %s\n", TIARegisterEnum::key(reg));
-        return;
-    }
-
-    if (delay) {
-
-        debug(TIA_REG_DEBUG, "%s = %02X (in %lld cycles)\n", TIARegisterEnum::key(reg), val, delay);
-
-        assert(!atari.hasEvent<SLOT_REG>());
-        atari.scheduleRel<SLOT_REG>(delay, REG_WRITE_TIA, HI_LO(reg, val));
         return;
     }
 

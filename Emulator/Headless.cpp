@@ -211,7 +211,6 @@ Headless::reportSize()
     msg("               PIA : %zu bytes\n", sizeof(PIA));
     msg("       ControlPort : %zu bytes\n", sizeof(ControlPort));
     msg("        RetroShell : %zu bytes\n", sizeof(RetroShell));
-    msg("  RegressionTester : %zu bytes\n", sizeof(RegressionTester));
     msg("          MsgQueue : %zu bytes\n", sizeof(MsgQueue));
     msg("          CmdQueue : %zu bytes\n", sizeof(CmdQueue));
     msg("\n");

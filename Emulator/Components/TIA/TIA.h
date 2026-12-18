@@ -555,7 +555,6 @@ public:
     u8 spy(TIARegister addr) const;
 
     void poke(TIARegister reg, u8 val);
-    void poke(TIARegister reg, u8 val, Cycle delay);
 
     void latchInpt45(bool value);
     void updateInpt();

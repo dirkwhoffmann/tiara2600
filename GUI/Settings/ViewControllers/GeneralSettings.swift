@@ -9,10 +9,6 @@
 
 class GeneralSettingsViewController: SettingsViewController {
 
-    // Snapshots
-    @IBOutlet weak var genAutoSnapshots: NSButton!
-    @IBOutlet weak var genSnapshotInterval: NSTextField!
-    
     // Screenshots
     @IBOutlet weak var genScreenshotSourcePopup: NSPopUpButton!
     @IBOutlet weak var genScreenshotTargetPopup: NSPopUpButton!
@@ -31,11 +27,6 @@ class GeneralSettingsViewController: SettingsViewController {
 
         guard isViewLoaded, controller != nil else { return }
 
-        // Snapshots
-        genAutoSnapshots.state = pref.autoSnapshots ? .on : .off
-        genSnapshotInterval.integerValue = pref.snapshotInterval
-        genSnapshotInterval.isEnabled = pref.autoSnapshots
-
         // Screenshots
         genScreenshotSourcePopup.selectItem(withTag: pref.screenshotSource)
         genScreenshotTargetPopup.selectItem(withTag: pref.screenshotTargetIntValue)
@@ -48,24 +39,6 @@ class GeneralSettingsViewController: SettingsViewController {
         genEjectUnasked.state = pref.ejectWithoutAsking ? .on : .off
         genCloseWithoutAskingButton.state = pref.closeWithoutAsking ? .on : .off
         genPauseInBackground.state = pref.pauseInBackground ? .on : .off
-    }
-    
-    //
-    // Action methods (Snapshots)
-    //
-    
-    @IBAction func genAutoSnapshotAction(_ sender: NSButton!) {
-        
-        pref.autoSnapshots = sender.state == .on
-        refresh()
-    }
-    
-    @IBAction func genSnapshotIntervalAction(_ sender: NSTextField!) {
-        
-        if sender.integerValue > 0 {
-            pref.snapshotInterval = sender.integerValue
-        }
-        refresh()
     }
     
     //

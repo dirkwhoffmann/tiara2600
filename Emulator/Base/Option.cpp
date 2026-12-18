@@ -40,8 +40,6 @@ OptionParser::create(Option opt, i64 arg)
         case OPT_ATARI_RUN_AHEAD:           return numParser(" frames");
         case OPT_ATARI_FAST_PATHS:          return boolParser();
 
-        case OPT_ATARI_SNAP_AUTO:           return boolParser();
-        case OPT_ATARI_SNAP_DELAY:          return numParser(" sec");
         case OPT_ATARI_SNAP_COMPRESS:       return boolParser();
 
         case OPT_TIA_REVISION:              return enumParser.template operator()<TIARevisionEnum>();
@@ -116,8 +114,6 @@ OptionParser::create(Option opt, i64 arg)
         case OPT_SRV_AUTORUN:               return boolParser();
         case OPT_SRV_VERBOSE:               return boolParser();
 
-        case OPT_DBG_DEBUGCART:             return boolParser();
-        case OPT_DBG_WATCHDOG:              return numParser();
 
         default:
             fatalError;

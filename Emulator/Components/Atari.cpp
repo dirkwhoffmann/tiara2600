@@ -50,18 +50,8 @@ Atari::eventName(EventSlot slot, EventID id)
 
             switch (id) {
                 case EVENT_NONE:    return "none";
-                case CIA_EXECUTE:   return "CIA_EXECUTE";
-                case CIA_WAKEUP:    return "CIA_WAKEUP";
-                default:            return "*** INVALID ***";
-            }
-            break;
-
-        case SLOT_REG:
-
-            switch (id) {
-                case EVENT_NONE:    return "none";
-                case REG_WRITE_TIA: return "REG_WRITE_TIA";
-                case REG_WRITE_PIA: return "REG_WRITE_PIA";
+                case PIA_TICK:      return "PIA_TICK";
+                case PIA_EXPIRE:    return "PIA_EXPIRE";
                 default:            return "*** INVALID ***";
             }
             break;
@@ -83,33 +73,6 @@ Atari::eventName(EventSlot slot, EventID id)
                 case EVENT_NONE:    return "none";
                 case TER_TRIGGER:   return "TER_TRIGGER";
                 default:            return "*** INVALID ***";
-            }
-            break;
-
-        case SLOT_EXP:
-
-            switch (id) {
-
-                case EVENT_NONE:        return "none";
-                case EXP_REU_INITIATE:  return "EXP_REU_INITIATE";
-                case EXP_REU_PREPARE:   return "EXP_REU_PREPARE";
-                case EXP_REU_STASH:     return "EXP_REU_STASH";
-                case EXP_REU_FETCH:     return "EXP_REU_FETCH";
-                case EXP_REU_SWAP:      return "EXP_REU_SWAP";
-                case EXP_REU_VERIFY:    return "EXP_REU_VERIFY";
-                case EXP_REU_AUTOLOAD:  return "EXP_REU_AUTOLOAD";
-                case EXP_REU_FINALIZE:  return "EXP_REU_FINALIZE";
-                default:                return "*** INVALID ***";
-            }
-            break;
-
-        case SLOT_SNP:
-
-            switch (id) {
-
-                case EVENT_NONE:        return "none";
-                case SNP_TAKE:          return "SNP_TAKE";
-                default:                return "*** INVALID ***";
             }
             break;
 
@@ -144,16 +107,6 @@ Atari::eventName(EventSlot slot, EventID id)
             }
             break;
 
-        case SLOT_DBG:
-
-            switch (id) {
-
-                case EVENT_NONE:    return "none";
-                case DBG_WATCHDOG:  return "DBG_WATCHDOG";
-                default:            return "*** INVALID ***";
-            }
-            break;
-
         case SLOT_BTR:
 
             switch (id) {
@@ -164,22 +117,12 @@ Atari::eventName(EventSlot slot, EventID id)
             }
             break;
 
-        case SLOT_ALA:
-
-            switch (id) {
-
-                case EVENT_NONE:    return "none";
-                case ALA_TRIGGER:   return "ALA_TRIGGER";
-                default:            return "*** INVALID ***";
-            }
-            break;
-
         case SLOT_INS:
 
             switch (id) {
 
                 case EVENT_NONE:    return "none";
-                case INS_C64:       return "INS_C64";
+                case INS_ATARI:     return "INS_ATARI";
                 case INS_CPU:       return "INS_CPU";
                 case INS_MEM:       return "INS_MEM";
                 case INS_TIA:       return "INS_TIA";
@@ -252,10 +195,8 @@ Atari::operator << (SerResetter &worker)
     }
 
     // Schedule initial events
-    scheduleAbs<SLOT_PIA>(cpu.clock, CIA_EXECUTE);
     scheduleRel<SLOT_SRV>(Atari::sec(0.5), SRV_LAUNCH_DAEMON);
     if (insEvent) scheduleRel <SLOT_INS> (0, insEvent);
-    scheduleNextSNPEvent();
 
     flags = 0;
 }
@@ -479,8 +420,6 @@ Atari::update(CmdQueue &queue)
                 break;
 
             case CMD_SET_SLIDER:
-            case CMD_ALARM_ABS:
-            case CMD_ALARM_REL:
             case CMD_INSPECTION_TARGET:
 
                 processCommand(cmd);
@@ -545,18 +484,16 @@ Atari::computeFrame()
 template <bool fastPaths> void
 Atari::computeFrame()
 {
-    Cycle cycle = cpu.clock;
-
     if (flags & RL::SYNC_THREAD) { sofHandler(); }
 
     while (1) {
 
-        // Process all pending events
+        auto cycle = ++cpu.clock;
+
+        // Process all pending events. The timer counts before the CPU gets access to it.
         if (nextTrigger <= cycle) processEvents(cycle);
 
-        // Execute the CPU. The timer counts before the CPU gets access to it.
-        cycle = ++cpu.clock;
-        pia.execute<fastPaths>();
+        // Execute the CPU
         cpu.phi2<CPUModel::MOS_6507>();
 
         // Execute other components
@@ -682,7 +619,6 @@ void Atari::sofHandler()
     auto oldy = tia.getY();
 
     tia.sofHandler();
-    pia.sofHandler();
     logicAnalyzer.sofHandler(oldy);
 }
 
@@ -694,7 +630,6 @@ Atari::eofHandler()
     frame++;
 
     tia.eofHandler();
-    pia.eofHandler();
     port1.paddle.eofHandler();
     port2.paddle.eofHandler();
     audioPort.eofHandler();
@@ -712,16 +647,6 @@ Atari::processCommand(const Cmd &cmd)
             setSlider(cmd.slider.slider, cmd.slider.value, cmd.slider.delay);
             break;
 
-        case CMD_ALARM_ABS:
-
-            setAlarmAbs(cmd.alarm.cycle, cmd.alarm.value);
-            break;
-
-        case CMD_ALARM_REL:
-
-            setAlarmRel(cmd.alarm.cycle, cmd.alarm.value);
-            break;
-            
         case CMD_INSPECTION_TARGET:
 
             setAutoInspectionMask(cmd.value);
@@ -739,11 +664,8 @@ Atari::processEvents(Cycle cycle)
     // Check primary slots
     //
 
-    if (isDue<SLOT_REG>(cycle)) {
-        processREGEvent();
-    }
     if (isDue<SLOT_PIA>(cycle)) {
-
+        pia.processEvent();
     }
 
     if (isDue<SLOT_SEC>(cycle)) {
@@ -757,12 +679,6 @@ Atari::processEvents(Cycle cycle)
             //
             // Check tertiary slots
             //
-            if (isDue<SLOT_EXP>(cycle)) {
-                // expansionport.processEvent(eventid[SLOT_EXP]);
-            }
-            if (isDue<SLOT_SNP>(cycle)) {
-                processSNPEvent(eventid[SLOT_SNP]);
-            }
             if (isDue<SLOT_RSH>(cycle)) {
                 retroShell.serviceEvent();
             }
@@ -772,14 +688,8 @@ Atari::processEvents(Cycle cycle)
             if (isDue<SLOT_SRV>(cycle)) {
                 remoteManager.serviceServerEvent();
             }
-            if (isDue<SLOT_DBG>(cycle)) {
-                regressionTester.processEvent(eventid[SLOT_DBG]);
-            }
             if (isDue<SLOT_BTR>(cycle)) {
                 logicAnalyzer.beamtraps.processEvent();
-            }
-            if (isDue<SLOT_ALA>(cycle)) {
-                processAlarmEvent();
             }
             if (isDue<SLOT_INS>(cycle)) {
                 processINSEvent();
@@ -807,24 +717,6 @@ Atari::processEvents(Cycle cycle)
         if (trigger[i] < next) next = trigger[i];
     }
     nextTrigger = next;
-}
-
-void
-Atari::processREGEvent()
-{
-    auto hi = HI_BYTE(data[SLOT_REG]);
-    auto lo = LO_BYTE(data[SLOT_REG]);
-    
-    switch (eventid[SLOT_REG]) {
-
-        case REG_WRITE_TIA: tia.poke(TIARegister(hi), lo); break;
-        case REG_WRITE_PIA: pia.pokeReg(u16(hi), lo); break;
-
-        default:
-            fatalError;
-    }
-    
-    cancel<SLOT_REG>();
 }
 
 void
@@ -920,20 +812,6 @@ Atari::loadSnapshot(const MediaFile &file)
 }
 
 void
-Atari::processSNPEvent(EventID eventId)
-{
-    // Check for the main instance (ignore the run-ahead instance)
-    if (objid == 0) {
-
-        // Take snapshot and hand it over to GUI
-        msgQueue.put( Message { .type = MSG_SNAPSHOT_TAKEN, .snapshot = { new Snapshot(*this) } } );
-    }
-
-    // Schedule the next event
-    scheduleNextSNPEvent();
-}
-
-void
 Atari::processSWIEvent(EventID id)
 {
     switch (id) {
@@ -946,19 +824,6 @@ Atari::processSWIEvent(EventID id)
     }
     
     cancel<SLOT_SWI>();
-}
-
-void
-Atari::scheduleNextSNPEvent()
-{
-    auto snapshots = emulator.get(OPT_ATARI_SNAP_AUTO);
-    auto delay = emulator.get(OPT_ATARI_SNAP_DELAY);
-
-    if (snapshots) {
-        scheduleRel<SLOT_SNP>(Atari::sec(double(delay)), SNP_TAKE);
-    } else {
-        cancel<SLOT_SNP>();
-    }
 }
 
 /*
@@ -1059,57 +924,6 @@ Atari::flash(const MediaFile &file)
 
             default:
                 fatalError;
-        }
-    }
-}
-
-void
-Atari::setAlarmAbs(Cycle trigger, i64 payload)
-{
-    {   SUSPENDED
-
-        alarms.push_back(Alarm { trigger, payload });
-        scheduleNextAlarm();
-    }
-}
-
-void
-Atari::setAlarmRel(Cycle trigger, i64 payload)
-{
-    {   SUSPENDED
-
-        alarms.push_back(Alarm { cpu.clock + trigger, payload });
-        scheduleNextAlarm();
-    }
-}
-
-void
-Atari::processAlarmEvent()
-{
-    for (auto it = alarms.begin(); it != alarms.end(); ) {
-
-        if (it->trigger <= cpu.clock) {
-            msgQueue.put(MSG_ALARM, it->payload);
-            it = alarms.erase(it);
-        } else {
-            it++;
-        }
-    }
-    scheduleNextAlarm();
-}
-
-void
-Atari::scheduleNextAlarm()
-{
-    Cycle trigger = INT64_MAX;
-
-    cancel<SLOT_ALA>();
-
-    for(Alarm alarm : alarms) {
-
-        if (alarm.trigger < trigger) {
-            scheduleAbs<SLOT_ALA>(alarm.trigger, ALA_TRIGGER);
-            trigger = alarm.trigger;
         }
     }
 }

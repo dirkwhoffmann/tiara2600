@@ -84,14 +84,10 @@ enum_long(MSG_TYPE)
     MSG_SHAKING,            ///< A shaking mouse has been detected
 
     // Snapshots
-    MSG_SNAPSHOT_TAKEN,     ///< A snapshot has been taken (see OPT_ATARI_SNAP_AUTO)
     MSG_SNAPSHOT_RESTORED,  ///< A snapshot has been restored
 
     // Debugging
     MSG_DMA_DEBUG,          ///< The logic Analyzer has been started or stopped
-
-    // Scheduled alarms
-    MSG_ALARM,              ///< A user-set alarm event has fired
 
     // Remote server
     MSG_SRV_STATE,
@@ -160,12 +156,10 @@ struct MsgTypeEnum : utl::Reflectable<MsgTypeEnum, MsgType> {
 
             case MSG_SHAKING:               return "SHAKING";
 
-            case MSG_SNAPSHOT_TAKEN:        return "SNAPSHOT_TAKEN";
             case MSG_SNAPSHOT_RESTORED:     return "SNAPSHOT_RESTORED";
 
             case MSG_DMA_DEBUG:             return "DMA_DEBUG";
 
-            case MSG_ALARM:                 return "ALARM";
 
             case MSG_SRV_STATE:             return "SRV_STATE";
             case MSG_SRV_RECEIVE:           return "SRV_RECEIVE";

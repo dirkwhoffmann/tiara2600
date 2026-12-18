@@ -87,22 +87,17 @@ struct WarpModeEnum : utl::Reflectable<WarpModeEnum, WarpMode>
 enum_long(SLOT)
 {
     // Primary slots
-    SLOT_REG,                       // Register change
-    SLOT_PIA,                       // PIA
+    SLOT_PIA,                       // Interval timer
     SLOT_SEC,                       // Enables secondary slots
 
     // Secondary slots
     SLOT_TER,                       // Enables tertiary slots
 
     // Tertiary slots
-    SLOT_EXP,                       // Expansion port
-    SLOT_SNP,                       // Snapshots
     SLOT_RSH,                       // Retro Shell
     SLOT_SWI,                       // Console switches
     SLOT_SRV,                       // Remote server manager
-    SLOT_DBG,                       // Debugging (Regression tester)
     SLOT_BTR,                       // Beam traps
-    SLOT_ALA,                       // Alarms (set by the GUI)
     SLOT_INS,                       // Handles periodic calls to inspect()
 
     SLOT_COUNT
@@ -119,19 +114,15 @@ struct EventSlotEnum : utl::Reflectable<EventSlotEnum, EventSlot>
     {
         switch (value) {
 
-            case SLOT_REG:      return "REG";
             case SLOT_PIA:      return "PIA";
             case SLOT_SEC:      return "SEC";
 
             case SLOT_TER:      return "TER";
 
-            case SLOT_SNP:      return "SNP";
             case SLOT_RSH:      return "RSH";
             case SLOT_SWI:      return "SWI";
             case SLOT_SRV:      return "SRV";
-            case SLOT_DBG:      return "DBG";
             case SLOT_BTR:      return "BTR";
-            case SLOT_ALA:      return "ALA";
             case SLOT_INS:      return "INS";
 
             case SLOT_COUNT:    return "???";
@@ -148,15 +139,10 @@ enum_i8(EventID)
     // Events in the primary event table
     //
 
-    // REG slot
-    REG_WRITE_TIA       = 1,
-    REG_WRITE_PIA,
-    REG_EVENT_COUNT,
-    
-    // CIA slots
-    CIA_EXECUTE         = 1,
-    CIA_WAKEUP,
-    CIA_EVENT_COUNT,
+    // PIA slot
+    PIA_TICK            = 1,
+    PIA_EXPIRE,
+    PIA_EVENT_COUNT,
 
     // SEC slot
     SEC_TRIGGER         = 1,
@@ -174,26 +160,6 @@ enum_i8(EventID)
     // Events in tertiary event table
     //
 
-    // Expansion port
-    EXP_REU_INITIATE    = 1,
-    EXP_REU_PREPARE,
-    EXP_REU_STASH,
-    EXP_REU_FETCH,
-    EXP_REU_SWAP,
-    EXP_REU_VERIFY,
-    EXP_REU_AUTOLOAD,
-    EXP_REU_FINALIZE,
-    EXP_EVENT_COUNT,
-
-    // Disk change
-    DCH_INSERT          = 1,
-    DCH_EJECT,
-    DCH_EVENT_COUNT,
-
-    // Snapshots
-    SNP_TAKE             = 1,
-    SNP_EVENT_COUNT,
-
     // Retro shell
     RSH_WAKEUP          = 1,
     RSH_EVENT_COUNT,
@@ -207,20 +173,12 @@ enum_i8(EventID)
     SRV_LAUNCH_DAEMON   = 1,
     SRV_EVENT_COUNT,
 
-    // Alarm event slot
-    DBG_WATCHDOG        = 1,
-    DBG_EVENT_COUNT,
-
     // Beamtrap event slot
     BTR_TRIGGER         = 1,
     BTR_EVENT_COUNT,
     
-    // Alarm event slot
-    ALA_TRIGGER         = 1,
-    ALA_EVENT_COUNT,
-
     // Inspector slot
-    INS_C64             = 1,
+    INS_ATARI           = 1,
     INS_CPU,
     INS_MEM,
     INS_TIA,
@@ -268,12 +226,6 @@ typedef struct
 
     //! Enable emulation optimizations and experimental speed-ups
     isize fastPaths;
-
-    //! Enable auto-snapshots
-    bool snapshots;
-
-    //! Delay between two auto-snapshots in seconds
-    isize snapshotDelay;
 
     //! Indicates whether snapshots should be stored in compressed form
     bool compressSnapshots;

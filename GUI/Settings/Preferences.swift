@@ -20,22 +20,6 @@ class Preferences {
     // General
     //
 
-    // Snapshots
-    var autoSnapshots = false {
-        didSet {
-            for emu in myAppDelegate.proxies {
-                emu?.set(.ATARI_SNAP_AUTO, enable: autoSnapshots)
-            }
-        }
-    }
-    var snapshotInterval = 0 {
-        didSet {
-            for emu in myAppDelegate.proxies {
-                emu?.set(.ATARI_SNAP_DELAY, value: snapshotInterval)
-            }
-        }
-    }
-
     // Screenshots
     var screenshotSource = 0
     var screenshotTarget = NSBitmapImageRep.FileType.png

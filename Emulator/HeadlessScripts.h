@@ -45,11 +45,6 @@ static const char *smokeTestScript[] = {
     "hel",          // Test auto-completion
     "joshua",       // Test a hidden command
     "try joshu",    // Catch an error with 'try'
-    
-    "regression set DEBUGCART true",
-    "regression set DEBUGCART false",
-    "regression set WATCHDOG 1000000",
-    "regression set WATCHDOG 0",
 
     "# ",
     "# Components",
@@ -64,9 +59,6 @@ static const char *smokeTestScript[] = {
     "c64 set VSYNC yes",
     "c64 set VSYNC no",
     "c64 set RUN_AHEAD 2",
-    "c64 set SNAP_AUTO yes",
-    "c64 set SNAP_AUTO no",
-    "c64 set SNAP_DELAY 100",
     "c64 set SNAP_COMPRESS yes",
     "c64 set SNAP_COMPRESS no",
     "c64 defaults",

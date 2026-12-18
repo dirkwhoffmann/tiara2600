@@ -268,10 +268,6 @@ struct Keys {
     
     struct Gen {
                 
-        // Snapshots
-        static let autoSnapshots          = "General.AutoSnapshots"
-        static let autoSnapshotInterval   = "General.ScreenshotInterval"
-
         // Screenshots
         static let screenshotSource       = "General.ScreenshotSource"
         static let screenshotTarget       = "General.ScreenshotTarget"
@@ -293,10 +289,6 @@ extension DefaultsProxy {
 
         debug(.defaults)
 
-        // Snapshots
-        register(Keys.Gen.autoSnapshots, false)
-        register(Keys.Gen.autoSnapshotInterval, 20)
-
         // Screenshots
         register(Keys.Gen.screenshotSource, 0)
         register(Keys.Gen.screenshotTarget, NSBitmapImageRep.FileType.png.rawValue)
@@ -315,10 +307,7 @@ extension DefaultsProxy {
 
         debug(.defaults)
 
-        let keys = [ Keys.Gen.autoSnapshots,
-                     Keys.Gen.autoSnapshotInterval,
-
-                     Keys.Gen.screenshotSource,
+        let keys = [ Keys.Gen.screenshotSource,
                      Keys.Gen.screenshotTarget,
 
                      Keys.Gen.keepAspectRatio,
@@ -340,9 +329,6 @@ extension Preferences {
         debug(.defaults)
         let defaults = EmulatorProxy.defaults!
 
-        defaults.set(Keys.Gen.autoSnapshots, autoSnapshots)
-        defaults.set(Keys.Gen.autoSnapshotInterval, snapshotInterval)
-
         defaults.set(Keys.Gen.screenshotSource, screenshotSource)
         defaults.set(Keys.Gen.screenshotTarget, screenshotTargetIntValue)
 
@@ -360,9 +346,6 @@ extension Preferences {
 
         debug(.defaults)
         let defaults = EmulatorProxy.defaults!
-
-        autoSnapshots = defaults.bool(Keys.Gen.autoSnapshots)
-        snapshotInterval = defaults.int(Keys.Gen.autoSnapshotInterval)
 
         screenshotSource = defaults.int(Keys.Gen.screenshotSource)
         screenshotTargetIntValue = defaults.int(Keys.Gen.screenshotTarget)

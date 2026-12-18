@@ -174,20 +174,15 @@ extension EventSlot: CustomStringConvertible {
 
         switch self {
 
-        case .REG:     return "Registers"
-        case .PIA:     return "PIA"
+        case .PIA:     return "Interval Timer"
         case .SEC:     return "Next Secondary Event"
 
         case .TER:     return "Next Tertiary Event"
 
-        case .EXP:     return "Expansion Port"
-        case .SNP:     return "Snapshots"
         case .RSH:     return "Retro Shell"
         case .SWI:     return "Console Switches"
         case .SRV:     return "Server Daemon"
-        case .DBG:     return "Debugger"
         case .BTR:      return "Beam Traps"
-        case .ALA:     return "Alarms"
         case .INS:     return "Inspector"
 
         case .COUNT:   return "???"

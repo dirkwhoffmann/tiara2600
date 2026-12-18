@@ -32,7 +32,6 @@ public:
     class Memory &mem;
     class Monitor &monitor;
     class MsgQueue &msgQueue;
-    class RegressionTester &regressionTester;
     class RemoteManager &remoteManager;
     class RetroShell &retroShell;
     class TIA &tia;

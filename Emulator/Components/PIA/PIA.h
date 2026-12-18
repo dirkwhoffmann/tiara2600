@@ -49,10 +49,16 @@ class PIA : public SubComponent, public Inspectable<PIAInfo, PIAStats> {
     u8 ddra = 0;
     u8 ddrb = 0;
 
-    // Interval timer
+    /* Interval timer
+     *
+     * The timer counts down every 'interval' cycles, beginning in cycle
+     * 'timerStart'. Once it has expired, it counts down in every cycle until it
+     * reaches 0x80. Reading the timer brings it back to the original pace.
+     * Counting is done by events (see scheduleTimer()).
+     */
     u8 timer = 0;
-    isize counter = 0;
     isize interval = 0;
+    Cycle timerStart = 0;
 
     /* Interrupt registers (enable and status)
      *
@@ -96,8 +102,8 @@ public:
         CLONE(ddra)
         CLONE(ddrb)
         CLONE(timer)
-        CLONE(counter)
         CLONE(interval)
+        CLONE(timerStart)
         CLONE(intena)
         CLONE(instat)
         CLONE(posEdgeDetect)
@@ -126,8 +132,8 @@ public:
         << ddra
         << ddrb
         << timer
-        << counter
         << interval
+        << timerStart
         << intena
         << instat
         << posEdgeDetect
@@ -193,7 +199,7 @@ public:
     u8 spyReg(u16 addr) const;
 
     void pokeRam(u16 addr, u8 val);
-    void pokeReg(u16 addr, u8 val, Cycle delay = 0);
+    void pokeReg(u16 addr, u8 val);
 
 private:
 
@@ -225,23 +231,21 @@ private:
 
 
     //
-    // Handling console switches
-    //
-
-    
-
-    //
     // Executing
     //
 
 public:
 
-    // Executes three color clock cycles
-    template <bool fastPaths> void execute();
+    // Counts down the interval timer
+    void processEvent();
 
-    // Frame handlers
-    void sofHandler();
-    void eofHandler();
+private:
+
+    // Returns the number of cycles between two ticks
+    Cycle timerPeriod() const;
+
+    // Schedules the next tick of the interval timer (if any)
+    void scheduleTimer();
 };
 
 }

@@ -403,11 +403,6 @@ extension MyController {
                 metal.releaseMouse()
             }
 
-        case .SNAPSHOT_TAKEN:
-            let ptr = msg.snapshot.snapshot
-            let proxy = MediaFileProxy.init(ptr)!
-            mydocument.snapshots.append(proxy, size: proxy.size)
-
         case .SNAPSHOT_RESTORED:
             renderer.rotateRight()
             // renderer.canvas.updateTextureRect()
@@ -418,9 +413,6 @@ extension MyController {
             // if value != 0 { renderer.zoomTextureOut() } else { renderer.zoomTextureIn() }
             break
             
-        case .ALARM:
-            debug(.events, "Received Alarm \(msg.value)")
-
         case .SRV_STATE:
             refreshStatusBar()
 

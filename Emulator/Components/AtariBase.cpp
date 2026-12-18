@@ -37,7 +37,6 @@ Atari::Atari(class Emulator& ref, isize id) : CoreComponent(ref, id)
         &remoteManager,
         &logicAnalyzer,
         &retroShell,
-        &regressionTester,
         &tia
     };
 }
@@ -173,8 +172,6 @@ Atari::getOption(Option opt) const
         case OPT_ATARI_VSYNC:           return config.vsync;
         case OPT_ATARI_RUN_AHEAD:       return config.runAhead;
         case OPT_ATARI_FAST_PATHS:      return config.fastPaths;
-        case OPT_ATARI_SNAP_AUTO:       return config.snapshots;
-        case OPT_ATARI_SNAP_DELAY:      return config.snapshotDelay;
         case OPT_ATARI_SNAP_COMPRESS:   return config.compressSnapshots;
 
         default:
@@ -214,17 +211,6 @@ Atari::checkOption(Option opt, i64 value)
 
         case OPT_ATARI_FAST_PATHS:
 
-            return;
-
-        case OPT_ATARI_SNAP_AUTO:
-
-            return;
-
-        case OPT_ATARI_SNAP_DELAY:
-
-            if (value < 10 || value > 3600) {
-                throw Error(TIARA_ERROR_OPT_INV_ARG, "10...3600");
-            }
             return;
 
         case OPT_ATARI_SNAP_COMPRESS:
@@ -267,18 +253,6 @@ Atari::setOption(Option opt, i64 value)
         case OPT_ATARI_FAST_PATHS:
 
             config.fastPaths = bool(value);
-            return;
-
-        case OPT_ATARI_SNAP_AUTO:
-
-            config.snapshots = bool(value);
-            scheduleNextSNPEvent();
-            return;
-
-        case OPT_ATARI_SNAP_DELAY:
-
-            config.snapshotDelay = isize(value);
-            scheduleNextSNPEvent();
             return;
 
         case OPT_ATARI_SNAP_COMPRESS:

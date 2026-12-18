@@ -31,8 +31,6 @@ Defaults::Defaults()
     setFallback(OPT_ATARI_RUN_AHEAD,            0);
     setFallback(OPT_ATARI_FAST_PATHS,           1);
 
-    setFallback(OPT_ATARI_SNAP_AUTO,            false);
-    setFallback(OPT_ATARI_SNAP_DELAY,           10);
     setFallback(OPT_ATARI_SNAP_COMPRESS,        true);
 
     setFallback(OPT_TIA_REVISION,               TIA_NTSC);
@@ -107,8 +105,6 @@ Defaults::Defaults()
     setFallback(OPT_SRV_AUTORUN,                false,                  { SERVER_RSH });
     setFallback(OPT_SRV_VERBOSE,                true,                   { SERVER_RSH });
 
-    setFallback(OPT_DBG_DEBUGCART,              0);
-    setFallback(OPT_DBG_WATCHDOG,               0);
 }
 
 void

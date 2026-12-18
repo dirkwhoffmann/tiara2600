@@ -79,6 +79,10 @@ PIA::_didReset(bool hard)
         }
     }
 
+    // Start the timer
+    timerStart = cpu.clock + 1;
+    scheduleTimer();
+
     // Get the port bits right
     updatePA();
     updatePB();
@@ -113,7 +117,7 @@ PIA::_dump(Category category, std::ostream& os) const
         os << tab("PB") << hex(pb) << std::endl;
         os << std::endl;
         os << tab("Timer") << dec(timer) << std::endl;
-        os << tab("Counter") << dec(counter) << std::endl;
+        os << tab("Counter") << dec(isize((cpu.clock + 1 - timerStart) % 1024)) << std::endl;
         os << tab("Interval") << dec(interval) << std::endl;
     }
 }
@@ -132,7 +136,7 @@ PIA::cacheInfo(PIAInfo &result) const
     result.portB.ext = pbExternal();
 
     result.timer.intim = timer;
-    result.timer.counter = counter;
+    result.timer.counter = isize((cpu.clock + 1 - timerStart) % 1024);
     result.timer.interval = interval;
 
     result.irq.intena = intena;
