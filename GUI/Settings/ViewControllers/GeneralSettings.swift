@@ -7,9 +7,29 @@
 // See https://www.gnu.org for license information
 // -----------------------------------------------------------------------------
 
-extension PreferencesController {
+class GeneralSettingsViewController: SettingsViewController {
+
+    // Snapshots
+    @IBOutlet weak var genAutoSnapshots: NSButton!
+    @IBOutlet weak var genSnapshotInterval: NSTextField!
     
-    func refreshGeneralTab() {
+    // Screenshots
+    @IBOutlet weak var genScreenshotSourcePopup: NSPopUpButton!
+    @IBOutlet weak var genScreenshotTargetPopup: NSPopUpButton!
+        
+    // Fullscreen
+    @IBOutlet weak var genAspectRatioButton: NSButton!
+    @IBOutlet weak var genExitOnEscButton: NSButton!
+
+    // Misc
+    @IBOutlet weak var genEjectUnasked: NSButton!
+    @IBOutlet weak var genPauseInBackground: NSButton!
+    @IBOutlet weak var genCloseWithoutAskingButton: NSButton!
+
+    
+    override func refresh() {
+
+        guard isViewLoaded, controller != nil else { return }
 
         // Snapshots
         genAutoSnapshots.state = pref.autoSnapshots ? .on : .off
@@ -30,11 +50,6 @@ extension PreferencesController {
         genPauseInBackground.state = pref.pauseInBackground ? .on : .off
     }
     
-    func selectGeneralTab() {
-
-        refreshGeneralTab()
-    }
-        
     //
     // Action methods (Snapshots)
     //

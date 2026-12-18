@@ -84,14 +84,22 @@ extension MyController: NSMenuItemValidation {
     // Action methods (App menu)
     //
     
-    @IBAction func preferencesAction(_ sender: Any!) {
-        
-        if myAppDelegate.prefController == nil {
+    func showSettings(pane: String? = nil) {
 
-            myAppDelegate.prefController =
-            PreferencesController(with: self, nibName: "Preferences")
+        if myAppDelegate.settingsController == nil {
+
+            let storyboard = NSStoryboard(name: "Settings", bundle: nil)
+            myAppDelegate.settingsController =
+            storyboard.instantiateController(withIdentifier: "SettingsWindowController") as? SettingsWindowController
         }
-        myAppDelegate.prefController?.showWindow(self)
+
+        myAppDelegate.currentController = self
+        myAppDelegate.settingsController?.show(pane: pane)
+    }
+
+    @IBAction func preferencesAction(_ sender: Any!) {
+
+        showSettings()
     }
     
     @IBAction func factorySettingsAction(_ sender: Any!) {
@@ -167,17 +175,9 @@ extension MyController: NSMenuItemValidation {
     // Action methods (Machine menu)
     //
     
-    func openConfigurator(tab: String = "") {
-        
-        if configurator == nil {
-            configurator = ConfigurationController(with: self, nibName: "Configuration")
-        }
-        configurator?.showSheet(tab: tab)
-    }
-    
     @IBAction func configureAction(_ sender: Any!) {
         
-        openConfigurator()
+        showSettings(pane: "Cartridge")
     }
 
     @IBAction func inspectorAction(_ sender: Any!) {

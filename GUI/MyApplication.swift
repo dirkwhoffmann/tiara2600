@@ -25,7 +25,14 @@ class MyApplication: NSApplication {
 
     // Preferences
     var pref: Preferences!
-    var prefController: PreferencesController?
+    var settingsController: SettingsWindowController?
+
+    // The emulator window the settings window applies to
+    weak var currentController: MyController? {
+        didSet {
+            if currentController !== oldValue { settingsController?.refresh() }
+        }
+    }
     
     // Information provider for connected HID devices
     var database = DeviceDatabase()
@@ -93,6 +100,7 @@ extension MyAppDelegate {
             
             if c.window == window {
                 
+                currentController = c
                 c.emu?.put(.FOCUS, value: 1)
                 
             } else {
@@ -102,19 +110,30 @@ extension MyAppDelegate {
         }
     }
     
+    // Called before an emulator window is closed
+    func willClose(_ controller: MyController) {
+
+        if currentController === controller {
+            currentController = controllers.first { $0 !== controller }
+        }
+
+        // The settings window needs an emulator to operate on
+        if currentController == nil { settingsController?.close() }
+    }
+
     // Callen when a HID device has been added
     func deviceAdded() {
-        prefController?.refresh()
+        settingsController?.refresh()
     }
     
     // Callen when a HID device has been removed
     func deviceRemoved() {
-        prefController?.refresh()
+        settingsController?.refresh()
     }
 
     // Callen when a HID device has been pulled
     func devicePulled(events: [GamePadAction]) {
-        prefController?.refreshDeviceEvents(events: events)
+        settingsController?.refreshDeviceEvents(events: events)
     }
 }
 

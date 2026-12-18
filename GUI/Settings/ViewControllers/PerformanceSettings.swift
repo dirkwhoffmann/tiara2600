@@ -7,9 +7,43 @@
 // See https://www.gnu.org for license information
 // -----------------------------------------------------------------------------
 
-extension ConfigurationController {
+class PerformanceSettingsViewController: SettingsViewController {
 
-    func refreshPerformanceTab() {
+    // Warp mode
+    @IBOutlet weak var prfWarpMode: NSPopUpButton!
+
+    // Threading
+    @IBOutlet weak var prfSyncMode: NSPopUpButton!
+    @IBOutlet weak var prfVSync: NSButton!
+    @IBOutlet weak var prfSpeedBoost: NSSlider!
+    @IBOutlet weak var prfSpeedBoostInfo: NSTextField!
+    @IBOutlet weak var prfRunAhead: NSSlider!
+    @IBOutlet weak var prfRunAheadInfo: NSTextField!
+
+    // Emulation core
+    @IBOutlet weak var prfFastPaths: NSButton!
+
+    // Collisions
+    @IBOutlet weak var prfP0P1: NSButton!
+    @IBOutlet weak var prfP0M0: NSButton!
+    @IBOutlet weak var prfP0M1: NSButton!
+    @IBOutlet weak var prfP0BL: NSButton!
+    @IBOutlet weak var prfP0PF: NSButton!
+    @IBOutlet weak var prfP1M0: NSButton!
+    @IBOutlet weak var prfP1M1: NSButton!
+    @IBOutlet weak var prfP1BL: NSButton!
+    @IBOutlet weak var prfP1PF: NSButton!
+    @IBOutlet weak var prfM0M1: NSButton!
+    @IBOutlet weak var prfM0BL: NSButton!
+    @IBOutlet weak var prfM0PF: NSButton!
+    @IBOutlet weak var prfM1BL: NSButton!
+    @IBOutlet weak var prfM1PF: NSButton!
+    @IBOutlet weak var prfBLPF: NSButton!
+
+
+    override func refresh() {
+
+        guard isViewLoaded, controller != nil else { return }
 
         // Warp
         prfWarpMode.selectItem(withTag: config.warpMode)
@@ -46,8 +80,6 @@ extension ConfigurationController {
         prfM1PF.state = coll & (1 << prfM1PF.tag) != 0 ? .on : .off
         prfBLPF.state = coll & (1 << prfBLPF.tag) != 0 ? .on : .off
 
-        // Power button
-        prfPowerButton.isHidden = !bootable
     }
 
     //

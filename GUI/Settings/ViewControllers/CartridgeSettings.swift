@@ -7,9 +7,20 @@
 // See https://www.gnu.org for license information
 // -----------------------------------------------------------------------------
 
-extension ConfigurationController {
+class CartridgeSettingsViewController: SettingsViewController {
 
-    func awakeCartPanelFromNib() {
+    @IBOutlet weak var cartDropView: RomDropView!
+    @IBOutlet weak var cartName: NSTextField!
+    @IBOutlet weak var cartManufacturer: NSTextField!
+    @IBOutlet weak var cartModel: NSTextField!
+    @IBOutlet weak var cartType: NSPopUpButton!
+    @IBOutlet weak var cartWarning: NSTextField!
+    @IBOutlet weak var cartDeleteButton: NSButton!
+
+
+    override func viewDidLoad() {
+
+        super.viewDidLoad()
 
         let first = CartType._0840.rawValue
         let last = CartType._X07.rawValue
@@ -22,7 +33,9 @@ extension ConfigurationController {
         }
     }
 
-    func refreshRomTab() {
+    override func refresh() {
+
+        guard isViewLoaded, controller != nil else { return }
 
         func validCartType(_ type: CartType) -> Bool {
 
@@ -106,7 +119,7 @@ extension ConfigurationController {
 
         } catch {
 
-            parent.showAlert(.cantSaveRoms, error: error, window: window)
+            controller?.showAlert(.cantSaveRoms, error: error, window: view.window)
         }
     }
 }

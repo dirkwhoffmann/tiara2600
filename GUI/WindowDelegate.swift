@@ -60,6 +60,8 @@ extension MyController: NSWindowDelegate {
         
         debug(.lifetime)
 
+        myAppDelegate.willClose(self)
+
         debug(.shutdown, "Pause emulation...")
         emu!.pause()
 

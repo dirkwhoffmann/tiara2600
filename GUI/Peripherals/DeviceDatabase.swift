@@ -10,7 +10,7 @@
 /* This class implements a data provider for external devices such as GamePads
  * or Joysticks that can be connected via USB or Bluetooth.
  *
- * An object of this class is used inside the PreferencesController
+ * An object of this class is used inside the DevicesSettingsViewController
  */
 
 class DeviceDatabase {

@@ -7,9 +7,27 @@
 // See https://www.gnu.org for license information
 // -----------------------------------------------------------------------------
 
-extension ConfigurationController {
+class PeripheralsSettingsViewController: SettingsViewController {
+
+    // Ports
+    @IBOutlet weak var perControlPort1: NSPopUpButton!
+    @IBOutlet weak var perControlPort2: NSPopUpButton!
+        
+    // Joystick
+    @IBOutlet weak var perAutofire: NSButton!
+    @IBOutlet weak var perAutofireText: NSTextField!
+    @IBOutlet weak var perAutofireFrequency: NSSlider!
+    @IBOutlet weak var perAutofireFrequencyText1: NSTextField!
+    @IBOutlet weak var perAutofireFrequencyText2: NSTextField!
+    @IBOutlet weak var perAutofireCease: NSButton!
+    @IBOutlet weak var perAutofireCeaseText: NSTextField!
+    @IBOutlet weak var perAutofireBullets: NSTextField!
+    @IBOutlet weak var perAutofireBulletsText: NSTextField!
+
    
-    func refreshPeripheralsTab() {
+    override func refresh() {
+
+        guard isViewLoaded, controller != nil else { return }
 
         func update(_ component: NSTextField, enable: Bool) {
             component.textColor = enable ? .controlTextColor : .disabledControlTextColor
@@ -20,8 +38,8 @@ extension ConfigurationController {
         }
             
         // Ports
-        parent.gamePadManager.refresh(popup: perControlPort1, hide: true)
-        parent.gamePadManager.refresh(popup: perControlPort2, hide: true)
+        controller!.gamePadManager.refresh(popup: perControlPort1, hide: true)
+        controller!.gamePadManager.refresh(popup: perControlPort2, hide: true)
         perControlPort1.selectItem(withTag: config.gameDevice1)
         perControlPort2.selectItem(withTag: config.gameDevice2)
 
@@ -39,8 +57,6 @@ extension ConfigurationController {
         update(perAutofireBullets, enable: enable && perAutofireCease.state == .on)
         update(perAutofireBulletsText, enable: enable && perAutofireCease.state == .on)
 
-        // Power button
-        perPowerButton.isHidden = !bootable
     }
     
     @IBAction func perControlPortAction(_ sender: NSPopUpButton!) {
@@ -97,5 +113,4 @@ extension ConfigurationController {
         
         config.savePeripheralsUserDefaults()
     }
-    
 }

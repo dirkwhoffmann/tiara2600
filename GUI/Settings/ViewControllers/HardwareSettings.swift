@@ -7,7 +7,24 @@
 // See https://www.gnu.org for license information
 // -----------------------------------------------------------------------------
 
-extension ConfigurationController {
+class HardwareSettingsViewController: SettingsViewController {
+
+    // Custom chips
+    @IBOutlet weak var hwTiaModelPopup: NSPopUpButton!
+    @IBOutlet weak var hwTiaIcon: NSImageView!
+    @IBOutlet weak var hwTiaAutoDetect: NSButton!
+    @IBOutlet weak var hwTiaPalette: NSButton!
+    @IBOutlet weak var hwPiaModelPopup: NSPopUpButton!
+
+    // Startup
+    @IBOutlet weak var hwRamPatternPopup: NSPopUpButton!
+
+    // Summary
+    @IBOutlet weak var hwSummary: NSTextField!
+    @IBOutlet weak var hwSummary2: NSTextField!
+    @IBOutlet weak var hwSummary3: NSTextField!
+    @IBOutlet weak var hwSummary4: NSTextField!
+
 
     var paletteImage: NSImage? {
 
@@ -62,11 +79,9 @@ extension ConfigurationController {
         return resizedImage
     }
     
-    func awakeHardwarePrefsFromNib() {
-        
-    }
-    
-    func refreshHardwareTab() {
+    override func refresh() {
+
+        guard isViewLoaded, controller != nil else { return }
 
         let traits = emu!.tia.traits
 
@@ -103,8 +118,6 @@ extension ConfigurationController {
         // Startup
         hwRamPatternPopup.selectItem(withTag: config.ramPattern)
 
-        // Power button
-        hwPowerButton.isHidden = !bootable
     }
     
     @IBAction func hwTiaRevAction(_ sender: NSPopUpButton!) {

@@ -7,9 +7,29 @@
 // See https://www.gnu.org for license information
 // -----------------------------------------------------------------------------
 
-extension ConfigurationController {
+class AudioSettingsViewController: SettingsViewController {
+
+    // Engine
+    @IBOutlet weak var audSampling: NSPopUpButton!
     
-    func refreshAudioTab() {
+    // In
+    @IBOutlet weak var audVol0: NSSlider!
+    @IBOutlet weak var audVol1: NSSlider!
+    @IBOutlet weak var audVol2: NSSlider!
+    @IBOutlet weak var audVol3: NSSlider!
+    @IBOutlet weak var audPan0: NSSlider!
+    @IBOutlet weak var audPan1: NSSlider!
+    @IBOutlet weak var audPan2: NSSlider!
+    @IBOutlet weak var audPan3: NSSlider!
+    
+    // Out
+    @IBOutlet weak var audVolL: NSSlider!
+    @IBOutlet weak var audVolR: NSSlider!
+
+    
+    override func refresh() {
+
+        guard isViewLoaded, controller != nil else { return }
                                 
         // Sampling
         audSampling.selectItem(withTag: config.audSampling)
@@ -25,7 +45,6 @@ extension ConfigurationController {
         audVolR.integerValue = config.volR
 
         // Buttons
-        audPowerButton.isHidden = !bootable
     }
 
     @IBAction func audVol0Action(_ sender: NSSlider!) {

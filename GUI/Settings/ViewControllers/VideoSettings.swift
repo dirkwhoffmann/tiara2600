@@ -7,12 +7,54 @@
 // See https://www.gnu.org for license information
 // -----------------------------------------------------------------------------
 
-extension ConfigurationController {
+class VideoSettingsViewController: SettingsViewController {
+
+    // Palette
+    @IBOutlet weak var vidPalettePopUp: NSPopUpButton!
+    @IBOutlet weak var vidBrightnessSlider: NSSlider!
+    @IBOutlet weak var vidContrastSlider: NSSlider!
+    @IBOutlet weak var vidSaturationSlider: NSSlider!
+
+    // Geometry
+    @IBOutlet weak var vidZoom: NSPopUpButton!
+    @IBOutlet weak var vidHZoom: NSSlider!
+    @IBOutlet weak var vidVZoom: NSSlider!
+    @IBOutlet weak var vidHZoomLabel: NSTextField!
+    @IBOutlet weak var vidVZoomLabel: NSTextField!
+    @IBOutlet weak var vidCenter: NSPopUpButton!
+    @IBOutlet weak var vidHCenter: NSSlider!
+    @IBOutlet weak var vidVCenter: NSSlider!
+    @IBOutlet weak var vidHCenterLabel: NSTextField!
+    @IBOutlet weak var vidVCenterLabel: NSTextField!
+
+    // Effects
+    @IBOutlet weak var vidUpscalerPopUp: NSPopUpButton!
+    @IBOutlet weak var vidBlurPopUp: NSPopUpButton!
+    @IBOutlet weak var vidBlurRadiusSlider: NSSlider!
     
-    func awakeVideoPanelFromNib() {
+    @IBOutlet weak var vidBloomPopUp: NSPopUpButton!
+    @IBOutlet weak var vidBloomRadiusSlider: NSSlider!
+    @IBOutlet weak var vidBloomBrightnessSlider: NSSlider!
+    @IBOutlet weak var vidBloomWeightSlider: NSSlider!
+    
+    @IBOutlet weak var vidDotMaskPopUp: NSPopUpButton!
+    @IBOutlet weak var vidDotMaskBrightnessSlider: NSSlider!
+    
+    @IBOutlet weak var vidScanlinesPopUp: NSPopUpButton!
+    @IBOutlet weak var vidScanlineBrightnessSlider: NSSlider!
+    @IBOutlet weak var vidScanlineWeightSlider: NSSlider!
+    
+    @IBOutlet weak var vidMisalignmentPopUp: NSPopUpButton!
+    @IBOutlet weak var vidMisalignmentXSlider: NSSlider!
+    @IBOutlet weak var vidMisalignmentYSlider: NSSlider!
+
+    
+    override func activate() {
+
+        guard let controller = controller else { return }
         
         // Check for available upscalers
-        let upscalers = parent.renderer.ressourceManager.upscalerGallery
+        let upscalers = controller.renderer.ressourceManager.upscalerGallery
         for i in 0 ..< upscalers.count {
             if let item = vidUpscalerPopUp.menu?.item(withTag: i) {
                 item.isEnabled = (upscalers[i] != nil)
@@ -20,13 +62,17 @@ extension ConfigurationController {
         }
         
         // Update dot mask textures
-        parent.renderer.ressourceManager.buildDotMasks()
+        controller.renderer.ressourceManager.buildDotMasks()
         updatePalettePreviewImages()
+
+        super.activate()
     }
     
-    func refreshVideoTab() {
+    override func refresh() {
+
+        guard isViewLoaded, controller != nil else { return }
         
-        let renderer = parent.renderer!
+        let renderer = controller!.renderer!
 
         // Colors
         vidPalettePopUp.selectItem(withTag: config.palette)
@@ -85,13 +131,11 @@ extension ConfigurationController {
         vidMisalignmentYSlider.integerValue = config.disalignmentV
         vidMisalignmentYSlider.isEnabled = config.disalignment > 0
 
-        // Button
-        vidPowerButton.isHidden = !bootable
     }
     
     func updatePalettePreviewImages() {
         
-        guard let c64 = parent.emu else { return }
+        guard let atari = emu else { return }
         
         // Create image representation in memory
         let size = CGSize(width: 16, height: 1)
@@ -105,7 +149,7 @@ extension ConfigurationController {
             // Create image data
             for n in 0 ... 15 {
                 let p = Palette(rawValue: palette)!
-                let rgba = c64.tia.rgbaColor(n, palette: p)
+                let rgba = atari.tia.rgbaColor(n, palette: p)
                 ptr[n] = rgba
             }
             

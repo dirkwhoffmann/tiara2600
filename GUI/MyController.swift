@@ -30,9 +30,6 @@ class MyController: NSWindowController, MessageReceiver {
     // Logic analyzer panel of this emulator instance
     var analyzer: LogicAnalyzer?
     
-    // Configuration panel of this emulator instance
-    var configurator: ConfigurationController?
-
     // Snapshot and screenshot browsers
     var snapshotBrowser: SnapshotViewer?
     var screenshotBrowser: ScreenshotViewer?
@@ -174,7 +171,7 @@ extension MyController {
         } catch {
             
             // Open the Rom dialog
-            openConfigurator(tab: "Roms")
+            showSettings(pane: "Cartridge")
         }
 
         // Add media file (if provided on startup)
@@ -283,7 +280,7 @@ extension MyController {
         case .CONFIG:
             inspector?.fullRefresh()
             analyzer?.refresh()
-            configurator?.refresh()
+            myAppDelegate.settingsController?.refresh()
             refreshStatusBar()
 
         case .POWER:
@@ -299,7 +296,7 @@ extension MyController {
             }
 
             toolbar.updateToolbar()
-            configurator?.refresh()
+            myAppDelegate.settingsController?.refresh()
 
         case .RUN:
             needsSaving = true

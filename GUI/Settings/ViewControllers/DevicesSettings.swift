@@ -7,17 +7,47 @@
 // See https://www.gnu.org for license information
 // -----------------------------------------------------------------------------
 
-extension PreferencesController {
+class DevicesSettingsViewController: SettingsViewController {
+
+    @IBOutlet weak var devSelector: NSSegmentedControl!
+    
+    // Property Box
+    @IBOutlet weak var devInfoBox: NSBox!
+    @IBOutlet weak var devInfoBoxTitle: NSTextField!
+    @IBOutlet weak var devManufacturer: NSTextField!
+    @IBOutlet weak var devProduct: NSTextField!
+    @IBOutlet weak var devVersion: NSTextField!
+    @IBOutlet weak var devVendorID: NSTextField!
+    @IBOutlet weak var devProductID: NSTextField!
+    @IBOutlet weak var devTransport: NSTextField!
+    @IBOutlet weak var devUsage: NSTextField!
+    @IBOutlet weak var devUsagePage: NSTextField!
+    @IBOutlet weak var devLocationID: NSTextField!
+    @IBOutlet weak var devUniqueID: NSTextField!
+    @IBOutlet weak var devActivity: NSTextField!
+    @IBOutlet weak var devActivity2: NSTextField!
+
+    // Controller
+    @IBOutlet weak var devImage: NSImageView!
+    @IBOutlet weak var devLeftText: NSTextField!
+    @IBOutlet weak var devRightText: NSTextField!
+    @IBOutlet weak var devHatText: NSTextField!
+    @IBOutlet weak var devLeftScheme: NSPopUpButton!
+    @IBOutlet weak var devRightScheme: NSPopUpButton!
+    @IBOutlet weak var devHatScheme: NSPopUpButton!
+
     
     var selectedDev: GamePad? {
         if devSelector.indexOfSelectedItem == 0 {
-            return parent.gamePadManager.gamePads[3]
+            return controller!.gamePadManager.gamePads[3]
         } else {
-            return parent.gamePadManager.gamePads[4]
+            return controller!.gamePadManager.gamePads[4]
         }
     }
 
-    func refreshDevicesTab() {
+    override func refresh() {
+
+        guard isViewLoaded, controller != nil else { return }
                 
         let pad = selectedDev
 
@@ -76,7 +106,9 @@ extension PreferencesController {
         devActivity2.isHidden = pad == nil
     }
 
-    func refreshDeviceEvents(events: [GamePadAction]) {
+    override func refreshDeviceEvents(events: [GamePadAction]) {
+
+        guard isViewLoaded else { return }
             
         var activity = "", activity2 = ""
         
@@ -98,11 +130,18 @@ extension PreferencesController {
         devActivity2.stringValue = activity2
     }
     
-    func selectDevicesTab() {
-        
+    override func activate() {
+
         devActivity.stringValue = ""
         devActivity2.stringValue = ""
-        refreshDevicesTab()
+        super.activate()
+    }
+
+    override func viewWillDisappear() {
+
+        super.viewWillDisappear()
+        controller?.gamePadManager.gamePads[3]?.notify = false
+        controller?.gamePadManager.gamePads[4]?.notify = false
     }
     
     //

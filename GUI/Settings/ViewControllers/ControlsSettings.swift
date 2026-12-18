@@ -7,9 +7,56 @@
 // See https://www.gnu.org for license information
 // -----------------------------------------------------------------------------
 
-extension PreferencesController {
+import Carbon.HIToolbox
+
+class ControlsSettingsViewController: SettingsViewController {
+
+    // Tag of the button that is currently being recorded
+    var conRecordedKey: Int?
     
-    func refreshControlsTab() {
+    // Emulation keys
+    @IBOutlet weak var conLeft1: NSTextField!
+    @IBOutlet weak var conLeft1button: NSButton!
+    @IBOutlet weak var conRight1: NSTextField!
+    @IBOutlet weak var conRight1button: NSButton!
+    @IBOutlet weak var conUp1: NSTextField!
+    @IBOutlet weak var conUp1button: NSButton!
+    @IBOutlet weak var conDown1: NSTextField!
+    @IBOutlet weak var conDown1button: NSButton!
+    @IBOutlet weak var conFire1: NSTextField!
+    @IBOutlet weak var conFire1button: NSButton!
+    
+    @IBOutlet weak var conLeft2: NSTextField!
+    @IBOutlet weak var conLeft2button: NSButton!
+    @IBOutlet weak var conRight2: NSTextField!
+    @IBOutlet weak var conRight2button: NSButton!
+    @IBOutlet weak var conUp2: NSTextField!
+    @IBOutlet weak var conUp2button: NSButton!
+    @IBOutlet weak var conDown2: NSTextField!
+    @IBOutlet weak var conDown2button: NSButton!
+    @IBOutlet weak var conFire2: NSTextField!
+    @IBOutlet weak var conFire2button: NSButton!
+    
+    @IBOutlet weak var conMouseLeft: NSTextField!
+    @IBOutlet weak var conMouseLeftButton: NSButton!
+    @IBOutlet weak var conMouseRight: NSTextField!
+    @IBOutlet weak var conMouseRightButton: NSButton!
+
+    @IBOutlet weak var conDisconnectKeys: NSButton!
+    
+    // Mouse
+    @IBOutlet weak var conRetainMouseKeyComb: NSPopUpButton!
+    @IBOutlet weak var conRetainMouseWithKeys: NSButton!
+    @IBOutlet weak var conRetainMouseByClick: NSButton!
+    @IBOutlet weak var conRetainMouseByEntering: NSButton!
+    @IBOutlet weak var conReleaseMouseKeyComb: NSPopUpButton!
+    @IBOutlet weak var conReleaseMouseWithKeys: NSButton!
+    @IBOutlet weak var conReleaseMouseByShaking: NSButton!
+
+    
+    override func refresh() {
+
+        guard isViewLoaded, controller != nil else { return }
                 
         func refreshKey(map: Int, dir: GamePadAction, button: NSButton, txt: NSTextField) {
 
@@ -66,11 +113,6 @@ extension PreferencesController {
         conReleaseMouseByShaking.state = pref.releaseMouseByShaking ? .on : .off
     }
     
-    func selectControlsTab() {
-
-        refreshControlsTab()
-    }
-    
     // Translates a button tag back to the related slot and gamepad action
     func gamePadAction(for tag: Int) -> (Int, GamePadAction) {
         
@@ -85,6 +127,34 @@ extension PreferencesController {
     //
     // Keyboard events
     //
+
+    override func keyDown(with event: NSEvent) {
+
+        if !conKeyDown(with: MacKey(event: event)) { super.keyDown(with: event) }
+    }
+
+    override func flagsChanged(with event: NSEvent) {
+
+        switch Int(event.keyCode) {
+
+        case kVK_Shift where event.modifierFlags.contains(.shift):
+            _ = conKeyDown(with: MacKey.shift)
+        case kVK_RightShift where event.modifierFlags.contains(.shift):
+            _ = conKeyDown(with: MacKey.rightShift)
+        case kVK_Option where event.modifierFlags.contains(.option):
+            _ = conKeyDown(with: MacKey.option)
+        case kVK_RightOption where event.modifierFlags.contains(.option):
+            _ = conKeyDown(with: MacKey.rightOption)
+        default:
+            super.flagsChanged(with: event)
+        }
+    }
+
+    override func viewWillDisappear() {
+
+        super.viewWillDisappear()
+        conRecordedKey = nil
+    }
     
     // Handles a key press event.
     // Returns true if the controller has responded to this key.
@@ -111,6 +181,9 @@ extension PreferencesController {
     @IBAction func conRecordKeyAction(_ sender: NSButton!) {
         
         conRecordedKey = sender.tag
+
+        // Route the next key press to this view controller
+        view.window?.makeFirstResponder(view)
         refresh()
     }
     
