@@ -580,6 +580,7 @@
 		7A1B00002026C0DE00000001 /* ActivisionCartridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ActivisionCartridge.h; sourceTree = "<group>"; };
 		7A1B00002026C0DE00000002 /* AtariCartridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = AtariCartridge.h; sourceTree = "<group>"; };
 		7A1B00002026C0DE00000003 /* CommaVidCartridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = CommaVidCartridge.h; sourceTree = "<group>"; };
+		5E77A0C1000000000000A002 /* DPCCartridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = DPCCartridge.h; sourceTree = "<group>"; };
 		7A1B00002026C0DE00000004 /* MNetworkCartridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MNetworkCartridge.h; sourceTree = "<group>"; };
 		7A1B00002026C0DE00000005 /* MegaboyCartridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MegaboyCartridge.h; sourceTree = "<group>"; };
 		7A1B00002026C0DE00000006 /* MultiCartridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MultiCartridge.h; sourceTree = "<group>"; };
@@ -688,6 +689,7 @@
 		504C42CE24AF29AB00E69CAE /* AnyFile.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = AnyFile.h; sourceTree = "<group>"; };
 		504C42D524AF29AB00E69CAE /* Snapshot.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = Snapshot.cpp; sourceTree = "<group>"; };
 		504C42D624AF29AB00E69CAE /* AnyFile.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = AnyFile.cpp; sourceTree = "<group>"; };
+		5E77A0C1000000000000A001 /* TestCartridge.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TestCartridge.h; sourceTree = "<group>"; };
 		504C42D724AF29AB00E69CAE /* CartFile.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = CartFile.h; sourceTree = "<group>"; };
 		504C42DD24AF29AB00E69CAE /* Snapshot.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = Snapshot.h; sourceTree = "<group>"; };
 		504C42E124AF29AB00E69CAE /* Memory.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = Memory.cpp; sourceTree = "<group>"; };
@@ -1529,6 +1531,7 @@
 				7A1B00002026C0DE00000001 /* ActivisionCartridge.h */,
 				7A1B00002026C0DE00000002 /* AtariCartridge.h */,
 				7A1B00002026C0DE00000003 /* CommaVidCartridge.h */,
+				5E77A0C1000000000000A002 /* DPCCartridge.h */,
 				7A1B00002026C0DE00000004 /* MNetworkCartridge.h */,
 				7A1B00002026C0DE00000005 /* MegaboyCartridge.h */,
 				7A1B00002026C0DE00000006 /* MultiCartridge.h */,
@@ -1554,6 +1557,7 @@
 				504C42D624AF29AB00E69CAE /* AnyFile.cpp */,
 				504C42D724AF29AB00E69CAE /* CartFile.h */,
 				504C42C724AF29AB00E69CAE /* CartFile.cpp */,
+				5E77A0C1000000000000A001 /* TestCartridge.h */,
 				504C42DD24AF29AB00E69CAE /* Snapshot.h */,
 				504C42D524AF29AB00E69CAE /* Snapshot.cpp */,
 				50AE19382632B787005A5898 /* Script.h */,

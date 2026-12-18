@@ -908,6 +908,10 @@ struct AtariAPI : public API {
      */
     void attachCart(const MediaFile &file, bool reset = true);
 
+    /** @brief  Attaches the built-in test cartridge
+     */
+    void attachTestCart(bool reset = true);
+
     /** @brief  Removes the current cartridge
      */
     void detachCart();

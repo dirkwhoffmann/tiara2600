@@ -252,6 +252,13 @@ CommandConsole::initCommands(Command &root)
         cartPort.attachCartridge(argv.front());
     });
 
+    root.add({cmd, "testcart"},
+             "Attaches the built-in test cartridge",
+             [this](Arguments& argv, long value) {
+
+        cartPort.attachTestCartridge();
+    });
+
     root.add({cmd, "detach"},
              "Detaches the current cartridge",
              [this](Arguments& argv, long value) {

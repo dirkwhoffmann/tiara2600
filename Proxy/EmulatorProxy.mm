@@ -1365,6 +1365,11 @@ using namespace tiara;
     [self emu]->atari.attachCart(*(MediaFile *)proxy->obj, reset);
 }
 
+- (void)attachTestCart
+{
+    [self emu]->atari.attachTestCart();
+}
+
 - (void)detachCart
 {
     [self emu]->atari.detachCart();

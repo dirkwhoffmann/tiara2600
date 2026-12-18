@@ -206,9 +206,30 @@ class Canvas: Layer {
             // Update the GPU texture
             let w = Constants.texWidth
             let h = Constants.texHeight
-            emulatorTexture.replace(w: w, h: h, buffer: buffer)
+            let o = Canvas.texOffset
+
+            /* A line of the TIA starts with 68 texels of horizontal blank and
+             * ends with the last visible texel. On a TV, the black border on
+             * the right is the horizontal blank of the next line. Hence, the
+             * GPU texture starts each line 34 texels late and ends it with the
+             * first 34 texels of the next line. This puts the 160 visible
+             * texels in the middle of the line.
+             */
+            let bpr = 4 * w
+            emulatorTexture.replace(region: MTLRegionMake2D(0, 0, w, h - 1), mipmapLevel: 0,
+                                    withBytes: buffer + o, bytesPerRow: bpr)
+            emulatorTexture.replace(region: MTLRegionMake2D(0, h - 1, w - o, 1), mipmapLevel: 0,
+                                    withBytes: buffer + (h - 1) * w + o, bytesPerRow: bpr)
+
+            // The last line continues with black texels
+            emulatorTexture.replace(region: MTLRegionMake2D(w - o, h - 1, o, 1), mipmapLevel: 0,
+                                    withBytes: Canvas.blackTexels, bytesPerRow: 4 * o)
         }
     }
+
+    // Number of texels the lines are shifted to the left (see updateTexture)
+    static let texOffset = 34
+    static let blackTexels = [UInt32](repeating: 0xFF000000, count: texOffset)
     
     //
     // Rendering

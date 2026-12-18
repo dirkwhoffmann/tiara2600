@@ -47,9 +47,13 @@ extension Canvas {
         }
         */
 
-        let x = emu?.tia.traits.hblankWidth ?? 0
+        /* The 160 visible texels and 16 texels of horizontal blank on each
+         * side. The latter are black, but a TV shows some of them. The GPU
+         * texture has its lines shifted to the left (see updateTexture).
+         */
+        let x = (emu?.tia.traits.hblankWidth ?? 0) - Canvas.texOffset - 16
         let y = emu?.tia.traits.vblankHeight ?? 0
-        let w = emu?.tia.traits.visibleWidth ?? 0
+        let w = (emu?.tia.traits.visibleWidth ?? 0) + 32
         let h = emu?.tia.traits.visibleHeight ?? 0
 
         return CGRect(x: x, y: y, width: w, height: h)

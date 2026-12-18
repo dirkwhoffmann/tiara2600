@@ -138,6 +138,9 @@ public:
     void attachCartridge(const fs::path &path, bool reset = true);
     void attachCartridge(const MediaFile &file, bool reset = true);
 
+    // Attaches the built-in test cartridge (see TestCartridge.h)
+    void attachTestCartridge(bool reset = true);
+
     // Detaches the current cartridge
     void detachCartridge();
 
@@ -181,7 +184,7 @@ public:
 
     u8 peek(u16 addr);
     u8 spy(u16 addr) const;
-    void poke(u16 addr, u8 value) { if (cartridge) cartridge->poke(addr, value); }
+    void poke(u16 addr, u8 value);
 
     // Lets the cartridge see all accesses, including the ones it is not part of
     void snoop(u16 addr, u8 value, bool write) { if (cartridge) cartridge->snoop(addr, value, write); }

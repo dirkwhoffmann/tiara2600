@@ -424,6 +424,13 @@ AtariAPI::attachCart(const MediaFile &c, bool reset)
 }
 
 void
+AtariAPI::attachTestCart(bool reset)
+{
+    atari->cartPort.attachTestCartridge(reset);
+    emu->markAsDirty();
+}
+
+void
 AtariAPI::detachCart()
 {
     atari->cartPort.detachCartridge();

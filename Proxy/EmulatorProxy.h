@@ -181,6 +181,7 @@ using namespace tiara;
 
 - (void)attachCart:(NSURL *)url reset:(BOOL)reset exception:(ExceptionWrapper *)ex;
 - (void)attachCart:(MediaFileProxy *)proxy reset:(BOOL)reset;
+- (void)attachTestCart;
 - (void)detachCart;
 - (void)revertCartType;
 

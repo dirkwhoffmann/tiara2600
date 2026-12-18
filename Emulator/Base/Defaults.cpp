@@ -65,7 +65,7 @@ Defaults::Defaults()
     setFallback(OPT_MON_SATURATION,             50);
     setFallback(OPT_MON_HCENTER,                0);
     setFallback(OPT_MON_VCENTER,                0);
-    setFallback(OPT_MON_HZOOM,                  0);
+    setFallback(OPT_MON_HZOOM,                  55);
     setFallback(OPT_MON_VZOOM,                  46);
     setFallback(OPT_MON_UPSCALER,               UPSCALER_NONE);
     setFallback(OPT_MON_BLUR,                   true);

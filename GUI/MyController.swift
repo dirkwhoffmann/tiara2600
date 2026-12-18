@@ -161,6 +161,9 @@ extension MyController {
         pref.applyUserDefaults()
         config.applyUserDefaults()
 
+        // Run the built-in test cartridge if no file is provided on startup
+        if mydocument.launchUrl == nil { emu?.attachTestCart() }
+
         do {
             // Let the C64 throw an exception if it is not ready to power on
             try emu?.isReady()

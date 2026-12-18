@@ -59,7 +59,7 @@ public:
     //
     
     CartFile(const fs::path &path) { init(path); predictTraits(); }
-    // CartFile(const u8 *buf, isize len) { init(buf, len); predictTraits(); }
+    CartFile(const u8 *buf, isize len) { init(buf, len); predictTraits(); }
     // CartFile(const Buffer<u8> &buf) { init(buf.ptr, buf.size); }
 
     
