@@ -115,11 +115,48 @@
                                     <action selector="configureAction:" target="-1" id="t8g-gP-hF2"/>
                                 </connections>
                             </menuItem>
-                            <menuItem title="Inspector..." keyEquivalent="" id="lLA-nI-jYm">
-                                <modifierMask key="keyEquivalentModifierMask" shift="YES"/>
-                                <connections>
-                                    <action selector="inspectorAction:" target="-1" id="tpP-z8-bBt"/>
-                                </connections>
+                            <menuItem title="Inspector" id="lLA-nI-jYm">
+                                <modifierMask key="keyEquivalentModifierMask"/>
+                                <menu key="submenu" title="Inspector" id="InM-Mn-000">
+                                    <items>
+                                        <menuItem title="CPU..." keyEquivalent="" id="In0-Mi-000">
+                                            <modifierMask key="keyEquivalentModifierMask" shift="YES"/>
+                                            <connections>
+                                                <action selector="inspectorAction:" target="-1" id="In0-Ac-000"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Memory..." tag="1" id="In1-Mi-001">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <connections>
+                                                <action selector="inspectorAction:" target="-1" id="In1-Ac-001"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="PIA..." tag="3" id="In2-Mi-002">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <connections>
+                                                <action selector="inspectorAction:" target="-1" id="In2-Ac-002"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="TIA..." tag="2" id="In3-Mi-003">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <connections>
+                                                <action selector="inspectorAction:" target="-1" id="In3-Ac-003"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Audio..." tag="4" id="In4-Mi-004">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <connections>
+                                                <action selector="inspectorAction:" target="-1" id="In4-Ac-004"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Events..." tag="5" id="In5-Mi-005">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <connections>
+                                                <action selector="inspectorAction:" target="-1" id="In5-Ac-005"/>
+                                            </connections>
+                                        </menuItem>
+                                    </items>
+                                </menu>
                             </menuItem>
                             <menuItem title="Logic Analyzer..." id="02W-sT-jHS">
                                 <modifierMask key="keyEquivalentModifierMask"/>

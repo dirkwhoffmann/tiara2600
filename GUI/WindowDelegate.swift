@@ -68,9 +68,11 @@ extension MyController: NSWindowDelegate {
         debug(.shutdown, "Shut down the audio unit...")
         macAudio.shutDown()
 
-        debug(.shutdown, "Close the inspector...")
-        inspector?.close()
-        inspector?.join()
+        debug(.shutdown, "Close all inspectors...")
+        for inspector in inspectors {
+            inspector.close()
+            inspector.join()
+        }
 
         debug(.shutdown, "Close the analyzer...")
         analyzer?.close()

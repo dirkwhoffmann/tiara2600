@@ -100,7 +100,7 @@ class MyToolbar: NSToolbar, NSToolbarDelegate {
                                                     #selector(consoleAction)],
                                           target: self,
                                           label: "Inspectors")
-            item.setToolTip("Open the hardware inspector", forSegment: 0)
+            item.setToolTip("Open an inspector", forSegment: 0)
             item.setToolTip("Open the logic analyzer", forSegment: 1)
             item.setToolTip("Open the debug console", forSegment: 2)
             inspectors = item
@@ -253,9 +253,44 @@ class MyToolbar: NSToolbar, NSToolbarDelegate {
     // Action methods
     //
 
+    // Menu of the inspector button (the tags are the panel numbers)
+    private lazy var inspectorMenu: NSMenu = {
+
+        let menu = NSMenu()
+        let panels: [(Symbol, Inspector.Panel)] = [ (.chip, .cpu),
+                                                    (.chip, .memory),
+                                                    (.chip, .pia),
+                                                    (.chip, .tia),
+                                                    (.chip, .audio),
+                                                    (.alarm, .events) ]
+        for (image, panel) in panels {
+
+            let item = menu.addItem(withTitle: panel.title,
+                                    action: #selector(openInspectorAction(_:)), keyEquivalent: "")
+            item.tag = panel.rawValue
+            item.image = Symbol.get(image)
+            item.target = self
+        }
+        menu.addItem(.separator())
+        let item = menu.addItem(withTitle: "Logic Analyzer",
+                                action: #selector(monitorAction), keyEquivalent: "")
+        item.image = Symbol.get(.waveform)
+        item.target = self
+        return menu
+    }()
+
     @objc private func inspectorAction() {
 
-        controller.inspectorAction(self)
+        if let button = inspectors?.button(at: 0) {
+
+            let point = NSPoint(x: 0, y: button.bounds.height)
+            inspectorMenu.popUp(positioning: nil, at: point, in: button)
+        }
+    }
+
+    @objc private func openInspectorAction(_ sender: NSMenuItem) {
+
+        controller.openInspector(panel: Inspector.Panel(rawValue: sender.tag) ?? .cpu)
     }
 
     @objc private func monitorAction() {

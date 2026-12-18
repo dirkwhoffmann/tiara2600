@@ -24,8 +24,8 @@ class MyController: NSWindowController, MessageReceiver {
     // Media manager (handles the import and export of media files)
     var mm: MediaManager { return mydocument.mm }
 
-    // Inspector panel of this emulator instance
-    var inspector: Inspector?
+    // Inspector windows of this emulator instance (one per panel at most)
+    var inspectors: [Inspector] = []
     
     // Logic analyzer panel of this emulator instance
     var analyzer: LogicAnalyzer?
@@ -237,8 +237,8 @@ extension MyController {
 
         if frames % 5 == 0 {
 
-            // Animate the inspector
-            if inspector?.window?.isVisible == true { inspector!.continuousRefresh() }
+            // Animate the inspectors
+            for inspector in inspectors { inspector.continuousRefresh() }
         }
 
         if frames % 8 == 0 {
@@ -281,7 +281,7 @@ extension MyController {
         switch msg.type {
 
         case .CONFIG:
-            inspector?.fullRefresh()
+            for inspector in inspectors { inspector.fullRefresh() }
             analyzer?.refresh()
             myAppDelegate.settingsController?.refresh()
             refreshStatusBar()
@@ -291,11 +291,11 @@ extension MyController {
             if value != 0 {
 
                 renderer.canvas.open(delay: 2)
-                inspector?.powerOn()
+                for inspector in inspectors { inspector.powerOn() }
 
             } else {
 
-                inspector?.powerOff()
+                for inspector in inspectors { inspector.powerOff() }
             }
 
             toolbar.updateToolbar()
@@ -305,23 +305,23 @@ extension MyController {
             needsSaving = true
             jammed = false
             toolbar.updateToolbar()
-            inspector?.run()
+            for inspector in inspectors { inspector.run() }
             analyzer?.run()
             refreshStatusBar()
 
         case .PAUSE:
             toolbar.updateToolbar()
-            inspector?.pause()
+            for inspector in inspectors { inspector.pause() }
             analyzer?.pause()
             refreshStatusBar()
 
         case .STEP:
             needsSaving = true
-            inspector?.step()
+            for inspector in inspectors { inspector.step() }
             analyzer?.step()
 
         case .RESET:
-            inspector?.reset()
+            for inspector in inspectors { inspector.reset() }
             analyzer?.reset()
 
         case .SHUTDOWN:
@@ -355,13 +355,13 @@ extension MyController {
             renderer.console.isDirty = true
 
         case .GUARD_UPDATED:
-            inspector?.fullRefresh()
+            for inspector in inspectors { inspector.fullRefresh() }
 
         case .BREAKPOINT_REACHED:
-            inspector?.signalBreakPoint(pc: pc)
+            for inspector in inspectors { inspector.signalBreakPoint(pc: pc) }
 
         case .WATCHPOINT_REACHED:
-            inspector?.signalWatchPoint(pc: pc)
+            for inspector in inspectors { inspector.signalWatchPoint(pc: pc) }
 
         case .BEAMTRAP_REACHED:
             // inspector?.signalBeamtrap()
@@ -372,7 +372,7 @@ extension MyController {
             refreshStatusBar()
 
         case .CPU_JUMPED:
-            inspector?.signalGoto(pc: pc)
+            for inspector in inspectors { inspector.signalGoto(pc: pc) }
 
         case .TIA_REVISION:
             renderer.canvas.updateTextureRect()

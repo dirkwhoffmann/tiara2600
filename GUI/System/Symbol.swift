@@ -22,9 +22,17 @@ enum Symbol {
     case play
     case power
     case reset
+    case stepInto
+    case stepOver
+    case stepCycle
+    case stepLine
+    case stepFrame
 
     // Pictograms
+    case alarm
+    case bulletlist
     case camera
+    case chip
     case gallery
     case gear
     case magnifyingglass
@@ -56,9 +64,17 @@ enum Symbol {
         case .play:             return [ "play.circle" ]
         case .power:            return [ "power" ]
         case .reset:            return [ "arrow.counterclockwise.circle" ]
+        case .stepInto:         return [ "stepIntoTemplate" ]
+        case .stepOver:         return [ "stepOverTemplate" ]
+        case .stepCycle:        return [ "execCycleTemplate" ]
+        case .stepLine:         return [ "execLineTemplate" ]
+        case .stepFrame:        return [ "execFrameTemplate" ]
 
             // Pictograms
+        case .alarm:            return [ "alarm" ]
+        case .bulletlist:       return [ "list.bullet" ]
         case .camera:           return [ "camera" ]
+        case .chip:             return [ "memorychip" ]
         case .gallery:          return [ "photo.on.rectangle" ]
         case .gear:             return [ "gear" ]
         case .magnifyingglass:  return [ "magnifyingglass" ]

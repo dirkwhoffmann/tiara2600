@@ -30,15 +30,31 @@ let fmt16x = MyFormatter(radix: 16, min: 0, max: 0xFFFF)
 
 class Inspector: DialogController {
     
+    // The panels in the order of the tab view items
+    enum Panel: Int, CaseIterable {
+
+        case cpu, memory, tia, pia, audio, events
+
+        var title: String {
+            switch self {
+            case .cpu:      return "CPU"
+            case .memory:   return "Memory"
+            case .tia:      return "TIA"
+            case .pia:      return "PIA"
+            case .audio:    return "Audio"
+            case .events:   return "Events"
+            }
+        }
+    }
+
     // Commons
     @IBOutlet weak var panel: NSTabView!
-    @IBOutlet weak var stopAndGoButton: NSButton!
-    @IBOutlet weak var stepCycleButton: NSButton!
-    @IBOutlet weak var stepIntoButton: NSButton!
-    @IBOutlet weak var stepOverButton: NSButton!
     @IBOutlet weak var message: NSTextField!
-    @IBOutlet weak var hexDecSelector: NSMatrix!
-    @IBOutlet weak var timeStamp: NSTextField!
+
+    // The panel shown in this window (selected when the inspector is opened)
+    var displayedPanel = Panel.cpu
+
+    var toolbar: InspectorToolbar? { return window?.toolbar as? InspectorToolbar }
 
     // CPU panel
     @IBOutlet weak var cpuTab: NSTabView!
@@ -349,14 +365,28 @@ class Inspector: DialogController {
     // Refresh counter
     var refreshCnt = 0
         
-    override func showWindow(_ sender: Any?) {
+    override func sheetWillShow() {
 
-        super.showWindow(self)
+        super.sheetWillShow()
 
-        // Enter debug mode
+        // Enter debug mode (stays on until the last inspector is closed)
         emu?.trackOn()
         emu?.set(.MEM_HEATMAP, enable: true)
         atari?.autoInspectionMask = Int.max
+    }
+
+    override func sheetDidShow() {
+
+        super.sheetDidShow()
+
+        if window?.toolbar == nil {
+
+            window?.toolbar = InspectorToolbar(inspector: self)
+            window?.toolbarStyle = .unifiedCompact
+        }
+        window?.title = displayedPanel.title
+        panel.selectTabViewItem(at: displayedPanel.rawValue)
+        fullRefresh()
     }
         
     func fullRefresh() {
@@ -375,34 +405,6 @@ class Inspector: DialogController {
         
         if window?.isVisible == false { return }
 
-        let tiaInfo = emu!.tia.info
-        let atariInfo = emu!.atari.info
-
-        if full {
-
-            if emu?.running ?? false {
-
-                stopAndGoButton.image = NSImage(named: "pauseTemplate")
-                stopAndGoButton.toolTip = "Pause"
-                stepCycleButton.isEnabled = false
-                stepIntoButton.isEnabled = false
-                stepOverButton.isEnabled = false
-
-            } else {
-
-                stopAndGoButton.image = NSImage(named: "runTemplate")
-                stopAndGoButton.toolTip = "Run"
-                stepCycleButton.isEnabled = true
-                stepIntoButton.isEnabled = true
-                stepOverButton.isEnabled = true
-            }
-
-            timeStamp.font = NSFont.monospacedSystemFont(ofSize: 12, weight: .regular)
-        }
-
-        timeStamp.stringValue = String(format: "%d:%03d:%03d",
-                                       atariInfo.frame, tiaInfo.posy, tiaInfo.posx)
-
         if let id = panel.selectedTabViewItem?.label {
 
             switch id {
@@ -418,6 +420,8 @@ class Inspector: DialogController {
                 break
             }
         }
+
+        toolbar?.updateToolbar(full: full)
     }
     
     func scrollToPC() {
@@ -499,40 +503,6 @@ class Inspector: DialogController {
 
         refresh()
     }
-
-    @IBAction func stopAndGoAction(_ sender: NSButton!) {
-
-        if let emu = emu {
-            if emu.running { emu.pause() } else { try? emu.run() }
-        }
-    }
-
-    @IBAction func stepCycleAction(_ sender: NSButton!) {
-
-        emu?.stepCycle()
-    }
-
-    @IBAction func stepIntoAction(_ sender: NSButton!) {
-
-        emu?.stepInto()
-    }
-    
-    @IBAction func stepOverAction(_ sender: NSButton!) {
-
-        emu?.stepOver()
-    }
-    
-    @IBAction func hexAction(_ sender: NSButtonCell!) {
-        
-        hex = true
-        refresh(full: true)
-    }
-
-    @IBAction func decAction(_ sender: NSButtonCell!) {
-        
-        hex = false
-        refresh(full: true)
-    }
 }
 
 extension Inspector {
@@ -541,9 +511,12 @@ extension Inspector {
                 
         super.windowWillClose(notification)
 
-        if let emu = emu {
+        // Unregister the inspector
+        parent.inspectors.removeAll { $0 === self }
 
-            // Leave debug mode
+        // Leave debug mode if no more inspectors are open
+        if parent.inspectors.isEmpty, let emu = emu {
+
             emu.trackOff()
             emu.set(.MEM_HEATMAP, enable: false)
             emu.atari.autoInspectionMask = 0

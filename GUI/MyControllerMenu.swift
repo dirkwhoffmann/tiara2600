@@ -181,11 +181,26 @@ extension MyController: NSMenuItemValidation {
     }
 
     @IBAction func inspectorAction(_ sender: Any!) {
-        
-        if inspector == nil {
-            inspector = Inspector(with: self, nibName: "Inspector")
+
+        let tag = (sender as? NSMenuItem)?.tag ?? 0
+        openInspector(panel: Inspector.Panel(rawValue: tag) ?? .cpu)
+    }
+
+    // Opens an inspector window or brings it to front if it is already open
+    func openInspector(panel: Inspector.Panel) {
+
+        if let inspector = inspectors.first(where: { $0.displayedPanel == panel }) {
+
+            inspector.showWindow(self)
+            return
         }
-        inspector?.showWindow(self)
+
+        if let inspector = Inspector(with: self, nibName: "Inspector") {
+
+            inspector.displayedPanel = panel
+            inspectors.append(inspector)
+            inspector.showWindow()
+        }
     }
     
     @IBAction func monitorAction(_ sender: Any!) {
