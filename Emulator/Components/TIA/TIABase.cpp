@@ -148,9 +148,6 @@ TIA::cacheInfo(TIAInfo &result) const
 void
 TIA::cacheStats(TIAStats &result) const
 {
-    audio[0].cacheStats(result.audio0);
-    audio[1].cacheStats(result.audio1);
-
     result.wsyncHalt = wsyncHalt;
 }
 

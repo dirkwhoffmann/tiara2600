@@ -42,7 +42,7 @@ namespace tiara {
  * and feeds in a new bit on the left. The shifted-in bit depends on the contents
  * of the AUDC register.
  */
-class Audio final : public SubComponent, public Inspectable<AudioInfo, AudioStats> {
+class Audio final : public SubComponent, public Inspectable<AudioInfo> {
 
     friend class TIA;
 
@@ -165,7 +165,6 @@ private:
 private:
 
     void cacheInfo(AudioInfo &result) const override;
-    void cacheStats(AudioStats &result) const override;
 
 
     //

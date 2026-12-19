@@ -47,7 +47,7 @@ AudioPort::_dump(Category category, std::ostream& os) const
 void
 AudioPort::cacheInfo(AudioPortInfo &result) const
 {
-
+    result.isMuted = isMuted();
 }
 
 void

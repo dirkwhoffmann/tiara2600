@@ -45,12 +45,6 @@ Audio::cacheInfo(AudioInfo &result) const
 }
 
 void
-Audio::cacheStats(AudioStats &result) const
-{
-
-}
-
-void
 Audio::pokeAUDC(u8 val)
 {
     debug(AUDREG_DEBUG, "pokeAUDC%ld(%02X)\n", objid, val);

@@ -43,10 +43,4 @@ typedef struct
 }
 AudioInfo;
 
-typedef struct
-{
-
-}
-AudioStats;
-
 }
