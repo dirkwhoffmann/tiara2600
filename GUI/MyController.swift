@@ -238,6 +238,9 @@ extension MyController {
     
     func update(frames: Int64) {
 
+        // Process pending game pad events
+        myAppDelegate.gamepads.poll()
+
         if frames % 5 == 0 {
 
             // Animate the inspectors

@@ -23,6 +23,7 @@ class SettingsViewController: NSViewController {
 
     func refresh() { }
 
+    func refreshDeviceEvent(text: String) { }
     func refreshDeviceEvents(events: [GamePadAction]) { }
 
     // Reverts to one of the presets of this pane

@@ -34,8 +34,8 @@ class MyApplication: NSApplication {
         }
     }
     
-    // Information provider for connected HID devices
-    var database = DeviceDatabase()
+    // Game pad backend (shared by all windows)
+    let gamepads = MainActor.assumeIsolated { GamepadBackend() }
 
     // Command line arguments
     var argv: [String] = []
@@ -71,6 +71,7 @@ class MyApplication: NSApplication {
     public func applicationWillTerminate(_ aNotification: Notification) {
         
         debug(.lifetime)
+        gamepads.shutDown()
         ProcessInfo.processInfo.endActivity(token)
     }
 }

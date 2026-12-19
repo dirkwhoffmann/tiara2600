@@ -32,6 +32,11 @@ class SettingsWindowController: NSWindowController, NSWindowDelegate {
         if window?.isVisible == true { currentVC?.refresh() }
     }
 
+    func refreshDeviceEvent(text: String) {
+
+        if window?.isVisible == true { currentVC?.refreshDeviceEvent(text: text) }
+    }
+
     func refreshDeviceEvents(events: [GamePadAction]) {
 
         if window?.isVisible == true { currentVC?.refreshDeviceEvents(events: events) }
@@ -45,6 +50,6 @@ class SettingsWindowController: NSWindowController, NSWindowDelegate {
         myAppDelegate.pref.saveGeneralUserDefaults()
         myAppDelegate.pref.saveControlsUserDefaults()
         myAppDelegate.pref.saveDevicesUserDefaults()
-        myAppDelegate.database.save()
+        myAppDelegate.gamepads.save()
     }
 }

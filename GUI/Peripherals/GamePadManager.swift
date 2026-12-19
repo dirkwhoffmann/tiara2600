@@ -20,14 +20,16 @@ struct InputDevice {
 /* An object of this class holds and manages an array of GamePad objects.
  * Up to five gamepads are managed. The first three gamepads are initialized
  * by default and represent a mouse and two keyboard emulated joysticks.
- * All remaining gamepads are added dynamically when HID devices are connected.
+ * All remaining gamepads are added dynamically when devices are connected.
+ * Game pads and joysticks are reported by the game pad backend (rilib / SDL),
+ * external mice by the HID manager.
  */
 class GamePadManager {
 
     // Reference to the main controller
     var parent: MyController!
     
-    // Reference to the HID manager
+    // Reference to the HID manager (used for mice)
     var hidManager: IOHIDManager
         
     // Gamepad storage
@@ -66,20 +68,8 @@ class GamePadManager {
         // Tell the mouse event receiver where the mouse resides
         parent.metal.mouse1 = gamePads[0]!
 
-        // Prepare to accept HID devices
+        // Prepare to accept HID mice
         let deviceCriteria = [
-            [
-                kIOHIDDeviceUsagePageKey: kHIDPage_GenericDesktop,
-                kIOHIDDeviceUsageKey: kHIDUsage_GD_Joystick
-            ],
-            [
-                kIOHIDDeviceUsagePageKey: kHIDPage_GenericDesktop,
-                kIOHIDDeviceUsageKey: kHIDUsage_GD_GamePad
-            ],
-            [
-                kIOHIDDeviceUsagePageKey: kHIDPage_GenericDesktop,
-                kIOHIDDeviceUsageKey: kHIDUsage_GD_MultiAxisController
-            ],
             [
                 kIOHIDDeviceUsagePageKey: kHIDPage_GenericDesktop,
                 kIOHIDDeviceUsageKey: kHIDUsage_GD_Mouse
@@ -104,6 +94,9 @@ class GamePadManager {
         IOHIDManagerRegisterDeviceRemovalCallback(hidManager, removalCallback, hidContext)
         IOHIDManagerScheduleWithRunLoop(hidManager, CFRunLoopGetCurrent(), CFRunLoopMode.defaultMode.rawValue)
         IOHIDManagerOpen(hidManager, IOOptionBits(kIOHIDOptionsTypeNone))
+
+        // Prepare to accept game pads
+        MainActor.assumeIsolated { myAppDelegate.gamepads.register(self) }
     }
 
     func shutDown() {
@@ -112,6 +105,9 @@ class GamePadManager {
 
         debug(.shutdown)
         
+        // Stop receiving game pad events
+        MainActor.assumeIsolated { myAppDelegate.gamepads.unregister(self) }
+
         // Terminate communication with all connected HID devices
         for (_, pad) in gamePads { pad.device?.close() }
         
@@ -209,28 +205,14 @@ class GamePadManager {
     
     func addDevice(slot: Int, device: IOHIDDevice) {
         
-        if device.isMouse {
-            
-            // Create a GamePad object
-            gamePads[slot] = GamePad(manager: self, device: device, type: .MOUSE)
-            
-            // Inform the mouse event receiver about the new mouse
-            parent.metal.mouse2 = gamePads[slot]
+        // Only mice are handled via HID (game pads are handled by SDL)
+        if !device.isMouse { return }
 
-        } else {
+        // Create a GamePad object
+        gamePads[slot] = GamePad(manager: self, device: device, type: .MOUSE)
 
-            // Open device
-            if !device.open() { return }
-
-            // Create a GamePad object
-            gamePads[slot] = GamePad(manager: self, device: device, type: .JOYSTICK)
-
-            // Register input value callback
-            let hidContext = unsafeBitCast(gamePads[slot], to: UnsafeMutableRawPointer.self)
-            IOHIDDeviceRegisterInputValueCallback(device,
-                                                  gamePads[slot]!.inputValueCallback,
-                                                  hidContext)
-        }
+        // Inform the mouse event receiver about the new mouse
+        parent.metal.mouse2 = gamePads[slot]
     }
     
     func hidDeviceRemoved(context: UnsafeMutableRawPointer?,
@@ -243,7 +225,7 @@ class GamePadManager {
         debug(.hid)
 
         // Search for a matching locationID and remove device
-        for (slot, pad) in gamePads where pad.locationID == device.locationID {
+        for (slot, pad) in gamePads where pad.device != nil && pad.locationID == device.locationID {
             gamePads[slot] = nil
         }
 
@@ -254,6 +236,63 @@ class GamePadManager {
         // listDevices()
     }
     
+    //
+    // SDL support (called by the game pad backend)
+    //
+
+    func sdlDeviceAdded(id: Int) {
+
+        lock.lock(); defer { lock.unlock() }
+
+        debug(.hid, "SDL game pad \(id) added")
+
+        // Ignore devices that are already registered
+        if gamePads.values.contains(where: { $0.sdlId == id }) { return }
+
+        // Find a free slot for the new device
+        guard let slot = findFreeSlot() else { return }
+
+        // Add device
+        gamePads[slot] = GamePad(manager: self, sdlId: id, type: .JOYSTICK)
+
+        // Reconnect devices (assignments trigger side effects)
+        parent.config.gameDevice1 = parent.config.gameDevice1
+        parent.config.gameDevice2 = parent.config.gameDevice2
+
+        // Inform about the changed configuration
+        parent.toolbar.validateVisibleItems()
+        myAppDelegate.deviceAdded()
+    }
+
+    func sdlDeviceRemoved(id: Int) {
+
+        lock.lock(); defer { lock.unlock() }
+
+        debug(.hid, "SDL game pad \(id) removed")
+
+        for (slot, pad) in gamePads where pad.sdlId == id {
+            gamePads[slot] = nil
+        }
+
+        // Inform about the changed configuration
+        parent.toolbar.validateVisibleItems()
+        myAppDelegate.deviceRemoved()
+    }
+
+    func sdlButtonEvent(id: Int, button: Int, down: Bool) {
+
+        for (_, pad) in gamePads where pad.sdlId == id {
+            pad.sdlButtonAction(button: button, down: down)
+        }
+    }
+
+    func sdlAxisEvent(id: Int, axis: Int, value: Int) {
+
+        for (_, pad) in gamePads where pad.sdlId == id {
+            pad.sdlAxisAction(axis: axis, value: value)
+        }
+    }
+
     func listDevices() {
 
         if Int.hid != 0 {

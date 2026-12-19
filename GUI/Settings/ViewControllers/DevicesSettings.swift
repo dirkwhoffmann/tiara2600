@@ -14,35 +14,51 @@ class DevicesSettingsViewController: SettingsViewController {
     // Property Box
     @IBOutlet weak var devInfoBox: NSBox!
     @IBOutlet weak var devInfoBoxTitle: NSTextField!
-    @IBOutlet weak var devManufacturer: NSTextField!
-    @IBOutlet weak var devProduct: NSTextField!
+    @IBOutlet weak var devName: NSTextField!
+    @IBOutlet weak var devType: NSTextField!
     @IBOutlet weak var devVersion: NSTextField!
     @IBOutlet weak var devVendorID: NSTextField!
     @IBOutlet weak var devProductID: NSTextField!
-    @IBOutlet weak var devTransport: NSTextField!
-    @IBOutlet weak var devUsage: NSTextField!
-    @IBOutlet weak var devUsagePage: NSTextField!
-    @IBOutlet weak var devLocationID: NSTextField!
-    @IBOutlet weak var devUniqueID: NSTextField!
+    @IBOutlet weak var devConnection: NSTextField!
+    @IBOutlet weak var devMappingSource: NSTextField!
+    @IBOutlet weak var devInstanceID: NSTextField!
+    @IBOutlet weak var devGuid: NSTextField!
     @IBOutlet weak var devActivity: NSTextField!
     @IBOutlet weak var devActivity2: NSTextField!
 
     // Controller
     @IBOutlet weak var devImage: NSImageView!
-    @IBOutlet weak var devLeftText: NSTextField!
-    @IBOutlet weak var devRightText: NSTextField!
-    @IBOutlet weak var devHatText: NSTextField!
-    @IBOutlet weak var devLeftScheme: NSPopUpButton!
-    @IBOutlet weak var devRightScheme: NSPopUpButton!
-    @IBOutlet weak var devHatScheme: NSPopUpButton!
+    @IBOutlet weak var devEvent: NSTextField!
+    @IBOutlet weak var devMapping: NSTextView!
+    @IBOutlet weak var devMappingScrollView: NSScrollView!
 
-    
     var selectedDev: GamePad? {
         if devSelector.indexOfSelectedItem == 0 {
             return controller!.gamePadManager.gamePads[3]
         } else {
             return controller!.gamePadManager.gamePads[4]
         }
+    }
+
+    var backend: GamepadBackend { return myAppDelegate.gamepads }
+
+    // Translates SDL's controller family into a readable name
+    func typeDescription(_ type: String) -> String {
+
+        let names = [
+            "xbox360": "Xbox 360", "xboxone": "Xbox One",
+            "ps3": "PlayStation 3", "ps4": "PlayStation 4", "ps5": "PlayStation 5",
+            "switchpro": "Switch Pro", "joyconleft": "Joy-Con (L)",
+            "joyconright": "Joy-Con (R)", "joyconpair": "Joy-Con Pair",
+            "gamecube": "GameCube", "standard": "Standard"
+        ]
+        return names[type] ?? (type.isEmpty ? "Generic" : type)
+    }
+
+    func mappingDescription(_ info: GamepadInfoProxy) -> String {
+
+        if backend.overrides[info.guid] != nil { return "Custom" }
+        return info.known ? "Built-in" : "Generic"
     }
 
     override func refresh() {
@@ -57,53 +73,66 @@ class DevicesSettingsViewController: SettingsViewController {
 
         // Let us notify when the device is pulled
         pad?.notify = true
-        
-        let db = myAppDelegate.database
-        let vend = property(kIOHIDVendorIDKey)
-        let prod = property(kIOHIDProductIDKey)
 
-        debug(.hid, "\(db.custom)")
-        
-        devManufacturer.stringValue = property(kIOHIDManufacturerKey)
-        devProduct.stringValue = property(kIOHIDProductKey)
-        devVersion.stringValue = property(kIOHIDVersionNumberKey)
-        devVendorID.stringValue = vend
-        devProductID.stringValue = prod
-        devTransport.stringValue = property(kIOHIDTransportKey)
-        devUsagePage.stringValue = property(kIOHIDPrimaryUsagePageKey)
-        devLocationID.stringValue = property(kIOHIDLocationIDKey)
-        devUniqueID.stringValue = property(kIOHIDUniqueIDKey)
+        // Device properties
+        if let info = pad?.sdlInfo {
 
-        if let usageDescription = pad?.device?.usageDescription {
-            devUsage.stringValue = usageDescription
+            devName.stringValue = info.name
+            devType.stringValue = typeDescription(info.type)
+            devVersion.stringValue = "\(info.productVersion)"
+            devVendorID.stringValue = "\(info.vendorId)"
+            devProductID.stringValue = "\(info.productId)"
+            devConnection.stringValue = info.connection.isEmpty ? "-" : info.connection.capitalized
+            devMappingSource.stringValue = mappingDescription(info)
+            devInstanceID.stringValue = "\(info.padId)"
+            devGuid.stringValue = info.guid
+
         } else {
-            devUsage.stringValue = property(kIOHIDPrimaryUsageKey)
+
+            devName.stringValue = property(kIOHIDProductKey)
+            devType.stringValue = pad?.isMouse == true ? "Mouse" : "-"
+            devVersion.stringValue = property(kIOHIDVersionNumberKey)
+            devVendorID.stringValue = property(kIOHIDVendorIDKey)
+            devProductID.stringValue = property(kIOHIDProductIDKey)
+            devConnection.stringValue = property(kIOHIDTransportKey)
+            devMappingSource.stringValue = "-"
+            devInstanceID.stringValue = "-"
+            devGuid.stringValue = "-"
+        }
+        devGuid.toolTip = devGuid.stringValue
+
+        // Controller mapping (shown with one assignment per line)
+        devMapping.focusRingType = .none
+        if let info = pad?.sdlInfo, devMapping.window?.firstResponder !== devMapping {
+            devMapping.string = info.mapping.split(separator: ",").joined(separator: ",\n")
         }
 
-        devLeftScheme.selectItem(withTag: db.left(vendorID: vend, productID: prod))
-        devRightScheme.selectItem(withTag: db.right(vendorID: vend, productID: prod))
-        devHatScheme.selectItem(withTag: db.hatSwitch(vendorID: vend, productID: prod))
-        
-        if pad?.isKnown == true {
-            devInfoBoxTitle.stringValue = ""
+        // Information messages
+        if pad == nil {
+            devInfoBoxTitle.stringValue = "Not connected"
             devInfoBoxTitle.textColor = .secondaryLabelColor
-        } else if pad?.isKnown == false {
+        } else if pad?.sdlId != nil && pad?.isKnown == false {
             devInfoBoxTitle.stringValue = "This device is not known to the emulator. It may or may not work."
             devInfoBoxTitle.textColor = .warningColor
         } else {
-            devInfoBoxTitle.stringValue = "Not connected"
+            devInfoBoxTitle.stringValue = ""
             devInfoBoxTitle.textColor = .secondaryLabelColor
         }
-        
-        devImage.isHidden = pad == nil
-        devLeftText.isHidden = pad == nil
-        devRightText.isHidden = pad == nil
-        devHatText.isHidden = pad == nil
-        devLeftScheme.isHidden = pad == nil
-        devRightScheme.isHidden = pad == nil
-        devHatScheme.isHidden = pad == nil
-        devActivity.isHidden = pad == nil
-        devActivity2.isHidden = pad == nil
+
+        // Hide some controls
+        let hide = pad == nil || pad?.isMouse == true
+        devImage.isHidden = hide
+        devMappingScrollView.isHidden = hide
+        devEvent.isHidden = hide
+        devActivity.isHidden = hide
+        devActivity2.isHidden = hide
+    }
+
+    override func refreshDeviceEvent(text: String) {
+
+        guard isViewLoaded else { return }
+
+        devEvent.stringValue = text
     }
 
     override func refreshDeviceEvents(events: [GamePadAction]) {
@@ -132,6 +161,7 @@ class DevicesSettingsViewController: SettingsViewController {
     
     override func activate() {
 
+        devEvent.stringValue = ""
         devActivity.stringValue = ""
         devActivity2.stringValue = ""
         super.activate()
@@ -150,57 +180,17 @@ class DevicesSettingsViewController: SettingsViewController {
       
     @IBAction func selectDeviceAction(_ sender: Any!) {
 
-        refresh()
-    }
-    
-    @IBAction func devLeftAction(_ sender: NSPopUpButton!) {
-        
-        let selectedTag = "\(sender.selectedTag())"
-
-        if let device = selectedDev {
-            myAppDelegate.database.setLeft(vendorID: device.vendorID,
-                                           productID: device.productID,
-                                           selectedTag)
-            device.updateMappingScheme()
-        }
+        devEvent.stringValue = ""
+        devActivity.stringValue = ""
+        devActivity2.stringValue = ""
         refresh()
     }
 
-    @IBAction func devRightAction(_ sender: NSPopUpButton!) {
-        
-        let selectedTag = "\(sender.selectedTag())"
-
-        if let device = selectedDev {
-            myAppDelegate.database.setRight(vendorID: device.vendorID,
-                                            productID: device.productID,
-                                            selectedTag)
-            device.updateMappingScheme()
-        }
-        refresh()
-    }
-
-    @IBAction func devHatSwitchAction(_ sender: NSPopUpButton!) {
-        
-        let selectedTag = "\(sender.selectedTag())"
-        
-        if let device = selectedDev {
-            myAppDelegate.database.setHatSwitch(vendorID: device.vendorID,
-                                                productID: device.productID,
-                                                selectedTag)
-            device.updateMappingScheme()
-        }
-        refresh()
-    }
-        
     override func preset(tag: Int) {
                 
-        if let device = selectedDev {
-            
-            let db = myAppDelegate.database
-            db.setLeft(vendorID: device.vendorID, productID: device.productID, nil)
-            db.setRight(vendorID: device.vendorID, productID: device.productID, nil)
-            db.setHatSwitch(vendorID: device.vendorID, productID: device.productID, nil)
-            device.updateMappingScheme()
+        // Remove the user-defined mapping of the selected device
+        if let id = selectedDev?.sdlId {
+            backend.setMapping(id: id, mapping: "")
         }
         
         refresh()
@@ -209,6 +199,23 @@ class DevicesSettingsViewController: SettingsViewController {
     override func save() {
 
         pref.saveDevicesUserDefaults()
-        myAppDelegate.database.save()
+        backend.save()
+    }
+}
+
+extension DevicesSettingsViewController: NSTextViewDelegate {
+
+    func textDidChange(_ notification: Notification) {
+
+        if let textView = notification.object as? NSTextView, let id = selectedDev?.sdlId {
+
+            // Join the lines to a single mapping string
+            var mapping = textView.string.components(separatedBy: .newlines).joined()
+            mapping = mapping.trimmingCharacters(in: .whitespaces)
+
+            // Register the mapping as an override (takes effect immediately)
+            backend.setMapping(id: id, mapping: mapping)
+            refresh()
+        }
     }
 }

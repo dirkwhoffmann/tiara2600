@@ -1034,94 +1034,48 @@
                                     </subviews>
                                 </view>
                             </box>
-                            <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="ymV-rW-a8I">
-                                <rect key="frame" x="461" y="83" width="121" height="14" />
-                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
-                                <textFieldCell key="cell" controlSize="small" lineBreakMode="clipping" alignment="left" title="Right Stick" id="in2-29-rD3">
-                                    <font key="font" metaFont="smallSystem" />
-                                    <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog" />
-                                    <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog" />
-                                </textFieldCell>
-                            </textField>
-                            <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="FRN-4X-eO2">
-                                <rect key="frame" x="23" y="145" width="121" height="14" />
-                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
-                                <textFieldCell key="cell" controlSize="small" lineBreakMode="clipping" alignment="left" title="Hat Switch" id="fpP-AT-fBm">
-                                    <font key="font" metaFont="smallSystem" />
-                                    <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog" />
-                                    <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog" />
-                                </textFieldCell>
-                            </textField>
-                            <popUpButton verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="vWO-Sg-uQK">
-                                <rect key="frame" x="457" y="53" width="128" height="25" />
-                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
-                                <popUpButtonCell key="cell" type="push" title="A2 + A5" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" state="on" borderStyle="borderAndBezel" imageScaling="proportionallyDown" inset="2" selectedItem="49p-dM-W8y" id="DgS-IS-NQi">
-                                    <behavior key="behavior" lightByBackground="YES" lightByGray="YES" />
-                                    <font key="font" metaFont="message" />
-                                    <menu key="menu" id="Dee-Sp-Pw4">
-                                        <items>
-                                            <menuItem title="A2 + A5" state="on" id="49p-dM-W8y" />
-                                            <menuItem title="A2 + A3" tag="1" id="4DO-QQ-2c4" />
-                                            <menuItem title="A3 + A4" tag="2" id="QXg-nt-v2s" />
-                                            <menuItem title="A3 + A4 rev" tag="3" id="AvW-xv-HJ0" />
-                                        </items>
-                                    </menu>
-                                </popUpButtonCell>
-                                <connections>
-                                    <action selector="devRightAction:" target="pn2-vc-000" id="lKW-md-BVT" />
-                                </connections>
-                            </popUpButton>
-                            <popUpButton verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="DEd-H4-9Gs">
-                                <rect key="frame" x="18" y="53" width="128" height="25" />
-                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
-                                <popUpButtonCell key="cell" type="push" title="A0 + A1" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" state="on" borderStyle="borderAndBezel" imageScaling="proportionallyDown" inset="2" selectedItem="l0n-xE-FZe" id="F7b-NF-HZI">
-                                    <behavior key="behavior" lightByBackground="YES" lightByGray="YES" />
-                                    <font key="font" metaFont="message" />
-                                    <menu key="menu" id="9Gb-vz-nY5">
-                                        <items>
-                                            <menuItem title="A0 + A1" state="on" id="l0n-xE-FZe" />
-                                            <menuItem title="A0 + A1 rev" tag="1" id="1Cv-3q-zvG" />
-                                        </items>
-                                    </menu>
-                                </popUpButtonCell>
-                                <connections>
-                                    <action selector="devLeftAction:" target="pn2-vc-000" id="2vi-jA-2a6" />
-                                </connections>
-                            </popUpButton>
-                            <popUpButton verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Jq2-R5-tnZ">
-                                <rect key="frame" x="19" y="116" width="128" height="25" />
-                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
-                                <popUpButtonCell key="cell" type="push" title="H0 - H7" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" state="on" borderStyle="borderAndBezel" imageScaling="proportionallyDown" inset="2" selectedItem="PTy-mg-eMa" id="9sX-mE-5c4">
-                                    <behavior key="behavior" lightByBackground="YES" lightByGray="YES" />
-                                    <font key="font" metaFont="message" />
-                                    <menu key="menu" id="tKo-5N-ZAb">
-                                        <items>
-                                            <menuItem title="H0 - H7" state="on" id="PTy-mg-eMa" />
-                                            <menuItem title="H1 - H8" tag="1" id="kuv-NV-eiY" />
-                                            <menuItem title="B4 - B7" tag="2" id="IKy-H5-m8G" />
-                                            <menuItem title="B11 - B14" tag="3" id="5TR-FN-fj9" />
-                                            <menuItem title="U90 - U93" tag="4" id="bga-9A-w4D" />
-                                        </items>
-                                    </menu>
-                                </popUpButtonCell>
-                                <connections>
-                                    <action selector="devHatSwitchAction:" target="pn2-vc-000" id="1YN-FO-MUg" />
-                                </connections>
-                            </popUpButton>
                             <imageView horizontalHuggingPriority="251" verticalHuggingPriority="251" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="14V-Fu-PMw">
-                                <rect key="frame" x="154" y="17" width="292" height="163" />
+                                <rect key="frame" x="20" y="17" width="292" height="163" />
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
                                 <imageCell key="cell" refusesFirstResponder="YES" alignment="left" imageScaling="proportionallyUpOrDown" image="gamepad" id="Cgj-AW-nbt" />
                             </imageView>
-                            <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="SfB-VQ-mJd">
-                                <rect key="frame" x="22" y="82" width="121" height="14" />
+                            <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="aH0-9O-ddi">
+                                <rect key="frame" x="94" y="182" width="144" height="16" />
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
-                                <textFieldCell key="cell" controlSize="small" lineBreakMode="clipping" alignment="left" title="Left Stick" id="ZXr-Cl-UkY">
-                                    <font key="font" metaFont="smallSystem" />
-                                    <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog" />
+                                <textFieldCell key="cell" lineBreakMode="clipping" alignment="center" title="Label" id="S9k-hc-imd">
+                                    <font key="font" usesAppearanceFont="YES" />
+                                    <color key="textColor" name="secondaryLabelColor" catalog="System" colorSpace="catalog" />
                                     <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog" />
                                 </textFieldCell>
                             </textField>
+                            <scrollView fixedFrame="YES" borderType="none" horizontalLineScroll="10" horizontalPageScroll="10" verticalLineScroll="10" verticalPageScroll="10" hasHorizontalScroller="NO" translatesAutoresizingMaskIntoConstraints="NO" id="bnd-Tf-X9v">
+                                <rect key="frame" x="330" y="17" width="254" height="163" />
+                                <autoresizingMask key="autoresizingMask" />
+                                <clipView key="contentView" drawsBackground="NO" id="QAF-gV-5US">
+                                    <rect key="frame" x="0.0" y="0.0" width="254" height="163" />
+                                    <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES" />
+                                    <subviews>
+                                        <textView wantsLayer="YES" importsGraphics="NO" richText="NO" verticallyResizable="YES" smartInsertDelete="YES" id="3f2-vS-mAo">
+                                            <rect key="frame" x="0.0" y="0.0" width="254" height="163" />
+                                            <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES" />
+                                            <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog" />
+                                            <size key="minSize" width="254" height="163" />
+                                            <size key="maxSize" width="254" height="10000000" />
+                                            <connections>
+                                                <outlet property="delegate" destination="pn2-vc-000" id="MWE-4O-O4s" />
+                                            </connections>
+                                        </textView>
+                                    </subviews>
+                                </clipView>
+                                <scroller key="horizontalScroller" hidden="YES" wantsLayer="YES" verticalHuggingPriority="750" horizontal="YES" id="zgx-RD-lLE">
+                                    <rect key="frame" x="-100" y="-100" width="225" height="15" />
+                                    <autoresizingMask key="autoresizingMask" />
+                                </scroller>
+                                <scroller key="verticalScroller" wantsLayer="YES" verticalHuggingPriority="750" horizontal="NO" id="680-7D-z3S">
+                                    <rect key="frame" x="237" y="0.0" width="17" height="163" />
+                                    <autoresizingMask key="autoresizingMask" />
+                                </scroller>
+                            </scrollView>
                             <box fixedFrame="YES" title="Box" titlePosition="noTitle" translatesAutoresizingMaskIntoConstraints="NO" id="7mv-rw-ZS3">
                                 <rect key="frame" x="19" y="200" width="565" height="123" />
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
@@ -1177,7 +1131,7 @@
                                         <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="ScE-Ok-bPa">
                                             <rect key="frame" x="298" y="31" width="80" height="14" />
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
-                                            <textFieldCell key="cell" controlSize="small" lineBreakMode="clipping" alignment="right" title="Location ID:" id="17f-yb-WbS">
+                                            <textFieldCell key="cell" controlSize="small" lineBreakMode="clipping" alignment="right" title="GUID:" id="17f-yb-WbS">
                                                 <font key="font" metaFont="smallSystem" />
                                                 <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog" />
                                                 <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog" />
@@ -1186,7 +1140,7 @@
                                         <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="sEy-Ha-XLW">
                                             <rect key="frame" x="383" y="31" width="171" height="14" />
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
-                                            <textFieldCell key="cell" controlSize="small" lineBreakMode="clipping" alignment="left" title="Lorem ipsum dolor sit amet" id="EES-DM-Snj">
+                                            <textFieldCell key="cell" controlSize="small" lineBreakMode="truncatingMiddle" alignment="left" title="Lorem ipsum dolor sit amet" id="EES-DM-Snj">
                                                 <font key="font" metaFont="smallSystem" />
                                                 <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog" />
                                                 <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog" />
@@ -1204,7 +1158,7 @@
                                         <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="8oH-1X-eJp">
                                             <rect key="frame" x="8" y="91" width="84" height="14" />
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
-                                            <textFieldCell key="cell" controlSize="small" lineBreakMode="clipping" alignment="right" title="Manufacturer:" id="eAU-my-JhZ">
+                                            <textFieldCell key="cell" controlSize="small" lineBreakMode="clipping" alignment="right" title="Name:" id="eAU-my-JhZ">
                                                 <font key="font" metaFont="smallSystem" />
                                                 <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog" />
                                                 <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog" />
@@ -1213,7 +1167,7 @@
                                         <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="9Ng-x4-eQX">
                                             <rect key="frame" x="8" y="71" width="84" height="14" />
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
-                                            <textFieldCell key="cell" controlSize="small" lineBreakMode="clipping" alignment="right" title="Product:" id="IfO-3N-Dkq">
+                                            <textFieldCell key="cell" controlSize="small" lineBreakMode="clipping" alignment="right" title="Type:" id="IfO-3N-Dkq">
                                                 <font key="font" metaFont="smallSystem" />
                                                 <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog" />
                                                 <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog" />
@@ -1222,7 +1176,7 @@
                                         <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="dfU-9j-tXq">
                                             <rect key="frame" x="298" y="91" width="80" height="14" />
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
-                                            <textFieldCell key="cell" controlSize="small" lineBreakMode="clipping" alignment="right" title="Transport:" id="CpQ-RN-Q8G">
+                                            <textFieldCell key="cell" controlSize="small" lineBreakMode="clipping" alignment="right" title="Connection:" id="CpQ-RN-Q8G">
                                                 <font key="font" metaFont="smallSystem" />
                                                 <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog" />
                                                 <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog" />
@@ -1237,7 +1191,7 @@
                                                 <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog" />
                                             </textFieldCell>
                                         </textField>
-                                        <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="wwr-9q-i5T">
+                                        <textField hidden="YES" focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="wwr-9q-i5T">
                                             <rect key="frame" x="298" y="11" width="80" height="14" />
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
                                             <textFieldCell key="cell" controlSize="small" lineBreakMode="clipping" alignment="right" title="Unique ID:" id="wWV-Vo-Kx5">
@@ -1246,7 +1200,7 @@
                                                 <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog" />
                                             </textFieldCell>
                                         </textField>
-                                        <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="EjG-AO-t46">
+                                        <textField hidden="YES" focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="EjG-AO-t46">
                                             <rect key="frame" x="383" y="11" width="171" height="14" />
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
                                             <textFieldCell key="cell" controlSize="small" lineBreakMode="clipping" alignment="left" title="Lorem ipsum dolor sit amet" id="dZy-rh-aFZ">
@@ -1258,7 +1212,7 @@
                                         <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="gwI-9s-Age">
                                             <rect key="frame" x="298" y="71" width="80" height="14" />
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
-                                            <textFieldCell key="cell" controlSize="small" lineBreakMode="clipping" alignment="right" title="Usage:" id="v0V-mV-5oV">
+                                            <textFieldCell key="cell" controlSize="small" lineBreakMode="clipping" alignment="right" title="Mapping:" id="v0V-mV-5oV">
                                                 <font key="font" metaFont="smallSystem" />
                                                 <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog" />
                                                 <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog" />
@@ -1276,7 +1230,7 @@
                                         <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="0cv-aN-lUj">
                                             <rect key="frame" x="298" y="51" width="80" height="14" />
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
-                                            <textFieldCell key="cell" controlSize="small" lineBreakMode="clipping" alignment="right" title="Usage Page:" id="kHh-pg-uzZ">
+                                            <textFieldCell key="cell" controlSize="small" lineBreakMode="clipping" alignment="right" title="SDL ID:" id="kHh-pg-uzZ">
                                                 <font key="font" metaFont="smallSystem" />
                                                 <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog" />
                                                 <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog" />
@@ -1313,7 +1267,7 @@
                                 </view>
                             </box>
                             <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="c9c-X0-kTD">
-                                <rect key="frame" x="243" y="36" width="116" height="16" />
+                                <rect key="frame" x="109" y="36" width="116" height="16" />
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
                                 <textFieldCell key="cell" lineBreakMode="clipping" alignment="center" title="Label" id="61f-ye-Yeq">
                                     <font key="font" usesAppearanceFont="YES" />
@@ -1322,7 +1276,7 @@
                                 </textFieldCell>
                             </textField>
                             <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="ebY-Lh-aoR">
-                                <rect key="frame" x="231" y="17" width="141" height="16" />
+                                <rect key="frame" x="97" y="17" width="141" height="16" />
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
                                 <textFieldCell key="cell" lineBreakMode="clipping" alignment="center" title="Label" id="jol-kc-uoe">
                                     <font key="font" usesAppearanceFont="YES" />
@@ -1358,23 +1312,19 @@
                     <connections>
                         <outlet property="devActivity" destination="c9c-X0-kTD" id="8pc-Rh-EQc" />
                         <outlet property="devActivity2" destination="ebY-Lh-aoR" id="DQ0-e2-xLL" />
-                        <outlet property="devHatScheme" destination="Jq2-R5-tnZ" id="rnm-e6-nwH" />
-                        <outlet property="devHatText" destination="FRN-4X-eO2" id="nub-dT-NGo" />
                         <outlet property="devImage" destination="14V-Fu-PMw" id="rHy-us-hYH" />
+                        <outlet property="devEvent" destination="aH0-9O-ddi" id="Idf-KL-g6x" />
+                        <outlet property="devMapping" destination="3f2-vS-mAo" id="em7-dG-4gC" />
+                        <outlet property="devMappingScrollView" destination="bnd-Tf-X9v" id="cLn-5W-Blf" />
                         <outlet property="devInfoBoxTitle" destination="tIy-QU-Q46" id="6uA-b5-7a8" />
-                        <outlet property="devLeftScheme" destination="DEd-H4-9Gs" id="pWL-1L-eHz" />
-                        <outlet property="devLeftText" destination="SfB-VQ-mJd" id="ADq-zs-nMC" />
-                        <outlet property="devLocationID" destination="sEy-Ha-XLW" id="vSj-Vi-jkI" />
-                        <outlet property="devManufacturer" destination="alO-m0-Gen" id="mKO-kG-1pG" />
-                        <outlet property="devProduct" destination="wyl-ek-1KX" id="DcC-NN-WMS" />
+                        <outlet property="devGuid" destination="sEy-Ha-XLW" id="vSj-Vi-jkI" />
+                        <outlet property="devName" destination="alO-m0-Gen" id="mKO-kG-1pG" />
+                        <outlet property="devType" destination="wyl-ek-1KX" id="DcC-NN-WMS" />
                         <outlet property="devProductID" destination="E7P-62-MyT" id="7Ky-Pr-g95" />
-                        <outlet property="devRightScheme" destination="vWO-Sg-uQK" id="c1O-Ri-NAg" />
-                        <outlet property="devRightText" destination="ymV-rW-a8I" id="0cI-yu-umi" />
                         <outlet property="devSelector" destination="j2Z-CO-BzJ" id="eCJ-h4-DRh" />
-                        <outlet property="devTransport" destination="RXe-sT-eYw" id="fP2-Wz-o9c" />
-                        <outlet property="devUniqueID" destination="EjG-AO-t46" id="P3g-Wd-TxU" />
-                        <outlet property="devUsage" destination="2uX-8J-tGb" id="VyB-NZ-bj6" />
-                        <outlet property="devUsagePage" destination="RGm-hm-8cV" id="4BC-Tm-fej" />
+                        <outlet property="devConnection" destination="RXe-sT-eYw" id="fP2-Wz-o9c" />
+                        <outlet property="devMappingSource" destination="2uX-8J-tGb" id="VyB-NZ-bj6" />
+                        <outlet property="devInstanceID" destination="RGm-hm-8cV" id="4BC-Tm-fej" />
                         <outlet property="devVendorID" destination="jPs-gb-ZHe" id="zQQ-Ao-1yz" />
                         <outlet property="devVersion" destination="PKb-bS-Bnd" id="CW7-2p-SmA" />
                     </connections>

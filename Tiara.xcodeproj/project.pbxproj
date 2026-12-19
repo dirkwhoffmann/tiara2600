@@ -228,7 +228,6 @@
 		50B01F692CE88BA10091D1C1 /* AudioStream.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 50B01F682CE88B9E0091D1C1 /* AudioStream.cpp */; };
 		50B01F6A2CE88BA10091D1C1 /* AudioStream.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 50B01F682CE88B9E0091D1C1 /* AudioStream.cpp */; };
 		50B165AE25B06A03009B576D /* TextureToolbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50B165AD25B06A03009B576D /* TextureToolbox.swift */; };
-		50B1A61D25A2368D00201A2C /* DeviceDatabase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50B1A61C25A2368D00201A2C /* DeviceDatabase.swift */; };
 		50B1A61F25A2386F00201A2C /* HIDExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50B1A61E25A2386F00201A2C /* HIDExtensions.swift */; };
 		50B485FD24FA1D3200844133 /* iCarousel.m in Sources */ = {isa = PBXBuildFile; fileRef = 50B485FC24FA1D3200844133 /* iCarousel.m */; };
 		50B7566C2617703100CE1865 /* RessourceManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50B7566B2617703100CE1865 /* RessourceManager.swift */; };
@@ -551,6 +550,12 @@
 		7A1B000020260000000001CB /* rvdebug.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 7A1B000020260000000001C9 /* rvdebug.cpp */; };
 		7A1B000020260000000001CF /* libz.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = 7A1B000020260000000001CE /* libz.tbd */; };
 		7A1B000020260000000001D0 /* libz.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = 7A1B000020260000000001CE /* libz.tbd */; };
+		E39A90D72E50574FFC828452 /* GamepadBackend.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66166FFD20AC26A5A00EFBB5 /* GamepadBackend.swift */; };
+		7CC0F57A66AF2A848BC0811B /* GamepadManager.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 6D909F1B6D7810092523AD28 /* GamepadManager.cpp */; };
+		2C8DA564BDAC7D517562DCBA /* GamepadProxy.mm in Sources */ = {isa = PBXBuildFile; fileRef = FB3012B3ED18A438A5A34B13 /* GamepadProxy.mm */; };
+		64BDC2E305D534D306C59333 /* SDL3.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B308A365BCDFDA42EA751D65 /* SDL3.framework */; };
+		6255CC05C3E53152AEDE2D4F /* SDL3.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = B308A365BCDFDA42EA751D65 /* SDL3.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		DC78357B16E1F0CF96B73C89 /* gamecontrollerdb.txt in Resources */ = {isa = PBXBuildFile; fileRef = D408B2E8821617725E977127 /* gamecontrollerdb.txt */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -560,6 +565,7 @@
 			dstPath = "";
 			dstSubfolderSpec = 10;
 			files = (
+				6255CC05C3E53152AEDE2D4F /* SDL3.framework in Embed Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -863,7 +869,6 @@
 		50B1A61625A203B100201A2C /* ControlPortTypes.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ControlPortTypes.h; sourceTree = "<group>"; };
 		50B1A61925A209A200201A2C /* CartridgeTypes.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = CartridgeTypes.h; sourceTree = "<group>"; };
 		50B1A61A25A20A8900201A2C /* MediaFileTypes.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MediaFileTypes.h; sourceTree = "<group>"; };
-		50B1A61C25A2368D00201A2C /* DeviceDatabase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceDatabase.swift; sourceTree = "<group>"; };
 		50B1A61E25A2386F00201A2C /* HIDExtensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HIDExtensions.swift; sourceTree = "<group>"; };
 		50B485FC24FA1D3200844133 /* iCarousel.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = iCarousel.m; sourceTree = "<group>"; };
 		50B485FE24FA1D4100844133 /* iCarousel.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = iCarousel.h; sourceTree = "<group>"; };
@@ -1196,6 +1201,13 @@
 		7A1B000020260000000001C9 /* rvdebug.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = rvdebug.cpp; sourceTree = "<group>"; };
 		7A1B000020260000000001CC /* rvdebug.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = rvdebug.h; sourceTree = "<group>"; };
 		7A1B000020260000000001CE /* libz.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = libz.tbd; path = usr/lib/libz.tbd; sourceTree = SDKROOT; };
+		66166FFD20AC26A5A00EFBB5 /* GamepadBackend.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GamepadBackend.swift; sourceTree = "<group>"; };
+		8E1EAAB6EF8E3F06393629EB /* GamepadManager.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GamepadManager.h; sourceTree = "<group>"; };
+		6D909F1B6D7810092523AD28 /* GamepadManager.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = GamepadManager.cpp; sourceTree = "<group>"; };
+		6C99F07AB817FCED6394005C /* GamepadProxy.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GamepadProxy.h; sourceTree = "<group>"; };
+		FB3012B3ED18A438A5A34B13 /* GamepadProxy.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = GamepadProxy.mm; sourceTree = "<group>"; };
+		B308A365BCDFDA42EA751D65 /* SDL3.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; path = Frameworks/SDL3.framework; sourceTree = SOURCE_ROOT; };
+		D408B2E8821617725E977127 /* gamecontrollerdb.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = gamecontrollerdb.txt; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -1211,6 +1223,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				64BDC2E305D534D306C59333 /* SDL3.framework in Frameworks */,
 				7A1B000020260000000001D0 /* libz.tbd in Frameworks */,
 				50C72DE41BC7BC8800F1863B /* Metal.framework in Frameworks */,
 				5055A83F1BC7996900399A20 /* MetalKit.framework in Frameworks */,
@@ -1310,6 +1323,7 @@
 				025229EE0AF27E740024DAB3 /* CoreAudio.framework */,
 				50A0E0240A8F332A0067714C /* System.framework */,
 				50A0E0200A8F33120067714C /* IOKit.framework */,
+				B308A365BCDFDA42EA751D65 /* SDL3.framework */,
 				1058C7A6FEA54F5311CA2CBB /* Linked Frameworks */,
 				1058C7A8FEA54F5311CA2CBB /* Other Frameworks */,
 			);
@@ -1395,7 +1409,8 @@
 				50B1A61E25A2386F00201A2C /* HIDExtensions.swift */,
 				50FF818E1F88D9100004548A /* GamePad.swift */,
 				50C9B3C41F879A3900EA35C6 /* GamePadManager.swift */,
-				50B1A61C25A2368D00201A2C /* DeviceDatabase.swift */,
+				66166FFD20AC26A5A00EFBB5 /* GamepadBackend.swift */,
+				E5DBC222C77EE911153D5ED6 /* rilib */,
 				50653EFB1EF8F347008AA1F2 /* KeyboardController.swift */,
 				50FE5B352039B3B7006CE7C7 /* MacKey.swift */,
 			);
@@ -1739,6 +1754,7 @@
 				5018A2721F17FC5000707AFA /* C64_Pro_Mono-STYLE.ttf */,
 				8D15AC360486D014006FF6A4 /* Info.plist */,
 				501E427B20D975AD000BB48D /* IconTiara.icns */,
+				D408B2E8821617725E977127 /* gamecontrollerdb.txt */,
 				501E427820D975AC000BB48D /* IconCRT.icns */,
 				501E427720D975AC000BB48D /* IconD64.icns */,
 				501E427A20D975AD000BB48D /* IconPRG.icns */,
@@ -1754,6 +1770,8 @@
 				50B171051EE6AB840019E8D4 /* Bridging-Header.h */,
 				50176C790A6F7357009E80BD /* EmulatorProxy.h */,
 				50176C7A0A6F7357009E80BD /* EmulatorProxy.mm */,
+				6C99F07AB817FCED6394005C /* GamepadProxy.h */,
+				FB3012B3ED18A438A5A34B13 /* GamepadProxy.mm */,
 				50F062E2258DE564009A6B21 /* TypeExtensions.swift */,
 				50D3091F24C625B200B92563 /* ProxyExtensions.swift */,
 			);
@@ -2446,6 +2464,15 @@
 			path = rvlib;
 			sourceTree = "<group>";
 		};
+		E5DBC222C77EE911153D5ED6 /* rilib */ = {
+			isa = PBXGroup;
+			children = (
+				8E1EAAB6EF8E3F06393629EB /* GamepadManager.h */,
+				6D909F1B6D7810092523AD28 /* GamepadManager.cpp */,
+			);
+			path = rilib;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -2540,6 +2567,7 @@
 				50A5B7CE2C74E44C00D6DDAD /* CMakeLists.txt in Resources */,
 				500F7CC6281EAB64003F1A7C /* DiskCreator.xib in Resources */,
 				501E428020D975AD000BB48D /* IconTiara.icns in Resources */,
+				DC78357B16E1F0CF96B73C89 /* gamecontrollerdb.txt in Resources */,
 				5051A15B1B885E1B00CBFB5A /* 1541_door_closed_2.aiff in Resources */,
 				5058A91A281D041400C223C9 /* DiskExporter.xib in Resources */,
 				501E427E20D975AD000BB48D /* IconT64.icns in Resources */,
@@ -2798,6 +2826,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				2C8DA564BDAC7D517562DCBA /* GamepadProxy.mm in Sources */,
+				7CC0F57A66AF2A848BC0811B /* GamepadManager.cpp in Sources */,
+				E39A90D72E50574FFC828452 /* GamepadBackend.swift in Sources */,
 				5E7700000000000000000003 /* AudioSettings.swift in Sources */,
 				5E7700000000000000000005 /* CartridgeSettings.swift in Sources */,
 				5E7700000000000000000007 /* ControlsSettings.swift in Sources */,
@@ -3008,7 +3039,6 @@
 				509280CF2930A1B6006E1966 /* SymbolTable.cpp in Sources */,
 				507E7AA224FB897D00AB433C /* Screenshot.swift in Sources */,
 				50726F2F295C27360031F2F5 /* EventInspector.swift in Sources */,
-				50B1A61D25A2368D00201A2C /* DeviceDatabase.swift in Sources */,
 				50A22A1D261871E600C9FB1E /* Layer.swift in Sources */,
 				5041044C2CA691410004860E /* TIAComponents.cpp in Sources */,
 				50ED5BF812DD99C000596417 /* Speedometer.swift in Sources */,
@@ -3139,6 +3169,10 @@
 		504F836A0A89E0D2009FA225 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				HEADER_SEARCH_PATHS = (
+					"$(inherited)",
+					GUI/Peripherals/rilib,
+				);
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_CXX_LANGUAGE_STANDARD = "c++20";
 				CLANG_CXX_LIBRARY = "compiler-default";
@@ -3156,6 +3190,7 @@
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
 					"$(PROJECT_DIR)",
+					"$(PROJECT_DIR)/Frameworks",
 				);
 				FRAMEWORK_SEARCH_PATHS_QUOTED_FOR_TARGET_1 = "\"$(SRCROOT)\"";
 				GCC_WARN_ABOUT_RETURN_TYPE = YES;
@@ -3185,6 +3220,10 @@
 		504F836B0A89E0D2009FA225 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				HEADER_SEARCH_PATHS = (
+					"$(inherited)",
+					GUI/Peripherals/rilib,
+				);
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_CXX_LANGUAGE_STANDARD = "c++20";
 				CLANG_CXX_LIBRARY = "compiler-default";
@@ -3202,6 +3241,7 @@
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
 					"$(PROJECT_DIR)",
+					"$(PROJECT_DIR)/Frameworks",
 				);
 				FRAMEWORK_SEARCH_PATHS_QUOTED_1 = "\"$(SYSTEM_DEVELOPER_DIR)/SDKs/MacOSX10.4u.sdk/System/Library/Frameworks\"";
 				FRAMEWORK_SEARCH_PATHS_QUOTED_FOR_TARGET_1 = "\"$(SRCROOT)\"";
