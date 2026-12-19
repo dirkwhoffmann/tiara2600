@@ -276,6 +276,11 @@ class MyToolbar: NSToolbar, NSToolbarDelegate {
                                 action: #selector(monitorAction), keyEquivalent: "")
         item.image = Symbol.get(.waveform)
         item.target = self
+        let xray = menu.addItem(withTitle: Inspector.Panel.xray.title,
+                                action: #selector(openInspectorAction(_:)), keyEquivalent: "")
+        xray.tag = Inspector.Panel.xray.rawValue
+        xray.image = Symbol.get(.xray)
+        xray.target = self
         return menu
     }()
 

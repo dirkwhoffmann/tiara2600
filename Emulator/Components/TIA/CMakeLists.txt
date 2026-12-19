@@ -15,5 +15,7 @@ TIAComponents.cpp
 Sampler.cpp
 LogicAnalyzer.cpp
 LogicAnalyzerBase.cpp
+XRay.cpp
+XRayBase.cpp
 
 )

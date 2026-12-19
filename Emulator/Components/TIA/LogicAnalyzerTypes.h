@@ -76,45 +76,9 @@ struct ProbeEnum : utl::Reflectable<ProbeEnum, Probe> {
     }
 };
 
-/// Logic analyzer display mode
-enum_long(LA_DISPLAY_MODE)
-{
-    LA_DISPLAY_MODE_FG_LAYER,           ///< Modulate the foreground layer
-    LA_DISPLAY_MODE_BG_LAYER,           ///< Modulate the background layer
-    LA_DISPLAY_MODE_ODD_EVEN_LAYERS     ///< Modulate both layers
-};
-typedef LA_DISPLAY_MODE LaDisplayMode;
-
-struct LaDisplayModeEnum : utl::Reflectable<LaDisplayModeEnum, LaDisplayMode> {
-    
-    static constexpr long minVal = 0;
-    static constexpr long maxVal = LA_DISPLAY_MODE_ODD_EVEN_LAYERS;
-    
-    static const char *prefix() { return "LA_DISPLAY_MODE"; }
-    static const char *_key(long value)
-    {
-        switch (value) {
-                
-            case LA_DISPLAY_MODE_FG_LAYER:         return "FG_LAYER";
-            case LA_DISPLAY_MODE_BG_LAYER:         return "BG_LAYER";
-            case LA_DISPLAY_MODE_ODD_EVEN_LAYERS:  return "ODD_EVEN_LAYERS";
-        }
-        return "???";
-    }
-};
-
-
 //
 // Structures
 //
-
-typedef struct
-{
-    bool enable;
-    LaDisplayMode displayMode;
-    u8 opacity;
-}
-LogicAnalyzerConfig;
 
 typedef struct
 {
@@ -132,6 +96,6 @@ typedef struct
     bool hblank;
     u8 intim;
 }
-RecordedSignals;
+LaSignals;
 
 }

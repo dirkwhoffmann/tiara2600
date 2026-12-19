@@ -22,7 +22,8 @@ TIA::TIA(Atari &ref) : SubComponent(ref)
     subComponents = std::vector<CoreComponent *> {
 
         &audio[0],
-        &audio[1]
+        &audio[1],
+        &xray
     };
 }
 

@@ -13,7 +13,6 @@
                 <outlet property="laColor1" destination="gWw-fl-wE5" id="Rol-OS-lX2"/>
                 <outlet property="laColor2" destination="rhh-2z-4fm" id="YiT-9a-UM5"/>
                 <outlet property="laColor3" destination="oKZ-2a-bGE" id="Mb5-1M-J32"/>
-                <outlet property="laDisplayMode" destination="InU-Id-HrG" id="oyk-ZP-TVl"/>
                 <outlet property="laFinishCycleButton" destination="Nby-nM-utH" id="URV-bG-0ii"/>
                 <outlet property="laFinishFrameButton" destination="pp8-Te-COJ" id="r67-4L-Gn5"/>
                 <outlet property="laFinishLineButton" destination="K5y-53-gvg" id="hR3-CE-xo2"/>
@@ -22,8 +21,6 @@
                 <outlet property="laLineStepper" destination="9O5-RR-WK8" id="gh8-mP-wg9"/>
                 <outlet property="laLinkButton" destination="sb2-a1-lm9" id="G4C-BQ-Snn"/>
                 <outlet property="laLogicView" destination="eYh-oE-JEi" id="ulM-KX-NDU"/>
-                <outlet property="laOpacity" destination="aGW-i1-JNf" id="4gv-X8-Xid"/>
-                <outlet property="laOverlayButtom" destination="6dN-Jk-c85" id="Gli-gM-9ej"/>
                 <outlet property="laProbe0" destination="sia-jN-LH7" id="Cfl-cl-4ti"/>
                 <outlet property="laProbe1" destination="a6a-Do-vAv" id="KvN-lJ-akA"/>
                 <outlet property="laProbe2" destination="8JZ-Ek-Huy" id="H5s-xM-28n"/>
@@ -358,43 +355,6 @@
                                     <color key="borderColor" name="windowFrameTextColor" catalog="System" colorSpace="catalog"/>
                                     <color key="fillColor" name="gridColor" catalog="System" colorSpace="catalog"/>
                                 </box>
-                                <popUpButton verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="InU-Id-HrG">
-                                    <rect key="frame" x="517" y="9" width="160" height="18"/>
-                                    <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMaxY="YES"/>
-                                    <popUpButtonCell key="cell" type="roundRect" title="Modulate foreground" bezelStyle="roundedRect" alignment="left" lineBreakMode="truncatingTail" state="on" borderStyle="border" imageScaling="proportionallyDown" inset="2" selectedItem="wsE-VL-FyL" id="Z8q-RU-Wiv">
-                                        <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
-                                        <font key="font" metaFont="cellTitle"/>
-                                        <menu key="menu" id="klF-Rf-hfV">
-                                            <items>
-                                                <menuItem title="Modulate foreground" state="on" id="wsE-VL-FyL"/>
-                                                <menuItem title="Modulate background" tag="1" id="2un-Ox-VQP"/>
-                                                <menuItem title="Mix layers" tag="2" id="2hv-Cm-Hjz"/>
-                                            </items>
-                                        </menu>
-                                    </popUpButtonCell>
-                                    <connections>
-                                        <action selector="displayModeAction:" target="-2" id="Wjb-dl-5Do"/>
-                                    </connections>
-                                </popUpButton>
-                                <slider verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="aGW-i1-JNf">
-                                    <rect key="frame" x="700" y="5" width="96" height="28"/>
-                                    <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMaxY="YES"/>
-                                    <sliderCell key="cell" controlSize="mini" continuous="YES" state="on" alignment="left" maxValue="255" doubleValue="128" tickMarkPosition="above" sliderType="linear" id="8w6-do-3zt"/>
-                                    <connections>
-                                        <action selector="opacityAction:" target="-2" id="3DM-cG-ICu"/>
-                                    </connections>
-                                </slider>
-                                <button verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="6dN-Jk-c85">
-                                    <rect key="frame" x="478" y="11" width="36" height="16"/>
-                                    <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMaxY="YES"/>
-                                    <buttonCell key="cell" type="check" title="2D" bezelStyle="regularSquare" imagePosition="left" controlSize="small" state="on" inset="2" id="yfC-7V-j3U">
-                                        <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
-                                        <font key="font" metaFont="smallSystem"/>
-                                    </buttonCell>
-                                    <connections>
-                                        <action selector="overlayAction:" target="-2" id="jsn-Jw-FVc"/>
-                                    </connections>
-                                </button>
                                 <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="5cm-SY-czk">
                                     <rect key="frame" x="189" y="12" width="38" height="14"/>
                                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>

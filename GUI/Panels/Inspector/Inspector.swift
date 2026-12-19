@@ -35,7 +35,8 @@ class Inspector: DialogController {
     // The available inspector panels
     enum Panel: Int, CaseIterable {
 
-        case cpu, memory, tia, pia, audio, events
+        // The raw values are the tags of the menu items
+        case cpu, memory, tia, pia, audio, events, xray
 
         var title: String {
             switch self {
@@ -45,6 +46,7 @@ class Inspector: DialogController {
             case .pia:      return "PIA"
             case .audio:    return "Audio"
             case .events:   return "Events"
+            case .xray:     return "XRay"
             }
         }
 
@@ -58,6 +60,7 @@ class Inspector: DialogController {
             case .pia:      return PIAInspector(with: controller, nibName: "PIAInspector")
             case .audio:    return AudioInspector(with: controller, nibName: "AudioInspector")
             case .events:   return EventInspector(with: controller, nibName: "EventInspector")
+            case .xray:     return XRayInspector(with: controller, nibName: "XRayInspector")
             }
         }
     }

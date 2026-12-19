@@ -20,6 +20,7 @@
 #include "Player.h"
 #include "Missile.h"
 #include "Ball.h"
+#include "XRay.h"
 #include "Constants.h"
 
 namespace tiara {
@@ -30,6 +31,7 @@ class TIA final : public SubComponent, public Inspectable<TIAInfo, TIAStats> {
     friend class Player;
     friend class Missile;
     friend class LogicAnalyzer;
+    friend class XRay;
 
     Descriptions descriptions = {
         {
@@ -165,6 +167,9 @@ public:
 
     // Audio units
     Audio audio[2] = { Audio(atari, 0), Audio(atari, 1) };
+
+    // X-Ray visualizer
+    XRay xray = XRay(atari);
 
 
     //
@@ -327,6 +332,7 @@ public:
         CLONE(config)
 
         CLONE_ARRAY(audio)
+        CLONE(xray)
         CLONE(pf)
         CLONE(p0)
         CLONE(p1)

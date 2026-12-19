@@ -1,0 +1,313 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="23504" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES" customObjectInstantitationMethod="direct">
+    <dependencies>
+        <deployment identifier="macosx"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="23504"/>
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
+    </dependencies>
+    <objects>
+        <customObject id="-2" userLabel="File's Owner" customClass="XRayInspector" customModule="Tiara" customModuleProvider="target">
+            <connections>
+                <outlet property="xrayChannel0" destination="62h-bZ-ulK" id="9b9-lu-LhA"/>
+                <outlet property="xrayChannel1" destination="PDu-RH-uVw" id="sSE-6k-SNg"/>
+                <outlet property="xrayChannel2" destination="BHp-3w-GCi" id="YIL-Qv-jMa"/>
+                <outlet property="xrayChannel3" destination="Ep3-Tg-7y4" id="1t2-nZ-QfE"/>
+                <outlet property="xrayChannel4" destination="vzd-KQ-1Rb" id="Xhm-Ih-D4l"/>
+                <outlet property="xrayChannel5" destination="9Sf-VX-Izv" id="FQZ-cC-Ig8"/>
+                <outlet property="xrayChannel6" destination="M7F-fd-Z2j" id="0RI-oF-kKl"/>
+                <outlet property="xrayChannel7" destination="DHl-wQ-1dQ" id="yCP-6N-oVR"/>
+                <outlet property="xrayChannel8" destination="l4K-Sm-xJO" id="p24-RM-i4U"/>
+                <outlet property="xrayColor0" destination="tiE-fQ-nLg" id="3BW-rv-Ws7"/>
+                <outlet property="xrayColor1" destination="lr3-jY-Zle" id="Tcd-G2-pC4"/>
+                <outlet property="xrayColor2" destination="IMQ-yQ-82H" id="2qJ-qQ-3Yo"/>
+                <outlet property="xrayColor3" destination="Liz-xp-VUM" id="DoZ-MA-7S5"/>
+                <outlet property="xrayColor4" destination="EBZ-Gq-Wic" id="QSx-dt-65s"/>
+                <outlet property="xrayColor5" destination="2Hi-qL-ahT" id="Mj2-qp-KtN"/>
+                <outlet property="xrayColor6" destination="ftW-zi-nrH" id="7Lr-Lc-bu2"/>
+                <outlet property="xrayColor7" destination="Ezi-33-foi" id="AQp-QL-Zjh"/>
+                <outlet property="xrayColor8" destination="bc9-w9-wPK" id="eCX-69-PLM"/>
+                <outlet property="xrayDisplayMode" destination="Fzm-6l-egJ" id="kUS-IA-9vf"/>
+                <outlet property="xrayDmaView" destination="6FJ-j4-cFE" id="Qy7-Ro-7zg"/>
+                <outlet property="xrayMode" destination="0o2-iD-HOV" id="pB3-oe-a5H"/>
+                <outlet property="xrayOpacity" destination="H4S-wS-fNG" id="8OR-Re-6GT"/>
+                <outlet property="xrayOverlay" destination="JuJ-aA-nJ3" id="8bL-3u-q9W"/>
+                <outlet property="window" destination="QvC-M9-y7g" id="Pmn-fy-LZm"/>
+            </connections>
+        </customObject>
+        <customObject id="-1" userLabel="First Responder" customClass="FirstResponder"/>
+        <customObject id="-3" userLabel="Application" customClass="NSObject"/>
+        <window title="Inspector" allowsToolTipsWhenApplicationIsInactive="NO" autorecalculatesKeyViewLoop="NO" hidesOnDeactivate="YES" releasedWhenClosed="NO" visibleAtLaunch="NO" animationBehavior="default" toolbarStyle="unified" titleVisibility="hidden" id="QvC-M9-y7g" customClass="NSPanel">
+            <windowStyleMask key="styleMask" titled="YES" closable="YES" miniaturizable="YES" resizable="YES"/>
+            <windowPositionMask key="initialPositionMask" leftStrut="YES" rightStrut="YES" topStrut="YES" bottomStrut="YES"/>
+            <rect key="contentRect" x="196" y="240" width="868" height="440"/>
+            <rect key="screenRect" x="0.0" y="0.0" width="1728" height="1079"/>
+            <value key="minSize" type="size" width="868" height="440"/>
+            <value key="maxSize" type="size" width="868" height="920"/>
+            <view key="contentView" wantsLayer="YES" id="whF-MU-Pxr">
+                <rect key="frame" x="0.0" y="0.0" width="868" height="440"/>
+                <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                <subviews>
+                    <box fixedFrame="YES" title="X-Ray" translatesAutoresizingMaskIntoConstraints="NO" id="oJs-Ki-F1c">
+                        <rect key="frame" x="37" y="16" width="280" height="404"/>
+                        <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                        <view key="contentView" id="bl5-yN-sMK">
+                            <rect key="frame" x="0.0" y="0.0" width="280" height="392"/>
+                            <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                            <subviews>
+                                <popUpButton verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="0o2-iD-HOV">
+                                    <rect key="frame" x="18" y="357" width="244" height="18"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                    <popUpButtonCell key="cell" type="roundRect" title="X-Ray off" bezelStyle="roundedRect" alignment="left" lineBreakMode="truncatingTail" state="on" borderStyle="border" imageScaling="proportionallyDown" inset="2" selectedItem="DMz-35-2Mz" id="3U9-aV-lZL">
+                                        <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                                        <font key="font" metaFont="cellTitle"/>
+                                        <menu key="menu" id="nCz-Gb-1MQ">
+                                            <items>
+                                                <menuItem title="X-Ray off" state="on" id="DMz-35-2Mz"/>
+                                                <menuItem title="Signal inspector" tag="1" id="Hny-kT-OFG"/>
+                                                <menuItem title="Layer inspector" tag="2" id="mZZ-ub-sxF"/>
+                                                <menuItem title="Crosshairs" tag="3" id="GoJ-dT-yI3"/>
+                                            </items>
+                                        </menu>
+                                    </popUpButtonCell>
+                                    <connections>
+                                        <action selector="modeAction:" target="-2" id="bA5-Cq-axS"/>
+                                    </connections>
+                                </popUpButton>
+                                <button verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="62h-bZ-ulK">
+                                    <rect key="frame" x="20" y="322" width="180" height="14"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                    <buttonCell key="cell" type="check" title="Playfield writes" bezelStyle="regularSquare" imagePosition="left" controlSize="small" state="on" inset="2" id="vva-j1-y7G">
+                                        <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
+                                        <font key="font" metaFont="message" size="11"/>
+                                    </buttonCell>
+                                    <connections>
+                                        <action selector="channelAction:" target="-2" id="EnE-tu-P1P"/>
+                                    </connections>
+                                </button>
+                                <colorWell fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="tiE-fQ-nLg">
+                                    <rect key="frame" x="214" y="318" width="44" height="23"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                    <color key="color" red="0.5" green="0.5" blue="0.5" alpha="1" colorSpace="calibratedRGB"/>
+                                    <connections>
+                                        <action selector="colorAction:" target="-2" id="Z5J-CE-VeK"/>
+                                    </connections>
+                                </colorWell>
+                                <button tag="1" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="PDu-RH-uVw">
+                                    <rect key="frame" x="20" y="297" width="180" height="14"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                    <buttonCell key="cell" type="check" title="Player writes" bezelStyle="regularSquare" imagePosition="left" controlSize="small" state="on" inset="2" id="X7y-xd-ID0">
+                                        <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
+                                        <font key="font" metaFont="message" size="11"/>
+                                    </buttonCell>
+                                    <connections>
+                                        <action selector="channelAction:" target="-2" id="nr5-VS-7bq"/>
+                                    </connections>
+                                </button>
+                                <colorWell tag="1" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="lr3-jY-Zle">
+                                    <rect key="frame" x="214" y="293" width="44" height="23"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                    <color key="color" red="0.5" green="0.5" blue="0.5" alpha="1" colorSpace="calibratedRGB"/>
+                                    <connections>
+                                        <action selector="colorAction:" target="-2" id="NOt-cI-i17"/>
+                                    </connections>
+                                </colorWell>
+                                <button tag="2" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="BHp-3w-GCi">
+                                    <rect key="frame" x="20" y="272" width="180" height="14"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                    <buttonCell key="cell" type="check" title="Missile and ball writes" bezelStyle="regularSquare" imagePosition="left" controlSize="small" state="on" inset="2" id="e1q-dS-wsJ">
+                                        <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
+                                        <font key="font" metaFont="message" size="11"/>
+                                    </buttonCell>
+                                    <connections>
+                                        <action selector="channelAction:" target="-2" id="MaA-K9-3su"/>
+                                    </connections>
+                                </button>
+                                <colorWell tag="2" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="IMQ-yQ-82H">
+                                    <rect key="frame" x="214" y="268" width="44" height="23"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                    <color key="color" red="0.5" green="0.5" blue="0.5" alpha="1" colorSpace="calibratedRGB"/>
+                                    <connections>
+                                        <action selector="colorAction:" target="-2" id="MIp-x3-0Uo"/>
+                                    </connections>
+                                </colorWell>
+                                <button tag="3" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Ep3-Tg-7y4">
+                                    <rect key="frame" x="20" y="247" width="180" height="14"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                    <buttonCell key="cell" type="check" title="Color writes" bezelStyle="regularSquare" imagePosition="left" controlSize="small" state="on" inset="2" id="XlZ-IO-PIE">
+                                        <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
+                                        <font key="font" metaFont="message" size="11"/>
+                                    </buttonCell>
+                                    <connections>
+                                        <action selector="channelAction:" target="-2" id="MmS-I5-TLM"/>
+                                    </connections>
+                                </button>
+                                <colorWell tag="3" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Liz-xp-VUM">
+                                    <rect key="frame" x="214" y="243" width="44" height="23"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                    <color key="color" red="0.5" green="0.5" blue="0.5" alpha="1" colorSpace="calibratedRGB"/>
+                                    <connections>
+                                        <action selector="colorAction:" target="-2" id="yCE-Y9-wpj"/>
+                                    </connections>
+                                </colorWell>
+                                <button tag="4" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="vzd-KQ-1Rb">
+                                    <rect key="frame" x="20" y="222" width="180" height="14"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                    <buttonCell key="cell" type="check" title="Motion writes" bezelStyle="regularSquare" imagePosition="left" controlSize="small" state="on" inset="2" id="uzi-yl-TG5">
+                                        <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
+                                        <font key="font" metaFont="message" size="11"/>
+                                    </buttonCell>
+                                    <connections>
+                                        <action selector="channelAction:" target="-2" id="JUs-b9-uj6"/>
+                                    </connections>
+                                </button>
+                                <colorWell tag="4" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="EBZ-Gq-Wic">
+                                    <rect key="frame" x="214" y="218" width="44" height="23"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                    <color key="color" red="0.5" green="0.5" blue="0.5" alpha="1" colorSpace="calibratedRGB"/>
+                                    <connections>
+                                        <action selector="colorAction:" target="-2" id="7OZ-ni-JX4"/>
+                                    </connections>
+                                </colorWell>
+                                <button tag="5" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="9Sf-VX-Izv">
+                                    <rect key="frame" x="20" y="197" width="180" height="14"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                    <buttonCell key="cell" type="check" title="Sound writes" bezelStyle="regularSquare" imagePosition="left" controlSize="small" state="on" inset="2" id="AVp-gG-s6t">
+                                        <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
+                                        <font key="font" metaFont="message" size="11"/>
+                                    </buttonCell>
+                                    <connections>
+                                        <action selector="channelAction:" target="-2" id="0qa-K3-xNy"/>
+                                    </connections>
+                                </button>
+                                <colorWell tag="5" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="2Hi-qL-ahT">
+                                    <rect key="frame" x="214" y="193" width="44" height="23"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                    <color key="color" red="0.5" green="0.5" blue="0.5" alpha="1" colorSpace="calibratedRGB"/>
+                                    <connections>
+                                        <action selector="colorAction:" target="-2" id="red-pM-jRz"/>
+                                    </connections>
+                                </colorWell>
+                                <button tag="6" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="M7F-fd-Z2j">
+                                    <rect key="frame" x="20" y="172" width="180" height="14"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                    <buttonCell key="cell" type="check" title="CPU wait cycles" bezelStyle="regularSquare" imagePosition="left" controlSize="small" state="on" inset="2" id="dIz-QU-qjE">
+                                        <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
+                                        <font key="font" metaFont="message" size="11"/>
+                                    </buttonCell>
+                                    <connections>
+                                        <action selector="channelAction:" target="-2" id="lkG-Kd-qrR"/>
+                                    </connections>
+                                </button>
+                                <colorWell tag="6" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="ftW-zi-nrH">
+                                    <rect key="frame" x="214" y="168" width="44" height="23"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                    <color key="color" red="0.5" green="0.5" blue="0.5" alpha="1" colorSpace="calibratedRGB"/>
+                                    <connections>
+                                        <action selector="colorAction:" target="-2" id="8oy-IY-lhG"/>
+                                    </connections>
+                                </colorWell>
+                                <button tag="7" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="DHl-wQ-1dQ">
+                                    <rect key="frame" x="20" y="147" width="180" height="14"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                    <buttonCell key="cell" type="check" title="HMOVE activity" bezelStyle="regularSquare" imagePosition="left" controlSize="small" state="on" inset="2" id="Rqr-vN-M6I">
+                                        <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
+                                        <font key="font" metaFont="message" size="11"/>
+                                    </buttonCell>
+                                    <connections>
+                                        <action selector="channelAction:" target="-2" id="Z7X-ST-aVS"/>
+                                    </connections>
+                                </button>
+                                <colorWell tag="7" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Ezi-33-foi">
+                                    <rect key="frame" x="214" y="143" width="44" height="23"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                    <color key="color" red="0.5" green="0.5" blue="0.5" alpha="1" colorSpace="calibratedRGB"/>
+                                    <connections>
+                                        <action selector="colorAction:" target="-2" id="OIE-D9-S1N"/>
+                                    </connections>
+                                </colorWell>
+                                <button tag="8" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="l4K-Sm-xJO">
+                                    <rect key="frame" x="20" y="122" width="180" height="14"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                    <buttonCell key="cell" type="check" title="Blanking areas" bezelStyle="regularSquare" imagePosition="left" controlSize="small" state="on" inset="2" id="CVw-sZ-Vnw">
+                                        <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
+                                        <font key="font" metaFont="message" size="11"/>
+                                    </buttonCell>
+                                    <connections>
+                                        <action selector="channelAction:" target="-2" id="M4K-WK-3yS"/>
+                                    </connections>
+                                </button>
+                                <colorWell tag="8" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="bc9-w9-wPK">
+                                    <rect key="frame" x="214" y="118" width="44" height="23"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                    <color key="color" red="0.5" green="0.5" blue="0.5" alpha="1" colorSpace="calibratedRGB"/>
+                                    <connections>
+                                        <action selector="colorAction:" target="-2" id="62h-Ei-oV4"/>
+                                    </connections>
+                                </colorWell>
+                                <button verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="JuJ-aA-nJ3">
+                                    <rect key="frame" x="18" y="88" width="193" height="18"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                    <buttonCell key="cell" type="check" title="2D Overlay" bezelStyle="regularSquare" imagePosition="left" state="on" inset="2" id="2Tw-6D-0n2">
+                                        <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
+                                        <font key="font" metaFont="system"/>
+                                    </buttonCell>
+                                    <connections>
+                                        <action selector="overlayAction:" target="-2" id="QoI-h7-Elo"/>
+                                    </connections>
+                                </button>
+                                <popUpButton verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Fzm-6l-egJ">
+                                    <rect key="frame" x="42" y="62" width="209" height="18"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                    <popUpButtonCell key="cell" type="roundRect" title="Modulate foreground" bezelStyle="roundedRect" alignment="left" lineBreakMode="truncatingTail" state="on" borderStyle="border" imageScaling="proportionallyDown" inset="2" selectedItem="FV4-Zo-rnz" id="DoC-UX-a5a">
+                                        <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                                        <font key="font" metaFont="cellTitle"/>
+                                        <menu key="menu" id="7he-zR-Gbt">
+                                            <items>
+                                                <menuItem title="Modulate foreground" state="on" id="FV4-Zo-rnz"/>
+                                                <menuItem title="Modulate background" tag="1" id="XDQ-3G-oaW"/>
+                                                <menuItem title="Mix layers" tag="2" id="937-R0-iFe"/>
+                                            </items>
+                                        </menu>
+                                    </popUpButtonCell>
+                                    <connections>
+                                        <action selector="displayModeAction:" target="-2" id="LWp-Qp-48M"/>
+                                    </connections>
+                                </popUpButton>
+                                <slider verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="H4S-wS-fNG">
+                                    <rect key="frame" x="40" y="30" width="213" height="28"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                    <sliderCell key="cell" controlSize="mini" continuous="YES" state="on" alignment="left" maxValue="255" doubleValue="128" tickMarkPosition="above" sliderType="linear" id="Rgv-zk-131"/>
+                                    <connections>
+                                        <action selector="opacityAction:" target="-2" id="SYy-Ig-0g8"/>
+                                    </connections>
+                                </slider>
+                            </subviews>
+                        </view>
+                    </box>
+                    <box fixedFrame="YES" title="Box" titlePosition="noTitle" translatesAutoresizingMaskIntoConstraints="NO" id="gxk-na-1n6">
+                        <rect key="frame" x="335" y="16" width="516" height="394"/>
+                        <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                        <view key="contentView" id="cgz-Tq-dLk">
+                            <rect key="frame" x="0.0" y="0.0" width="516" height="394"/>
+                            <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                            <subviews>
+                                <imageView horizontalHuggingPriority="251" verticalHuggingPriority="251" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="6FJ-j4-cFE" customClass="DmaView" customModule="Tiara" customModuleProvider="target">
+                                    <rect key="frame" x="0.0" y="0.0" width="516" height="394"/>
+                                    <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                                    <imageCell key="cell" refusesFirstResponder="YES" alignment="left" animates="YES" imageScaling="axesIndependently" id="8sM-Nt-Z4e"/>
+                                    <connections>
+                                        <outlet property="inspector" destination="-2" id="rsE-Ty-a1G"/>
+                                    </connections>
+                                </imageView>
+                            </subviews>
+                        </view>
+                    </box>
+                </subviews>
+            </view>
+            <connections>
+                <outlet property="delegate" destination="-2" id="2Hv-31-uzc"/>
+            </connections>
+            <point key="canvasLocation" x="139" y="151"/>
+        </window>
+    </objects>
+</document>

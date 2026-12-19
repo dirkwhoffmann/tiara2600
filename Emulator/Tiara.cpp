@@ -852,19 +852,7 @@ VideoPortAPI::getDmaTexture() const
 // Logic Analyzer
 //
 
-const LogicAnalyzerConfig &
-LogicAnalyzerAPI::getConfig() const
-{
-    return logicAnalyzer->getConfig();
-}
-
-void
-LogicAnalyzerAPI::setColor(isize channel, u32 abgr)
-{
-    logicAnalyzer->setColor(channel, abgr);
-}
-
-const RecordedSignals *
+const LaSignals *
 LogicAnalyzerAPI::getData(isize line) const
 {
     return logicAnalyzer->getData(line);

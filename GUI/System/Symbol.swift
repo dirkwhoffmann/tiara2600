@@ -39,6 +39,7 @@ enum Symbol {
     case sliders
     case switches
     case waveform
+    case xray
 
     // Devices
     case console
@@ -81,6 +82,7 @@ enum Symbol {
         case .sliders:          return [ "slider.horizontal.3" ]
         case .switches:         return [ "slider.vertical.3" ]
         case .waveform:         return [ "waveform.path.ecg" ]
+        case .xray:             return [ "waveform.path.ecg.magnifyingglass", "waveform.path.ecg" ]
 
             // Devices
         case .console:          return [ "fossil.shell", "text.justify.left", "text.alignleft" ]

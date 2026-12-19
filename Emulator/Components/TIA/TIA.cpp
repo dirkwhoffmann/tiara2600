@@ -197,6 +197,7 @@ TIA::poke(TIARegister reg, u8 val)
     debug(TIA_REG_DEBUG, "%s = %02X\n", TIARegisterEnum::key(reg), val);
 
     dataBus = val;
+    xray.reg = reg;
 
     switch(reg) {
 
@@ -365,6 +366,8 @@ TIA::execute()
     hc.phi1() ? execute <fastPath, 1, 0> (2) :
     hc.phi2() ? execute <fastPath, 0, 1> (2) : execute <fastPath, 0, 0> (2);
 
+    xray.reg = TIA_VOID;
+
     // VSYNC logic
     if (vsedge) { atari.eofHandler(); }
 }
@@ -516,10 +519,12 @@ TIA::execute(isize cycle)
     assert(y < Texture::height);
 
     u32 texel = 0xFF000000;
+    isize index = 0;
+    TIAColor color = TIA_COLOR_BK;
 
     if (!vb) {
 
-        isize index =
+        index =
         (pf.get() ? (1 << TIA_PF) : 0) |
         (bl.get() ? (1 << TIA_BL) : 0) |
         (m0.get() ? (1 << TIA_M0) : 0) |
@@ -531,7 +536,7 @@ TIA::execute(isize cycle)
 
         if (hb.get()) {
 
-            TIAColor color = colorTable[pfp][score][x >= 148][index];
+            color = colorTable[pfp][score][x >= 148][index];
             assert(color >= 0 && color < 4);
 
             texel = rgba[color];
@@ -539,7 +544,11 @@ TIA::execute(isize cycle)
     }
 
     // Strobing RSYNC at the end of a line makes it a little longer
-    if (x < Texture::width) emuTexture[y * Texture::width + x] = texel;
+    if (x < Texture::width) {
+
+        emuTexture[y * Texture::width + x] = texel;
+        if (xray.isActive()) xray.record(xray.capture(index, color));
+    }
 
 
     //
@@ -617,8 +626,6 @@ TIA::sofHandler()
 void
 TIA::eofHandler()
 {
-    bool debug = logicAnalyzer.config.enable;
-
     // Auto-detect the chip revision if requested
     if (config.autoDetect && config.revision != videoPort.predict()) {
 
@@ -626,8 +633,8 @@ TIA::eofHandler()
         setOption(OPT_TIA_REVISION, videoPort.predict());
     }
 
-    // Compute the overlay texture
-    if (debug) logicAnalyzer.computeOverlay(emuTexture, dmaTexture);
+    // Finish the X-Ray texture
+    if (xray.isActive()) xray.endFrame(emuTexture, dmaTexture);
 
     // Switch texture buffers
     if (emuTexture == emuTexture1) {
@@ -635,7 +642,6 @@ TIA::eofHandler()
         assert(dmaTexture == dmaTexture1);
         emuTexture = emuTexture2;
         dmaTexture = dmaTexture2;
-        if (debug) { resetEmuTexture(2); resetDmaTexture(2); }
 
     } else {
 
@@ -643,7 +649,6 @@ TIA::eofHandler()
         assert(dmaTexture == dmaTexture2);
         emuTexture = emuTexture1;
         dmaTexture = dmaTexture1;
-        if (debug) { resetEmuTexture(1); resetDmaTexture(1); }
     }
 }
 

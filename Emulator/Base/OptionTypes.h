@@ -50,18 +50,36 @@ enum_long(OPT)
     // PIA
     OPT_RAM_INIT_PATTERN,       ///< Initial RAM values
 
+    // X-Ray
+    OPT_XRAY_MODE,              ///< X-Ray mode (off, signals, layers, crosshairs)
+    OPT_XRAY_OVERLAY,           ///< Merge the X-Ray texture into the picture
+    OPT_XRAY_OVERLAY_STYLE,     ///< How the X-Ray texture is merged
+    OPT_XRAY_OVERLAY_OPACITY,   ///< Opacity of the X-Ray texture
+    OPT_XRAY_CUT_LAYERS,        ///< Layers to cut out (one bit per XRayLayer)
+    OPT_XRAY_CHANNEL0,          ///< Show channel 0 (playfield writes)
+    OPT_XRAY_CHANNEL1,          ///< Show channel 1 (player writes)
+    OPT_XRAY_CHANNEL2,          ///< Show channel 2 (missile and ball writes)
+    OPT_XRAY_CHANNEL3,          ///< Show channel 3 (color writes)
+    OPT_XRAY_CHANNEL4,          ///< Show channel 4 (motion writes)
+    OPT_XRAY_CHANNEL5,          ///< Show channel 5 (sound writes)
+    OPT_XRAY_CHANNEL6,          ///< Show channel 6 (CPU wait cycles)
+    OPT_XRAY_CHANNEL7,          ///< Show channel 7 (HMOVE activity)
+    OPT_XRAY_CHANNEL8,          ///< Show channel 8 (blanking areas)
+    OPT_XRAY_COLOR0,            ///< Color of channel 0 and layer 0 (playfield)
+    OPT_XRAY_COLOR1,            ///< Color of channel 1 and layer 1 (ball)
+    OPT_XRAY_COLOR2,            ///< Color of channel 2 and layer 2 (missile 0)
+    OPT_XRAY_COLOR3,            ///< Color of channel 3 and layer 3 (missile 1)
+    OPT_XRAY_COLOR4,            ///< Color of channel 4 and layer 4 (player 0)
+    OPT_XRAY_COLOR5,            ///< Color of channel 5 and layer 5 (player 1)
+    OPT_XRAY_COLOR6,            ///< Color of channel 6 and layer 6 (background)
+    OPT_XRAY_COLOR7,            ///< Color of channel 7
+    OPT_XRAY_COLOR8,            ///< Color of channel 8
+
     // Logic Analyzer
-    OPT_LA_ENABLE,              ///< Global on/off switch of the logic analyzer
-    OPT_LA_CHANNEL0,            ///< Enable channel 0
-    OPT_LA_CHANNEL1,            ///< Enable channel 1
-    OPT_LA_CHANNEL2,            ///< Enable channel 2
-    OPT_LA_CHANNEL3,            ///< Enable channel 3
     OPT_LA_PROBE0,              ///< Probe on channel 0
     OPT_LA_PROBE1,              ///< Probe on channel 1
     OPT_LA_PROBE2,              ///< Probe on channel 2
     OPT_LA_PROBE3,              ///< Probe on channel 3
-    OPT_LA_MODE,                ///< Visual style (overlay mode)
-    OPT_LA_OPACITY,             ///< Texture opacity
 
     // Cartridge port
     OPT_CART_TYPE,              ///< Type of the plugged-in cartridge
@@ -160,17 +178,34 @@ struct OptionEnum : utl::Reflectable<OptionEnum, Option> {
 
             case OPT_RAM_INIT_PATTERN:      return "PIA.RAM_INIT_PATTERN";
 
-            case OPT_LA_ENABLE:             return "LA.ENABLE";
-            case OPT_LA_CHANNEL0:           return "LA.CHANNEL0";
-            case OPT_LA_CHANNEL1:           return "LA.CHANNEL1";
-            case OPT_LA_CHANNEL2:           return "LA.CHANNEL2";
-            case OPT_LA_CHANNEL3:           return "LA.CHANNEL3";
+            case OPT_XRAY_MODE:             return "XRAY.MODE";
+            case OPT_XRAY_OVERLAY:          return "XRAY.OVERLAY";
+            case OPT_XRAY_OVERLAY_STYLE:    return "XRAY.OVERLAY_STYLE";
+            case OPT_XRAY_OVERLAY_OPACITY:  return "XRAY.OVERLAY_OPACITY";
+            case OPT_XRAY_CUT_LAYERS:       return "XRAY.CUT_LAYERS";
+            case OPT_XRAY_CHANNEL0:         return "XRAY.CHANNEL0";
+            case OPT_XRAY_CHANNEL1:         return "XRAY.CHANNEL1";
+            case OPT_XRAY_CHANNEL2:         return "XRAY.CHANNEL2";
+            case OPT_XRAY_CHANNEL3:         return "XRAY.CHANNEL3";
+            case OPT_XRAY_CHANNEL4:         return "XRAY.CHANNEL4";
+            case OPT_XRAY_CHANNEL5:         return "XRAY.CHANNEL5";
+            case OPT_XRAY_CHANNEL6:         return "XRAY.CHANNEL6";
+            case OPT_XRAY_CHANNEL7:         return "XRAY.CHANNEL7";
+            case OPT_XRAY_CHANNEL8:         return "XRAY.CHANNEL8";
+            case OPT_XRAY_COLOR0:           return "XRAY.COLOR0";
+            case OPT_XRAY_COLOR1:           return "XRAY.COLOR1";
+            case OPT_XRAY_COLOR2:           return "XRAY.COLOR2";
+            case OPT_XRAY_COLOR3:           return "XRAY.COLOR3";
+            case OPT_XRAY_COLOR4:           return "XRAY.COLOR4";
+            case OPT_XRAY_COLOR5:           return "XRAY.COLOR5";
+            case OPT_XRAY_COLOR6:           return "XRAY.COLOR6";
+            case OPT_XRAY_COLOR7:           return "XRAY.COLOR7";
+            case OPT_XRAY_COLOR8:           return "XRAY.COLOR8";
+
             case OPT_LA_PROBE0:             return "LA.PROBE0";
             case OPT_LA_PROBE1:             return "LA.PROBE1";
             case OPT_LA_PROBE2:             return "LA.PROBE2";
             case OPT_LA_PROBE3:             return "LA.PROBE3";
-            case OPT_LA_MODE:               return "LA.MODE";
-            case OPT_LA_OPACITY:            return "LA.OPACITY";
 
             case OPT_CART_TYPE:             return "CART.TYPE";
 
@@ -255,17 +290,34 @@ struct OptionEnum : utl::Reflectable<OptionEnum, Option> {
 
             case OPT_RAM_INIT_PATTERN:      return "Memory start-up pattern";
 
-            case OPT_LA_ENABLE:             return "Logic analyzer";
-            case OPT_LA_CHANNEL0:           return "Channel 0 enable";
-            case OPT_LA_CHANNEL1:           return "Channel 1 enable";
-            case OPT_LA_CHANNEL2:           return "Channel 2 enable";
-            case OPT_LA_CHANNEL3:           return "Channel 3 enable";
+            case OPT_XRAY_MODE:             return "X-Ray mode";
+            case OPT_XRAY_OVERLAY:          return "2D overlay";
+            case OPT_XRAY_OVERLAY_STYLE:    return "Overlay style";
+            case OPT_XRAY_OVERLAY_OPACITY:  return "Overlay opacity";
+            case OPT_XRAY_CUT_LAYERS:       return "Cut layers";
+            case OPT_XRAY_CHANNEL0:         return "Playfield writes";
+            case OPT_XRAY_CHANNEL1:         return "Player writes";
+            case OPT_XRAY_CHANNEL2:         return "Missile and ball writes";
+            case OPT_XRAY_CHANNEL3:         return "Color writes";
+            case OPT_XRAY_CHANNEL4:         return "Motion writes";
+            case OPT_XRAY_CHANNEL5:         return "Sound writes";
+            case OPT_XRAY_CHANNEL6:         return "CPU wait cycles";
+            case OPT_XRAY_CHANNEL7:         return "HMOVE activity";
+            case OPT_XRAY_CHANNEL8:         return "Blanking areas";
+            case OPT_XRAY_COLOR0:           return "Color 0";
+            case OPT_XRAY_COLOR1:           return "Color 1";
+            case OPT_XRAY_COLOR2:           return "Color 2";
+            case OPT_XRAY_COLOR3:           return "Color 3";
+            case OPT_XRAY_COLOR4:           return "Color 4";
+            case OPT_XRAY_COLOR5:           return "Color 5";
+            case OPT_XRAY_COLOR6:           return "Color 6";
+            case OPT_XRAY_COLOR7:           return "Color 7";
+            case OPT_XRAY_COLOR8:           return "Color 8";
+
             case OPT_LA_PROBE0:             return "Channel 0 probe";
             case OPT_LA_PROBE1:             return "Channel 1 probe";
             case OPT_LA_PROBE2:             return "Channel 2 probe";
             case OPT_LA_PROBE3:             return "Channel 3 probe";
-            case OPT_LA_MODE:               return "Logic analyzer visual style";
-            case OPT_LA_OPACITY:            return "Overlay opacity";
 
             case OPT_CART_TYPE:             return "Cartridge type";
 

@@ -385,6 +385,12 @@ struct VideoPortAPI : API {
      * 32 bit color value.
      */
     u32 *getTexture() const;
+
+    /** @brief  Returns a pointer to the most recent stable X-Ray texture
+     *
+     * The texture has the same format as the emulator texture. Black texels
+     * are not affected by X-Ray.
+     */
     u32 *getDmaTexture() const;
 
 };
@@ -398,17 +404,9 @@ struct LogicAnalyzerAPI : API {
 
     GuardsAPI beamtraps;
 
-    /** @brief  Returns the component's current configuration
-     */
-    const LogicAnalyzerConfig &getConfig() const;
-
-    /** @brief Sets the display color
-     */
-    void setColor(isize channel, u32 abgr);
-
     /** @brief Returns the recorded data for a particular line
      */
-    const RecordedSignals *getData(isize line) const;
+    const LaSignals *getData(isize line) const;
 };
 
 

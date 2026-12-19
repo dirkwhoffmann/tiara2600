@@ -50,17 +50,34 @@ OptionParser::create(Option opt, i64 arg)
 
         case OPT_RAM_INIT_PATTERN:          return enumParser.template operator()<RamPatternEnum>();
 
-        case OPT_LA_ENABLE:                 return boolParser();
-        case OPT_LA_CHANNEL0:               return boolParser();
-        case OPT_LA_CHANNEL1:               return boolParser();
-        case OPT_LA_CHANNEL2:               return boolParser();
-        case OPT_LA_CHANNEL3:               return boolParser();
+        case OPT_XRAY_MODE:                 return enumParser.template operator()<XRayModeEnum>();
+        case OPT_XRAY_OVERLAY:              return boolParser();
+        case OPT_XRAY_OVERLAY_STYLE:        return enumParser.template operator()<XRayDisplayModeEnum>();
+        case OPT_XRAY_OVERLAY_OPACITY:      return numParser();
+        case OPT_XRAY_CUT_LAYERS:           return hexParser();
+        case OPT_XRAY_CHANNEL0:             return boolParser();
+        case OPT_XRAY_CHANNEL1:             return boolParser();
+        case OPT_XRAY_CHANNEL2:             return boolParser();
+        case OPT_XRAY_CHANNEL3:             return boolParser();
+        case OPT_XRAY_CHANNEL4:             return boolParser();
+        case OPT_XRAY_CHANNEL5:             return boolParser();
+        case OPT_XRAY_CHANNEL6:             return boolParser();
+        case OPT_XRAY_CHANNEL7:             return boolParser();
+        case OPT_XRAY_CHANNEL8:             return boolParser();
+        case OPT_XRAY_COLOR0:               return hexParser();
+        case OPT_XRAY_COLOR1:               return hexParser();
+        case OPT_XRAY_COLOR2:               return hexParser();
+        case OPT_XRAY_COLOR3:               return hexParser();
+        case OPT_XRAY_COLOR4:               return hexParser();
+        case OPT_XRAY_COLOR5:               return hexParser();
+        case OPT_XRAY_COLOR6:               return hexParser();
+        case OPT_XRAY_COLOR7:               return hexParser();
+        case OPT_XRAY_COLOR8:               return hexParser();
+
         case OPT_LA_PROBE0:                 return enumParser.template operator()<ProbeEnum>();
         case OPT_LA_PROBE1:                 return enumParser.template operator()<ProbeEnum>();
         case OPT_LA_PROBE2:                 return enumParser.template operator()<ProbeEnum>();
         case OPT_LA_PROBE3:                 return enumParser.template operator()<ProbeEnum>();
-        case OPT_LA_MODE:                   return enumParser.template operator()<LaDisplayModeEnum>();
-        case OPT_LA_OPACITY:                return numParser("%");
 
         case OPT_CART_TYPE:                 return enumParser.template operator()<CartTypeEnum>();
 

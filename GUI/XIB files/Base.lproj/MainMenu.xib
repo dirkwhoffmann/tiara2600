@@ -164,6 +164,12 @@
                                     <action selector="monitorAction:" target="-1" id="PAk-Ig-aX3"/>
                                 </connections>
                             </menuItem>
+                            <menuItem title="XRay..." tag="6" id="In6-Mi-006">
+                                <modifierMask key="keyEquivalentModifierMask"/>
+                                <connections>
+                                    <action selector="inspectorAction:" target="-1" id="In6-Ac-006"/>
+                                </connections>
+                            </menuItem>
                             <menuItem title="Console..." keyEquivalent="^" id="A7q-Kf-Mey">
                                 <connections>
                                     <action selector="consoleAction:" target="-1" id="8XI-rS-RBA"/>

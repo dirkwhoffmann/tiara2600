@@ -41,17 +41,34 @@ Defaults::Defaults()
 
     setFallback(OPT_RAM_INIT_PATTERN,           RAM_PATTERN_ZEROES);
 
-    setFallback(OPT_LA_ENABLE,                  false);
-    setFallback(OPT_LA_CHANNEL0,                false);
-    setFallback(OPT_LA_CHANNEL1,                false);
-    setFallback(OPT_LA_CHANNEL2,                false);
-    setFallback(OPT_LA_CHANNEL3,                false);
+    setFallback(OPT_XRAY_MODE,                  XRAY_MODE_NONE);
+    setFallback(OPT_XRAY_OVERLAY,               false);
+    setFallback(OPT_XRAY_OVERLAY_STYLE,         XRAY_DISPLAY_MODE_FG_LAYER);
+    setFallback(OPT_XRAY_OVERLAY_OPACITY,       0x80);
+    setFallback(OPT_XRAY_CUT_LAYERS,            0);
+    setFallback(OPT_XRAY_CHANNEL0,              true);
+    setFallback(OPT_XRAY_CHANNEL1,              true);
+    setFallback(OPT_XRAY_CHANNEL2,              true);
+    setFallback(OPT_XRAY_CHANNEL3,              true);
+    setFallback(OPT_XRAY_CHANNEL4,              true);
+    setFallback(OPT_XRAY_CHANNEL5,              true);
+    setFallback(OPT_XRAY_CHANNEL6,              true);
+    setFallback(OPT_XRAY_CHANNEL7,              true);
+    setFallback(OPT_XRAY_CHANNEL8,              true);
+    setFallback(OPT_XRAY_COLOR0,                GpuColor(0x40, 0x80, 0xFF).abgr);
+    setFallback(OPT_XRAY_COLOR1,                GpuColor(0xFF, 0x40, 0x40).abgr);
+    setFallback(OPT_XRAY_COLOR2,                GpuColor(0xFF, 0xC0, 0x00).abgr);
+    setFallback(OPT_XRAY_COLOR3,                GpuColor(0xFF, 0xFF, 0x00).abgr);
+    setFallback(OPT_XRAY_COLOR4,                GpuColor(0x00, 0xFF, 0x00).abgr);
+    setFallback(OPT_XRAY_COLOR5,                GpuColor(0xFF, 0x00, 0xFF).abgr);
+    setFallback(OPT_XRAY_COLOR6,                GpuColor(0x00, 0xC0, 0xC0).abgr);
+    setFallback(OPT_XRAY_COLOR7,                GpuColor(0xFF, 0x80, 0x00).abgr);
+    setFallback(OPT_XRAY_COLOR8,                GpuColor(0x60, 0x60, 0x60).abgr);
+
     setFallback(OPT_LA_PROBE0,                  PROBE_ADDR_BUS);
     setFallback(OPT_LA_PROBE1,                  PROBE_DATA_BUS);
     setFallback(OPT_LA_PROBE2,                  PROBE_NONE);
     setFallback(OPT_LA_PROBE3,                  PROBE_NONE);
-    setFallback(OPT_LA_MODE,                    LA_DISPLAY_MODE_FG_LAYER);
-    setFallback(OPT_LA_OPACITY,                 0x80);
 
     setFallback(OPT_CART_TYPE,                  CART_NONE);
 

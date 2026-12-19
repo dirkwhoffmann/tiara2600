@@ -36,33 +36,17 @@ class LogicAnalyzer final : public SubComponent {
 
     Options options = {
 
-        OPT_LA_ENABLE,
-        OPT_LA_CHANNEL0,
-        OPT_LA_CHANNEL1,
-        OPT_LA_CHANNEL2,
-        OPT_LA_CHANNEL3,
         OPT_LA_PROBE0,
         OPT_LA_PROBE1,
         OPT_LA_PROBE2,
-        OPT_LA_PROBE3,
-        OPT_LA_MODE,
-        OPT_LA_OPACITY
+        OPT_LA_PROBE3
     };
 
-    // Current configuration
-    LogicAnalyzerConfig config{};
-
     // Data buffer
-    RecordedSignals data[Texture::height][Texture::width];
-
-    // Enabled channels
-    bool channel[cnt];
+    LaSignals data[Texture::height][Texture::width];
 
     // Observed signals
     Probe probe[cnt];
-
-    // Color lookup table (4 different shades for each color)
-    u32 color[4][cnt];
 
 public:
 
@@ -81,12 +65,6 @@ public:
     LogicAnalyzer& operator= (const LogicAnalyzer& other) {
 
         CLONE_ARRAY(probe)
-        CLONE_ARRAY(color[0])
-        CLONE_ARRAY(color[1])
-        CLONE_ARRAY(color[2])
-        CLONE_ARRAY(color[3])
-
-        CLONE(config)
 
         return *this;
     }
@@ -105,12 +83,7 @@ public:
 
         worker
 
-        << probe
-        << color
-
-        << config.enable
-        << config.displayMode
-        << config.opacity;
+        << probe;
 
     } SERIALIZERS(serialize);
 
@@ -134,7 +107,6 @@ private:
 
 public:
 
-    const LogicAnalyzerConfig &getConfig() const { return config; }
     const Options &getOptions() const override { return options; }
     i64 getOption(Option opt) const override;
     void checkOption(Option opt, i64 value) override;
@@ -145,29 +117,17 @@ public:
     // Accessing data
     //
 
-    const RecordedSignals *getData(isize line) const;
+    const LaSignals *getData(isize line) const;
 
 
     //
-    // Managing colors
+    // Recording
     //
 
-    void setColor(isize channel, GpuColor color);
-    void setColor(isize channel, RgbColor color);
-    void setColor(isize channel, u32 abgr);
-
-    
-    //
-    // Visualizing DMA
-    //
-    
 public:
-    
+
     // Reads the selected probes
     void recordSignals();
-
-    // Superimposes the debug output onto the current scanline
-    void computeOverlay(u32 *emuTexture, u32 *dmaTexture);
 
 
     //

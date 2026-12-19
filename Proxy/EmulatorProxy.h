@@ -360,10 +360,7 @@ using namespace tiara;
 
 @interface LogicAnalyzerProxy : Proxy { }
 
-- (LogicAnalyzerConfig)getConfig;
-
-- (void)setColor:(NSInteger)channel color:(NSColor *)color;
-- (const RecordedSignals *)getData:(NSInteger)line;
+- (const LaSignals *)getData:(NSInteger)line;
 
 
 @end
@@ -394,6 +391,7 @@ using namespace tiara;
 @interface VideoPortProxy : Proxy { }
 
 @property (readonly) u32 *texture;
+@property (readonly) u32 *xrayTexture;
 
 @end
 

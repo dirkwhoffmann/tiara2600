@@ -213,19 +213,12 @@ CommandConsole::initCommands(Command &root)
 
     cmd = registerComponent(logicAnalyzer);
 
-    root.add({cmd, "open"},
-             "Opens the logic analyzer",
-             [this](Arguments& argv, long value) {
 
-        emulator.set(OPT_LA_ENABLE, true);
-    });
+    //
+    // Components (X-Ray)
+    //
 
-    root.add({cmd, "close"},
-             "Closes the logic analyzer",
-             [this](Arguments& argv, long value) {
-
-        emulator.set(OPT_LA_ENABLE, false);
-    });
+    cmd = registerComponent(tia.xray);
 
 
     //

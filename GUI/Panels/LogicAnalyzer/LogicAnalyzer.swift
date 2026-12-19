@@ -31,10 +31,6 @@ class LogicAnalyzer: DialogController {
     @IBOutlet weak var laRecordBox: NSBox!
     @IBOutlet weak var laSpinIcon: NSProgressIndicator!
 
-    @IBOutlet weak var laOverlayButtom: NSButton!
-    @IBOutlet weak var laOpacity: NSSlider!
-    @IBOutlet weak var laDisplayMode: NSPopUpButton!
-
     @IBOutlet weak var laSymButtom: NSButton!
     @IBOutlet weak var laHexButtom: NSButton!
 
@@ -117,7 +113,6 @@ class LogicAnalyzer: DialogController {
         laColor1.color = palette[1]; laLogicView.signalColor[1] = palette[1]
         laColor2.color = palette[2]; laLogicView.signalColor[2] = palette[2]
         laColor3.color = palette[3]; laLogicView.signalColor[3] = palette[3]
-        for i in 0..<4 { emu?.logicAnalyzer.setColor(i, color: palette[i]) }
 
         // Initialize PopUpButtons
         initPopup(button: laProbe0)
@@ -127,12 +122,6 @@ class LogicAnalyzer: DialogController {
 
         // Assign styles
         laTimeStamp.font = NSFont.monospacedSystemFont(ofSize: 12, weight: .regular)
-
-        // Enable all channels
-        emu?.set(.LA_CHANNEL0, enable: true)
-        emu?.set(.LA_CHANNEL1, enable: true)
-        emu?.set(.LA_CHANNEL2, enable: true)
-        emu?.set(.LA_CHANNEL3, enable: true)
     }
 
     override func showWindow(_ sender: Any?) {
@@ -159,7 +148,6 @@ class LogicAnalyzer: DialogController {
 
         let info = emu.tia.info
         let atariInfo = emu.atari.info
-        let config = emu.logicAnalyzer.getConfig()
         if emu.running { running += 1 } else { running = 0 }
 
         if full {
@@ -180,9 +168,6 @@ class LogicAnalyzer: DialogController {
                 laFinishLineButton.isEnabled = true
                 laFinishFrameButton.isEnabled = true
             }
-
-            // 2D overlay
-            laOpacity.integerValue = Int(config.opacity)
         }
 
         // Probes
@@ -200,10 +185,6 @@ class LogicAnalyzer: DialogController {
         laProbe1.selectItem(withTag: probe1)
         laProbe2.selectItem(withTag: probe2)
         laProbe3.selectItem(withTag: probe3)
-
-        // 2D overlay
-        laOverlayButtom.state = config.enable ? .on : .off
-        laDisplayMode.selectItem(withTag: config.displayMode.rawValue)
 
         // Bottom bar
         laTimeStamp.stringValue = String(format: "%d:%03d:%03d",
@@ -330,7 +311,6 @@ class LogicAnalyzer: DialogController {
 
     @IBAction func colorAction(_ sender: NSColorWell!) {
 
-        emu?.logicAnalyzer.setColor(sender.tag, color: sender.color)
         laLogicView.signalColor[sender.tag] = sender.color
     }
 
@@ -347,27 +327,6 @@ class LogicAnalyzer: DialogController {
     @IBAction func zoomSliderAction(_ sender: NSSlider!) {
 
         zoom = sender.doubleValue
-    }
-
-    @IBAction func overlayAction(_ sender: NSButton!) {
-
-        emu?.set(.LA_ENABLE, enable: sender.state == .on)
-
-        if sender.state == .on {
-            parent.renderer.zoomTextureOut()
-        } else {
-            parent.renderer.zoomTextureIn()
-        }
-    }
-
-    @IBAction func displayModeAction(_ sender: NSPopUpButton!) {
-
-        emu?.set(.LA_MODE, value: sender.selectedTag())
-    }
-    
-    @IBAction func opacityAction(_ sender: NSSlider!) {
-
-        emu?.set(.LA_OPACITY, value: sender.integerValue)
     }
 
     @IBAction func runAction(_ sender: NSButton!) {

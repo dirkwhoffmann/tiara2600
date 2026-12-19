@@ -33,7 +33,7 @@ namespace tiara { using namespace utl; }
 #define SNP_MAJOR 0
 #define SNP_MINOR 0
 #define SNP_SUBMINOR 5
-#define SNP_BETA 2
+#define SNP_BETA 3
 
 // Uncomment these settings in a release build
 // #define RELEASEBUILD
