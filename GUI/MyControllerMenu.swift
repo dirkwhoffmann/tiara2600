@@ -210,6 +210,35 @@ extension MyController: NSMenuItemValidation {
         analyzer?.showWindow(self)
     }
     
+    func addDashboard(type: PanelType = .Combined) {
+
+        // Allow 24 dashboards at a time
+        if dashboards.count < 24 {
+
+            let storyboard = NSStoryboard(name: "Dashboard", bundle: nil)
+
+            if let dashboard = storyboard.instantiateController(withIdentifier: "MyWindowController") as? Dashboard {
+
+                dashboards.append(dashboard)
+                dashboard.setController(self)
+                dashboard.showWindow(self)
+                dashboard.viewController?.type = type
+                return
+            }
+        }
+
+        NSSound.beep()
+    }
+
+    @IBAction func dashboardAction(_ sender: Any!) {
+
+        if dashboards.isEmpty {
+            addDashboard()
+        } else {
+            dashboards[0].showWindow(self)
+        }
+    }
+
     @IBAction func consoleAction(_ sender: Any!) {
         
         if renderer.console.isVisible {

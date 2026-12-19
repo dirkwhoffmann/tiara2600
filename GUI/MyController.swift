@@ -29,6 +29,9 @@ class MyController: NSWindowController, MessageReceiver {
     
     // Logic analyzer panel of this emulator instance
     var analyzer: LogicAnalyzer?
+
+    // Dashboards of this emulator instance
+    var dashboards: [Dashboard] = []
     
     // Snapshot and screenshot browsers
     var snapshotBrowser: SnapshotViewer?
@@ -239,6 +242,9 @@ extension MyController {
 
             // Animate the inspectors
             for inspector in inspectors { inspector.continuousRefresh() }
+
+            // Animate the dashboards
+            for dashboard in dashboards { dashboard.continuousRefresh() }
         }
 
         if frames % 8 == 0 {

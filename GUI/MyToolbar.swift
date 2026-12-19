@@ -94,14 +94,14 @@ class MyToolbar: NSToolbar, NSToolbarDelegate {
         case .inspectors:
 
             let item = MyToolbarItemGroup(identifier: .inspectors,
-                                          images: [.magnifyingglass, .waveform, .console],
+                                          images: [.magnifyingglass, .gauge, .console],
                                           actions: [#selector(inspectorAction),
-                                                    #selector(monitorAction),
+                                                    #selector(dashboardAction),
                                                     #selector(consoleAction)],
                                           target: self,
                                           label: "Inspectors")
             item.setToolTip("Open an inspector", forSegment: 0)
-            item.setToolTip("Open the logic analyzer", forSegment: 1)
+            item.setToolTip("Open the dashboard", forSegment: 1)
             item.setToolTip("Open the debug console", forSegment: 2)
             inspectors = item
             return item
@@ -301,6 +301,11 @@ class MyToolbar: NSToolbar, NSToolbarDelegate {
     @objc private func monitorAction() {
 
         controller.monitorAction(self)
+    }
+
+    @objc private func dashboardAction() {
+
+        controller.dashboardAction(self)
     }
 
     @objc private func consoleAction() {

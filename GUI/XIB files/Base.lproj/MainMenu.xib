@@ -158,6 +158,12 @@
                                     </items>
                                 </menu>
                             </menuItem>
+                            <menuItem title="Dashboard..." id="Db0-Mi-001">
+                                <modifierMask key="keyEquivalentModifierMask"/>
+                                <connections>
+                                    <action selector="dashboardAction:" target="-1" id="Db0-Ac-001"/>
+                                </connections>
+                            </menuItem>
                             <menuItem title="Logic Analyzer..." id="02W-sT-jHS">
                                 <modifierMask key="keyEquivalentModifierMask"/>
                                 <connections>

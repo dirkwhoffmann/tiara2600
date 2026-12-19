@@ -34,8 +34,12 @@ enum Symbol {
     case camera
     case chip
     case gallery
+    case gauge
     case gear
     case magnifyingglass
+    case magnifyingglass2
+    case magnifyingglass3
+    case plus
     case sliders
     case switches
     case waveform
@@ -77,8 +81,12 @@ enum Symbol {
         case .camera:           return [ "camera" ]
         case .chip:             return [ "memorychip" ]
         case .gallery:          return [ "photo.on.rectangle" ]
+        case .gauge:            return [ "gauge.with.needle", "gauge.chart.lefthalf.righthalf" ]
         case .gear:             return [ "gear" ]
         case .magnifyingglass:  return [ "magnifyingglass" ]
+        case .magnifyingglass2: return [ "waveform.badge.magnifyingglass", "magnifyingglass" ]
+        case .magnifyingglass3: return [ "waveform.path.ecg.magnifyingglass", "magnifyingglass" ]
+        case .plus:             return [ "plus.app" ]
         case .sliders:          return [ "slider.horizontal.3" ]
         case .switches:         return [ "slider.vertical.3" ]
         case .waveform:         return [ "waveform.path.ecg" ]
