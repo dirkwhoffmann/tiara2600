@@ -9,7 +9,6 @@
     <objects>
         <customObject id="-2" userLabel="File's Owner" customClass="EventInspector" customModule="Tiara" customModuleProvider="target">
             <connections>
-                <outlet property="evCia1Progress" destination="sbz-2T-iH8" id="eaF-8k-YIR"/>
                 <outlet property="evCpuProgress" destination="Ch7-St-52g" id="inm-3q-jjz"/>
                 <outlet property="evTableView" destination="igj-n2-UYG" id="9EN-Bz-pIm"/>
                 <outlet property="evVicProgress" destination="0Ps-Km-KKZ" id="Zif-yW-AsM"/>

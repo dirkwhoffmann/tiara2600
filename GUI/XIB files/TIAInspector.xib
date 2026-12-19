@@ -70,7 +70,6 @@
                 <outlet property="tiaRESMP1lock" destination="ngW-jQ-a0a" id="OG5-eS-LVn"/>
                 <outlet property="tiaRESP0" destination="fII-wF-zDB" id="JQb-kK-uKk"/>
                 <outlet property="tiaRESP1" destination="6d7-x5-zHP" id="txI-RG-1sg"/>
-                <outlet property="tiaRESPMP1lock" destination="ngW-jQ-a0a" id="2Rn-6Y-yY9"/>
                 <outlet property="tiaRSYNC" destination="GOU-uv-CP5" id="MkW-u6-MiA"/>
                 <outlet property="tiaVBLANK" destination="dSX-bF-lhK" id="fxq-HD-oho"/>
                 <outlet property="tiaVBLANKlock" destination="3Ml-p4-85p" id="UiP-In-k1e"/>
