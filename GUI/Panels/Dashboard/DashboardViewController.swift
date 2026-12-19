@@ -18,6 +18,7 @@ enum PanelType: Int {
     case HostFps        = 4
     case AudioFillLevel = 5
     case Waveform       = 6
+    case Wsync          = 7
 }
 
 @MainActor
@@ -29,6 +30,7 @@ class OverviewController: NSViewController {
     @IBOutlet weak var emuMhzBox: NSBox!
     @IBOutlet weak var fillLevelBox: NSBox!
     @IBOutlet weak var waveformLBox: NSBox!
+    @IBOutlet weak var wsyncBox: NSBox!
 }
 
 class DashboardViewController: NSViewController {
@@ -53,6 +55,7 @@ class DashboardViewController: NSViewController {
     let hostFpsPanel = HostFpsPanel(frame: NSRect.zero)
     let fillLevelPanel = AudioFillLevelPanel(frame: NSRect.zero)
     let waveformLPanel = WaveformPanel(frame: NSRect.zero, channel: 0)
+    let wsyncPanel = WsyncPanel(frame: NSRect.zero)
 
     override func viewDidLoad() {
 
@@ -101,7 +104,7 @@ class DashboardViewController: NSViewController {
 
             view.window?.minSize = .zero
             switchToViewController(controller: multiPanelController)
-            view.window?.minSize = NSSize(width: 400, height: 300)
+            view.window?.minSize = NSSize(width: 520, height: 300)
 
             if let controller = children.first as? OverviewController {
 
@@ -111,6 +114,7 @@ class DashboardViewController: NSViewController {
                 add(hostFpsPanel, to: controller.hostFpsBox)
                 add(fillLevelPanel, to: controller.fillLevelBox)
                 add(waveformLPanel, to: controller.waveformLBox)
+                add(wsyncPanel, to: controller.wsyncBox)
             }
 
         default:
@@ -132,6 +136,7 @@ class DashboardViewController: NSViewController {
                 case .HostFps: add(hostFpsPanel, to: view)
                 case .AudioFillLevel: add(fillLevelPanel, to: view)
                 case .Waveform: add(waveformLPanel, to: view)
+                case .Wsync: add(wsyncPanel, to: view)
 
                 default:
                     fatalError()
@@ -167,6 +172,15 @@ class DashboardViewController: NSViewController {
         ])
     }
 
+    // Adjusts the range of the refresh rate panel to the video standard (PAL or NTSC)
+    func updateFpsRange() {
+
+        guard let fps = emu?.tia.traits.fps else { return }
+
+        let range = 0...Double(2 * fps)
+        if emuFpsPanel.model.range != range { emuFpsPanel.model.range = range }
+    }
+
     func continuousRefresh() {
 
         guard let emu = emu else { return }
@@ -179,7 +193,9 @@ class DashboardViewController: NSViewController {
 
         // Emulator
         emuFpsPanel.model.add(stats.fps)
+        updateFpsRange()
         emuMhzPanel.model.add(myController.speedometer.mhz)
+        wsyncPanel.model.add(emu.tia.stats.wsyncHalt)
 
         // Audio
         fillLevelPanel.model.add(emu.audioPort.stats.fillLevel)

@@ -343,6 +343,7 @@ using namespace tiara;
 @property (readonly) TIAConfig config;
 @property (readonly) TIAInfo info;
 @property (readonly) TIAInfo cachedInfo;
+@property (readonly) TIAStats stats;
 
 - (NSColor *)color:(NSInteger)nr;
 - (UInt32)rgbaColor:(NSInteger)nr palette:(Palette)palette;

@@ -90,6 +90,8 @@ TIA::_didReset(bool hard)
     if (hard) {
 
         clearStats();
+        frameCycles = haltCycles = 0;
+        wsyncHalt = 0.0;
 
         // Reset the beam position
         x = y = 0;
@@ -148,6 +150,8 @@ TIA::cacheStats(TIAStats &result) const
 {
     audio[0].cacheStats(result.audio0);
     audio[1].cacheStats(result.audio1);
+
+    result.wsyncHalt = wsyncHalt;
 }
 
 void

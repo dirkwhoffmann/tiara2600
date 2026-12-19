@@ -276,6 +276,10 @@ struct TIAAPI : API {
     const TIAInfo &getInfo() const;
     const TIAInfo &getCachedInfo() const;
 
+    /** @brief  Returns statistical information about the components.
+     */
+    TIAStats getStats() const;
+
     /** @brief  Returns the RGBA value of a color
      */
     u32 getColor(isize nr) const;

@@ -375,6 +375,9 @@ typedef struct
 {
     AudioStats audio0;
     AudioStats audio1;
+
+    // Share of the CPU cycles of the last frame in which WSYNC held RDY low
+    double wsyncHalt;
 }
 TIAStats;
 

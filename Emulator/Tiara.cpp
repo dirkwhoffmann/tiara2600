@@ -735,6 +735,12 @@ TIAAPI::getCachedInfo() const
     return tia->getCachedInfo();
 }
 
+TIAStats
+TIAAPI::getStats() const
+{
+    return tia->getStats();
+}
+
 u32
 TIAAPI::getColor(isize nr) const
 {

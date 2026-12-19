@@ -376,6 +376,30 @@ class AtariFpsPanel: DashboardPanel {
 }
 
 @MainActor
+class WsyncPanel: DashboardPanel {
+
+    required init?(coder aDecoder: NSCoder) {
+
+        super.init(coder: aDecoder)
+        setup()
+    }
+
+    required init(frame frameRect: NSRect) {
+
+        super.init(frame: frameRect)
+        setup()
+    }
+
+    func setup() {
+
+        configure(title: "WSYNC", subtitle: "CPU Halts", unit: "%")
+        switchStyle()
+
+        latest = { String(Int(self.model.latest() * 100)) }
+    }
+}
+
+@MainActor
 class AudioFillLevelPanel: DashboardPanel {
     
     required init?(coder aDecoder: NSCoder) {

@@ -70,6 +70,7 @@ class DashboardToolbar: NSToolbar, NSToolbarDelegate {
             let menuItems = [ (Symbol.magnifyingglass3, "Overview", PanelType.Combined.rawValue),
                               (Symbol.magnifyingglass3, "Atari Clock Frequency", PanelType.AtariMhz.rawValue),
                               (Symbol.magnifyingglass3, "Atari Refresh Rate", PanelType.AtariFps.rawValue),
+                              (Symbol.magnifyingglass3, "WSYNC CPU Halts", PanelType.Wsync.rawValue),
                               (Symbol.magnifyingglass3, "Host CPU Load", PanelType.HostLoad.rawValue),
                               (Symbol.magnifyingglass3, "Host Refresh Rate", PanelType.HostFps.rawValue),
                               (Symbol.magnifyingglass3, "Audio Buffer Fill Level", PanelType.AudioFillLevel.rawValue),

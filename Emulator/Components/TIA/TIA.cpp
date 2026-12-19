@@ -349,6 +349,10 @@ TIA::updatePots()
 template <bool fastPath> void
 TIA::execute()
 {
+    // Count the cycles in which WSYNC has held the CPU's RDY line low
+    frameCycles++;
+    if (!rdy) haltCycles++;
+
     // Cycle 0
     hc.execute(true, strobe == TIA_RSYNC);
     hc.phi1() ? execute <fastPath, 1, 0> (0) :
@@ -626,6 +630,10 @@ TIA::sofHandler()
 void
 TIA::eofHandler()
 {
+    // Evaluate the statistics of the finished frame
+    wsyncHalt = frameCycles ? double(haltCycles) / double(frameCycles) : 0.0;
+    frameCycles = haltCycles = 0;
+
     // Auto-detect the chip revision if requested
     if (config.autoDetect && config.revision != videoPort.predict()) {
 

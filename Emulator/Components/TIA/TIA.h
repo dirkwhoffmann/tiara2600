@@ -267,6 +267,13 @@ private:
     // RDY latch (controls the CPU's RDY input)
     bool rdy = false;
 
+    /* Statistics (not part of the emulator state). The counters cover the
+     * current frame. At the end of a frame, they are evaluated and cleared.
+     */
+    i64 frameCycles = 0;
+    i64 haltCycles = 0;
+    double wsyncHalt = 0.0;
+
     // Dual-phase horizontal counter
     DualPhaseCounter<56> hc;
 

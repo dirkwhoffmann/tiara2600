@@ -501,6 +501,11 @@ using namespace tiara;
     return [self tia]->getInfo();
 }
 
+- (TIAStats)stats
+{
+    return [self tia]->getStats();
+}
+
 - (TIAInfo)cachedInfo
 {
     return [self tia]->getCachedInfo();

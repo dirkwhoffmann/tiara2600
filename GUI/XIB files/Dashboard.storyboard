@@ -61,14 +61,14 @@
             <objects>
                 <viewController storyboardIdentifier="ViewController1" id="3Vb-4c-Tsz" customClass="OverviewController" customModule="Tiara" customModuleProvider="target" sceneMemberID="viewController">
                     <view key="view" id="1Du-0G-H7d">
-                        <rect key="frame" x="0.0" y="0.0" width="462" height="314"/>
+                        <rect key="frame" x="0.0" y="0.0" width="607" height="314"/>
                         <autoresizingMask key="autoresizingMask"/>
                         <subviews>
                             <box title="Left Audio" titlePosition="noTitle" id="Q47-RT-twk">
-                                <rect key="frame" x="306" y="16" width="140" height="140"/>
+                                <rect key="frame" x="306" y="16" width="285" height="140"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMinX="YES" widthSizable="YES" flexibleMaxX="YES" flexibleMinY="YES" heightSizable="YES" flexibleMaxY="YES"/>
                                 <view key="contentView" id="Mxk-Gf-fo6">
-                                    <rect key="frame" x="0.0" y="0.0" width="140" height="140"/>
+                                    <rect key="frame" x="0.0" y="0.0" width="285" height="140"/>
                                     <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                 </view>
                             </box>
@@ -104,8 +104,16 @@
                                     <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                 </view>
                             </box>
-                            <box title="Audio Fill Level" titlePosition="noTitle" id="jo1-Nm-oa2">
+                            <box title="WSYNC Halts" titlePosition="noTitle" id="Wsy-Bx-001">
                                 <rect key="frame" x="306" y="158" width="140" height="140"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMinX="YES" widthSizable="YES" flexibleMaxX="YES" flexibleMinY="YES" heightSizable="YES" flexibleMaxY="YES"/>
+                                <view key="contentView" id="Wsy-Cv-001">
+                                    <rect key="frame" x="0.0" y="0.0" width="140" height="140"/>
+                                    <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                                </view>
+                            </box>
+                            <box title="Audio Fill Level" titlePosition="noTitle" id="jo1-Nm-oa2">
+                                <rect key="frame" x="451" y="158" width="140" height="140"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMinX="YES" widthSizable="YES" flexibleMaxX="YES" flexibleMinY="YES" heightSizable="YES" flexibleMaxY="YES"/>
                                 <view key="contentView" id="H98-Ya-Loh">
                                     <rect key="frame" x="0.0" y="0.0" width="140" height="140"/>
@@ -121,6 +129,7 @@
                         <outlet property="hostFpsBox" destination="0F7-Mg-R5k" id="yVa-gc-iSw"/>
                         <outlet property="hostLoadBox" destination="SG0-Yn-4va" id="ktN-7V-P44"/>
                         <outlet property="waveformLBox" destination="Q47-RT-twk" id="bzg-qk-sul"/>
+                        <outlet property="wsyncBox" destination="Wsy-Bx-001" id="Wsy-Ou-001"/>
                     </connections>
                 </viewController>
                 <customObject id="O3r-bP-hCi" userLabel="First Responder" customClass="NSResponder" sceneMemberID="firstResponder"/>
