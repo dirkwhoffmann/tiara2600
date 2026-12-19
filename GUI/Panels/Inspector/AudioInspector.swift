@@ -7,7 +7,50 @@
 // See https://www.gnu.org for license information
 // -----------------------------------------------------------------------------
 
-extension Inspector {
+class AudioInspector: Inspector {
+
+    // Outlets
+    @IBOutlet weak var aud0AUDV: NSTextField!
+    @IBOutlet weak var aud0AUDF: NSTextField!
+    @IBOutlet weak var aud0AUDC: NSTextField!
+    @IBOutlet weak var aud0Poly40: NSTextField!
+    @IBOutlet weak var aud0Poly41: NSTextField!
+    @IBOutlet weak var aud0Poly42: NSTextField!
+    @IBOutlet weak var aud0Poly43: NSTextField!
+    @IBOutlet weak var aud0Poly50: NSTextField!
+    @IBOutlet weak var aud0Poly51: NSTextField!
+    @IBOutlet weak var aud0Poly52: NSTextField!
+    @IBOutlet weak var aud0Poly53: NSTextField!
+    @IBOutlet weak var aud0Poly54: NSTextField!
+
+    @IBOutlet weak var aud1AUDV: NSTextField!
+    @IBOutlet weak var aud1AUDF: NSTextField!
+    @IBOutlet weak var aud1AUDC: NSTextField!
+    @IBOutlet weak var aud1Poly40: NSTextField!
+    @IBOutlet weak var aud1Poly41: NSTextField!
+    @IBOutlet weak var aud1Poly42: NSTextField!
+    @IBOutlet weak var aud1Poly43: NSTextField!
+    @IBOutlet weak var aud1Poly50: NSTextField!
+    @IBOutlet weak var aud1Poly51: NSTextField!
+    @IBOutlet weak var aud1Poly52: NSTextField!
+    @IBOutlet weak var aud1Poly53: NSTextField!
+    @IBOutlet weak var aud1Poly54: NSTextField!
+
+    @IBOutlet weak var aud0WaveformView: WaveformView!
+    @IBOutlet weak var aud1WaveformView: WaveformView!
+
+    @IBOutlet weak var sidWaveformSource: NSPopUpButton!
+    @IBOutlet weak var sidAudioBufferLevel: NSLevelIndicator!
+    @IBOutlet weak var sidAudioBufferLevelText: NSTextField!
+    @IBOutlet weak var sidBufferUnderflows: NSTextField!
+    @IBOutlet weak var sidBufferOverflows: NSTextField!
+
+    override var displayedPanel: Panel { return .audio }
+
+    override func refreshPanel(count: Int, full: Bool) {
+
+        refreshSID(count: count, full: full)
+    }
 
     func refreshSID(count: Int = 0, full: Bool = false) {
 

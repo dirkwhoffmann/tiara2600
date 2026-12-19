@@ -11,7 +11,7 @@ import Foundation
 
 class WaveformView: NSImageView {
 
-    @IBOutlet weak var inspector: Inspector!
+    @IBOutlet weak var inspector: AudioInspector!
 
     var audioPort: AudioPortProxy? { return inspector.emu?.audioPort }
 

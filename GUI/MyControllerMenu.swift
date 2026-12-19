@@ -195,9 +195,8 @@ extension MyController: NSMenuItemValidation {
             return
         }
 
-        if let inspector = Inspector(with: self, nibName: "Inspector") {
+        if let inspector = panel.makeInspector(with: self) {
 
-            inspector.displayedPanel = panel
             inspectors.append(inspector)
             inspector.showWindow()
         }

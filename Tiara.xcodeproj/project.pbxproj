@@ -65,11 +65,11 @@
 		5036E0B9261AEF000048E66A /* Command.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5036E0B2261AEF000048E66A /* Command.cpp */; };
 		5036E0BA261AEF000048E66A /* RetroShell.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5036E0B3261AEF000048E66A /* RetroShell.cpp */; };
 		5036E0BB261AEF000048E66A /* CommandConsole.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5036E0B5261AEF000048E66A /* CommandConsole.cpp */; };
-		5038CA8F20B6C263000D9193 /* CPUPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5038CA8E20B6C263000D9193 /* CPUPanel.swift */; };
-		5038CA9120B6C281000D9193 /* MemoryPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5038CA9020B6C281000D9193 /* MemoryPanel.swift */; };
-		5038CA9320B6C298000D9193 /* PIAPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5038CA9220B6C298000D9193 /* PIAPanel.swift */; };
-		5038CA9520B6C2AC000D9193 /* TIAPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5038CA9420B6C2AC000D9193 /* TIAPanel.swift */; };
-		5038CA9720B6C2BE000D9193 /* SIDPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5038CA9620B6C2BE000D9193 /* SIDPanel.swift */; };
+		5038CA8F20B6C263000D9193 /* CPUInspector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5038CA8E20B6C263000D9193 /* CPUInspector.swift */; };
+		5038CA9120B6C281000D9193 /* MemoryInspector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5038CA9020B6C281000D9193 /* MemoryInspector.swift */; };
+		5038CA9320B6C298000D9193 /* PIAInspector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5038CA9220B6C298000D9193 /* PIAInspector.swift */; };
+		5038CA9520B6C2AC000D9193 /* TIAInspector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5038CA9420B6C2AC000D9193 /* TIAInspector.swift */; };
+		5038CA9720B6C2BE000D9193 /* AudioInspector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5038CA9620B6C2BE000D9193 /* AudioInspector.swift */; };
 		503C1DD124FC10F400D91141 /* SnapshotViewer.xib in Resources */ = {isa = PBXBuildFile; fileRef = 503C1DD024FC10F400D91141 /* SnapshotViewer.xib */; };
 		503C1DD324FCD1BF00D91141 /* SnapshotViewer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 503C1DD224FCD1BF00D91141 /* SnapshotViewer.swift */; };
 		503E199020C42C6D007E91F1 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 503E198F20C42C6D007E91F1 /* Assets.xcassets */; };
@@ -120,7 +120,7 @@
 		506F30472B7692180083EAEA /* Tiara.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 506F30462B7692180083EAEA /* Tiara.cpp */; };
 		506F30482B7692180083EAEA /* Tiara.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 506F30462B7692180083EAEA /* Tiara.cpp */; };
 		50726F2B295B61C50031F2F5 /* DebugConsole.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 50726F2A295B61C50031F2F5 /* DebugConsole.cpp */; };
-		50726F2F295C27360031F2F5 /* EventPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50726F2E295C27360031F2F5 /* EventPanel.swift */; };
+		50726F2F295C27360031F2F5 /* EventInspector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50726F2E295C27360031F2F5 /* EventInspector.swift */; };
 		50726F31295C27470031F2F5 /* EventTableView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50726F30295C27470031F2F5 /* EventTableView.swift */; };
 		50726F3D2961C96B0031F2F5 /* Atari.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 504C42F724AF29AB00E69CAE /* Atari.cpp */; };
 		50726F462961C9940031F2F5 /* Error.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5055D5B32615886E005D3DA6 /* Error.cpp */; };
@@ -261,7 +261,12 @@
 		50D1072E2019D6C3006E6428 /* MyControllerMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50D1072D2019D6C3006E6428 /* MyControllerMenu.swift */; };
 		50D3091E24C5CE1A00B92563 /* MyControllerStatusBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50D3091D24C5CE1A00B92563 /* MyControllerStatusBar.swift */; };
 		50D3092024C625B200B92563 /* ProxyExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50D3091F24C625B200B92563 /* ProxyExtensions.swift */; };
-		50D3092224C714A200B92563 /* Inspector.xib in Resources */ = {isa = PBXBuildFile; fileRef = 50D3092124C714A200B92563 /* Inspector.xib */; };
+		5E77C0C1000000000000A002 /* CPUInspector.xib in Resources */ = {isa = PBXBuildFile; fileRef = 5E77C0C1000000000000A001 /* CPUInspector.xib */; };
+		5E77C0C1000000000001A002 /* MemoryInspector.xib in Resources */ = {isa = PBXBuildFile; fileRef = 5E77C0C1000000000001A001 /* MemoryInspector.xib */; };
+		5E77C0C1000000000002A002 /* TIAInspector.xib in Resources */ = {isa = PBXBuildFile; fileRef = 5E77C0C1000000000002A001 /* TIAInspector.xib */; };
+		5E77C0C1000000000003A002 /* PIAInspector.xib in Resources */ = {isa = PBXBuildFile; fileRef = 5E77C0C1000000000003A001 /* PIAInspector.xib */; };
+		5E77C0C1000000000004A002 /* AudioInspector.xib in Resources */ = {isa = PBXBuildFile; fileRef = 5E77C0C1000000000004A001 /* AudioInspector.xib */; };
+		5E77C0C1000000000005A002 /* EventInspector.xib in Resources */ = {isa = PBXBuildFile; fileRef = 5E77C0C1000000000005A001 /* EventInspector.xib */; };
 		50D3092424C7152700B92563 /* Inspector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50D3092324C7152700B92563 /* Inspector.swift */; };
 		5E77A0C1000000000000A004 /* InspectorToolbar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E77A0C1000000000000A003 /* InspectorToolbar.swift */; };
 		50D3092624C71AD300B92563 /* LogicAnalyzer.xib in Resources */ = {isa = PBXBuildFile; fileRef = 50D3092524C71AD300B92563 /* LogicAnalyzer.xib */; };
@@ -636,11 +641,11 @@
 		5036E0B3261AEF000048E66A /* RetroShell.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = RetroShell.cpp; sourceTree = "<group>"; };
 		5036E0B4261AEF000048E66A /* Command.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = Command.h; sourceTree = "<group>"; };
 		5036E0B5261AEF000048E66A /* CommandConsole.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = CommandConsole.cpp; sourceTree = "<group>"; };
-		5038CA8E20B6C263000D9193 /* CPUPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CPUPanel.swift; sourceTree = "<group>"; };
-		5038CA9020B6C281000D9193 /* MemoryPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoryPanel.swift; sourceTree = "<group>"; };
-		5038CA9220B6C298000D9193 /* PIAPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PIAPanel.swift; sourceTree = "<group>"; };
-		5038CA9420B6C2AC000D9193 /* TIAPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TIAPanel.swift; sourceTree = "<group>"; };
-		5038CA9620B6C2BE000D9193 /* SIDPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SIDPanel.swift; sourceTree = "<group>"; };
+		5038CA8E20B6C263000D9193 /* CPUInspector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CPUInspector.swift; sourceTree = "<group>"; };
+		5038CA9020B6C281000D9193 /* MemoryInspector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoryInspector.swift; sourceTree = "<group>"; };
+		5038CA9220B6C298000D9193 /* PIAInspector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PIAInspector.swift; sourceTree = "<group>"; };
+		5038CA9420B6C2AC000D9193 /* TIAInspector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TIAInspector.swift; sourceTree = "<group>"; };
+		5038CA9620B6C2BE000D9193 /* AudioInspector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioInspector.swift; sourceTree = "<group>"; };
 		503C1DD024FC10F400D91141 /* SnapshotViewer.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = SnapshotViewer.xib; sourceTree = "<group>"; };
 		503C1DD224FCD1BF00D91141 /* SnapshotViewer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnapshotViewer.swift; sourceTree = "<group>"; };
 		503E198F20C42C6D007E91F1 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -742,7 +747,7 @@
 		506F30452B768DE30083EAEA /* Tiara.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Tiara.h; sourceTree = "<group>"; };
 		506F30462B7692180083EAEA /* Tiara.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Tiara.cpp; sourceTree = "<group>"; };
 		50726F2A295B61C50031F2F5 /* DebugConsole.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = DebugConsole.cpp; sourceTree = "<group>"; };
-		50726F2E295C27360031F2F5 /* EventPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventPanel.swift; sourceTree = "<group>"; };
+		50726F2E295C27360031F2F5 /* EventInspector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventInspector.swift; sourceTree = "<group>"; };
 		50726F30295C27470031F2F5 /* EventTableView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventTableView.swift; sourceTree = "<group>"; };
 		50726F362961C86B0031F2F5 /* TiaraCore */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = TiaraCore; sourceTree = BUILT_PRODUCTS_DIR; };
 		50726FBB2961CA5A0031F2F5 /* Headless.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Headless.cpp; sourceTree = "<group>"; };
@@ -886,7 +891,12 @@
 		50D1072D2019D6C3006E6428 /* MyControllerMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyControllerMenu.swift; sourceTree = "<group>"; };
 		50D3091D24C5CE1A00B92563 /* MyControllerStatusBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyControllerStatusBar.swift; sourceTree = "<group>"; };
 		50D3091F24C625B200B92563 /* ProxyExtensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProxyExtensions.swift; sourceTree = "<group>"; };
-		50D3092124C714A200B92563 /* Inspector.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = Inspector.xib; sourceTree = "<group>"; };
+		5E77C0C1000000000000A001 /* CPUInspector.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = CPUInspector.xib; sourceTree = "<group>"; };
+		5E77C0C1000000000001A001 /* MemoryInspector.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = MemoryInspector.xib; sourceTree = "<group>"; };
+		5E77C0C1000000000002A001 /* TIAInspector.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = TIAInspector.xib; sourceTree = "<group>"; };
+		5E77C0C1000000000003A001 /* PIAInspector.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = PIAInspector.xib; sourceTree = "<group>"; };
+		5E77C0C1000000000004A001 /* AudioInspector.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = AudioInspector.xib; sourceTree = "<group>"; };
+		5E77C0C1000000000005A001 /* EventInspector.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = EventInspector.xib; sourceTree = "<group>"; };
 		50D3092324C7152700B92563 /* Inspector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Inspector.swift; sourceTree = "<group>"; };
 		5E77A0C1000000000000A003 /* InspectorToolbar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InspectorToolbar.swift; sourceTree = "<group>"; };
 		50D3092524C71AD300B92563 /* LogicAnalyzer.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = LogicAnalyzer.xib; sourceTree = "<group>"; };
@@ -1368,12 +1378,12 @@
 			children = (
 				50D3092324C7152700B92563 /* Inspector.swift */,
 				5E77A0C1000000000000A003 /* InspectorToolbar.swift */,
-				5038CA8E20B6C263000D9193 /* CPUPanel.swift */,
-				5038CA9020B6C281000D9193 /* MemoryPanel.swift */,
-				5038CA9220B6C298000D9193 /* PIAPanel.swift */,
-				5038CA9420B6C2AC000D9193 /* TIAPanel.swift */,
-				5038CA9620B6C2BE000D9193 /* SIDPanel.swift */,
-				50726F2E295C27360031F2F5 /* EventPanel.swift */,
+				5038CA8E20B6C263000D9193 /* CPUInspector.swift */,
+				5038CA9020B6C281000D9193 /* MemoryInspector.swift */,
+				5038CA9220B6C298000D9193 /* PIAInspector.swift */,
+				5038CA9420B6C2AC000D9193 /* TIAInspector.swift */,
+				5038CA9620B6C2BE000D9193 /* AudioInspector.swift */,
+				50726F2E295C27360031F2F5 /* EventInspector.swift */,
 				507A499B24C8D64700DBF984 /* InstrTableView.swift */,
 				507A499D24C8D65700DBF984 /* TraceTableView.swift */,
 				507A499F24C8D66A00DBF984 /* GuardTableView.swift */,
@@ -1873,7 +1883,12 @@
 				5E7700000000000000000025 /* Settings.storyboard */,
 				50F55DCB0F28EC010040592B /* MainMenu.xib */,
 				50F55DA30F28EADC0040592B /* MyDocument.xib */,
-				50D3092124C714A200B92563 /* Inspector.xib */,
+				5E77C0C1000000000000A001 /* CPUInspector.xib */,
+				5E77C0C1000000000001A001 /* MemoryInspector.xib */,
+				5E77C0C1000000000002A001 /* TIAInspector.xib */,
+				5E77C0C1000000000003A001 /* PIAInspector.xib */,
+				5E77C0C1000000000004A001 /* AudioInspector.xib */,
+				5E77C0C1000000000005A001 /* EventInspector.xib */,
 				50D3092524C71AD300B92563 /* LogicAnalyzer.xib */,
 				503C1DD024FC10F400D91141 /* SnapshotViewer.xib */,
 				507E7A9D24FB864E00AB433C /* ScreenshotViewer.xib */,
@@ -2491,7 +2506,12 @@
 				5020434C1EE71B47006C3FD3 /* (null) in Resources */,
 				5051A15C1B885E1B00CBFB5A /* 1541_door_open_1.aiff in Resources */,
 				501E427F20D975AD000BB48D /* IconPRG.icns in Resources */,
-				50D3092224C714A200B92563 /* Inspector.xib in Resources */,
+				5E77C0C1000000000000A002 /* CPUInspector.xib in Resources */,
+				5E77C0C1000000000001A002 /* MemoryInspector.xib in Resources */,
+				5E77C0C1000000000002A002 /* TIAInspector.xib in Resources */,
+				5E77C0C1000000000003A002 /* PIAInspector.xib in Resources */,
+				5E77C0C1000000000004A002 /* AudioInspector.xib in Resources */,
+				5E77C0C1000000000005A002 /* EventInspector.xib in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -2872,14 +2892,14 @@
 				50763277202989D300575110 /* DialogController.swift in Sources */,
 				5018BFAB24B4843200551848 /* Primitives.swift in Sources */,
 				50176C810A6F7357009E80BD /* EmulatorProxy.mm in Sources */,
-				5038CA9520B6C2AC000D9193 /* TIAPanel.swift in Sources */,
+				5038CA9520B6C2AC000D9193 /* TIAInspector.swift in Sources */,
 				50BE4B5C24E7F857008F39C9 /* Data.swift in Sources */,
 				508C1E722C0C59A20097473C /* PaddleBase.cpp in Sources */,
 				50BE4B6424E7F941008F39C9 /* NSControl.swift in Sources */,
 				50F5B6A22959C44E000457A0 /* Host.cpp in Sources */,
 				507A499C24C8D64700DBF984 /* InstrTableView.swift in Sources */,
 				504104482CA68BBD0004860E /* TIABase.cpp in Sources */,
-				5038CA9320B6C298000D9193 /* PIAPanel.swift in Sources */,
+				5038CA9320B6C298000D9193 /* PIAInspector.swift in Sources */,
 				50B01F6A2CE88BA10091D1C1 /* AudioStream.cpp in Sources */,
 				50BE4B6E24E7FBE1008F39C9 /* Datatypes.swift in Sources */,
 				50726F31295C27470031F2F5 /* EventTableView.swift in Sources */,
@@ -2910,11 +2930,11 @@
 				505184DE24F23484002C6124 /* MyControllerSnapshots.swift in Sources */,
 				504C438024AF29AC00E69CAE /* CPU.cpp in Sources */,
 				50BD64222C077610007CD347 /* HeatmapView.swift in Sources */,
-				5038CA9720B6C2BE000D9193 /* SIDPanel.swift in Sources */,
+				5038CA9720B6C2BE000D9193 /* AudioInspector.swift in Sources */,
 				50BE4B6224E7F8DE008F39C9 /* NSTableView.swift in Sources */,
 				50EF6F032CC0DBCF00B4642F /* Player.cpp in Sources */,
 				50549B49257D288E006FE39C /* AudioPort.cpp in Sources */,
-				5038CA9120B6C281000D9193 /* MemoryPanel.swift in Sources */,
+				5038CA9120B6C281000D9193 /* MemoryInspector.swift in Sources */,
 				507A499E24C8D65700DBF984 /* TraceTableView.swift in Sources */,
 				50BD640E2C01FFEC007CD347 /* VideoPortBase.cpp in Sources */,
 				508C1E662C0B5F770097473C /* MonitorBase.cpp in Sources */,
@@ -2925,7 +2945,7 @@
 				50C9B3C51F879A3900EA35C6 /* GamePadManager.swift in Sources */,
 				509280CF2930A1B6006E1966 /* SymbolTable.cpp in Sources */,
 				507E7AA224FB897D00AB433C /* Screenshot.swift in Sources */,
-				50726F2F295C27360031F2F5 /* EventPanel.swift in Sources */,
+				50726F2F295C27360031F2F5 /* EventInspector.swift in Sources */,
 				50B1A61D25A2368D00201A2C /* DeviceDatabase.swift in Sources */,
 				50A22A1D261871E600C9FB1E /* Layer.swift in Sources */,
 				5041044C2CA691410004860E /* TIAComponents.cpp in Sources */,
@@ -2953,7 +2973,7 @@
 				50726F2B295B61C50031F2F5 /* DebugConsole.cpp in Sources */,
 				50B7566C2617703100CE1865 /* RessourceManager.swift in Sources */,
 				506D4D0D20B331A00093C5C6 /* MyFormatter.swift in Sources */,
-				5038CA8F20B6C263000D9193 /* CPUPanel.swift in Sources */,
+				5038CA8F20B6C263000D9193 /* CPUInspector.swift in Sources */,
 				50A1949F2BDA84710046849E /* MemoryBase.cpp in Sources */,
 				50D3092824C71B0A00B92563 /* LogicAnalyzer.swift in Sources */,
 				50A194932BDA709D0046849E /* CPUBase.cpp in Sources */,

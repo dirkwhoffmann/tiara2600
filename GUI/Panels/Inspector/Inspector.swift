@@ -28,9 +28,11 @@ let fmt10x = MyFormatter(radix: 16, min: 0, max: 0x3FF)
 let fmt12x = MyFormatter(radix: 16, min: 0, max: 0xFFF)
 let fmt16x = MyFormatter(radix: 16, min: 0, max: 0xFFFF)
 
+// Base class of all inspector windows. Each panel is implemented by a subclass
+// that is backed by its own XIB file.
 class Inspector: DialogController {
     
-    // The panels in the order of the tab view items
+    // The available inspector panels
     enum Panel: Int, CaseIterable {
 
         case cpu, memory, tia, pia, audio, events
@@ -45,311 +47,30 @@ class Inspector: DialogController {
             case .events:   return "Events"
             }
         }
+
+        // Creates an inspector window showing this panel
+        @MainActor func makeInspector(with controller: MyController) -> Inspector? {
+
+            switch self {
+            case .cpu:      return CPUInspector(with: controller, nibName: "CPUInspector")
+            case .memory:   return MemoryInspector(with: controller, nibName: "MemoryInspector")
+            case .tia:      return TIAInspector(with: controller, nibName: "TIAInspector")
+            case .pia:      return PIAInspector(with: controller, nibName: "PIAInspector")
+            case .audio:    return AudioInspector(with: controller, nibName: "AudioInspector")
+            case .events:   return EventInspector(with: controller, nibName: "EventInspector")
+            }
+        }
     }
 
-    // Commons
-    @IBOutlet weak var panel: NSTabView!
-    @IBOutlet weak var message: NSTextField!
-
-    // The panel shown in this window (selected when the inspector is opened)
-    var displayedPanel = Panel.cpu
+    // The panel shown in this window (overridden by each subclass)
+    var displayedPanel: Panel { fatalError("Subclass must override displayedPanel") }
 
     var toolbar: InspectorToolbar? { return window?.toolbar as? InspectorToolbar }
 
-    // CPU panel
-    @IBOutlet weak var cpuTab: NSTabView!
-    @IBOutlet weak var cpuInstrView: InstrTableView!
-    @IBOutlet weak var cpuTraceView: TraceTableView!
-    @IBOutlet weak var cpuBreakView: BreakTableView!
-    @IBOutlet weak var cpuWatchView: WatchTableView!
-    @IBOutlet weak var cpuPc: NSTextField!
-    @IBOutlet weak var cpuPcWarning: NSTextField!
-    @IBOutlet weak var cpuSp: NSTextField!
-    @IBOutlet weak var cpuA: NSTextField!
-    @IBOutlet weak var cpuX: NSTextField!
-    @IBOutlet weak var cpuY: NSTextField!
-    @IBOutlet weak var cpuN: NSButton!
-    @IBOutlet weak var cpuZ: NSButton!
-    @IBOutlet weak var cpuC: NSButton!
-    @IBOutlet weak var cpuI: NSButton!
-    @IBOutlet weak var cpuB: NSButton!
-    @IBOutlet weak var cpuD: NSButton!
-    @IBOutlet weak var cpuV: NSButton!
-    @IBOutlet weak var cpuPortReg: NSTextField!
-    @IBOutlet weak var cpuPortDir: NSTextField!
-    @IBOutlet weak var cpuRdy: NSButton!
-    @IBOutlet weak var cpuJam: NSButton!
-
-    // Memory panel
-    @IBOutlet weak var memTab: NSTabView!
-    @IBOutlet weak var memLayoutButton: NSButton!
-    @IBOutlet weak var memLayoutSlider: NSSlider!
-    @IBOutlet weak var memRamButton: NSButton!
-    @IBOutlet weak var memPIAButton: NSButton!
-    @IBOutlet weak var memCartButton: NSButton!
-    @IBOutlet weak var memTIAButton: NSButton!
-    @IBOutlet weak var memSearchField: NSSearchField!
-    @IBOutlet weak var memBankTableView: BankTableView!
-    @IBOutlet weak var memTableView: MemTableView!
-    @IBOutlet weak var memHeatmapView: HeatmapView!
-
-    var bankType: [Int: MemoryType] = [:]
-    var displayedBank = 0
-    var layoutIsDirty = true
-    var nextLayoutRefresh = 0
-
-    // PIA panel (Port A)
-    @IBOutlet weak var piaPRA: NSTextField!
-    @IBOutlet weak var piaPRAbinary: NSTextField!
-    @IBOutlet weak var piaPRA7: NSButton!
-    @IBOutlet weak var piaPRA6: NSButton!
-    @IBOutlet weak var piaPRA5: NSButton!
-    @IBOutlet weak var piaPRA4: NSButton!
-    @IBOutlet weak var piaPRA3: NSButton!
-    @IBOutlet weak var piaPRA2: NSButton!
-    @IBOutlet weak var piaPRA1: NSButton!
-    @IBOutlet weak var piaPRA0: NSButton!
-
-    @IBOutlet weak var piaDDRA: NSTextField!
-    @IBOutlet weak var piaDDRAbinary: NSTextField!
-    @IBOutlet weak var piaDDRA7I: NSTextField!
-    @IBOutlet weak var piaDDRA6I: NSTextField!
-    @IBOutlet weak var piaDDRA5I: NSTextField!
-    @IBOutlet weak var piaDDRA4I: NSTextField!
-    @IBOutlet weak var piaDDRA3I: NSTextField!
-    @IBOutlet weak var piaDDRA2I: NSTextField!
-    @IBOutlet weak var piaDDRA1I: NSTextField!
-    @IBOutlet weak var piaDDRA0I: NSTextField!
-    @IBOutlet weak var piaDDRA7O: NSTextField!
-    @IBOutlet weak var piaDDRA6O: NSTextField!
-    @IBOutlet weak var piaDDRA5O: NSTextField!
-    @IBOutlet weak var piaDDRA4O: NSTextField!
-    @IBOutlet weak var piaDDRA3O: NSTextField!
-    @IBOutlet weak var piaDDRA2O: NSTextField!
-    @IBOutlet weak var piaDDRA1O: NSTextField!
-    @IBOutlet weak var piaDDRA0O: NSTextField!
-
-    @IBOutlet weak var piaEXTA: NSTextField!
-    @IBOutlet weak var piaEXTAbinary: NSTextField!
-    @IBOutlet weak var piaEXTA7: NSButton!
-    @IBOutlet weak var piaEXTA6: NSButton!
-    @IBOutlet weak var piaEXTA5: NSButton!
-    @IBOutlet weak var piaEXTA4: NSButton!
-    @IBOutlet weak var piaEXTA3: NSButton!
-    @IBOutlet weak var piaEXTA2: NSButton!
-    @IBOutlet weak var piaEXTA1: NSButton!
-    @IBOutlet weak var piaEXTA0: NSButton!
-
-    @IBOutlet weak var piaPA7: NSButton!
-    @IBOutlet weak var piaPA6: NSButton!
-    @IBOutlet weak var piaPA5: NSButton!
-    @IBOutlet weak var piaPA4: NSButton!
-    @IBOutlet weak var piaPA3: NSButton!
-    @IBOutlet weak var piaPA2: NSButton!
-    @IBOutlet weak var piaPA1: NSButton!
-    @IBOutlet weak var piaPA0: NSButton!
-
-    // PIA (Port B)
-    @IBOutlet weak var piaPRB: NSTextField!
-    @IBOutlet weak var piaPRBbinary: NSTextField!
-    @IBOutlet weak var piaPRB7: NSButton!
-    @IBOutlet weak var piaPRB6: NSButton!
-    @IBOutlet weak var piaPRB5: NSButton!
-    @IBOutlet weak var piaPRB4: NSButton!
-    @IBOutlet weak var piaPRB3: NSButton!
-    @IBOutlet weak var piaPRB2: NSButton!
-    @IBOutlet weak var piaPRB1: NSButton!
-    @IBOutlet weak var piaPRB0: NSButton!
-
-    @IBOutlet weak var piaDDRB: NSTextField!
-    @IBOutlet weak var piaDDRBbinary: NSTextField!
-    @IBOutlet weak var piaDDRB7I: NSTextField!
-    @IBOutlet weak var piaDDRB6I: NSTextField!
-    @IBOutlet weak var piaDDRB5I: NSTextField!
-    @IBOutlet weak var piaDDRB4I: NSTextField!
-    @IBOutlet weak var piaDDRB3I: NSTextField!
-    @IBOutlet weak var piaDDRB2I: NSTextField!
-    @IBOutlet weak var piaDDRB1I: NSTextField!
-    @IBOutlet weak var piaDDRB0I: NSTextField!
-    @IBOutlet weak var piaDDRB7O: NSTextField!
-    @IBOutlet weak var piaDDRB6O: NSTextField!
-    @IBOutlet weak var piaDDRB5O: NSTextField!
-    @IBOutlet weak var piaDDRB4O: NSTextField!
-    @IBOutlet weak var piaDDRB3O: NSTextField!
-    @IBOutlet weak var piaDDRB2O: NSTextField!
-    @IBOutlet weak var piaDDRB1O: NSTextField!
-    @IBOutlet weak var piaDDRB0O: NSTextField!
-
-    @IBOutlet weak var piaEXTB: NSTextField!
-    @IBOutlet weak var piaEXTBbinary: NSTextField!
-    @IBOutlet weak var piaEXTB7: NSButton!
-    @IBOutlet weak var piaEXTB6: NSButton!
-    @IBOutlet weak var piaEXTB5: NSButton!
-    @IBOutlet weak var piaEXTB4: NSButton!
-    @IBOutlet weak var piaEXTB3: NSButton!
-    @IBOutlet weak var piaEXTB2: NSButton!
-    @IBOutlet weak var piaEXTB1: NSButton!
-    @IBOutlet weak var piaEXTB0: NSButton!
-
-    @IBOutlet weak var piaPB7: NSButton!
-    @IBOutlet weak var piaPB6: NSButton!
-    @IBOutlet weak var piaPB5: NSButton!
-    @IBOutlet weak var piaPB4: NSButton!
-    @IBOutlet weak var piaPB3: NSButton!
-    @IBOutlet weak var piaPB2: NSButton!
-    @IBOutlet weak var piaPB1: NSButton!
-    @IBOutlet weak var piaPB0: NSButton!
-
-    // PIA (Counters)
-    @IBOutlet weak var piaCounter: NSTextField!
-    @IBOutlet weak var piaINTIM: NSTextField!
-    @IBOutlet weak var piaTIM1T: NSButton!
-    @IBOutlet weak var piaTIM8T: NSButton!
-    @IBOutlet weak var piaTIM64T: NSButton!
-    @IBOutlet weak var piaT1024T: NSButton!
-
-    // PIA (Interrupts)
-    @IBOutlet weak var piaINTENA: NSTextField!
-    @IBOutlet weak var piaINSTAT: NSTextField!
-    @IBOutlet weak var piaTimerEna: NSButton!
-    @IBOutlet weak var piaPA7Ena: NSButton!
-    @IBOutlet weak var piaTimerStat: NSButton!
-    @IBOutlet weak var piaPA7Stat: NSButton!
-
-    // TIA panel (Registers)
-    @IBOutlet weak var tiaCOLUP0: NSTextField!
-    @IBOutlet weak var tiaCOLUP0lock: NSButton!
-    @IBOutlet weak var tiaCOLUP0Popup: NSPopUpButton!
-    @IBOutlet weak var tiaCOLUP1: NSTextField!
-    @IBOutlet weak var tiaCOLUP1lock: NSButton!
-    @IBOutlet weak var tiaCOLUP1Popup: NSPopUpButton!
-    @IBOutlet weak var tiaCOLUPF: NSTextField!
-    @IBOutlet weak var tiaCOLUPFlock: NSButton!
-    @IBOutlet weak var tiaCOLUPFPopup: NSPopUpButton!
-    @IBOutlet weak var tiaCOLUBK: NSTextField!
-    @IBOutlet weak var tiaCOLUBKlock: NSButton!
-    @IBOutlet weak var tiaCOLUBKPopup: NSPopUpButton!
-    @IBOutlet weak var tiaCX: NSTextField!
-    @IBOutlet weak var tiaCXlock: NSButton!
-    @IBOutlet weak var tiaINP: NSTextField!
-    @IBOutlet weak var tiaINPlock: NSButton!
-
-    @IBOutlet weak var tiaVSYNC: NSTextField!
-    @IBOutlet weak var tiaVSYNClock: NSButton!
-    @IBOutlet weak var tiaVBLANK: NSTextField!
-    @IBOutlet weak var tiaVBLANKlock: NSButton!
-    @IBOutlet weak var tiaPF0: NSTextField!
-    @IBOutlet weak var tiaPF0lock: NSButton!
-    @IBOutlet weak var tiaPF1: NSTextField!
-    @IBOutlet weak var tiaPF1lock: NSButton!
-    @IBOutlet weak var tiaPF2: NSTextField!
-    @IBOutlet weak var tiaPF2lock: NSButton!
-    @IBOutlet weak var tiaCTRLPF: NSTextField!
-    @IBOutlet weak var tiaCTRLPFlock: NSButton!
-
-    @IBOutlet weak var tiaENABL: NSTextField!
-    @IBOutlet weak var tiaENABLlock: NSButton!
-    @IBOutlet weak var tiaHMBL: NSTextField!
-    @IBOutlet weak var tiaHMBLlock: NSButton!
-    @IBOutlet weak var tiaVDELBL: NSTextField!
-    @IBOutlet weak var tiaVDELBLlock: NSButton!
-
-    @IBOutlet weak var tiaGRP0: NSTextField!
-    @IBOutlet weak var tiaGRP0lock: NSButton!
-    @IBOutlet weak var tiaREFP0: NSTextField!
-    @IBOutlet weak var tiaREFP0lock: NSButton!
-    @IBOutlet weak var tiaNUSIZ0: NSTextField!
-    @IBOutlet weak var tiaNUSIZ0lock: NSButton!
-    @IBOutlet weak var tiaVDELP0: NSTextField!
-    @IBOutlet weak var tiaVDELP0lock: NSButton!
-    @IBOutlet weak var tiaHMP0: NSTextField!
-    @IBOutlet weak var tiaHMP0lock: NSButton!
-
-    @IBOutlet weak var tiaENAM0: NSTextField!
-    @IBOutlet weak var tiaENAM0lock: NSButton!
-    @IBOutlet weak var tiaHMM0: NSTextField!
-    @IBOutlet weak var tiaHMM0lock: NSButton!
-    @IBOutlet weak var tiaRESMP0: NSTextField!
-    @IBOutlet weak var tiaRESMP0lock: NSButton!
-
-    @IBOutlet weak var tiaGRP1: NSTextField!
-    @IBOutlet weak var tiaGRP1lock: NSButton!
-    @IBOutlet weak var tiaREFP1: NSTextField!
-    @IBOutlet weak var tiaREFP1lock: NSButton!
-    @IBOutlet weak var tiaNUSIZ1: NSTextField!
-    @IBOutlet weak var tiaNUSIZ1lock: NSButton!
-    @IBOutlet weak var tiaVDELP1: NSTextField!
-    @IBOutlet weak var tiaVDELP1lock: NSButton!
-    @IBOutlet weak var tiaHMP1: NSTextField!
-    @IBOutlet weak var tiaHMP1lock: NSButton!
-
-    @IBOutlet weak var tiaENAM1: NSTextField!
-    @IBOutlet weak var tiaENAM1lock: NSButton!
-    @IBOutlet weak var tiaHMM1: NSTextField!
-    @IBOutlet weak var tiaHMM1lock: NSButton!
-    @IBOutlet weak var tiaRESMP1: NSTextField!
-    @IBOutlet weak var tiaRESMP1lock: NSButton!
-
-    @IBOutlet weak var tiaCXCLR: NSButton!
-    @IBOutlet weak var tiaWSYNC: NSButton!
-    @IBOutlet weak var tiaRSYNC: NSButton!
-    @IBOutlet weak var tiaHMOVE: NSButton!
-    @IBOutlet weak var tiaHMCLR: NSButton!
-    @IBOutlet weak var tiaRESBL: NSButton!
-    @IBOutlet weak var tiaRESP0: NSButton!
-    @IBOutlet weak var tiaRESM0: NSButton!
-    @IBOutlet weak var tiaRESP1: NSButton!
-    @IBOutlet weak var tiaRESM1: NSButton!
-
-    // Audio panel
-    @IBOutlet weak var aud0AUDV: NSTextField!
-    @IBOutlet weak var aud0AUDF: NSTextField!
-    @IBOutlet weak var aud0AUDC: NSTextField!
-    @IBOutlet weak var aud0Poly40: NSTextField!
-    @IBOutlet weak var aud0Poly41: NSTextField!
-    @IBOutlet weak var aud0Poly42: NSTextField!
-    @IBOutlet weak var aud0Poly43: NSTextField!
-    @IBOutlet weak var aud0Poly50: NSTextField!
-    @IBOutlet weak var aud0Poly51: NSTextField!
-    @IBOutlet weak var aud0Poly52: NSTextField!
-    @IBOutlet weak var aud0Poly53: NSTextField!
-    @IBOutlet weak var aud0Poly54: NSTextField!
-
-    @IBOutlet weak var aud1AUDV: NSTextField!
-    @IBOutlet weak var aud1AUDF: NSTextField!
-    @IBOutlet weak var aud1AUDC: NSTextField!
-    @IBOutlet weak var aud1Poly40: NSTextField!
-    @IBOutlet weak var aud1Poly41: NSTextField!
-    @IBOutlet weak var aud1Poly42: NSTextField!
-    @IBOutlet weak var aud1Poly43: NSTextField!
-    @IBOutlet weak var aud1Poly50: NSTextField!
-    @IBOutlet weak var aud1Poly51: NSTextField!
-    @IBOutlet weak var aud1Poly52: NSTextField!
-    @IBOutlet weak var aud1Poly53: NSTextField!
-    @IBOutlet weak var aud1Poly54: NSTextField!
-
-    @IBOutlet weak var aud0WaveformView: WaveformView!
-    @IBOutlet weak var aud1WaveformView: WaveformView!
-
-    @IBOutlet weak var sidWaveformSource: NSPopUpButton!
-    @IBOutlet weak var sidAudioBufferLevel: NSLevelIndicator!
-    @IBOutlet weak var sidAudioBufferLevelText: NSTextField!
-    @IBOutlet weak var sidBufferUnderflows: NSTextField!
-    @IBOutlet weak var sidBufferOverflows: NSTextField!
-
-    // Events panel
-    @IBOutlet weak var evCpuProgress: NSTextField!
-    @IBOutlet weak var evVicProgress: NSTextField!
-    @IBOutlet weak var evTableView: EventTableView!
-
-    // Cached state of all Atari components
-    var cpuInfo: tiara.CPUInfo!
-    var piaInfo: tiara.PIAInfo!
-    var piaStats: tiara.PIAStats!
-    var memInfo: tiara.MemInfo!
-    var tiaInfo: tiara.TIAInfo!
-    var eventInfo: tiara.AtariInfo!
     var isRunning = true
+
+    // Cached TIA state (used by the TIA and the audio panel)
+    var tiaInfo: tiara.TIAInfo!
     
     // Number format selection (hexadecimal or decimal)
     var hex = true
@@ -385,7 +106,6 @@ class Inspector: DialogController {
             window?.toolbarStyle = .unifiedCompact
         }
         window?.title = displayedPanel.title
-        panel.selectTabViewItem(at: displayedPanel.rawValue)
         fullRefresh()
     }
         
@@ -405,53 +125,37 @@ class Inspector: DialogController {
         
         if window?.isVisible == false { return }
 
-        if let id = panel.selectedTabViewItem?.label {
-
-            switch id {
-                
-            case "CPU": refreshCPU(count: count, full: full)
-            case "Memory": refreshMemory(count: count, full: full)
-            case "TIA": refreshTIA(count: count, full: full)
-            case "PIA": refreshPIA(count: count, full: full)
-            case "Audio": refreshSID(count: count, full: full)
-            case "Events": refreshEvents(count: count, full: full)
-
-            default:
-                break
-            }
-        }
-
+        refreshPanel(count: count, full: full)
         toolbar?.updateToolbar(full: full)
     }
-    
-    func scrollToPC() {
 
-        if cpuInfo != nil {
-            scrollToPC(pc: Int(cpuInfo.pc0))
+    // Refreshes the panel contents (overridden by each subclass)
+    func refreshPanel(count: Int, full: Bool) { }
+
+    func cacheTIA() {
+
+        if let emu = emu {
+
+            tiaInfo = emu.paused ? emu.tia.info : emu.tia.cachedInfo
         }
     }
-
-    func scrollToPC(pc: Int) {
-
-        cpuInstrView.jumpTo(addr: pc)
-    }
+    
+    //
+    // Emulator events (subclasses override the ones they react to)
+    //
 
     func powerOn() {
-    
-        message.stringValue = ""
+
         fullRefresh()
     }
 
     func powerOff() {
-    
-        message.stringValue = ""
+
         fullRefresh()
     }
 
     func run() {
-        
-        message.stringValue = ""
-        cpuInstrView.alertAddr = nil
+
         fullRefresh()
     }
     
@@ -462,41 +166,22 @@ class Inspector: DialogController {
 
     func step() {
 
-        message.stringValue = ""
-        cpuInstrView.alertAddr = nil
         fullRefresh()
-        scrollToPC()
     }
     
     func reset() {
         
-        message.stringValue = ""
-        cpuInstrView.alertAddr = nil
         fullRefresh()
     }
 
-    func signalBreakPoint(pc: Int) {
+    func signalBreakPoint(pc: Int) { }
 
-        message.stringValue = String(format: "Breakpoint reached")
-        cpuInstrView.alertAddr = nil
-        scrollToPC(pc: pc)
-    }
-
-    func signalWatchPoint(pc: Int) {
-    
-        message.stringValue = String(format: "Watchpoint reached")
-        cpuInstrView.alertAddr = pc
-        scrollToPC(pc: pc)
-    }
+    func signalWatchPoint(pc: Int) { }
 
     func signalGoto(pc: Int) {
 
         if isRunning { return }
-
-        let addr = String(format: (hex ? "$%04X" : "%d"), pc)
-        message.stringValue = String(format: "Program counter redirected to " + addr)
         fullRefresh()
-        scrollToPC()
     }
 
     @IBAction func refreshAction(_ sender: NSButton!) {
@@ -520,21 +205,6 @@ extension Inspector {
             emu.trackOff()
             emu.set(.MEM_HEATMAP, enable: false)
             emu.atari.autoInspectionMask = 0
-        }
-    }
-}
-
-extension Inspector: NSTabViewDelegate {
-    
-    func tabView(_ tabView: NSTabView, didSelect tabViewItem: NSTabViewItem?) {
-
-        if tabView === panel {
-            fullRefresh()
-        }
-        
-        if tabView === cpuTab {
-            cpuInstrView.refresh(full: true)
-            cpuTraceView.refresh(full: true)
         }
     }
 }

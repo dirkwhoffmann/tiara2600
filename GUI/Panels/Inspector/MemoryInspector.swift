@@ -16,7 +16,44 @@ struct MemColors {
     static let cart     = NSColor(r: 0x99, g: 0xCC, b: 0xFF, a: 0xFF)
 }
 
-extension Inspector {
+class MemoryInspector: Inspector {
+
+    // Outlets
+    @IBOutlet weak var memTab: NSTabView!
+    @IBOutlet weak var memLayoutButton: NSButton!
+    @IBOutlet weak var memLayoutSlider: NSSlider!
+    @IBOutlet weak var memRamButton: NSButton!
+    @IBOutlet weak var memPIAButton: NSButton!
+    @IBOutlet weak var memCartButton: NSButton!
+    @IBOutlet weak var memTIAButton: NSButton!
+    @IBOutlet weak var memSearchField: NSSearchField!
+    @IBOutlet weak var memBankTableView: BankTableView!
+    @IBOutlet weak var memTableView: MemTableView!
+    @IBOutlet weak var memHeatmapView: HeatmapView!
+
+    var bankType: [Int: MemoryType] = [:]
+    var displayedBank = 0
+    var layoutIsDirty = true
+    var nextLayoutRefresh = 0
+
+    // Cached state
+    var memInfo: tiara.MemInfo!
+
+    override var displayedPanel: Panel { return .memory }
+
+    override func refreshPanel(count: Int, full: Bool) {
+
+        refreshMemory(count: count, full: full)
+    }
+
+    override func sheetWillShow() {
+
+        super.sheetWillShow()
+
+        // Setup the bank map before the memory table is drawn for the first time
+        cacheMemory()
+        updateBankMap()
+    }
     
     var mem: MemoryProxy? { return emu?.mem }
 
@@ -185,7 +222,7 @@ extension Inspector {
     }
 }
 
-extension Inspector {
+extension MemoryInspector {
     
     var memLayoutImage: NSImage? {
                 
@@ -233,3 +270,6 @@ extension Inspector {
         return resizedImage
     }
 }
+
+// The memory panel's tab view has the inspector as delegate
+extension MemoryInspector: NSTabViewDelegate { }

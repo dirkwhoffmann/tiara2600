@@ -7,7 +7,90 @@
 // See https://www.gnu.org for license information
 // -----------------------------------------------------------------------------
 
-extension Inspector {
+class CPUInspector: Inspector {
+
+    // Outlets
+    @IBOutlet weak var cpuInstrView: InstrTableView!
+    @IBOutlet weak var cpuTraceView: TraceTableView!
+    @IBOutlet weak var cpuBreakView: BreakTableView!
+    @IBOutlet weak var cpuWatchView: WatchTableView!
+    @IBOutlet weak var cpuPc: NSTextField!
+    @IBOutlet weak var cpuPcWarning: NSTextField!
+    @IBOutlet weak var cpuSp: NSTextField!
+    @IBOutlet weak var cpuA: NSTextField!
+    @IBOutlet weak var cpuX: NSTextField!
+    @IBOutlet weak var cpuY: NSTextField!
+    @IBOutlet weak var cpuN: NSButton!
+    @IBOutlet weak var cpuZ: NSButton!
+    @IBOutlet weak var cpuC: NSButton!
+    @IBOutlet weak var cpuI: NSButton!
+    @IBOutlet weak var cpuB: NSButton!
+    @IBOutlet weak var cpuD: NSButton!
+    @IBOutlet weak var cpuV: NSButton!
+    @IBOutlet weak var cpuPortReg: NSTextField!
+    @IBOutlet weak var cpuPortDir: NSTextField!
+    @IBOutlet weak var cpuRdy: NSButton!
+    @IBOutlet weak var cpuJam: NSButton!
+
+    // Cached state
+    var cpuInfo: tiara.CPUInfo!
+
+    override var displayedPanel: Panel { return .cpu }
+
+    override func refreshPanel(count: Int, full: Bool) {
+
+        refreshCPU(count: count, full: full)
+    }
+
+    override func run() {
+
+        cpuInstrView.alertAddr = nil
+        super.run()
+    }
+
+    override func step() {
+
+        cpuInstrView.alertAddr = nil
+        super.step()
+        scrollToPC()
+    }
+
+    override func reset() {
+
+        cpuInstrView.alertAddr = nil
+        super.reset()
+    }
+
+    override func signalBreakPoint(pc: Int) {
+
+        cpuInstrView.alertAddr = nil
+        scrollToPC(pc: pc)
+    }
+
+    override func signalWatchPoint(pc: Int) {
+
+        cpuInstrView.alertAddr = pc
+        scrollToPC(pc: pc)
+    }
+
+    override func signalGoto(pc: Int) {
+
+        if isRunning { return }
+        super.signalGoto(pc: pc)
+        scrollToPC()
+    }
+
+    func scrollToPC() {
+
+        if cpuInfo != nil {
+            scrollToPC(pc: Int(cpuInfo.pc0))
+        }
+    }
+
+    func scrollToPC(pc: Int) {
+
+        cpuInstrView.jumpTo(addr: pc)
+    }
     
     private func cacheCPU() {
 

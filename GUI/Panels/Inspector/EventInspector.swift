@@ -7,7 +7,22 @@
 // See https://www.gnu.org for license information
 // -----------------------------------------------------------------------------
 
-extension Inspector {
+class EventInspector: Inspector {
+
+    // Outlets
+    @IBOutlet weak var evCpuProgress: NSTextField!
+    @IBOutlet weak var evVicProgress: NSTextField!
+    @IBOutlet weak var evTableView: EventTableView!
+
+    // Cached state
+    var eventInfo: tiara.AtariInfo!
+
+    override var displayedPanel: Panel { return .events }
+
+    override func refreshPanel(count: Int, full: Bool) {
+
+        refreshEvents(count: count, full: full)
+    }
 
     private func cacheEvents() {
 

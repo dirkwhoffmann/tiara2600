@@ -11,7 +11,7 @@ import Foundation
 
 class HeatmapView: NSImageView {
 
-    @IBOutlet weak var inspector: Inspector!
+    @IBOutlet weak var inspector: MemoryInspector!
 
     var mem: MemoryProxy? { return inspector.emu?.mem }
 

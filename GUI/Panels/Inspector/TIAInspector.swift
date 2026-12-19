@@ -7,16 +7,101 @@
 // See https://www.gnu.org for license information
 // -----------------------------------------------------------------------------
 
-extension Inspector {
+class TIAInspector: Inspector {
 
-    func cacheTIA() {
+    // Outlets
+    // Registers
+    @IBOutlet weak var tiaCOLUP0: NSTextField!
+    @IBOutlet weak var tiaCOLUP0lock: NSButton!
+    @IBOutlet weak var tiaCOLUP0Popup: NSPopUpButton!
+    @IBOutlet weak var tiaCOLUP1: NSTextField!
+    @IBOutlet weak var tiaCOLUP1lock: NSButton!
+    @IBOutlet weak var tiaCOLUP1Popup: NSPopUpButton!
+    @IBOutlet weak var tiaCOLUPF: NSTextField!
+    @IBOutlet weak var tiaCOLUPFlock: NSButton!
+    @IBOutlet weak var tiaCOLUPFPopup: NSPopUpButton!
+    @IBOutlet weak var tiaCOLUBK: NSTextField!
+    @IBOutlet weak var tiaCOLUBKlock: NSButton!
+    @IBOutlet weak var tiaCOLUBKPopup: NSPopUpButton!
+    @IBOutlet weak var tiaCX: NSTextField!
+    @IBOutlet weak var tiaCXlock: NSButton!
+    @IBOutlet weak var tiaINP: NSTextField!
+    @IBOutlet weak var tiaINPlock: NSButton!
 
-        if let emu = emu {
+    @IBOutlet weak var tiaVSYNC: NSTextField!
+    @IBOutlet weak var tiaVSYNClock: NSButton!
+    @IBOutlet weak var tiaVBLANK: NSTextField!
+    @IBOutlet weak var tiaVBLANKlock: NSButton!
+    @IBOutlet weak var tiaPF0: NSTextField!
+    @IBOutlet weak var tiaPF0lock: NSButton!
+    @IBOutlet weak var tiaPF1: NSTextField!
+    @IBOutlet weak var tiaPF1lock: NSButton!
+    @IBOutlet weak var tiaPF2: NSTextField!
+    @IBOutlet weak var tiaPF2lock: NSButton!
+    @IBOutlet weak var tiaCTRLPF: NSTextField!
+    @IBOutlet weak var tiaCTRLPFlock: NSButton!
 
-            tiaInfo = emu.paused ? emu.tia.info : emu.tia.cachedInfo
-        }
+    @IBOutlet weak var tiaENABL: NSTextField!
+    @IBOutlet weak var tiaENABLlock: NSButton!
+    @IBOutlet weak var tiaHMBL: NSTextField!
+    @IBOutlet weak var tiaHMBLlock: NSButton!
+    @IBOutlet weak var tiaVDELBL: NSTextField!
+    @IBOutlet weak var tiaVDELBLlock: NSButton!
+
+    @IBOutlet weak var tiaGRP0: NSTextField!
+    @IBOutlet weak var tiaGRP0lock: NSButton!
+    @IBOutlet weak var tiaREFP0: NSTextField!
+    @IBOutlet weak var tiaREFP0lock: NSButton!
+    @IBOutlet weak var tiaNUSIZ0: NSTextField!
+    @IBOutlet weak var tiaNUSIZ0lock: NSButton!
+    @IBOutlet weak var tiaVDELP0: NSTextField!
+    @IBOutlet weak var tiaVDELP0lock: NSButton!
+    @IBOutlet weak var tiaHMP0: NSTextField!
+    @IBOutlet weak var tiaHMP0lock: NSButton!
+
+    @IBOutlet weak var tiaENAM0: NSTextField!
+    @IBOutlet weak var tiaENAM0lock: NSButton!
+    @IBOutlet weak var tiaHMM0: NSTextField!
+    @IBOutlet weak var tiaHMM0lock: NSButton!
+    @IBOutlet weak var tiaRESMP0: NSTextField!
+    @IBOutlet weak var tiaRESMP0lock: NSButton!
+
+    @IBOutlet weak var tiaGRP1: NSTextField!
+    @IBOutlet weak var tiaGRP1lock: NSButton!
+    @IBOutlet weak var tiaREFP1: NSTextField!
+    @IBOutlet weak var tiaREFP1lock: NSButton!
+    @IBOutlet weak var tiaNUSIZ1: NSTextField!
+    @IBOutlet weak var tiaNUSIZ1lock: NSButton!
+    @IBOutlet weak var tiaVDELP1: NSTextField!
+    @IBOutlet weak var tiaVDELP1lock: NSButton!
+    @IBOutlet weak var tiaHMP1: NSTextField!
+    @IBOutlet weak var tiaHMP1lock: NSButton!
+
+    @IBOutlet weak var tiaENAM1: NSTextField!
+    @IBOutlet weak var tiaENAM1lock: NSButton!
+    @IBOutlet weak var tiaHMM1: NSTextField!
+    @IBOutlet weak var tiaHMM1lock: NSButton!
+    @IBOutlet weak var tiaRESMP1: NSTextField!
+    @IBOutlet weak var tiaRESMP1lock: NSButton!
+
+    @IBOutlet weak var tiaCXCLR: NSButton!
+    @IBOutlet weak var tiaWSYNC: NSButton!
+    @IBOutlet weak var tiaRSYNC: NSButton!
+    @IBOutlet weak var tiaHMOVE: NSButton!
+    @IBOutlet weak var tiaHMCLR: NSButton!
+    @IBOutlet weak var tiaRESBL: NSButton!
+    @IBOutlet weak var tiaRESP0: NSButton!
+    @IBOutlet weak var tiaRESM0: NSButton!
+    @IBOutlet weak var tiaRESP1: NSButton!
+    @IBOutlet weak var tiaRESM1: NSButton!
+
+    override var displayedPanel: Panel { return .tia }
+
+    override func refreshPanel(count: Int, full: Bool) {
+
+        refreshTIA(count: count, full: full)
     }
-    
+
     func refreshTIA(count: Int = 0, full: Bool = false) {
 
         cacheTIA()
