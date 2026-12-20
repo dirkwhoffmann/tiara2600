@@ -28,6 +28,7 @@ enum SDLAxis: Int {
  * GamePadAction events. In the last case, it translates keyboard events to
  * GamePadAction events by utilizing a key map.
  */
+@MainActor
 class GamePad {
 
     // References to other objects
@@ -198,7 +199,7 @@ class GamePad {
         macKey2.carbonFlags = 0
         guard let n = keyMap, let direction = prefs.keyMaps[n][macKey2] else { return [] }
                 
-        debug(.events, "keyUpEvents \(direction)")
+        loginfo(.events, "keyUpEvents \(direction)")
         
         switch GamePadAction(rawValue: direction) {
 

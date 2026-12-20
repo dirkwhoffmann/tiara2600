@@ -7,7 +7,7 @@
 // See https://www.gnu.org for license information
 // -----------------------------------------------------------------------------
 
-public extension MetalView {
+extension MetalView {
 
     //
     // Keyboard events
@@ -74,7 +74,7 @@ public extension MetalView {
             if DispatchTime.diffMilliSec(lastShake) > UInt64(500) {
                 retainMouse()
             } else {
-                debug(.events, "Last shake too recent")
+                loginfo(.events, "Last shake too recent")
             }
         }
     }

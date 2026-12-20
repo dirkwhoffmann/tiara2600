@@ -60,7 +60,7 @@ class GamepadBackend: NSObject, GamepadManagerDelegate {
            let text = try? String(contentsOf: url, encoding: .utf8) {
 
             let count = sdl.addMappings(text)
-            debug(.hid, "Registered \(count) game controller mappings")
+            loginfo(.hid, "Registered \(count) game controller mappings")
         }
     }
 
@@ -156,7 +156,7 @@ class GamepadBackend: NSObject, GamepadManagerDelegate {
 
     func save() {
 
-        debug(.hid)
+        loginfo(.hid)
         UserDefaults.standard.set(overrides, forKey: Keys.Dev.mappings)
     }
 }

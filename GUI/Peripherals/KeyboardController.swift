@@ -9,6 +9,7 @@
 
 import Carbon.HIToolbox
 
+@MainActor
 class KeyboardController: NSObject {
     
     var myAppDelegate: MyAppDelegate { return NSApp.delegate as! MyAppDelegate }
@@ -61,7 +62,7 @@ class KeyboardController: NSObject {
     
     func flagsChanged(with event: NSEvent) {
                 
-        debug(.events,
+        loginfo(.events,
               "ls: \(leftShift) rs: \(rightShift) lc: \(leftControl) " +
               "rc: \(rightControl) lo: \(leftOption) ro: \(rightOption)")
         

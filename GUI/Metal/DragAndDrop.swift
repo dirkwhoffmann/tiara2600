@@ -9,12 +9,7 @@
 
 import UniformTypeIdentifiers
 
-public extension MetalView {
-
-    func setupDragAndDrop() {
-
-        registerForDraggedTypes(acceptedTypes())
-    }
+extension MetalView {
 
     func acceptedTypes() -> [NSPasteboard.PasteboardType] {
         
@@ -29,7 +24,6 @@ public extension MetalView {
         }
 
         dropUrl = nil
-        dropType = nil
         
         switch type {
             

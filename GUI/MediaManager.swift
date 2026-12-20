@@ -7,6 +7,7 @@
 // See https://www.gnu.org for license information
 // -----------------------------------------------------------------------------
 
+@MainActor
 class MediaManager {
 
     struct Option: OptionSet {
@@ -44,7 +45,7 @@ class MediaManager {
 
     init(with document: MyDocument) {
 
-        debug(.lifetime, "Creating media manager")
+        loginfo(.lifetime, "Creating media manager")
         self.document = document
     }
 
@@ -118,7 +119,7 @@ class MediaManager {
 
     func createFileProxy(from url: URL, allowedTypes: [FileType]) throws -> MediaFileProxy {
 
-        debug(.media, "Reading file \(url.lastPathComponent)")
+        loginfo(.media, "Reading file \(url.lastPathComponent)")
 
         // If the provided URL points to compressed file, decompress it first
         let newUrl = url.unpacked(maxSize: 2048 * 1024)
@@ -162,7 +163,7 @@ class MediaManager {
                   allowedTypes types: [FileType] = FileType.all,
                   options: [Option] = [.remember]) throws {
 
-        debug(.media, "url = \(url) types = \(types)")
+        loginfo(.media, "url = \(url) types = \(types)")
 
         // Read file
         let file = try createFileProxy(from: url, allowedTypes: types)
@@ -196,18 +197,18 @@ class MediaManager {
 
             case .SNAPSHOT:
 
-                debug(.media, "Snapshot")
+                loginfo(.media, "Snapshot")
                 try emu.flash(proxy)
-                debug(.media, "Snapshot flashed")
+                loginfo(.media, "Snapshot flashed")
 
             case .CART:
 
-                debug(.media, "CART")
+                loginfo(.media, "CART")
                 emu.cartPort.attachCartridge(proxy, reset: true)
 
             case .SCRIPT:
 
-                debug(.media, "Script")
+                loginfo(.media, "Script")
                 console.runScript(script: proxy)
 
             default:
@@ -225,17 +226,17 @@ class MediaManager {
 
             case .SNAPSHOT:
 
-                debug(.media, "Snapshot")
+                loginfo(.media, "Snapshot")
                 try emu.flash(proxy)
 
             case .CART:
 
-                debug(.media, "CART")
+                loginfo(.media, "CART")
                 // try emu.expansionport.attachCartridge(proxy, reset: true)
 
             case .SCRIPT:
 
-                debug(.media, "Script")
+                loginfo(.media, "Script")
                 console.runScript(script: proxy)
 
             default:

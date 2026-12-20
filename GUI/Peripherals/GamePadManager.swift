@@ -24,6 +24,7 @@ struct InputDevice {
  * Game pads and joysticks are reported by the game pad backend (rilib / SDL),
  * external mice by the HID manager.
  */
+@MainActor
 class GamePadManager {
 
     // Reference to the main controller
@@ -107,9 +108,9 @@ class GamePadManager {
 
     func shutDown() {
         
-        debug(.hid, "GamePadManager: shutdown")
+        loginfo(.hid, "GamePadManager: shutdown")
 
-        debug(.shutdown)
+        loginfo(.shutdown)
         
         // Stop receiving game pad events
         MainActor.assumeIsolated { myAppDelegate.gamepads.unregister(self) }
@@ -126,8 +127,8 @@ class GamePadManager {
     
     deinit {
         
-        debug(.hid, "GamePadManager: deinit")
-        debug(.shutdown)
+        loginfo(.hid, "GamePadManager: deinit")
+        loginfo(.shutdown)
     }
     
     //
@@ -186,7 +187,7 @@ class GamePadManager {
     
         lock.lock(); defer { lock.unlock() }
 
-        debug(.hid)
+        loginfo(.hid)
         // device.listProperties()
 
         // Ignore internal devices
@@ -228,7 +229,7 @@ class GamePadManager {
         
         lock.lock(); defer { lock.unlock() }
 
-        debug(.hid)
+        loginfo(.hid)
 
         // Search for a matching locationID and remove device
         for (slot, pad) in gamePads where pad.device != nil && pad.locationID == device.locationID {
@@ -250,7 +251,7 @@ class GamePadManager {
 
         lock.lock(); defer { lock.unlock() }
 
-        debug(.hid, "SDL game pad \(id) added")
+        loginfo(.hid, "SDL game pad \(id) added")
 
         // Ignore devices that are already registered
         if gamePads.values.contains(where: { $0.sdlId == id }) { return }
@@ -274,7 +275,7 @@ class GamePadManager {
 
         lock.lock(); defer { lock.unlock() }
 
-        debug(.hid, "SDL game pad \(id) removed")
+        loginfo(.hid, "SDL game pad \(id) removed")
 
         for (slot, pad) in gamePads where pad.sdlId == id {
             gamePads[slot] = nil

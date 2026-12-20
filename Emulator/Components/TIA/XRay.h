@@ -62,7 +62,8 @@ class XRay final : public SubComponent {
         Opt::XRAY_COLOR5,
         Opt::XRAY_COLOR6,
         Opt::XRAY_COLOR7,
-        Opt::XRAY_COLOR8
+        Opt::XRAY_COLOR8,
+        Opt::XRAY_COMPOSITOR
     };
 
     // A texel of this color has no effect

@@ -34,6 +34,7 @@ XRay::getOption(Opt opt) const
         case Opt::XRAY_OVERLAY:         return (i64)config.overlay;
         case Opt::XRAY_OVERLAY_STYLE:   return (i64)config.displayMode;
         case Opt::XRAY_OVERLAY_OPACITY: return (i64)config.opacity;
+        case Opt::XRAY_COMPOSITOR:      return (i64)config.compositor;
         case Opt::XRAY_CUT_LAYERS:      return (i64)config.cutLayers;
 
         case Opt::XRAY_CHANNEL0:
@@ -81,6 +82,13 @@ XRay::checkOption(Opt opt, i64 value)
 
             if (!XRayDisplayModeEnum::isValid(value)) {
                 throw CoreError(CoreError::OPT_INV_ARG, XRayDisplayModeEnum::keyList());
+            }
+            return;
+
+        case Opt::XRAY_COMPOSITOR:
+
+            if (!XRayCompositorEnum::isValid(value)) {
+                throw CoreError(CoreError::OPT_INV_ARG, XRayCompositorEnum::keyList());
             }
             return;
 
@@ -144,6 +152,7 @@ XRay::setOption(Opt opt, i64 value)
         case Opt::XRAY_OVERLAY:         config.overlay = bool(value); return;
         case Opt::XRAY_OVERLAY_STYLE:   config.displayMode = (XRayDisplayMode)value; return;
         case Opt::XRAY_OVERLAY_OPACITY: config.opacity = u8(value); return;
+        case Opt::XRAY_COMPOSITOR:      config.compositor = XRayCompositor(value); return;
         case Opt::XRAY_CUT_LAYERS:      config.cutLayers = u8(value); break;
 
         case Opt::XRAY_CHANNEL0:

@@ -51,6 +51,39 @@ struct XRayModeEnum : utl::Reflectable<XRayModeEnum, XRayMode> {
     static const char *help(XRayMode value) { return ""; }
 };
 
+/// Who merges the X-Ray texture into the emulator texture
+enum class XRayCompositor : long
+{
+    CPU,        ///< The emulator does it
+    GPU         ///< The host does it (e.g., in a shader)
+};
+
+struct XRayCompositorEnum : utl::Reflectable<XRayCompositorEnum, XRayCompositor> {
+
+    static constexpr long minVal = 0;
+    static constexpr long maxVal = long(XRayCompositor::GPU);
+
+    static const char *_key(XRayCompositor value)
+    {
+        switch (value) {
+
+            case XRayCompositor::CPU:   return "CPU";
+            case XRayCompositor::GPU:   return "GPU";
+        }
+        return "???";
+    }
+
+    static const char *help(XRayCompositor value)
+    {
+        switch (value) {
+
+            case XRayCompositor::CPU:   return "Composed by the emulator";
+            case XRayCompositor::GPU:   return "Composed by the host";
+        }
+        return "???";
+    }
+};
+
 /// How the X-Ray texture is merged into the emulator texture
 enum class XRayDisplayMode : long
 {
@@ -201,6 +234,7 @@ typedef struct
 {
     XRayMode mode;                          ///< X-Ray mode
     bool overlay;                           ///< Merge the X-Ray texture into the picture
+    XRayCompositor compositor;              ///< Who merges the textures
     XRayDisplayMode displayMode;            ///< How the textures are merged
     u8 opacity;                             ///< Opacity of the overlay
     bool channel[XRAY_CHANNEL_COUNT];       ///< Enabled channels in XRayMode::SIGNALS

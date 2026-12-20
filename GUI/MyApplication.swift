@@ -51,7 +51,7 @@ class MyApplication: NSApplication {
     
     public func applicationDidFinishLaunching(_ aNotification: Notification) {
         
-        debug(.lifetime)
+        loginfo(.lifetime)
 
         token = ProcessInfo.processInfo.beginActivity(options: [ .userInitiated ],
                                                       reason: "Running Tiara")
@@ -61,16 +61,16 @@ class MyApplication: NSApplication {
 
     public func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
 
-        debug(.shutdown, "Delay a bit to let audio fade out...")
+        loginfo(.shutdown, "Delay a bit to let audio fade out...")
         usleep(250000)
-        debug(.shutdown, "OK...")
+        loginfo(.shutdown, "OK...")
 
         return .terminateNow
     }
 
     public func applicationWillTerminate(_ aNotification: Notification) {
         
-        debug(.lifetime)
+        loginfo(.lifetime)
         gamepads.shutDown()
         ProcessInfo.processInfo.endActivity(token)
     }

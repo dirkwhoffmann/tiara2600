@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		BB036E4832A116EC77561163 /* MachineRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 042AE1CEE6ACEAC5FB4EC8B9 /* MachineRenderer.swift */; };
+		C4F8C9743D40AF6D506A2850 /* Shaders.metal in Sources */ = {isa = PBXBuildFile; fileRef = 776F818AAF161C714808B528 /* Shaders.metal */; };
 		E8F5006E6A625117D65E90FC /* Suspension.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 9F5D6A04CA8AA353D74BD7AE /* Suspension.cpp */; };
 		6EB6C8469DCDC56AECBC42C6 /* Suspension.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 9F5D6A04CA8AA353D74BD7AE /* Suspension.cpp */; };
 		93FC79C8281D44656DE0F3FD /* DefaultsTable.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 533834485A4C0533B5D83EA7 /* DefaultsTable.cpp */; };
@@ -259,7 +261,7 @@
 		50BE4B7024E7FC21008F39C9 /* MTLDevice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50BE4B6F24E7FC21008F39C9 /* MTLDevice.swift */; };
 		50BF77D220309A2A006E000F /* WindowDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50BF77D120309A2A006E000F /* WindowDelegate.swift */; };
 		50C72DE41BC7BC8800F1863B /* Metal.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 50C72DE31BC7BC8800F1863B /* Metal.framework */; };
-		50C72DE61BC7F42100F1863B /* Shaders.metal in Sources */ = {isa = PBXBuildFile; fileRef = 50C72DE51BC7F42100F1863B /* Shaders.metal */; };
+		50C72DE61BC7F42100F1863B /* MachineShaders.metal in Sources */ = {isa = PBXBuildFile; fileRef = 50C72DE51BC7F42100F1863B /* MachineShaders.metal */; };
 		50C9B3C51F879A3900EA35C6 /* GamePadManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50C9B3C41F879A3900EA35C6 /* GamePadManager.swift */; };
 		7E77000020261220000000A2 /* MediaError.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 7E77000020261220000000A1 /* MediaError.cpp */; };
 		7E77000020261220000000A3 /* MediaError.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 7E77000020261220000000A1 /* MediaError.cpp */; };
@@ -573,6 +575,8 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		042AE1CEE6ACEAC5FB4EC8B9 /* MachineRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MachineRenderer.swift; sourceTree = "<group>"; };
+		776F818AAF161C714808B528 /* Shaders.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = Shaders.metal; sourceTree = "<group>"; };
 		3031EF1E85492DF2430FB051 /* tiaradebug.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = tiaradebug.h; sourceTree = "<group>"; };
 		CBCAC0BD5627E9ED73881995 /* CoreConfig.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = CoreConfig.h; sourceTree = "<group>"; };
 		9F5D6A04CA8AA353D74BD7AE /* Suspension.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Suspension.cpp; sourceTree = "<group>"; };
@@ -899,7 +903,7 @@
 		50BE4B6F24E7FC21008F39C9 /* MTLDevice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MTLDevice.swift; sourceTree = "<group>"; };
 		50BF77D120309A2A006E000F /* WindowDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowDelegate.swift; sourceTree = "<group>"; };
 		50C72DE31BC7BC8800F1863B /* Metal.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Metal.framework; path = System/Library/Frameworks/Metal.framework; sourceTree = SDKROOT; };
-		50C72DE51BC7F42100F1863B /* Shaders.metal */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.metal; path = Shaders.metal; sourceTree = "<group>"; };
+		50C72DE51BC7F42100F1863B /* MachineShaders.metal */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.metal; path = MachineShaders.metal; sourceTree = "<group>"; };
 		50C9B3C41F879A3900EA35C6 /* GamePadManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GamePadManager.swift; sourceTree = "<group>"; };
 		50CCC7FE2C10A99C0047ED17 /* PeddleDebuggerTypes.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PeddleDebuggerTypes.h; sourceTree = "<group>"; };
 		7E77000020261220000000A1 /* MediaError.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = MediaError.cpp; sourceTree = "<group>"; };
@@ -1448,6 +1452,7 @@
 				50B9F2802826392400BDFE7B /* MediaManager.swift */,
 				50157EF62825B01D000E9DDD /* System */,
 				506CE96621998C4500B70A3A /* Metal */,
+				76148425243784787E5C0653 /* mtlib */,
 				50A22A1E261871EC00C9FB1E /* Layers */,
 				5E7700000000000000000018 /* Settings */,
 				5002FA7921C264C100DA4BBC /* Panels */,
@@ -1718,20 +1723,31 @@
 			path = sounds;
 			sourceTree = "<group>";
 		};
+		76148425243784787E5C0653 /* mtlib */ = {
+			isa = PBXGroup;
+			children = (
+				5031D59B200B81D20088C802 /* Animation.swift */,
+				50A22A1C261871E600C9FB1E /* Layer.swift */,
+				50133B96200D4EED00167227 /* MetalView.swift */,
+				5018BFAA24B4843200551848 /* Primitives.swift */,
+				5018BFB024B48DC400551848 /* Renderer.swift */,
+				5018BFB224B48DD500551848 /* RendererSetup.swift */,
+				50B7566B2617703100CE1865 /* RessourceManager.swift */,
+				776F818AAF161C714808B528 /* Shaders.metal */,
+				50DEAD8E2008E615008A8761 /* Shaders.swift */,
+				50A22A1F2618720100C9FB1E /* SplashScreen.swift */,
+			);
+			path = mtlib;
+			sourceTree = "<group>";
+		};
 		506CE96621998C4500B70A3A /* Metal */ = {
 			isa = PBXGroup;
 			children = (
-				50133B96200D4EED00167227 /* MetalView.swift */,
-				5018BFAA24B4843200551848 /* Primitives.swift */,
 				5092A5B0200BC4B70037754D /* DragAndDrop.swift */,
-				5018BFB024B48DC400551848 /* Renderer.swift */,
-				5018BFB224B48DD500551848 /* RendererSetup.swift */,
-				50A22A2E2618845800C9FB1E /* TextureRect.swift */,
-				5031D59B200B81D20088C802 /* Animation.swift */,
+				042AE1CEE6ACEAC5FB4EC8B9 /* MachineRenderer.swift */,
+				50C72DE51BC7F42100F1863B /* MachineShaders.metal */,
 				50D8421720A82CF500EB859A /* MetalViewEvents.swift */,
-				50B7566B2617703100CE1865 /* RessourceManager.swift */,
-				50DEAD8E2008E615008A8761 /* Shaders.swift */,
-				50C72DE51BC7F42100F1863B /* Shaders.metal */,
+				50A22A2E2618845800C9FB1E /* TextureRect.swift */,
 				50B165AD25B06A03009B576D /* TextureToolbox.swift */,
 			);
 			path = Metal;
@@ -1785,8 +1801,6 @@
 		50A22A1E261871EC00C9FB1E /* Layers */ = {
 			isa = PBXGroup;
 			children = (
-				50A22A1C261871E600C9FB1E /* Layer.swift */,
-				50A22A1F2618720100C9FB1E /* SplashScreen.swift */,
 				50A22A242618723200C9FB1E /* Canvas.swift */,
 				50A22A292618725200C9FB1E /* Console.swift */,
 				50FF1FCA26BAB3DA0061E5CE /* DropZone.swift */,
@@ -3093,7 +3107,8 @@
 				50461BBE26B522450019CEDF /* Thread.cpp in Sources */,
 				507A49A024C8D66A00DBF984 /* GuardTableView.swift in Sources */,
 				50A5B7D12C74E44C00D6DDAD /* RemoteServer.cpp in Sources */,
-				50C72DE61BC7F42100F1863B /* Shaders.metal in Sources */,
+				50C72DE61BC7F42100F1863B /* MachineShaders.metal in Sources */,
+				C4F8C9743D40AF6D506A2850 /* Shaders.metal in Sources */,
 				5077AC682B5ACC5100EFAC85 /* tiaradebug.cpp in Sources */,
 				5036E0B7261AEF000048E66A /* Console.cpp in Sources */,
 				5095C81C2BA09DE800A83825 /* MemoryDebugger.cpp in Sources */,
@@ -3105,6 +3120,7 @@
 				50EAFFEA24B2600D00024CD2 /* MyToolbar.swift in Sources */,
 				5A71B0C22F00000100A1B2C3 /* MyToolbarItems.swift in Sources */,
 				5018BFB124B48DC400551848 /* Renderer.swift in Sources */,
+				BB036E4832A116EC77561163 /* MachineRenderer.swift in Sources */,
 				504C438524AF29AC00E69CAE /* MsgQueue.cpp in Sources */,
 				50FBB62D28294C29001366F9 /* WaveformView.swift in Sources */,
 				50A1948D2BDA6F490046849E /* EmulatorBase.cpp in Sources */,

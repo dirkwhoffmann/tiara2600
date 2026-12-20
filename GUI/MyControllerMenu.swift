@@ -347,7 +347,6 @@ extension MyController: NSMenuItemValidation {
 
         if let emu = emu {
 
-            renderer.rotateLeft()
             emu.hardResetAsync()
             try? emu.runAsync()
         }
@@ -468,11 +467,11 @@ extension MyController: NSMenuItemValidation {
 
         let height = renderer.canvas.visible.height * 2
 
-        debug(.metal, "Old metal view: \(metal.frame)")
-        debug(.metal, "Visible texture lines: \(height)")
+        loginfo(.metal, "Old metal view: \(metal.frame)")
+        loginfo(.metal, "Visible texture lines: \(height)")
 
         adjustWindowSize(height: height)
 
-        debug(.metal, "New metal view: \(metal.frame)")
+        loginfo(.metal, "New metal view: \(metal.frame)")
     }
 }

@@ -172,7 +172,9 @@ XRay::endFrame(u32 *emuTexture, u32 *xrayTexture)
 
     draw(xrayTexture);
 
-    if (config.overlay) computeOverlay(emuTexture, xrayTexture);
+    if (config.overlay && config.compositor == XRayCompositor::CPU) {
+        computeOverlay(emuTexture, xrayTexture);
+    }
 }
 
 void

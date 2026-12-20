@@ -62,6 +62,7 @@ Defaults::registerFallbacks()
     registerFallback(Opt::XRAY_COLOR5,                GpuColor<TexelFormat::ABGR>(0xFF, 0x00, 0xFF).rawValue);
     registerFallback(Opt::XRAY_COLOR6,                GpuColor<TexelFormat::ABGR>(0x00, 0xC0, 0xC0).rawValue);
     registerFallback(Opt::XRAY_COLOR7,                GpuColor<TexelFormat::ABGR>(0xFF, 0x80, 0x00).rawValue);
+    registerFallback(Opt::XRAY_COMPOSITOR,            (i64)XRayCompositor::CPU);
     registerFallback(Opt::XRAY_COLOR8,                GpuColor<TexelFormat::ABGR>(0x60, 0x60, 0x60).rawValue);
 
     registerFallback(Opt::LA_PROBE0,                  (i64)Probe::ADDR_BUS);

@@ -62,13 +62,13 @@ class DialogController: NSWindowController, DialogControllerDelegate {
     func register() {
 
         DialogController.active.append(self)
-        debug(.lifetime, "Register: \(DialogController.active)")
+        loginfo(.lifetime, "Register: \(DialogController.active)")
     }
 
     func unregister() {
 
         DialogController.active = DialogController.active.filter {$0 != self}
-        debug(.lifetime, "Unregister: \(DialogController.active)")
+        loginfo(.lifetime, "Unregister: \(DialogController.active)")
     }
 
     override func windowWillLoad() {
@@ -139,7 +139,7 @@ class DialogController: NSWindowController, DialogControllerDelegate {
 
     func join() {
 
-        debug(.shutdown, "Wait until window is closed...")
+        loginfo(.shutdown, "Wait until window is closed...")
 
         lock.lock()
         lock.unlock()

@@ -1,5 +1,5 @@
 // -----------------------------------------------------------------------------
-// This file is part of Tiara2600
+// This file is part of mtlib (Metal Renderer Library)
 //
 // Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
 // Licensed under the GNU General Public License v3
@@ -7,6 +7,7 @@
 // See https://www.gnu.org for license information
 // -----------------------------------------------------------------------------
 
+@MainActor
 class SplashScreen: Layer {
     
     var bgTexture: MTLTexture! = nil
@@ -20,9 +21,9 @@ class SplashScreen: Layer {
                                             scanlineDistance: 0)
     
     override init(renderer: Renderer) {
-
+        
         super.init(renderer: renderer)
-
+        
         alpha.set(1.0)
         let img = NSImage(named: "background")!
         bgTexture = img.toTexture(device: device, vflip: false)
@@ -35,7 +36,7 @@ class SplashScreen: Layer {
         
         bgRect = Node(device: device,
                       x: -1.0, y: -1.0, z: 0.99, w: 2.0, h: 2.0,
-                      t: NSRect(x: 0.01, y: 0.01, width: 0.98, height: 0.98))
+                      t: Renderer.splashCutout)
     }
     
     func setupFragmentShader(encoder: MTLRenderCommandEncoder) {
@@ -46,7 +47,7 @@ class SplashScreen: Layer {
         
         // Select the texture sampler
         encoder.setFragmentSamplerState(ressourceManager.samplerLinear, index: 0)
-
+        
         // Setup uniforms
         encoder.setFragmentBytes(&renderer.shaderOptions,
                                  length: MemoryLayout<ShaderOptions>.stride,
@@ -55,17 +56,17 @@ class SplashScreen: Layer {
                                  length: MemoryLayout<FragmentUniforms>.stride,
                                  index: 1)
     }
-        
+    
     func render(_ encoder: MTLRenderCommandEncoder) {
         
-        // Configure the vertex shader
+        // Configure vertex shader
         encoder.setVertexBytes(&vertexUniforms,
                                length: MemoryLayout<VertexUniforms>.stride,
                                index: 1)
         
         // Configure the fragment shader
         setupFragmentShader(encoder: encoder)
-                
+        
         // Render
         bgRect!.drawPrimitives(encoder)
     }

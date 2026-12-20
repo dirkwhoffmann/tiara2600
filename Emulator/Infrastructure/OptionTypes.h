@@ -72,6 +72,7 @@ enum class Opt : long
     XRAY_COLOR6,            ///< Color of channel 6 and layer 6 (background)
     XRAY_COLOR7,            ///< Color of channel 7
     XRAY_COLOR8,            ///< Color of channel 8
+    XRAY_COMPOSITOR,        ///< Who merges the X-Ray texture into the picture
 
     // Logic Analyzer
     LA_PROBE0,              ///< Probe on channel 0
@@ -198,6 +199,7 @@ struct OptEnum : utl::Reflectable<OptEnum, Opt> {
             case Opt::XRAY_COLOR6:           return "XRAY.COLOR6";
             case Opt::XRAY_COLOR7:           return "XRAY.COLOR7";
             case Opt::XRAY_COLOR8:           return "XRAY.COLOR8";
+            case Opt::XRAY_COMPOSITOR:       return "XRAY.COMPOSITOR";
 
             case Opt::LA_PROBE0:             return "LA.PROBE0";
             case Opt::LA_PROBE1:             return "LA.PROBE1";
@@ -310,6 +312,7 @@ struct OptEnum : utl::Reflectable<OptEnum, Opt> {
             case Opt::XRAY_COLOR6:           return "Color 6";
             case Opt::XRAY_COLOR7:           return "Color 7";
             case Opt::XRAY_COLOR8:           return "Color 8";
+            case Opt::XRAY_COMPOSITOR:       return "X-Ray compositor";
 
             case Opt::LA_PROBE0:             return "Channel 0 probe";
             case Opt::LA_PROBE1:             return "Channel 1 probe";

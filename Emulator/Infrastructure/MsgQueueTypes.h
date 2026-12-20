@@ -78,6 +78,9 @@ enum class Msg : long
     DISK_MODIFIED,      ///< The disk needs saving
     FILE_FLASHED,       ///< A file has been flashed into memory
 
+    // Monitor
+    MON_SETTING,        ///< The monitor configuration has changed
+
     // Peripherals (Expansion port)
     CRT_ATTACHED,       ///< A cartridge has been plugged into the expansion port
 
@@ -152,6 +155,8 @@ struct MsgEnum : utl::Reflectable<MsgEnum, Msg> {
             case Msg::DISK_PROTECTED:        return "DISK_PROTECTED";
             case Msg::DISK_MODIFIED:         return "DISK_MODIFIED";
             case Msg::FILE_FLASHED:          return "FILE_FLASHED";
+
+            case Msg::MON_SETTING:           return "MON_SETTING";
 
             case Msg::CRT_ATTACHED:          return "CRT_ATTACHED";
 

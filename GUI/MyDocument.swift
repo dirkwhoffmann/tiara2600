@@ -47,7 +47,7 @@ class MyDocument: NSDocument {
     
     override init() {
 
-        debug(.lifetime)
+        loginfo(.lifetime)
 
         super.init()
         
@@ -74,7 +74,7 @@ class MyDocument: NSDocument {
 
     override open func makeWindowControllers() {
         
-        debug(.lifetime)
+        loginfo(.lifetime)
 
         // Create the window controller
         let controller = MyController(windowNibName: "MyDocument")
@@ -83,12 +83,12 @@ class MyDocument: NSDocument {
 
     func shutDown() {
 
-        debug(.shutdown, "Remove proxy...")
+        loginfo(.shutdown, "Remove proxy...")
 
         emu!.kill()
         emu = nil
 
-        debug(.shutdown, "Done")
+        loginfo(.shutdown, "Done")
     }
 
     //
@@ -97,7 +97,7 @@ class MyDocument: NSDocument {
 
     override open func read(from url: URL, ofType typeName: String) throws {
 
-        debug(.media)
+        loginfo(.media)
 
         launchUrl = url
         /*
@@ -113,7 +113,7 @@ class MyDocument: NSDocument {
 
     override open func revert(toContentsOf url: URL, ofType typeName: String) throws {
 
-        debug(.media)
+        loginfo(.media)
 
         do {
             try mm.addMedia(url: url, allowedTypes: [.SNAPSHOT])
@@ -130,7 +130,7 @@ class MyDocument: NSDocument {
 
     override func write(to url: URL, ofType typeName: String) throws {
 
-        debug(.media)
+        loginfo(.media)
 
         if typeName == UTType.tiara.identifier {
 

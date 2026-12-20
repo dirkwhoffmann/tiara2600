@@ -136,7 +136,7 @@ extension MyController {
 
     override open func windowDidLoad() {
 
-        debug(.lifetime)
+        loginfo(.lifetime)
         
         // Create toolbar
         window?.toolbar = MyToolbar(controller: self)
@@ -340,7 +340,7 @@ extension MyController {
             shutDown()
 
         case .ABORT:
-            debug(.shutdown, "Aborting with exit code \(value)")
+            loginfo(.shutdown, "Aborting with exit code \(value)")
             exit(Int32(value))
 
         case .WARP, .TRACK:
@@ -416,7 +416,6 @@ extension MyController {
             }
 
         case .SNAPSHOT_RESTORED:
-            renderer.rotateRight()
             // renderer.canvas.updateTextureRect()
             refreshStatusBar()
             hideOrShowDriveMenus()

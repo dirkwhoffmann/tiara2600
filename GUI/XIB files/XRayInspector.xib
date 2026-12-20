@@ -30,6 +30,7 @@
                 <outlet property="xrayDmaView" destination="6FJ-j4-cFE" id="Qy7-Ro-7zg"/>
                 <outlet property="xrayMode" destination="0o2-iD-HOV" id="pB3-oe-a5H"/>
                 <outlet property="xrayOpacity" destination="H4S-wS-fNG" id="8OR-Re-6GT"/>
+                <outlet property="xrayGPU" destination="vJm-hd-v0m" id="VB9-62-lbS"/>
                 <outlet property="xrayOverlay" destination="JuJ-aA-nJ3" id="8bL-3u-q9W"/>
                 <outlet property="window" destination="QvC-M9-y7g" id="Pmn-fy-LZm"/>
             </connections>
@@ -281,6 +282,17 @@
                                         <action selector="opacityAction:" target="-2" id="SYy-Ig-0g8"/>
                                     </connections>
                                 </slider>
+                                <button verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="vJm-hd-v0m">
+                                    <rect key="frame" x="41" y="8" width="193" height="18"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                    <buttonCell key="cell" type="check" title="GPU compositing" bezelStyle="regularSquare" imagePosition="left" controlSize="small" state="on" inset="2" id="2TE-OX-DIv">
+                                        <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
+                                        <font key="font" metaFont="message" size="11"/>
+                                    </buttonCell>
+                                    <connections>
+                                        <action selector="gpuAction:" target="-2" id="QXp-SL-h3D"/>
+                                    </connections>
+                                </button>
                             </subviews>
                         </view>
                     </box>

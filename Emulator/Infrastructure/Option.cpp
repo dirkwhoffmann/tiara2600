@@ -52,6 +52,7 @@ OptionParser::create(Opt opt, i64 arg)
         case Opt::RAM_INIT_PATTERN:          return enumParser.template operator()<RamPatternEnum,RamPattern>();
 
         case Opt::XRAY_MODE:                 return enumParser.template operator()<XRayModeEnum,XRayMode>();
+        case Opt::XRAY_COMPOSITOR:           return enumParser.template operator()<XRayCompositorEnum,XRayCompositor>();
         case Opt::XRAY_OVERLAY:              return boolParser();
         case Opt::XRAY_OVERLAY_STYLE:        return enumParser.template operator()<XRayDisplayModeEnum,XRayDisplayMode>();
         case Opt::XRAY_OVERLAY_OPACITY:      return numParser();

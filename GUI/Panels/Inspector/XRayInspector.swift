@@ -35,6 +35,7 @@ class XRayInspector: Inspector {
     @IBOutlet weak var xrayOverlay: NSButton!
     @IBOutlet weak var xrayDisplayMode: NSPopUpButton!
     @IBOutlet weak var xrayOpacity: NSSlider!
+    @IBOutlet weak var xrayGPU: NSButton!
 
     @IBOutlet weak var xrayDmaView: DmaView!
 
@@ -96,6 +97,8 @@ class XRayInspector: Inspector {
             xrayDisplayMode.isEnabled = overlay && xrayOverlay.isEnabled
             xrayOpacity.integerValue = emu.get(.XRAY_OVERLAY_OPACITY)
             xrayOpacity.isEnabled = xrayDisplayMode.isEnabled
+            xrayGPU.state = emu.get(.XRAY_COMPOSITOR) == tiara.XRayCompositor.GPU.rawValue ? .on : .off
+            xrayGPU.isEnabled = xrayDisplayMode.isEnabled
         }
 
         if full || count % 2 == 0 { xrayDmaView.update() }
@@ -157,5 +160,11 @@ class XRayInspector: Inspector {
     @IBAction func opacityAction(_ sender: NSSlider!) {
 
         emu?.setAsync(.XRAY_OVERLAY_OPACITY, value: sender.integerValue)
+    }
+
+    @IBAction func gpuAction(_ sender: NSButton!) {
+
+        let compositor = sender.state == .on ? tiara.XRayCompositor.GPU : tiara.XRayCompositor.CPU
+        emu?.setAsync(.XRAY_COMPOSITOR, value: compositor.rawValue)
     }
 }

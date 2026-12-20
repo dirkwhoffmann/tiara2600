@@ -11,7 +11,7 @@ extension MyController: NSWindowDelegate {
         
     public func windowDidBecomeMain(_ notification: Notification) {
 
-        debug(.lifetime)
+        loginfo(.lifetime)
 
         guard let window = notification.object as? NSWindow else { return }
 
@@ -52,77 +52,77 @@ extension MyController: NSWindowDelegate {
 
     public func windowShouldClose(_ sender: NSWindow) -> Bool {
 
-        debug(.lifetime)
+        loginfo(.lifetime)
         return true
     }
 
     public func windowWillClose(_ notification: Notification) {
         
-        debug(.lifetime)
+        loginfo(.lifetime)
 
         myAppDelegate.willClose(self)
 
-        debug(.shutdown, "Pause emulation...")
+        loginfo(.shutdown, "Pause emulation...")
         emu!.pauseAsync()
 
-        debug(.shutdown, "Shut down the audio unit...")
+        loginfo(.shutdown, "Shut down the audio unit...")
         macAudio.shutDown()
 
-        debug(.shutdown, "Close all inspectors...")
+        loginfo(.shutdown, "Close all inspectors...")
         for inspector in inspectors {
             inspector.close()
             inspector.join()
         }
 
-        debug(.shutdown, "Close the analyzer...")
+        loginfo(.shutdown, "Close the analyzer...")
         analyzer?.close()
         analyzer?.join()
 
-        debug(.shutdown, "Stop the renderer...")
+        loginfo(.shutdown, "Stop the renderer...")
         renderer.halt()
 
-        debug(.shutdown, "Disconnect all gaming devices...")
+        loginfo(.shutdown, "Disconnect all gaming devices...")
         gamePadManager.shutDown()
 
-        debug(.shutdown, "Shut down the emulator...")
+        loginfo(.shutdown, "Shut down the emulator...")
         emu!.halt()
 
-        debug(.shutdown, "Done")
+        loginfo(.shutdown, "Done")
     }
 
     func shutDown() {
         
-        debug(.shutdown)
+        loginfo(.shutdown)
         mydocument.shutDown()
     }
     
     public func windowWillEnterFullScreen(_ notification: Notification) {
 
-        debug(.lifetime)
+        loginfo(.lifetime)
         renderer.fullscreen = true
         showStatusBar(false)
     }
     
     public func  windowDidEnterFullScreen(_ notification: Notification) {
 
-        debug(.lifetime)
+        loginfo(.lifetime)
     }
     
     public func windowWillExitFullScreen(_ notification: Notification) {
 
-        debug(.lifetime)
+        loginfo(.lifetime)
         renderer.fullscreen = false
         showStatusBar(true)
     }
     
     public func windowDidExitFullScreen(_ notification: Notification) {
 
-        debug(.lifetime)
+        loginfo(.lifetime)
     }
     
     public func window(_ window: NSWindow, willUseFullScreenPresentationOptions proposedOptions: NSApplication.PresentationOptions = []) -> NSApplication.PresentationOptions {
         
-        debug(.lifetime)
+        loginfo(.lifetime)
         let autoHideToolbar = NSApplication.PresentationOptions.autoHideToolbar
         var options = NSApplication.PresentationOptions(rawValue: autoHideToolbar.rawValue)
         options.insert(proposedOptions)
@@ -197,12 +197,12 @@ extension MyController: NSWindowDelegate {
 
     public func windowDidChangeScreen(_ notification: Notification) {
 
-        debug(.vsync)
+        loginfo(.vsync)
     }
 
     public func windowDidChangeScreenProfile(_ notification: Notification) {
 
-        debug(.vsync)
+        loginfo(.vsync)
     }
 }
 

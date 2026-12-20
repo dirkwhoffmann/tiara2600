@@ -14,6 +14,7 @@
  * See class "Preferences" for shared settings.
  */
 
+@MainActor
 class Configuration {
     
     var parent: MyController!
@@ -379,7 +380,7 @@ class Configuration {
             }
         }
 
-        debug(.defaults)
+        loginfo(.defaults)
 
         /*
         if let emu = emu {
@@ -396,7 +397,7 @@ class Configuration {
 
     func saveRomUserDefaults() throws {
 
-        debug(.defaults)
+        loginfo(.defaults)
 
         // var url: URL?
 

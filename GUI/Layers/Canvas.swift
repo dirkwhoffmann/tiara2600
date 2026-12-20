@@ -9,6 +9,7 @@
 
 import MetalPerformanceShaders
 
+@MainActor
 class Canvas: Layer {
     
     var bloomFilter: ComputeKernel! { return ressourceManager.bloomFilter }
@@ -28,6 +29,20 @@ class Canvas: Layer {
      * which is called periodically in drawRect().
      */
     var emulatorTexture: MTLTexture! = nil
+
+    /* X-ray textures. The X-ray texture is provided by the emulator. It is
+     * merged into the emulator texture on the GPU if the emulator is told to
+     * leave this to the GPU (XRAY_COMPOSITOR). The result is stored in the
+     * merged texture.
+     */
+    var xrayTexture: MTLTexture! = nil
+    var mergedTexture: MTLTexture! = nil
+
+    // Indicates if the X-ray texture is merged by the GPU
+    var xrayMerge = false
+
+    // Blending weights for the X-ray overlay kernel
+    var xrayUniforms = XrayUniforms(fgWeight: 0.0, bgWeight: 0.0)
 
     /* Bloom textures. To emulate a bloom effect, the emulator texture is first
      * split into it's R, G, and B parts. Each texture is then run through a
@@ -59,10 +74,8 @@ class Canvas: Layer {
     //
     
     var quad2D: Node?
-    var quad3D: Quad?
     
     var vertexUniforms2D = VertexUniforms(mvp: matrix_identity_float4x4)
-    var vertexUniforms3D = VertexUniforms(mvp: matrix_identity_float4x4)
     var fragmentUniforms = FragmentUniforms(alpha: 1.0,
                                             white: 0.0,
                                             dotMaskWidth: 0,
@@ -90,11 +103,6 @@ class Canvas: Layer {
         quad2D = Node(device: device,
                       x: -1.0, y: -1.0, z: 0.0, w: 2.0, h: 2.0,
                       t: textureRect)
-        
-        quad3D = Quad(device: device,
-                      x1: -0.64, y1: -0.48, z1: -0.64,
-                      x2: 0.64, y2: 0.48, z2: 0.64,
-                      t: textureRect)
     }
 
     func buildTextures() {
@@ -108,7 +116,13 @@ class Canvas: Layer {
         emulatorTexture = device.makeTexture(size: TextureSize.original, usage: r)
         renderer.metalAssert(emulatorTexture != nil,
                              "Failed to create emulatorTexture.")
-        
+
+        // X-ray textures
+        xrayTexture = device.makeTexture(size: TextureSize.original, usage: r)
+        mergedTexture = device.makeTexture(size: TextureSize.original, usage: [ .shaderRead, .shaderWrite ])
+        renderer.metalAssert(xrayTexture != nil, "Failed to create xrayTexture.")
+        renderer.metalAssert(mergedTexture != nil, "Failed to create mergedTexture.")
+
         // Build bloom textures
         bloomTextureR = device.makeTexture(size: TextureSize.original, usage: rwt)
         bloomTextureG = device.makeTexture(size: TextureSize.original, usage: rwt)
@@ -195,8 +209,10 @@ class Canvas: Layer {
         precondition(scanlineTexture != nil)
         precondition(emulatorTexture != nil)
         
+        guard let emu = emu else { return }
+
         // Get a pointer to most recent texture
-        if let buffer = emu?.videoPort.texture {
+        if let buffer = emu.videoPort.texture {
 
             // Only proceed if the emulator delivers a new texture
             // TODO: THE FOLLOWING LINE DOES NO LONGER WORK WITH RUNAHEAD
@@ -204,27 +220,50 @@ class Canvas: Layer {
             prevBuffer = buffer
 
             // Update the GPU texture
-            let w = Constants.texWidth
-            let h = Constants.texHeight
-            let o = Canvas.texOffset
-
-            /* A line of the TIA starts with 68 texels of horizontal blank and
-             * ends with the last visible texel. On a TV, the black border on
-             * the right is the horizontal blank of the next line. Hence, the
-             * GPU texture starts each line 34 texels late and ends it with the
-             * first 34 texels of the next line. This puts the 160 visible
-             * texels in the middle of the line.
-             */
-            let bpr = 4 * w
-            emulatorTexture.replace(region: MTLRegionMake2D(0, 0, w, h - 1), mipmapLevel: 0,
-                                    withBytes: buffer + o, bytesPerRow: bpr)
-            emulatorTexture.replace(region: MTLRegionMake2D(0, h - 1, w - o, 1), mipmapLevel: 0,
-                                    withBytes: buffer + (h - 1) * w + o, bytesPerRow: bpr)
-
-            // The last line continues with black texels
-            emulatorTexture.replace(region: MTLRegionMake2D(w - o, h - 1, o, 1), mipmapLevel: 0,
-                                    withBytes: Canvas.blackTexels, bytesPerRow: 4 * o)
+            upload(buffer, to: emulatorTexture)
         }
+
+        // Check if the GPU has to merge the X-ray texture into the picture
+        xrayMerge = emu.get(.XRAY_MODE) != tiara.XRayMode.NONE.rawValue
+            && emu.get(.XRAY_OVERLAY) != 0
+            && emu.get(.XRAY_COMPOSITOR) == tiara.XRayCompositor.GPU.rawValue
+
+        if xrayMerge, let xray = emu.videoPort.xrayTexture {
+
+            // The weights are those of XRay::computeOverlay()
+            let opacity = Float(emu.get(.XRAY_OVERLAY_OPACITY)) / 255.0
+            switch emu.get(.XRAY_OVERLAY_STYLE) {
+            case 0:  xrayUniforms = XrayUniforms(fgWeight: 1.0 - opacity, bgWeight: 0.0)
+            case 1:  xrayUniforms = XrayUniforms(fgWeight: 0.0, bgWeight: 1.0 - opacity)
+            default: xrayUniforms = XrayUniforms(fgWeight: 1.0 - opacity, bgWeight: opacity)
+            }
+
+            upload(xray, to: xrayTexture)
+        }
+    }
+
+    /* Copies an emulator texture into a GPU texture. A line of the TIA starts
+     * with 68 texels of horizontal blank and ends with the last visible texel.
+     * On a TV, the black border on the right is the horizontal blank of the
+     * next line. Hence, the GPU texture starts each line 34 texels late and
+     * ends it with the first 34 texels of the next line. This puts the 160
+     * visible texels in the middle of the line.
+     */
+    func upload(_ buffer: UnsafePointer<UInt32>, to texture: MTLTexture) {
+
+        let w = Constants.texWidth
+        let h = Constants.texHeight
+        let o = Canvas.texOffset
+        let bpr = 4 * w
+
+        texture.replace(region: MTLRegionMake2D(0, 0, w, h - 1), mipmapLevel: 0,
+                        withBytes: buffer + o, bytesPerRow: bpr)
+        texture.replace(region: MTLRegionMake2D(0, h - 1, w - o, 1), mipmapLevel: 0,
+                        withBytes: buffer + (h - 1) * w + o, bytesPerRow: bpr)
+
+        // The last line continues with black texels
+        texture.replace(region: MTLRegionMake2D(w - o, h - 1, o, 1), mipmapLevel: 0,
+                        withBytes: Canvas.blackTexels, bytesPerRow: 4 * o)
     }
 
     // Number of texels the lines are shifted to the left (see updateTexture)
@@ -246,11 +285,22 @@ class Canvas: Layer {
             }
         }
                 
+        // Merge the X-ray texture into the picture (if requested)
+        var picture: MTLTexture = emulatorTexture
+        if xrayMerge, let overlay = ressourceManager.machineKernels.xrayOverlay {
+
+            overlay.apply(commandBuffer: buffer,
+                          textures: [emulatorTexture, xrayTexture, mergedTexture],
+                          options: &xrayUniforms,
+                          length: MemoryLayout<XrayUniforms>.stride)
+            picture = mergedTexture
+        }
+
         // Compute the bloom textures
         if renderer.shaderOptions.bloom != 0 {
             
             bloomFilter.apply(commandBuffer: buffer,
-                              textures: [emulatorTexture,
+                              textures: [picture,
                                          bloomTextureR,
                                          bloomTextureG,
                                          bloomTextureB],
@@ -264,7 +314,7 @@ class Canvas: Layer {
         
         // Compute the upscaled texture
         upscaler.apply(commandBuffer: buffer,
-                       source: emulatorTexture,
+                       source: picture,
                        target: upscaledTexture,
                        options: nil,
                        length: 0)
@@ -314,12 +364,7 @@ class Canvas: Layer {
                                  index: 1)
     }
     
-    func render(_ encoder: MTLRenderCommandEncoder, flat: Bool) {
-        
-        if flat { render2D(encoder: encoder) } else { render3D(encoder: encoder) }
-    }
-    
-    func render2D(encoder: MTLRenderCommandEncoder) {
+    func render(_ encoder: MTLRenderCommandEncoder) {
 
         // Configure the vertex shader
         encoder.setVertexBytes(&vertexUniforms2D,
@@ -331,19 +376,5 @@ class Canvas: Layer {
 
         // Draw rectangle
         quad2D!.drawPrimitives(encoder)
-    }
-    
-    func render3D(encoder: MTLRenderCommandEncoder) {
-                        
-        // Configure vertex shader
-        encoder.setVertexBytes(&vertexUniforms3D,
-                               length: MemoryLayout<VertexUniforms>.stride,
-                               index: 1)
-        
-        // Configure fragment shader
-        setupFragmentShader(encoder: encoder)
-        
-        // Draw (part of) the cube
-        quad3D!.draw(encoder, allSides: renderer.animates != 0)
     }
 }
