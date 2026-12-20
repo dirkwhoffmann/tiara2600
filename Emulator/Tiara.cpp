@@ -228,12 +228,18 @@ Tiara::powerOffAsync()
 void
 Tiara::run()
 {
+    // Throw an exception if the emulator is not ready to run
+    checkReady();
+
     emu->sendAndWait(Command(Cmd::RUN));
 }
 
 void
 Tiara::runAsync()
 {
+    // Throw an exception if the emulator is not ready to run
+    checkReady();
+
     emu->put(Command(Cmd::RUN));
 }
 

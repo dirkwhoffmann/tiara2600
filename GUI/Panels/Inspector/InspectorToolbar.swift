@@ -165,7 +165,7 @@ class InspectorToolbar: NSToolbar, NSToolbarDelegate {
     @objc private func pauseAction() {
 
         guard let emu = emu else { return }
-        if emu.running { emu.pause() } else { try? emu.run() }
+        if emu.running { emu.pauseAsync() } else { try? emu.runAsync() }
     }
 
     @objc private func stepIntoAction() {

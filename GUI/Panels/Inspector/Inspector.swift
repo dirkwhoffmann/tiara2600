@@ -94,8 +94,8 @@ class Inspector: DialogController {
         super.sheetWillShow()
 
         // Enter debug mode (stays on until the last inspector is closed)
-        emu?.trackOn()
-        emu?.set(.MEM_HEATMAP, enable: true)
+        emu?.trackOnAsync()
+        emu?.setAsync(.MEM_HEATMAP, enable: true)
         atari?.autoInspectionMask = Int.max
     }
 
@@ -205,8 +205,8 @@ extension Inspector {
         // Leave debug mode if no more inspectors are open
         if parent.inspectors.isEmpty, let emu = emu {
 
-            emu.trackOff()
-            emu.set(.MEM_HEATMAP, enable: false)
+            emu.trackOffAsync()
+            emu.setAsync(.MEM_HEATMAP, enable: false)
             emu.atari.autoInspectionMask = 0
         }
     }

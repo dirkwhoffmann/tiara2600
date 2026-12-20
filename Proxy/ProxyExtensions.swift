@@ -67,17 +67,17 @@ extension EmulatorProxy {
         if exception.errorCode != .OK { throw VC64Error(exception) }
     }
 
-    func powerOn() throws {
+    func powerOnAsync() throws {
         
         let exception = ExceptionWrapper()
-        power(on: exception)
+        power(onAsync: exception)
         if exception.errorCode != .OK { throw VC64Error(exception) }
     }
 
-    func run() throws {
+    func runAsync() throws {
         
         let exception = ExceptionWrapper()
-        run(exception)
+        runAsync(exception)
         if exception.errorCode != .OK { throw VC64Error(exception) }
     }
 

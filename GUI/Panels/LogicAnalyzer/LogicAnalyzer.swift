@@ -301,10 +301,10 @@ class LogicAnalyzer: DialogController {
         let tag = sender.selectedTag()
 
         switch sender.tag {
-        case 0:  emu?.set(.LA_PROBE0, value: tag)
-        case 1:  emu?.set(.LA_PROBE1, value: tag)
-        case 2:  emu?.set(.LA_PROBE2, value: tag)
-        case 3:  emu?.set(.LA_PROBE3, value: tag)
+        case 0:  emu?.setAsync(.LA_PROBE0, value: tag)
+        case 1:  emu?.setAsync(.LA_PROBE1, value: tag)
+        case 2:  emu?.setAsync(.LA_PROBE2, value: tag)
+        case 3:  emu?.setAsync(.LA_PROBE3, value: tag)
         default: break
         }
     }
@@ -332,7 +332,7 @@ class LogicAnalyzer: DialogController {
     @IBAction func runAction(_ sender: NSButton!) {
 
         if let emu = emu {
-            if emu.running { emu.pause() } else { try? emu.run() }
+            if emu.running { emu.pauseAsync() } else { try? emu.runAsync() }
         }
     }
 

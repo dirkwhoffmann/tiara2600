@@ -28,32 +28,32 @@ class Configuration {
     
     var tiaRevision: Int {
         get { return emu?.get(.TIA_REVISION) ?? 0 }
-        set { emu?.set(.TIA_REVISION, value: newValue) }
+        set { emu?.setAsync(.TIA_REVISION, value: newValue) }
     }
 
     var tiaAutoDetect: Bool {
         get { return emu?.get(.TIA_AUTO_DETECT) != 0 }
-        set { emu?.set(.TIA_AUTO_DETECT, enable: newValue) }
+        set { emu?.setAsync(.TIA_AUTO_DETECT, enable: newValue) }
     }
 
     var tiaCollisions: Int {
         get { return emu?.get(.TIA_COLLISIONS) ?? 0 }
-        set { emu?.set(.TIA_COLLISIONS, value: newValue) }
+        set { emu?.setAsync(.TIA_COLLISIONS, value: newValue) }
     }
 
     var tiaRegLock: Int {
         get { return emu?.get(.TIA_REG_LOCK) ?? 0 }
-        set { emu?.set(.TIA_REG_LOCK, value: newValue) }
+        set { emu?.setAsync(.TIA_REG_LOCK, value: newValue) }
     }
 
     var tiaRegWatch: Int {
         get { return emu?.get(.TIA_REG_WATCH) ?? 0 }
-        set { emu?.set(.TIA_REG_WATCH, value: newValue) }
+        set { emu?.setAsync(.TIA_REG_WATCH, value: newValue) }
     }
 
     var ramPattern: Int {
         get { return emu?.get(.RAM_INIT_PATTERN) ?? 0 }
-        set { emu?.set(.RAM_INIT_PATTERN, value: newValue) }
+        set { emu?.setAsync(.RAM_INIT_PATTERN, value: newValue) }
     }
     
     //
@@ -94,27 +94,27 @@ class Configuration {
     
     var paddleOrientation: Int {
         get { return emu?.get(.PADDLE_ORIENTATION, id: 1) ?? 0 }
-        set { emu?.set(.PADDLE_ORIENTATION, value: newValue) }
+        set { emu?.setAsync(.PADDLE_ORIENTATION, value: newValue) }
     }
 
     var autofire: Bool {
         get { return emu?.get(.AUTOFIRE, id: 1) != 0 }
-        set { emu?.set(.AUTOFIRE, enable: newValue) }
+        set { emu?.setAsync(.AUTOFIRE, enable: newValue) }
     }
 
     var autofireBursts: Bool {
         get { return emu?.get(.AUTOFIRE_BURSTS, id: 1) != 0 }
-        set { emu?.set(.AUTOFIRE_BURSTS, enable: newValue) }
+        set { emu?.setAsync(.AUTOFIRE_BURSTS, enable: newValue) }
     }
 
     var autofireBullets: Int {
         get { return emu?.get(.AUTOFIRE_BULLETS, id: 1) ?? 0 }
-        set { emu?.set(.AUTOFIRE_BULLETS, value: newValue) }
+        set { emu?.setAsync(.AUTOFIRE_BULLETS, value: newValue) }
     }
 
     var autofireFrequency: Int {
         get { return emu?.get(.AUTOFIRE_DELAY, id: 1) ?? 0 }
-        set { emu?.set(.AUTOFIRE_DELAY, value: newValue) }
+        set { emu?.setAsync(.AUTOFIRE_DELAY, value: newValue) }
     }
 
     //
@@ -123,26 +123,26 @@ class Configuration {
 
     var warpMode: Int {
         get { return emu?.get(.ATARI_WARP_MODE) ?? 0 }
-        set { emu?.set(.ATARI_WARP_MODE, value: newValue) }
+        set { emu?.setAsync(.ATARI_WARP_MODE, value: newValue) }
     }
 
     var vsync: Bool {
         get { return emu?.get(.ATARI_VSYNC) != 0 }
-        set { emu?.set(.ATARI_VSYNC, enable: newValue) }
+        set { emu?.setAsync(.ATARI_VSYNC, enable: newValue) }
     }
     var speedBoost: Int {
         get { return emu?.get(.ATARI_SPEED_BOOST) ?? 0 }
-        set { emu?.set(.ATARI_SPEED_BOOST, value: newValue) }
+        set { emu?.setAsync(.ATARI_SPEED_BOOST, value: newValue) }
     }
 
     var runAhead: Int {
         get { return emu?.get(.ATARI_RUN_AHEAD) ?? 0 }
-        set { emu?.set(.ATARI_RUN_AHEAD, value: newValue) }
+        set { emu?.setAsync(.ATARI_RUN_AHEAD, value: newValue) }
     }
 
     var fastPaths: Bool {
         get { return emu?.get(.ATARI_FAST_PATHS) != 0 }
-        set { emu?.set(.ATARI_FAST_PATHS, enable: newValue) }
+        set { emu?.setAsync(.ATARI_FAST_PATHS, enable: newValue) }
     }
 
     //
@@ -151,31 +151,31 @@ class Configuration {
 
     var audSampling: Int {
         get { emu?.get(.AUD_SAMPLING, id: 0) ?? 0 }
-        set { emu?.set(.AUD_SAMPLING, value: newValue) }
+        set { emu?.setAsync(.AUD_SAMPLING, value: newValue) }
     }
     var vol0: Int {
         get { return emu?.get(.AUD_VOL0) ?? 0 }
-        set { emu?.set(.AUD_VOL0, value: newValue) }
+        set { emu?.setAsync(.AUD_VOL0, value: newValue) }
     }
     var vol1: Int {
         get { return emu?.get(.AUD_VOL1) ?? 0 }
-        set { emu?.set(.AUD_VOL1, value: newValue) }
+        set { emu?.setAsync(.AUD_VOL1, value: newValue) }
     }
     var pan0: Int {
         get { return emu?.get(.AUD_PAN0) ?? 0 }
-        set { emu?.set(.AUD_PAN0, value: newValue) }
+        set { emu?.setAsync(.AUD_PAN0, value: newValue) }
     }
     var pan1: Int {
         get { return emu?.get(.AUD_PAN1) ?? 0 }
-        set { emu?.set(.AUD_PAN1, value: newValue) }
+        set { emu?.setAsync(.AUD_PAN1, value: newValue) }
     }
     var volL: Int {
         get { return emu?.get(.AUD_VOL_L) ?? 0 }
-        set { emu?.set(.AUD_VOL_L, value: newValue) }
+        set { emu?.setAsync(.AUD_VOL_L, value: newValue) }
     }
     var volR: Int {
         get { return emu?.get(.AUD_VOL_R) ?? 0 }
-        set { emu?.set(.AUD_VOL_R, value: newValue) }
+        set { emu?.setAsync(.AUD_VOL_R, value: newValue) }
     }
 
     //
@@ -184,35 +184,35 @@ class Configuration {
 
     var palette: Int {
         get { return emu?.get(.MON_PALETTE) ?? 0 }
-        set { emu?.set(.MON_PALETTE, value: newValue) }
+        set { emu?.setAsync(.MON_PALETTE, value: newValue) }
     }
 
     var brightness: Int {
         get { return emu?.get(.MON_BRIGHTNESS) ?? 0 }
-        set { emu?.set(.MON_BRIGHTNESS, value: newValue) }
+        set { emu?.setAsync(.MON_BRIGHTNESS, value: newValue) }
     }
 
     var contrast: Int {
         get { return emu?.get(.MON_CONTRAST) ?? 0 }
-        set { emu?.set(.MON_CONTRAST, value: newValue) }
+        set { emu?.setAsync(.MON_CONTRAST, value: newValue) }
     }
 
     var saturation: Int {
         get { return emu?.get(.MON_SATURATION) ?? 0 }
-        set { emu?.set(.MON_SATURATION, value: newValue) }
+        set { emu?.setAsync(.MON_SATURATION, value: newValue) }
     }
 
     var hCenter: Int {
         get { return emu?.get(.MON_HCENTER) ?? 0 }
         set {
-            emu?.set(.MON_HCENTER, value: newValue)
+            emu?.setAsync(.MON_HCENTER, value: newValue)
             renderer.canvas.updateTextureRect()
         }
     }
     var vCenter: Int {
         get { return emu?.get(.MON_VCENTER) ?? 0 }
         set {
-            emu?.set(.MON_VCENTER, value: newValue)
+            emu?.setAsync(.MON_VCENTER, value: newValue)
             renderer.canvas.updateTextureRect()
         }
     }
@@ -220,7 +220,7 @@ class Configuration {
     var hZoom: Int {
         get { return emu?.get(.MON_HZOOM) ?? 0 }
         set {
-            emu?.set(.MON_HZOOM, value: newValue)
+            emu?.setAsync(.MON_HZOOM, value: newValue)
             renderer.canvas.updateTextureRect()
         }
     }
@@ -228,7 +228,7 @@ class Configuration {
     var vZoom: Int {
         get { return emu?.get(.MON_VZOOM) ?? 0 }
         set {
-            emu?.set(.MON_VZOOM, value: newValue)
+            emu?.setAsync(.MON_VZOOM, value: newValue)
             renderer.canvas.updateTextureRect()
         }
     }
@@ -237,7 +237,7 @@ class Configuration {
         get { return emu?.get(.MON_UPSCALER) ?? 0 }
         set {
             if ressourceManager.selectUpscaler(newValue) {
-                emu?.set(.MON_UPSCALER, value: newValue)
+                emu?.setAsync(.MON_UPSCALER, value: newValue)
             }
         }
     }
@@ -245,7 +245,7 @@ class Configuration {
     var blur: Int {
         get { return emu?.get(.MON_BLUR) ?? 0 }
         set {
-            emu?.set(.MON_BLUR, value: newValue)
+            emu?.setAsync(.MON_BLUR, value: newValue)
             renderer.shaderOptions.blur = Int32(newValue)
         }
     }
@@ -253,7 +253,7 @@ class Configuration {
     var blurRadius: Int {
         get { return emu?.get(.MON_BLUR_RADIUS) ?? 0 }
         set {
-            emu?.set(.MON_BLUR_RADIUS, value: newValue)
+            emu?.setAsync(.MON_BLUR_RADIUS, value: newValue)
             renderer.shaderOptions.blurRadius = Float(newValue) / 1000.0
         }
     }
@@ -262,7 +262,7 @@ class Configuration {
         get { return emu?.get(.MON_BLOOM) ?? 0 }
         set {
             if ressourceManager.selectBloomFilter(newValue) {
-                emu?.set(.MON_BLOOM, value: newValue)
+                emu?.setAsync(.MON_BLOOM, value: newValue)
                 renderer.shaderOptions.bloom = Int32(bloom)
             }
         }
@@ -271,7 +271,7 @@ class Configuration {
     var bloomRadius: Int {
         get { return emu?.get(.MON_BLOOM_RADIUS) ?? 0 }
         set {
-            emu?.set(.MON_BLOOM_RADIUS, value: newValue)
+            emu?.setAsync(.MON_BLOOM_RADIUS, value: newValue)
             renderer.shaderOptions.bloomRadius = Float(newValue) / 1000.0
         }
     }
@@ -279,7 +279,7 @@ class Configuration {
     var bloomBrightness: Int {
         get { return emu?.get(.MON_BLOOM_BRIGHTNESS) ?? 0 }
         set {
-            emu?.set(.MON_BLOOM_BRIGHTNESS, value: newValue)
+            emu?.setAsync(.MON_BLOOM_BRIGHTNESS, value: newValue)
             renderer.shaderOptions.bloomBrightness = Float(newValue) / 1000.0
         }
     }
@@ -287,7 +287,7 @@ class Configuration {
     var bloomWeight: Int {
         get { return emu?.get(.MON_BLOOM_WEIGHT) ?? 0 }
         set {
-            emu?.set(.MON_BLOOM_WEIGHT, value: newValue)
+            emu?.setAsync(.MON_BLOOM_WEIGHT, value: newValue)
             renderer.shaderOptions.bloomWeight = Float(newValue) / 1000.0
         }
     }
@@ -298,7 +298,7 @@ class Configuration {
             renderer.shaderOptions.dotMask = Int32(newValue)
             ressourceManager.buildDotMasks()
             if ressourceManager.selectDotMask(newValue) {
-                emu?.set(.MON_DOTMASK, value: newValue)
+                emu?.setAsync(.MON_DOTMASK, value: newValue)
             }
         }
     }
@@ -306,7 +306,7 @@ class Configuration {
     var dotMaskBrightness: Int {
         get { return emu?.get(.MON_DOTMASK_BRIGHTNESS) ?? 0 }
         set {
-            emu?.set(.MON_DOTMASK_BRIGHTNESS, value: newValue)
+            emu?.setAsync(.MON_DOTMASK_BRIGHTNESS, value: newValue)
             renderer.shaderOptions.dotMaskBrightness = Float(newValue) / 1000.0
             ressourceManager.buildDotMasks()
             ressourceManager.selectDotMask(dotMask)
@@ -318,7 +318,7 @@ class Configuration {
         set {
             renderer.shaderOptions.scanlines = Int32(newValue)
             if ressourceManager.selectScanlineFilter(newValue) {
-                emu?.set(.MON_SCANLINES, value: newValue)
+                emu?.setAsync(.MON_SCANLINES, value: newValue)
             }
         }
     }
@@ -326,7 +326,7 @@ class Configuration {
     var scanlineBrightness: Int {
         get { return emu?.get(.MON_SCANLINE_BRIGHTNESS) ?? 0 }
         set {
-            emu?.set(.MON_SCANLINE_BRIGHTNESS, value: newValue)
+            emu?.setAsync(.MON_SCANLINE_BRIGHTNESS, value: newValue)
             renderer.shaderOptions.scanlineBrightness = Float(newValue) / 1000.0
         }
     }
@@ -334,7 +334,7 @@ class Configuration {
     var scanlineWeight: Int {
         get { return emu?.get(.MON_SCANLINE_WEIGHT) ?? 0 }
         set {
-            emu?.set(.MON_SCANLINE_WEIGHT, value: newValue)
+            emu?.setAsync(.MON_SCANLINE_WEIGHT, value: newValue)
             renderer.shaderOptions.scanlineWeight = Float(newValue) / 1000.0
         }
     }
@@ -342,7 +342,7 @@ class Configuration {
     var disalignment: Int {
         get { return emu?.get(.MON_DISALIGNMENT) ?? 0 }
         set {
-            emu?.set(.MON_DISALIGNMENT, value: newValue)
+            emu?.setAsync(.MON_DISALIGNMENT, value: newValue)
             renderer.shaderOptions.disalignment = Int32(newValue)
         }
     }
@@ -350,7 +350,7 @@ class Configuration {
     var disalignmentH: Int {
         get { return emu?.get(.MON_DISALIGNMENT_H) ?? 0 }
         set {
-            emu?.set(.MON_DISALIGNMENT_H, value: newValue)
+            emu?.setAsync(.MON_DISALIGNMENT_H, value: newValue)
             renderer.shaderOptions.disalignmentH = Float(newValue) / 1000000.0
         }
     }
@@ -358,7 +358,7 @@ class Configuration {
     var disalignmentV: Int {
         get { return emu?.get(.MON_DISALIGNMENT_V) ?? 0 }
         set {
-            emu?.set(.MON_DISALIGNMENT_V, value: newValue)
+            emu?.setAsync(.MON_DISALIGNMENT_V, value: newValue)
             renderer.shaderOptions.disalignmentV = Float(newValue) / 1000000.0
         }
     }
@@ -374,7 +374,7 @@ class Configuration {
 
             if url != nil {
                 if let file = try? MediaFileProxy.make(with: url!) {
-                    if file.type == type { emu?.attachCart(file, reset: false) }
+                    if file.type == type { emu?.cartPort.attachCartridge(file, reset: false) }
                 }
             }
         }

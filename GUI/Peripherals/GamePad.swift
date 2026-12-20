@@ -323,7 +323,7 @@ class GamePad {
         if let id = port {
 
             for event in events {
-                c64.put(.JOY_EVENT, action: GamePadCmd(port: id, action: event))
+                (id == 0 ? c64.port1 : c64.port2).joystick.trigger(event)
             }
         }
 

@@ -17,6 +17,7 @@ using namespace tiara;
 using utl::Compressor;
 
 @class AudioPortProxy;
+@class CartPortProxy;
 @class EmulatorProxy;
 @class AtariProxy;
 @class PIAProxy;
@@ -36,6 +37,7 @@ using utl::Compressor;
 @class RetroShellProxy;
 @class TIAProxy;
 @class VideoPortProxy;
+@class XRayProxy;
 
 //
 // Exception wrapper
@@ -92,6 +94,7 @@ typedef void MessageCallback(const void *, Message);
     void *messageBridge;
         
     AudioPortProxy *audioPort;
+    CartPortProxy *cartPort;
     GuardsProxy *beamtraps;
     PIAProxy *pia;
     ControlPortProxy *port1;
@@ -103,12 +106,14 @@ typedef void MessageCallback(const void *, Message);
     RetroShellProxy *retroShell;
     TIAProxy *tia;
     VideoPortProxy *videoPort;
+    XRayProxy *xray;
 }
 
 @property (class, readonly, strong) DefaultsProxy *defaults;
 
 @property (readonly, strong) AudioPortProxy *audioPort;
 @property (readonly, strong) AtariProxy *atari;
+@property (readonly, strong) CartPortProxy *cartPort;
 @property (readonly, strong) GuardsProxy *beamtraps;
 @property (readonly, strong) PIAProxy *pia;
 @property (readonly, strong) ControlPortProxy *port1;
@@ -120,6 +125,7 @@ typedef void MessageCallback(const void *, Message);
 @property (readonly, strong) RetroShellProxy *retroShell;
 @property (readonly, strong) TIAProxy *tia;
 @property (readonly, strong) VideoPortProxy *videoPort;
+@property (readonly, strong) XRayProxy *xray;
 
 - (void)dealloc;
 - (void)kill;
@@ -141,23 +147,24 @@ typedef void MessageCallback(const void *, Message);
 @property (readonly) BOOL tracking;
 
 - (void)checkReady:(ExceptionWrapper *)ex;
-- (void)powerOn:(ExceptionWrapper *)ex;
-- (void)powerOff;
-- (void)run:(ExceptionWrapper *)ex;
-- (void)pause;
+- (void)powerOnAsync:(ExceptionWrapper *)ex;
+- (void)powerOffAsync;
+- (void)runAsync:(ExceptionWrapper *)ex;
+- (void)pauseAsync;
 - (void)halt;
-- (void)hardReset;
-- (void)softReset;
 - (void)suspend;
 - (void)resume;
-- (void)warpOn;
-- (void)warpOn:(NSInteger)source;
-- (void)warpOff;
-- (void)warpOff:(NSInteger)source;
-- (void)trackOn;
-- (void)trackOn:(NSInteger)source;
-- (void)trackOff;
-- (void)trackOff:(NSInteger)source;
+- (void)warpOnAsync;
+- (void)warpOnAsync:(NSInteger)source;
+- (void)warpOffAsync;
+- (void)warpOffAsync:(NSInteger)source;
+- (void)trackOnAsync;
+- (void)trackOnAsync:(NSInteger)source;
+- (void)trackOffAsync;
+- (void)trackOffAsync:(NSInteger)source;
+
+- (void)hardResetAsync;
+- (void)softResetAsync;
 
 - (void)stepCycle;
 - (void)stepInto;
@@ -171,12 +178,12 @@ typedef void MessageCallback(const void *, Message);
 - (NSInteger)get:(Opt)opt;
 - (NSInteger)get:(Opt)opt id:(NSInteger)id;
 - (NSInteger)get:(Opt)opt drive:(NSInteger)id;
-- (BOOL)set:(Opt)opt value:(NSInteger)val;
-- (BOOL)set:(Opt)opt enable:(BOOL)val;
-- (BOOL)set:(Opt)opt id:(NSInteger)id value:(NSInteger)val;
-- (BOOL)set:(Opt)opt id:(NSInteger)id enable:(BOOL)val;
-- (BOOL)set:(Opt)opt drive:(NSInteger)id value:(NSInteger)val;
-- (BOOL)set:(Opt)opt drive:(NSInteger)id enable:(BOOL)val;
+- (BOOL)setAsync:(Opt)opt value:(NSInteger)val;
+- (BOOL)setAsync:(Opt)opt enable:(BOOL)val;
+- (BOOL)setAsync:(Opt)opt id:(NSInteger)id value:(NSInteger)val;
+- (BOOL)setAsync:(Opt)opt id:(NSInteger)id enable:(BOOL)val;
+- (BOOL)setAsync:(Opt)opt drive:(NSInteger)id value:(NSInteger)val;
+- (BOOL)setAsync:(Opt)opt drive:(NSInteger)id enable:(BOOL)val;
 - (void)exportConfig:(NSURL *)url exception:(ExceptionWrapper *)ex;
 
 - (void)put:(Cmd)cmd;
@@ -189,12 +196,6 @@ typedef void MessageCallback(const void *, Message);
 
 - (BOOL)isRom:(NSURL *)url;
 
-- (void)attachCart:(NSURL *)url reset:(BOOL)reset exception:(ExceptionWrapper *)ex;
-- (void)attachCart:(MediaFileProxy *)proxy reset:(BOOL)reset;
-- (void)attachTestCart;
-- (void)detachCart;
-- (void)revertCartType;
-@property (readonly) CartTraits cartridgeTraits;
 
 - (void)flash:(MediaFileProxy *)container exception:(ExceptionWrapper *)ex;
 
@@ -330,8 +331,9 @@ typedef void MessageCallback(const void *, Message);
 @property (readonly) MemInfo info;
 @property (readonly) MemInfo cachedInfo;
 
-- (NSString *)memdump:(NSInteger)addr num:(NSInteger)num hex:(BOOL)hex src:(MemType)src;
-- (NSString *)txtdump:(NSInteger)addr num:(NSInteger)num src:(MemType)src;
+- (NSString *)hexDump:(NSInteger)addr bytes:(NSInteger)bytes src:(MemType)src;
+- (NSString *)decDump:(NSInteger)addr bytes:(NSInteger)bytes src:(MemType)src;
+- (NSString *)ascDump:(NSInteger)addr bytes:(NSInteger)bytes src:(MemType)src;
 
 - (void)drawHeatmap:(u32 *)buffer w:(NSInteger)w h:(NSInteger)h;
 
@@ -359,6 +361,34 @@ typedef void MessageCallback(const void *, Message);
 - (void)lockReg:(TIARegister)reg;
 - (void)unlockReg:(TIARegister)reg;
 - (void)toggleRegLock:(TIARegister)reg;
+
+@end
+
+
+//
+// XRay
+//
+
+@interface XRayProxy : Proxy { }
+
+@property (readonly) XRayConfig config;
+
+@end
+
+
+//
+// CartPort
+//
+
+@interface CartPortProxy : Proxy { }
+
+@property (readonly) CartTraits traits;
+
+- (void)attachCartridge:(NSURL *)url reset:(BOOL)reset exception:(ExceptionWrapper *)ex;
+- (void)attachCartridge:(MediaFileProxy *)proxy reset:(BOOL)reset;
+- (void)attachTestCartridge;
+- (void)detachCartridge;
+- (void)revertCartType;
 
 @end
 
@@ -438,6 +468,12 @@ typedef void MessageCallback(const void *, Message);
 //
 
 @interface JoystickProxy : Proxy { }
+
+@property (readonly) JoystickConfig config;
+@property (readonly) JoystickInfo info;
+@property (readonly) JoystickInfo cachedInfo;
+
+- (void)trigger:(GamePadAction)event;
 
 @end
 

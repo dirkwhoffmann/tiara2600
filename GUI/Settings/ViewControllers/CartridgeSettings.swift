@@ -45,7 +45,7 @@ class CartridgeSettingsViewController: SettingsViewController {
 
         if let emu = emu {
 
-            let traits = emu.cartridgeTraits
+            let traits = emu.cartPort.traits
 
             let type = traits.cartType
             let hasCart = type != .NONE
@@ -95,19 +95,19 @@ class CartridgeSettingsViewController: SettingsViewController {
 
     @IBAction func cartDeleteAction(_ sender: Any!) {
 
-        emu?.detachCart()
+        emu?.cartPort.detachCartridge()
         refresh()
     }
 
     @IBAction func cartSetTypeAction(_ sender: NSPopUpButton!) {
 
-        emu?.set(.CART_TYPE, value: sender.selectedTag())
+        emu?.setAsync(.CART_TYPE, value: sender.selectedTag())
         refresh()
     }
 
     override func preset(tag: Int) {
 
-        emu?.revertCartType()
+        emu?.cartPort.revertCartType()
         refresh()
     }
 

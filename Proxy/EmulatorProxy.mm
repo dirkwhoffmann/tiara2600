@@ -389,6 +389,16 @@ using namespace tiara;
 // Memory proxy
 //
 
+// Puts a number of spaces in front of each number of a memory dump
+static NSString *padded(const string &dump, isize pad)
+{
+    string result, spaces(pad, ' ');
+    std::istringstream ss(dump);
+    for (string item; ss >> item;) result += spaces + item;
+
+    return @(result.c_str());
+}
+
 @implementation MemoryProxy
 
 - (MemoryAPI *)mem
@@ -421,22 +431,19 @@ using namespace tiara;
     [self mem]->poke(u16(addr), u8(value));
 }
 
-- (NSString *)memdump:(NSInteger)addr num:(NSInteger)num hex:(BOOL)hex src:(MemType)src
+- (NSString *)hexDump:(NSInteger)addr bytes:(NSInteger)bytes src:(MemType)src
 {
-    auto &debugger = [self mem]->debugger;
-    auto dump = hex ? debugger.hexDump(src, (u16)addr, num) : debugger.decDump(src, (u16)addr, num);
-
-    // Put the padding in front of each number (the layout of the memory panel)
-    string result, pad(hex ? 2 : 1, ' ');
-    std::istringstream ss(dump);
-    for (string item; ss >> item;) result += pad + item;
-
-    return @(result.c_str());
+    return padded([self mem]->debugger.hexDump(src, (u16)addr, bytes), 2);
 }
 
-- (NSString *)txtdump:(NSInteger)addr num:(NSInteger)num src:(MemType)src
+- (NSString *)decDump:(NSInteger)addr bytes:(NSInteger)bytes src:(MemType)src
 {
-    return @([self mem]->debugger.ascDump(src, (u16)addr, num).c_str());
+    return padded([self mem]->debugger.decDump(src, (u16)addr, bytes), 1);
+}
+
+- (NSString *)ascDump:(NSInteger)addr bytes:(NSInteger)bytes src:(MemType)src
+{
+    return @([self mem]->debugger.ascDump(src, (u16)addr, bytes).c_str());
 }
 
 - (void)drawHeatmap:(u32 *)buffer w:(NSInteger)w h:(NSInteger)h
@@ -722,6 +729,70 @@ using namespace tiara;
 @end
 
 //
+// XRay proxy
+//
+
+@implementation XRayProxy
+
+- (XRayAPI *)xray
+{
+    return (XRayAPI *)obj;
+}
+
+- (XRayConfig)config
+{
+    return [self xray]->getConfig();
+}
+
+@end
+
+
+//
+// CartPort proxy
+//
+
+@implementation CartPortProxy
+
+- (CartPortAPI *)cartPort
+{
+    return (CartPortAPI *)obj;
+}
+
+- (CartTraits)traits
+{
+    return [self cartPort]->getCartridgeTraits();
+}
+
+- (void)attachCartridge:(NSURL *)url reset:(BOOL)reset exception:(ExceptionWrapper *)ex
+{
+    try { [self cartPort]->attachCartridge(string([url fileSystemRepresentation]), reset); }
+    catch (tiara::Error &error) { [ex save:error]; }
+}
+
+- (void)attachCartridge:(MediaFileProxy *)proxy reset:(BOOL)reset
+{
+    try { [self cartPort]->attachCartridge(*(MediaFile *)proxy->obj, reset); } catch (tiara::Error &) { }
+}
+
+- (void)attachTestCartridge
+{
+    try { [self cartPort]->attachTestCartridge(); } catch (tiara::Error &) { }
+}
+
+- (void)detachCartridge
+{
+    try { [self cartPort]->detachCartridge(); } catch (tiara::Error &) { }
+}
+
+- (void)revertCartType
+{
+    try { [self cartPort]->revertCartType(); } catch (tiara::Error &) { }
+}
+
+@end
+
+
+//
 // Joystick proxy
 //
 
@@ -730,6 +801,26 @@ using namespace tiara;
 - (JoystickAPI *)joystick
 {
     return (JoystickAPI *)obj;
+}
+
+- (JoystickConfig)config
+{
+    return [self joystick]->getConfig();
+}
+
+- (JoystickInfo)info
+{
+    return [self joystick]->getInfo();
+}
+
+- (JoystickInfo)cachedInfo
+{
+    return [self joystick]->getCachedInfo();
+}
+
+- (void)trigger:(GamePadAction)event
+{
+    [self joystick]->trigger(event);
 }
 
 @end
@@ -1008,6 +1099,7 @@ static void forwardMessage(const void *context, Message msg, std::exception_ptr 
 
 @synthesize audioPort;
 @synthesize atari;
+@synthesize cartPort;
 @synthesize beamtraps;
 @synthesize pia;
 @synthesize cpu;
@@ -1019,6 +1111,7 @@ static void forwardMessage(const void *context, Message msg, std::exception_ptr 
 @synthesize retroShell;
 @synthesize tia;
 @synthesize videoPort;
+@synthesize xray;
 
 - (instancetype) init
 {
@@ -1031,6 +1124,7 @@ static void forwardMessage(const void *context, Message msg, std::exception_ptr 
     // Create sub proxys
     audioPort = [[AudioPortProxy alloc] initWith:&emu->audioPort];
     atari = [[AtariProxy alloc] initWith:&emu->atari];
+    cartPort = [[CartPortProxy alloc] initWith:&emu->cartPort];
     pia = [[PIAProxy alloc] initWith:&emu->pia];
     cpu = [[CPUProxy alloc] initWith:&emu->cpu];
     logicAnalyzer = [[LogicAnalyzerProxy alloc] initWith:&emu->logicAnalyzer];
@@ -1042,6 +1136,7 @@ static void forwardMessage(const void *context, Message msg, std::exception_ptr 
     retroShell = [[RetroShellProxy alloc] initWith:&emu->retroShell];
     tia = [[TIAProxy alloc] initWith:&emu->tia];
     videoPort = [[VideoPortProxy alloc] initWith:&emu->videoPort];
+    xray = [[XRayProxy alloc] initWith:&emu->xray];
 
     return self;
 }
@@ -1104,15 +1199,15 @@ static void forwardMessage(const void *context, Message msg, std::exception_ptr 
     catch (tiara::Error &error) { [ex save:error]; }
 }
 
-- (void)powerOn:(ExceptionWrapper *)ex
+- (void)powerOnAsync:(ExceptionWrapper *)ex
 {
-    try { [self emu]->powerOn(); }
+    try { [self emu]->powerOnAsync(); }
     catch (tiara::Error &error) { [ex save:error]; }
 }
 
-- (void)powerOff
+- (void)powerOffAsync
 {
-    try { [self emu]->powerOff(); } catch (tiara::Error &) { }
+    [self emu]->powerOffAsync();
 }
 
 - (EmulatorInfo)info
@@ -1170,15 +1265,15 @@ static void forwardMessage(const void *context, Message msg, std::exception_ptr 
     return [self emu]->isTracking();
 }
 
-- (void)run:(ExceptionWrapper *)ex
+- (void)runAsync:(ExceptionWrapper *)ex
 {
-    try { [self emu]->run(); }
+    try { [self emu]->runAsync(); }
     catch (tiara::Error &error) { [ex save:error]; }
 }
 
-- (void)pause
+- (void)pauseAsync
 {
-    try { [self emu]->pause(); } catch (tiara::Error &) { }
+    [self emu]->pauseAsync();
 }
 
 - (void)halt
@@ -1186,14 +1281,14 @@ static void forwardMessage(const void *context, Message msg, std::exception_ptr 
     [self emu]->halt();
 }
 
-- (void)hardReset
+- (void)hardResetAsync
 {
-    try { [self emu]->hardReset(); } catch (tiara::Error &) { }
+    [self emu]->hardResetAsync();
 }
 
-- (void)softReset
+- (void)softResetAsync
 {
-    try { [self emu]->softReset(); } catch (tiara::Error &) { }
+    [self emu]->softResetAsync();
 }
 
 - (void)suspend
@@ -1206,44 +1301,44 @@ static void forwardMessage(const void *context, Message msg, std::exception_ptr 
     [self emu]->resume();
 }
 
-- (void)warpOn
+- (void)warpOnAsync
 {
-    try { [self emu]->warpOn(); } catch (tiara::Error &) { }
+    [self emu]->warpOnAsync();
 }
 
-- (void)warpOn:(NSInteger)source
+- (void)warpOnAsync:(NSInteger)source
 {
-    try { [self emu]->warpOn(source); } catch (tiara::Error &) { }
+    [self emu]->warpOnAsync(source);
 }
 
-- (void)warpOff
+- (void)warpOffAsync
 {
-    try { [self emu]->warpOff(); } catch (tiara::Error &) { }
+    [self emu]->warpOffAsync();
 }
 
-- (void)warpOff:(NSInteger)source
+- (void)warpOffAsync:(NSInteger)source
 {
-    try { [self emu]->warpOff(source); } catch (tiara::Error &) { }
+    [self emu]->warpOffAsync(source);
 }
 
-- (void)trackOn
+- (void)trackOnAsync
 {
-    try { [self emu]->trackOn(); } catch (tiara::Error &) { }
+    [self emu]->trackOnAsync();
 }
 
-- (void)trackOn:(NSInteger)source
+- (void)trackOnAsync:(NSInteger)source
 {
-    try { [self emu]->trackOn(source); } catch (tiara::Error &) { }
+    [self emu]->trackOnAsync(source);
 }
 
-- (void)trackOff
+- (void)trackOffAsync
 {
-    try { [self emu]->trackOff(); } catch (tiara::Error &) { }
+    [self emu]->trackOffAsync();
 }
 
-- (void)trackOff:(NSInteger)source
+- (void)trackOffAsync:(NSInteger)source
 {
-    try { [self emu]->trackOff(source); } catch (tiara::Error &) { }
+    [self emu]->trackOffAsync(source);
 }
 
 - (NSInteger)get:(Opt)opt
@@ -1261,7 +1356,7 @@ static void forwardMessage(const void *context, Message msg, std::exception_ptr 
     return [self emu]->get(opt, (long)id);
 }
 
-- (BOOL)set:(Opt)opt value:(NSInteger)val
+- (BOOL)setAsync:(Opt)opt value:(NSInteger)val
 {
     try {
         [self emu]->check(opt, val);
@@ -1272,7 +1367,7 @@ static void forwardMessage(const void *context, Message msg, std::exception_ptr 
     }
 }
 
-- (BOOL)set:(Opt)opt enable:(BOOL)val
+- (BOOL)setAsync:(Opt)opt enable:(BOOL)val
 {
     try {
         [self emu]->check(opt, val ? 1 : 0);
@@ -1283,7 +1378,7 @@ static void forwardMessage(const void *context, Message msg, std::exception_ptr 
     }
 }
 
-- (BOOL)set:(Opt)opt id:(NSInteger)id value:(NSInteger)val
+- (BOOL)setAsync:(Opt)opt id:(NSInteger)id value:(NSInteger)val
 {
     try {
         [self emu]->check(opt, val, id);
@@ -1294,7 +1389,7 @@ static void forwardMessage(const void *context, Message msg, std::exception_ptr 
     }
 }
 
-- (BOOL)set:(Opt)opt id:(NSInteger)id enable:(BOOL)val
+- (BOOL)setAsync:(Opt)opt id:(NSInteger)id enable:(BOOL)val
 {
     try {
         [self emu]->check(opt, val ? 1 : 0, id);
@@ -1305,7 +1400,7 @@ static void forwardMessage(const void *context, Message msg, std::exception_ptr 
     }
 }
 
-- (BOOL)set:(Opt)opt drive:(NSInteger)id value:(NSInteger)val
+- (BOOL)setAsync:(Opt)opt drive:(NSInteger)id value:(NSInteger)val
 {
     try {
         [self emu]->check(opt, val, (long)id);
@@ -1316,7 +1411,7 @@ static void forwardMessage(const void *context, Message msg, std::exception_ptr 
     }
 }
 
-- (BOOL)set:(Opt)opt drive:(NSInteger)id enable:(BOOL)val
+- (BOOL)setAsync:(Opt)opt drive:(NSInteger)id enable:(BOOL)val
 {
     try {
         [self emu]->check(opt, val ? 1 : 0, (long)id);
@@ -1367,37 +1462,6 @@ static void forwardMessage(const void *context, Message msg, std::exception_ptr 
 {
     auto fileType = MediaFile::type([url fileSystemRepresentation]);
     return fileType == FileType::CART;
-}
-
-- (void) attachCart:(NSURL *)url reset:(BOOL)reset exception:(ExceptionWrapper *)e
-{
-    try { [self emu]->cartPort.attachCartridge(string([url fileSystemRepresentation]), reset); }
-    catch (tiara::Error &error) { [e save:error]; }
-}
-
-- (void) attachCart:(MediaFileProxy *)proxy reset:(BOOL)reset
-{
-    try { [self emu]->cartPort.attachCartridge(*(MediaFile *)proxy->obj, reset); } catch (tiara::Error &) { }
-}
-
-- (void)attachTestCart
-{
-    try { [self emu]->cartPort.attachTestCartridge(); } catch (tiara::Error &) { }
-}
-
-- (void)detachCart
-{
-    try { [self emu]->cartPort.detachCartridge(); } catch (tiara::Error &) { }
-}
-
-- (void)revertCartType
-{
-    try { [self emu]->cartPort.revertCartType(); } catch (tiara::Error &) { }
-}
-
-- (CartTraits)cartridgeTraits
-{
-    return [self emu]->cartPort.getCartridgeTraits();
 }
 
 - (void)flash:(MediaFileProxy *)proxy exception:(ExceptionWrapper *)ex

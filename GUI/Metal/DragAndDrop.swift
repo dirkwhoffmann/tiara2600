@@ -110,14 +110,14 @@ public extension MetalView {
             case .CART:
                 
                 try parent.mm.addMedia(url: url, allowedTypes: [type])
-                parent.emu?.pause()
-                parent.emu?.hardReset()
-                try? parent.emu?.run()
+                parent.emu?.pauseAsync()
+                parent.emu?.hardResetAsync()
+                try? parent.emu?.runAsync()
                 
             case .SNAPSHOT:
                 
                 try parent.mm.addMedia(url: url, allowedTypes: [type])
-                try parent.emu?.run()
+                try parent.emu?.runAsync()
                 
             case .SCRIPT:
                 

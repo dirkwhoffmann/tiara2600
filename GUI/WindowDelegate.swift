@@ -21,7 +21,7 @@ extension MyController: NSWindowDelegate {
         myAppDelegate.windowDidBecomeMain(window)
         
         // Restart the emulator if it was paused when the window lost focus
-        if pref.pauseInBackground && pauseInBackgroundSavedState { try? emu?.run() }
+        if pref.pauseInBackground && pauseInBackgroundSavedState { try? emu?.runAsync() }
 
         // Register to receive mouse movement events
         window.acceptsMouseMovedEvents = true
@@ -41,7 +41,7 @@ extension MyController: NSWindowDelegate {
         if let emu = emu {
 
             pauseInBackgroundSavedState = emu.running
-            if pref.pauseInBackground { emu.pause() }
+            if pref.pauseInBackground { emu.pauseAsync() }
         }        
     }
     
@@ -63,7 +63,7 @@ extension MyController: NSWindowDelegate {
         myAppDelegate.willClose(self)
 
         debug(.shutdown, "Pause emulation...")
-        emu!.pause()
+        emu!.pauseAsync()
 
         debug(.shutdown, "Shut down the audio unit...")
         macAudio.shutDown()

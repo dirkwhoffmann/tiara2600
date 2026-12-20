@@ -107,7 +107,7 @@ class XRayInspector: Inspector {
 
     @IBAction func modeAction(_ sender: NSPopUpButton!) {
 
-        emu?.set(.XRAY_MODE, value: sender.selectedTag())
+        emu?.setAsync(.XRAY_MODE, value: sender.selectedTag())
         fullRefresh()
     }
 
@@ -117,11 +117,11 @@ class XRayInspector: Inspector {
 
             let layers = emu?.get(.XRAY_CUT_LAYERS) ?? 0
             let mask = 1 << sender.tag
-            emu?.set(.XRAY_CUT_LAYERS, value: sender.state == .on ? layers | mask : layers & ~mask)
+            emu?.setAsync(.XRAY_CUT_LAYERS, value: sender.state == .on ? layers | mask : layers & ~mask)
 
         } else {
 
-            emu?.set(channelOption(sender.tag), enable: sender.state == .on)
+            emu?.setAsync(channelOption(sender.tag), enable: sender.state == .on)
         }
         fullRefresh()
     }
@@ -131,13 +131,13 @@ class XRayInspector: Inspector {
         // The core expects ABGR
         let (r, g, b) = sender.color.usingColorSpace(.deviceRGB)?.rgb() ?? (0, 0, 0)
         let abgr = 0xFF << 24 | b << 16 | g << 8 | r
-        emu?.set(colorOption(sender.tag), value: abgr)
+        emu?.setAsync(colorOption(sender.tag), value: abgr)
         fullRefresh()
     }
 
     @IBAction func overlayAction(_ sender: NSButton!) {
 
-        emu?.set(.XRAY_OVERLAY, enable: sender.state == .on)
+        emu?.setAsync(.XRAY_OVERLAY, enable: sender.state == .on)
 
         // Show the blank areas, too
         if sender.state == .on {
@@ -150,12 +150,12 @@ class XRayInspector: Inspector {
 
     @IBAction func displayModeAction(_ sender: NSPopUpButton!) {
 
-        emu?.set(.XRAY_OVERLAY_STYLE, value: sender.selectedTag())
+        emu?.setAsync(.XRAY_OVERLAY_STYLE, value: sender.selectedTag())
         fullRefresh()
     }
 
     @IBAction func opacityAction(_ sender: NSSlider!) {
 
-        emu?.set(.XRAY_OVERLAY_OPACITY, value: sender.integerValue)
+        emu?.setAsync(.XRAY_OVERLAY_OPACITY, value: sender.integerValue)
     }
 }

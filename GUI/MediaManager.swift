@@ -203,7 +203,7 @@ class MediaManager {
             case .CART:
 
                 debug(.media, "CART")
-                emu.attachCart(proxy, reset: true)
+                emu.cartPort.attachCartridge(proxy, reset: true)
 
             case .SCRIPT:
 
