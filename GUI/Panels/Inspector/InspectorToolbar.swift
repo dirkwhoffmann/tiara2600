@@ -12,16 +12,15 @@ extension NSToolbarItem.Identifier {
     static let progress = NSToolbarItem.Identifier("Inspector.Progress")
     static let execution = NSToolbarItem.Identifier("Inspector.Execution")
     static let format = NSToolbarItem.Identifier("Inspector.Format")
-    static let info = NSToolbarItem.Identifier("Inspector.Info")
 }
 
 /* Toolbar of an inspector window. In contrast to VirtualC64, there is no item
  * for selecting the displayed panel. The panel is chosen when the inspector is
  * opened (see MyController.openInspector).
  *
- * The layout follows Si2600: the execution controls on the left, a line of
- * panel-specific information in the middle (see 'info'), and the beam
- * position and the number format on the right.
+ * The layout follows Si2600: the execution controls on the left, the beam
+ * position and the number format on the right. The window title is hidden,
+ * because a compact toolbar places all items right of a visible title.
  */
 /* A window that shows an inspector toolbar (an inspector or the logic analyzer)
  */
@@ -48,30 +47,12 @@ class InspectorToolbar: NSToolbar, NSToolbarDelegate {
     var progress: MyToolbarItem!
     var execution: MyToolbarItemGroup!
     var format: MyToolbarMenuItem!
-    var infoItem: NSToolbarItem!
-
-    // A line of text shown right of the execution controls (empty if unused)
-    let infoField: NSTextField = {
-
-        let field = NSTextField(labelWithString: "")
-        field.font = NSFont.monospacedSystemFont(ofSize: 12, weight: .regular)
-        field.textColor = .secondaryLabelColor
-        field.lineBreakMode = .byTruncatingTail
-        field.translatesAutoresizingMaskIntoConstraints = false
-        field.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        return field
-    }()
-
-    var info: String {
-        get { infoField.stringValue }
-        set { if infoField.stringValue != newValue { infoField.stringValue = newValue } }
-    }
 
     override init(identifier: NSToolbar.Identifier) {
 
         super.init(identifier: identifier)
         self.delegate = self
-        self.allowsUserCustomization = true
+        self.allowsUserCustomization = false
         self.displayMode = .iconOnly
     }
 
@@ -83,20 +64,13 @@ class InspectorToolbar: NSToolbar, NSToolbarDelegate {
 
     func toolbarAllowedItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
 
-        return [ .execution,
-                 .info,
-                 .progress,
-                 .format,
-                 .space,
-                 .flexibleSpace ]
+        return toolbarDefaultItemIdentifiers(toolbar)
     }
 
     func toolbarDefaultItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
 
-        // The spaces keep macOS from merging the items into a single group
+        // The space keeps macOS from merging the counter and the format button
         return [ .execution,
-                 .space,
-                 .info,
                  .flexibleSpace,
                  .progress,
                  .space,
@@ -153,33 +127,6 @@ class InspectorToolbar: NSToolbar, NSToolbarDelegate {
             execution.setToolTip("Finish line", forSegment: 4)
             execution.setToolTip("Finish frame", forSegment: 5)
             return execution
-
-        case .info:
-
-            // The field has a fixed preferred width and shrinks in narrow windows
-            let container = NSView()
-            container.translatesAutoresizingMaskIntoConstraints = false
-            container.addSubview(infoField)
-
-            let preferred = container.widthAnchor.constraint(equalToConstant: 320)
-            preferred.priority = .defaultHigh
-
-            NSLayoutConstraint.activate([
-
-                infoField.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 8),
-                infoField.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -8),
-                infoField.centerYAnchor.constraint(equalTo: container.centerYAnchor),
-                container.heightAnchor.constraint(equalToConstant: 24),
-                container.widthAnchor.constraint(greaterThanOrEqualToConstant: 80),
-                preferred
-            ])
-
-            infoItem = NSToolbarItem(itemIdentifier: .info)
-            infoItem.view = container
-            infoItem.label = "Info"
-            infoItem.paletteLabel = "Info"
-            infoItem.visibilityPriority = .low
-            return infoItem
 
         case .format:
 

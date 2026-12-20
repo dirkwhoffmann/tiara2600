@@ -35,6 +35,7 @@ class LogicAnalyzer: DialogController, InspectorToolbarHost {
     @IBOutlet weak var laHexButtom: NSButton!
 
     @IBOutlet weak var laBeamTrap: NSButton!
+    @IBOutlet weak var laInfo: NSTextField!
     @IBOutlet weak var laX: NSTextField!
     @IBOutlet weak var laY: NSTextField!
 
@@ -122,6 +123,10 @@ class LogicAnalyzer: DialogController, InspectorToolbarHost {
         initPopup(button: laProbe1)
         initPopup(button: laProbe2)
         initPopup(button: laProbe3)
+
+        // Assign styles
+        laInfo.font = NSFont.monospacedSystemFont(ofSize: 12, weight: .regular)
+        laInfo.stringValue = ""
     }
 
     override func showWindow(_ sender: Any?) {
@@ -132,6 +137,7 @@ class LogicAnalyzer: DialogController, InspectorToolbarHost {
 
             window?.toolbar = InspectorToolbar(host: self)
             window?.toolbarStyle = .unifiedCompact
+            window?.titleVisibility = .hidden
         }
         fullRefresh()
     }
@@ -219,12 +225,11 @@ class LogicAnalyzer: DialogController, InspectorToolbarHost {
         isDirty = false
     }
 
-    // Shows the sample below the mouse pointer in the toolbar
+    // Shows the sample below the mouse pointer in the bottom row
     func updateInfo() {
 
-        guard let toolbar = toolbar else { return }
         guard let emu = emu, laLogicView.visible,
-              let sample = laLogicView.hoveredSample else { toolbar.info = ""; return }
+              let sample = laLogicView.hoveredSample else { laInfo.stringValue = ""; return }
 
         let fmt = hex ? "%X:%03X:%03X" : "%d:%03d:%03d"
         var result = String(format: fmt, emu.atari.info.frame, line, sample.hpos)
@@ -235,7 +240,7 @@ class LogicAnalyzer: DialogController, InspectorToolbarHost {
             let text = laLogicView.formatter.string(from: value, bitWidth: laLogicView.bitWidth[channel])
             result += "   Value: " + text
         }
-        toolbar.info = result
+        if laInfo.stringValue != result { laInfo.stringValue = result }
     }
 
     //

@@ -107,6 +107,7 @@ class Inspector: DialogController, InspectorToolbarHost {
 
             window?.toolbar = InspectorToolbar(host: self)
             window?.toolbarStyle = .unifiedCompact
+            window?.titleVisibility = .hidden
         }
         window?.title = displayedPanel.title
         fullRefresh()
