@@ -102,11 +102,11 @@ extension MyAppDelegate {
             if c.window == window {
                 
                 currentController = c
-                c.emu?.put(.FOCUS, value: 1)
+                c.emu?.putAsync(.FOCUS, value: 1)
                 
             } else {
                 
-                c.emu?.put(.FOCUS, value: 0)
+                c.emu?.putAsync(.FOCUS, value: 0)
             }
         }
     }

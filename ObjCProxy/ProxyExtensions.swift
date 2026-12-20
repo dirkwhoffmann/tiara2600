@@ -60,6 +60,20 @@ extension MediaFileProxy {
 
 extension EmulatorProxy {
 
+    func launch() throws {
+
+        let exception = ExceptionWrapper()
+        launch(exception)
+        if exception.fault != nil { throw AppError(exception) }
+    }
+
+    func launch(listener: MessageListener) throws {
+
+        let exception = ExceptionWrapper()
+        launch(listener, exception: exception)
+        if exception.fault != nil { throw AppError(exception) }
+    }
+
     func checkReady() throws {
         
         let exception = ExceptionWrapper()
@@ -87,7 +101,7 @@ extension EmulatorProxy {
         exportConfig(url, exception: exception)
         if exception.fault != nil { throw AppError(exception) }
     }
-     
+
     func flash(_ proxy: MediaFileProxy) throws {
 
         let exception = ExceptionWrapper()
@@ -165,29 +179,6 @@ extension MediaFileProxy {
     }
 }
 
-extension RemoteManagerProxy {
-
-    var icon: NSImage? {
-
-        let info = info
-
-        if info.numConnected > 0 {
-            return NSImage(named: "srvConnectTemplate")!
-        }
-        if info.numListening > 0 {
-            return NSImage(named: "srvListenTemplate")!
-        }
-        if info.numLaunching > 0 {
-            return NSImage(named: "srvLaunchTemplate")!
-        }
-        if info.numErroneous > 0 {
-            return NSImage(named: "srvErrorTemplate")!
-        }
-
-        return nil
-    }
-}
-
 //
 // Other extensions
 //
@@ -219,6 +210,29 @@ public extension EmulatorProxy {
     }
 }
 
+extension RemoteManagerProxy {
+
+    var icon: NSImage? {
+
+        let info = info
+
+        if info.numConnected > 0 {
+            return NSImage(named: "srvConnectTemplate")!
+        }
+        if info.numListening > 0 {
+            return NSImage(named: "srvListenTemplate")!
+        }
+        if info.numLaunching > 0 {
+            return NSImage(named: "srvLaunchTemplate")!
+        }
+        if info.numErroneous > 0 {
+            return NSImage(named: "srvErrorTemplate")!
+        }
+
+        return nil
+    }
+}
+
 extension MediaFileProxy {
 
     func icon(protected: Bool = false) -> NSImage {
@@ -232,7 +246,7 @@ extension MediaFileProxy {
             fatalError()
         }
     }
-    
+
     static func diskIcon(protected: Bool = false) -> NSImage {
 
         let name = "disk2" + (protected ? "_protected" : "")

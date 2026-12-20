@@ -342,7 +342,7 @@ class GamePad {
         if let id = port {
 
             for event in events {
-                c64.put(.MOUSE_EVENT, action: GamePadCmd(port: id, action: event))
+                c64.putAsync(.MOUSE_EVENT, action: GamePadCmd(port: id, action: event))
             }
         }
 
@@ -358,7 +358,7 @@ class GamePad {
 
         if let id = port {
 
-            c64.put(.MOUSE_MOVE_REL, coord: CoordCmd(port: id, x: delta.x, y: delta.y))
+            c64.putAsync(.MOUSE_MOVE_REL, coord: CoordCmd(port: id, x: delta.x, y: delta.y))
         }
     }
 
@@ -399,7 +399,7 @@ class GamePad {
             let type  = isMouse ? Cmd.MOUSE_EVENT : Cmd.JOY_EVENT
 
             for e in events {
-                c64.put(type, action: GamePadCmd(port: id, action: e))
+                c64.putAsync(type, action: GamePadCmd(port: id, action: e))
             }
         }
     }

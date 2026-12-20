@@ -7,11 +7,7 @@
 // See https://www.gnu.org for license information
 // -----------------------------------------------------------------------------
 
-protocol MessageReceiver {
-    func processMessage(_ msg: Message)
-}
-
-class MyController: NSWindowController, MessageReceiver {
+class MyController: NSWindowController, MessageListener {
 
     var pref: Preferences { return myAppDelegate.pref }
 
@@ -222,16 +218,23 @@ extension MyController {
         }
         emu?.retroShell.execute(script)
 
-        // Convert 'self' to a void pointer
-        let myself = UnsafeRawPointer(Unmanaged.passUnretained(self).toOpaque())
-        
-        emu!.launch(myself) { (ptr, msg: Message) in
+        do {
 
-            // Convert void pointer back to 'self'
-            let myself = Unmanaged<MyController>.fromOpaque(ptr!).takeUnretainedValue()
+            if BuildSettings.msgCallback {
 
-            // Process message in the main thread
-            DispatchQueue.main.async { myself.processMessage(msg) }
+                // Messages arrive on the main thread, through processMessage
+                try emu!.launch(listener: self)
+
+            } else {
+
+                try emu?.launch()
+            }
+
+        } catch {
+
+            // Something terrible happened
+            shutDown()
+            mydocument.showLaunchAlert(error: error)
         }
     }
     
@@ -277,7 +280,13 @@ extension MyController {
         }
     }
 
-    func processMessage(_ msg: Message) {
+    // Receives the messages of the emulator (see MessageListener)
+    func processMessage(_ msg: Message, attachment: String, exception: ExceptionWrapper?) {
+
+        process(message: msg, attachment: attachment, exception: exception)
+    }
+
+    func process(message msg: Message, attachment attachedString: String, exception: ExceptionWrapper?) {
 
         var value: Int { return Int(msg.value) }
         var nr: Int { return Int(msg.drive.nr) }

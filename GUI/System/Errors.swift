@@ -202,6 +202,27 @@ extension MyController {
 
 extension MyDocument {
 
+    func showLaunchAlert(error: Error) {
+
+        var reason: String
+        if let error = error as? AppError {
+            reason = error.what
+        } else {
+            reason = error.localizedDescription
+        }
+
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.icon = NSImage(named: "biohazard")
+        alert.messageText = "The emulator failed to launch."
+        alert.informativeText = "An unexpected exception interrupted the startup procedure:\n\n\(reason)"
+        alert.addButton(withTitle: "Exit")
+
+        if alert.runSheet(for: windowForSheet!) == .alertFirstButtonReturn {
+            NSApp.terminate(self)
+        }
+    }
+
     func showMultipleFilesAlert(msg1: String, msg2: String) {
 
         let alert = NSAlert()

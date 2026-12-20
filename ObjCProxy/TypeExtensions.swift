@@ -7,8 +7,15 @@
 // See https://www.gnu.org for license information
 // -----------------------------------------------------------------------------
 
-typealias CartType = tiara.CartType
+//
+// Type aliases
+//
+
+// 'utl' namespace
 typealias Compressor = utl.Compressor
+
+// 'tiara' namespace
+typealias CartType = tiara.CartType
 typealias Cmd = tiara.Cmd
 typealias ControlPortDevice = tiara.ControlPortDevice
 typealias CoordCmd = tiara.CoordCmd
@@ -23,12 +30,16 @@ typealias Opt = tiara.Opt
 typealias Palette = tiara.Palette
 typealias PIARegister = tiara.PIARegister
 typealias Probe = tiara.Probe
+typealias Slider = tiara.Slider
+typealias SliderCmd = tiara.SliderCmd
 typealias TIAPalette = tiara.TIAPalette
 typealias TIARegister = tiara.TIARegister
 typealias TIARevision = tiara.TIARevision
-typealias Slider = tiara.Slider
-typealias SliderCmd = tiara.SliderCmd
 typealias Warp = tiara.Warp
+
+//
+// Type extensions
+//
 
 extension TIARegister: CustomStringConvertible {
 

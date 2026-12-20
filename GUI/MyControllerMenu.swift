@@ -381,7 +381,7 @@ extension MyController: NSMenuItemValidation {
     @IBAction func brkAction(_ sender: Any!) {
 
         if let emu = emu {
-            emu.put(.CPU_BRK)
+            emu.putAsync(.CPU_BRK)
         }
     }
 
@@ -408,10 +408,10 @@ extension MyController: NSMenuItemValidation {
 
         switch s {
         case .RESET, .SELECT:
-            emu?.put(.SET_SLIDER,
+            emu?.putAsync(.SET_SLIDER,
                      slider: tiara.SliderCmd(slider: s, value: true, delay: 0.2))
         case .COLOR, .DIFFA, .DIFFB:
-            emu?.put(.SET_SLIDER,
+            emu?.putAsync(.SET_SLIDER,
                      slider: tiara.SliderCmd(slider: s, value: sender.state == .off, delay: 0.0))
         default:
             fatalError()

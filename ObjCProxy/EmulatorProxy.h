@@ -16,6 +16,28 @@
 using namespace tiara;
 using utl::Compressor;
 
+
+//
+// Forward declarations
+//
+
+@class ExceptionWrapper;
+
+/* Receives the messages of the emulator.
+ *
+ * Messages are delivered on the main thread (hence the main actor on the Swift
+ * side), in the order they were sent. The string that a message may carry is
+ * passed on as an attachment, because the pointer in the message itself is
+ * only valid while the emulator thread is delivering it. A message that
+ * reports a failure carries the exception, which is nil otherwise.
+ */
+NS_SWIFT_UI_ACTOR
+@protocol MessageListener <NSObject>
+
+- (void)processMessage:(Message)msg attachment:(NSString *)attachment exception:(ExceptionWrapper *)exception;
+
+@end
+
 @class AudioPortProxy;
 @class CartPortProxy;
 @class EmulatorProxy;
@@ -39,6 +61,21 @@ using utl::Compressor;
 @class VideoPortProxy;
 @class XRayProxy;
 
+
+//
+// Constants
+//
+
+@interface Constants : NSObject {
+
+}
+
+@property (class, readonly) NSInteger texWidth;
+@property (class, readonly) NSInteger texHeight;
+
+@end
+
+
 //
 // Exception wrapper
 //
@@ -50,6 +87,7 @@ using utl::Compressor;
 @property (nonatomic, copy) NSString *what;
 
 @end
+
 
 //
 // Base proxies
@@ -65,30 +103,17 @@ using utl::Compressor;
 
 @end
 
-//
-// Constants
-//
-
-@interface Constants : NSObject {
-
-}
-
-@property (class, readonly) NSInteger texWidth;
-@property (class, readonly) NSInteger texHeight;
+@interface CoreComponentProxy : Proxy { }
 
 @end
+
 
 //
 // Emulator
 //
 
-// Message callback of the GUI (the core's callback minus the exception)
-typedef void MessageCallback(const void *, Message);
-
 @interface EmulatorProxy : Proxy {
 
-    // Forwards messages from the core to the GUI's callback
-    void *messageBridge;
         
     AudioPortProxy *audioPort;
     CartPortProxy *cartPort;
@@ -169,7 +194,8 @@ typedef void MessageCallback(const void *, Message);
 - (void)finishLine;
 - (void)finishFrame;
 
-- (void)launch:(const void *)listener function:(MessageCallback *)func;
+- (void)launch:(ExceptionWrapper *)ex;
+- (void)launch:(id<MessageListener>)listener exception:(ExceptionWrapper *)ex;
 - (void)wakeUp;
 
 - (NSInteger)get:(Opt)opt;
@@ -183,13 +209,13 @@ typedef void MessageCallback(const void *, Message);
 - (BOOL)setAsync:(Opt)opt drive:(NSInteger)id enable:(BOOL)val;
 - (void)exportConfig:(NSURL *)url exception:(ExceptionWrapper *)ex;
 
-- (void)put:(Cmd)cmd;
-- (void)put:(Cmd)type value:(NSInteger)value;
-- (void)put:(Cmd)type value:(NSInteger)value value2:(NSInteger)value2;
-- (void)put:(Cmd)type slider:(SliderCmd)cmd;
-- (void)put:(Cmd)type key:(KeyCmd)cmd;
-- (void)put:(Cmd)type coord:(CoordCmd)cmd;
-- (void)put:(Cmd)type action:(GamePadCmd)cmd;
+- (void)putAsync:(Cmd)cmd;
+- (void)putAsync:(Cmd)type value:(NSInteger)value;
+- (void)putAsync:(Cmd)type value:(NSInteger)value value2:(NSInteger)value2;
+- (void)putAsync:(Cmd)type slider:(SliderCmd)cmd;
+- (void)putAsync:(Cmd)type key:(KeyCmd)cmd;
+- (void)putAsync:(Cmd)type coord:(CoordCmd)cmd;
+- (void)putAsync:(Cmd)type action:(GamePadCmd)cmd;
 
 - (BOOL)isRom:(NSURL *)url;
 
@@ -228,24 +254,7 @@ typedef void MessageCallback(const void *, Message);
 
 
 //
-// Atari
-//
-
-@interface AtariProxy : Proxy { }
-
-@property (readonly) AtariInfo info;
-@property (readonly) AtariInfo cachedInfo;
-- (EventSlotInfo)cachedSlotInfo:(NSInteger)slot;
-@property NSInteger autoInspectionMask;
-
-
-- (MediaFileProxy *)takeSnapshot:(Compressor)compressor;
-
-@end
-
-
-//
-// Guards (Breakpoints, Watchpoints, Beamtraps)
+// Guards
 //
 
 @interface GuardsProxy : Proxy { }
@@ -277,10 +286,27 @@ typedef void MessageCallback(const void *, Message);
 
 
 //
+// Atari
+//
+
+@interface AtariProxy : CoreComponentProxy { }
+
+@property (readonly) AtariInfo info;
+@property (readonly) AtariInfo cachedInfo;
+- (EventSlotInfo)cachedSlotInfo:(NSInteger)slot;
+@property NSInteger autoInspectionMask;
+
+
+- (MediaFileProxy *)takeSnapshot:(Compressor)compressor;
+
+@end
+
+
+//
 // CPU
 //
 
-@interface CPUProxy : Proxy {
+@interface CPUProxy : CoreComponentProxy {
 
     GuardsProxy *breakpoints;
     GuardsProxy *watchpoints;
@@ -308,7 +334,7 @@ typedef void MessageCallback(const void *, Message);
 // PIA
 //
 
-@interface PIAProxy : Proxy { }
+@interface PIAProxy : CoreComponentProxy { }
 
 @property (readonly) PIAConfig config;
 @property (readonly) PIAInfo info;
@@ -322,7 +348,7 @@ typedef void MessageCallback(const void *, Message);
 // Memory
 //
 
-@interface MemoryProxy : Proxy { }
+@interface MemoryProxy : CoreComponentProxy { }
 
 @property (readonly) MemConfig config;
 @property (readonly) MemInfo info;
@@ -344,7 +370,7 @@ typedef void MessageCallback(const void *, Message);
 // TIA
 //
 
-@interface TIAProxy : Proxy { }
+@interface TIAProxy : CoreComponentProxy { }
 
 @property (readonly) TIATraits traits;
 @property (readonly) TIAConfig config;
@@ -363,50 +389,10 @@ typedef void MessageCallback(const void *, Message);
 
 
 //
-// XRay
-//
-
-@interface XRayProxy : Proxy { }
-
-@property (readonly) XRayConfig config;
-
-@end
-
-
-//
-// CartPort
-//
-
-@interface CartPortProxy : Proxy { }
-
-@property (readonly) CartTraits traits;
-
-- (void)attachCartridge:(NSURL *)url reset:(BOOL)reset exception:(ExceptionWrapper *)ex;
-- (void)attachCartridge:(MediaFileProxy *)proxy reset:(BOOL)reset;
-- (void)attachTestCartridge;
-- (void)detachCartridge;
-- (void)revertCartType;
-
-@end
-
-
-//
-// LogicAnalyzer
-//
-
-@interface LogicAnalyzerProxy : Proxy { }
-
-- (const LaSignals *)getData:(NSInteger)line;
-
-
-@end
-
-
-//
 // Audio port
 //
 
-@interface AudioPortProxy : Proxy { }
+@interface AudioPortProxy : CoreComponentProxy { }
 
 @property (readonly) AudioPortMetrics stats;
 
@@ -424,7 +410,7 @@ typedef void MessageCallback(const void *, Message);
 // Video port
 //
 
-@interface VideoPortProxy : Proxy { }
+@interface VideoPortProxy : CoreComponentProxy { }
 
 @property (readonly) const u32 *texture;
 @property (readonly) const u32 *xrayTexture;
@@ -433,10 +419,10 @@ typedef void MessageCallback(const void *, Message);
 
 
 //
-// ControlPort
+// Control port
 //
 
-@interface ControlPortProxy : Proxy {
+@interface ControlPortProxy : CoreComponentProxy {
 
     JoystickProxy *joystick;
     PaddleProxy *paddle;
@@ -449,13 +435,18 @@ typedef void MessageCallback(const void *, Message);
 
 
 //
-// Paddle
+// Cartridge port
 //
 
-@interface PaddleProxy : Proxy { }
+@interface CartPortProxy : CoreComponentProxy { }
 
-- (BOOL)detectShakeAbs:(NSPoint)pos;
-- (BOOL)detectShakeRel:(NSPoint)pos;
+@property (readonly) CartTraits traits;
+
+- (void)attachCartridge:(NSURL *)url reset:(BOOL)reset exception:(ExceptionWrapper *)ex;
+- (void)attachCartridge:(MediaFileProxy *)proxy reset:(BOOL)reset;
+- (void)attachTestCartridge;
+- (void)detachCartridge;
+- (void)revertCartType;
 
 @end
 
@@ -464,7 +455,7 @@ typedef void MessageCallback(const void *, Message);
 // Joystick
 //
 
-@interface JoystickProxy : Proxy { }
+@interface JoystickProxy : CoreComponentProxy { }
 
 @property (readonly) JoystickConfig config;
 @property (readonly) JoystickInfo info;
@@ -476,7 +467,42 @@ typedef void MessageCallback(const void *, Message);
 
 
 //
-// RemoteManager
+// Paddle
+//
+
+@interface PaddleProxy : CoreComponentProxy { }
+
+- (BOOL)detectShakeAbs:(NSPoint)pos;
+- (BOOL)detectShakeRel:(NSPoint)pos;
+
+@end
+
+
+//
+// XRay
+//
+
+@interface XRayProxy : Proxy { }
+
+@property (readonly) XRayConfig config;
+
+@end
+
+
+//
+// Logic analyzer
+//
+
+@interface LogicAnalyzerProxy : Proxy { }
+
+- (const LaSignals *)getData:(NSInteger)line;
+
+
+@end
+
+
+//
+// Remote manager
 //
 
 @interface RemoteManagerProxy : Proxy { }

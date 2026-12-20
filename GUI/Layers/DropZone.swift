@@ -231,7 +231,7 @@ class DropZone: Layer {
             fatalError()
         }
 
-        emu?.put(.SET_SLIDER, slider: cmd)
+        emu?.putAsync(.SET_SLIDER, slider: cmd)
 
         print("Zone \(zone) clicked")
         close()
