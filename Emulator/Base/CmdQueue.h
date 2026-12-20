@@ -16,21 +16,55 @@
 #include "CmdQueueTypes.h"
 #include "CoreObject.h"
 #include "Synchronizable.h"
-#include "utl/storage/RingBuffer.h"
 #include <atomic>
+#include <deque>
+#include <exception>
+#include <functional>
 
 namespace tiara {
 
-/// RSCommand queue
+/// Command queue
 class CmdQueue final : CoreObject, Synchronizable {
 
-    /// Ring buffer storing all pending commands
-    utl::RingBuffer <Command, 128> queue;
+public:
+
+    /* Maximum number of pending commands. A queue only fills up when nobody
+     * carries out commands for a long time (e.g., because a thread forgot to
+     * resume a suspended emulator) or when no emulator thread has been
+     * launched yet. A command that arrives at a full queue is dropped.
+     */
+    static constexpr isize CAPACITY = 65536;
+
+    /* Completion handler of a command.
+     *
+     * Invoked on the emulator thread once the command has been carried out.
+     * The argument is null on success and holds the exception otherwise. If
+     * the command never makes it into the queue (the queue is full), the
+     * handler is called with an exception right away, on the sender's thread.
+     *
+     * Handlers must be short and must not block or touch UI objects. Capture
+     * shared ownership (e.g., a shared_ptr), not references: the handler runs
+     * later and on another thread.
+     */
+    using Completion = std::function<void(std::exception_ptr)>;
+
+private:
+
+    /// A pending command together with its completion handler
+    struct Entry {
+
+        Command cmd;
+        Completion completion;
+    };
+
+    /// All pending commands
+    std::deque<Entry> entries;
 
 public:
-    
+
     /// Indicates if the queue is empty
     std::atomic<bool> empty = true;
+
 
     //
     // Methods
@@ -48,11 +82,10 @@ private:
 public:
 
     // Sends a command
-    void put(const Command &cmd);
-    // void put(Cmd type, KeyCmd payload);
+    void put(const Command &cmd, Completion completion = nullptr);
 
-    // Polls a command
-    bool poll(Command &cmd);
+    // Polls a command together with its completion handler (may be empty)
+    bool poll(Command &cmd, Completion &completion);
 };
 
 }

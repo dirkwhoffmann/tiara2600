@@ -12,36 +12,52 @@
 
 #include "config.h"
 #include "CmdQueue.h"
+#include <stdexcept>
 
 namespace tiara {
 
 void
-CmdQueue::put(const Command &cmd)
+CmdQueue::put(const Command &cmd, Completion completion)
 {
+    bool lost = false;
+
     {   SYNCHRONIZED
 
         debug(CMD_DEBUG, "%s [%llx]\n", CmdEnum::key(cmd.type), cmd.value);
 
-        if (!queue.isFull()) {
-            queue.write(cmd);
+        if (isize(entries.size()) < CAPACITY) {
+
+            entries.push_back(Entry { cmd, std::move(completion) });
+
         } else {
-            warn("RSCommand lost: %s [%llx]\n", CmdEnum::key(cmd.type), cmd.value);
+
+            warn("Command lost: %s [%llx]\n", CmdEnum::key(cmd.type), cmd.value);
+            lost = true;
         }
 
         empty = false;
     }
+
+    // Don't leave a waiting sender hanging
+    if (lost && completion) {
+        completion(std::make_exception_ptr(std::runtime_error("Command queue is full")));
+    }
 }
 
 bool
-CmdQueue::poll(Command &cmd)
+CmdQueue::poll(Command &cmd, Completion &completion)
 {
     if (empty) return false;
 
     {   SYNCHRONIZED
 
-        cmd = queue.read();
-        empty = queue.isEmpty();
+        if (entries.empty()) { empty = true; return false; }
 
+        cmd = entries.front().cmd;
+        completion = std::move(entries.front().completion);
+        entries.pop_front();
+
+        empty = entries.empty();
         return true;
     }
 }

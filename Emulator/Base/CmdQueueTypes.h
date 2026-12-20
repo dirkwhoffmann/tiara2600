@@ -32,6 +32,22 @@ enum_long(CMD_TYPE)
     // Emulator
     CMD_CONFIG,                 ///< Configure the emulator
     CMD_CONFIG_ALL,             ///< Configure the emulator
+    CMD_HARD_RESET,             ///< Perform a hard reset
+    CMD_SOFT_RESET,             ///< Perform a soft reset
+    CMD_POWER_ON,               ///< Switch power on
+    CMD_POWER_OFF,              ///< Switch power off
+    CMD_RUN,                    ///< Start emulation
+    CMD_PAUSE,                  ///< Pause emulation
+    CMD_WARP_ON,                ///< Switch on warp mode
+    CMD_WARP_OFF,               ///< Switch off warp mode
+    CMD_TRACK_ON,               ///< Switch on track mode
+    CMD_TRACK_OFF,              ///< Switch off track mode
+    CMD_STEP_INTO,              ///< Execute the next instruction
+    CMD_STEP_OVER,              ///< Execute until the next instruction is reached
+    CMD_STEP_CYCLE,             ///< Execute a single cycle
+    CMD_FINISH_LINE,            ///< Execute until the end of the current line
+    CMD_FINISH_FRAME,           ///< Execute until the end of the current frame
+    CMD_CALL,                   ///< Run a function on the emulator thread
 
     // Atari
     CMD_SET_SLIDER,             ///< Operates a slider (console switch)
@@ -71,6 +87,22 @@ struct CmdEnum : utl::Reflectable<CmdEnum, Cmd> {
 
             case CMD_CONFIG:                return "CONFIG";
             case CMD_CONFIG_ALL:            return "CONFIG_ALL";
+            case CMD_HARD_RESET:            return "HARD_RESET";
+            case CMD_SOFT_RESET:            return "SOFT_RESET";
+            case CMD_POWER_ON:              return "POWER_ON";
+            case CMD_POWER_OFF:             return "POWER_OFF";
+            case CMD_RUN:                   return "RUN";
+            case CMD_PAUSE:                 return "PAUSE";
+            case CMD_WARP_ON:               return "WARP_ON";
+            case CMD_WARP_OFF:              return "WARP_OFF";
+            case CMD_TRACK_ON:              return "TRACK_ON";
+            case CMD_TRACK_OFF:             return "TRACK_OFF";
+            case CMD_STEP_INTO:             return "STEP_INTO";
+            case CMD_STEP_OVER:             return "STEP_OVER";
+            case CMD_STEP_CYCLE:            return "STEP_CYCLE";
+            case CMD_FINISH_LINE:           return "FINISH_LINE";
+            case CMD_FINISH_FRAME:          return "FINISH_FRAME";
+            case CMD_CALL:                  return "CALL";
 
             case CMD_SET_SLIDER:            return "SET_SLIDER";
             case CMD_INSPECTION_TARGET:     return "INSPECTION_TARGET";

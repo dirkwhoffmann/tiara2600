@@ -201,28 +201,52 @@ Tiara::checkReady() const
     return emu->checkReady();
 }
 
-void 
-Tiara::powerOn() 
+void
+Tiara::powerOn()
 {
-    emu->Thread::powerOn();
+    emu->sendAndWait(Command(CMD_POWER_ON));
 }
 
-void 
-Tiara::powerOff() 
+void
+Tiara::powerOnAsync()
 {
-    emu->Thread::powerOff();
+    emu->put(Command(CMD_POWER_ON));
 }
 
-void 
-Tiara::run() 
+void
+Tiara::powerOff()
 {
-    emu->run();
+    emu->sendAndWait(Command(CMD_POWER_OFF));
 }
 
-void 
-Tiara::pause() 
+void
+Tiara::powerOffAsync()
 {
-    emu->pause();
+    emu->put(Command(CMD_POWER_OFF));
+}
+
+void
+Tiara::run()
+{
+    emu->sendAndWait(Command(CMD_RUN));
+}
+
+void
+Tiara::runAsync()
+{
+    emu->put(Command(CMD_RUN));
+}
+
+void
+Tiara::pause()
+{
+    emu->sendAndWait(Command(CMD_PAUSE));
+}
+
+void
+Tiara::pauseAsync()
+{
+    emu->put(Command(CMD_PAUSE));
 }
 
 void 
@@ -234,69 +258,137 @@ Tiara::halt()
 void
 Tiara::hardReset()
 {
-    emu->hardReset();
-    emu->markAsDirty();
+    emu->sendAndWait(Command(CMD_HARD_RESET));
+}
+
+void
+Tiara::hardResetAsync()
+{
+    emu->put(Command(CMD_HARD_RESET));
 }
 
 void
 Tiara::softReset()
 {
-    emu->softReset();
-    emu->markAsDirty();
+    emu->sendAndWait(Command(CMD_SOFT_RESET));
 }
 
-void 
+void
+Tiara::softResetAsync()
+{
+    emu->put(Command(CMD_SOFT_RESET));
+}
+
+void
 Tiara::warpOn(isize source)
 {
-    emu->warpOn(source);
+    if (source < 0 || source > 6) throw Error(TIARA_ERROR_OPT_INV_ARG, "0...6");
+    emu->sendAndWait(Command(CMD_WARP_ON, source));
 }
 
-void 
+void
+Tiara::warpOnAsync(isize source)
+{
+    emu->put(Command(CMD_WARP_ON, source));
+}
+
+void
 Tiara::warpOff(isize source)
 {
-    emu->warpOff(source);
+    if (source < 0 || source > 6) throw Error(TIARA_ERROR_OPT_INV_ARG, "0...6");
+    emu->sendAndWait(Command(CMD_WARP_OFF, source));
 }
 
-void 
+void
+Tiara::warpOffAsync(isize source)
+{
+    emu->put(Command(CMD_WARP_OFF, source));
+}
+
+void
 Tiara::trackOn(isize source)
 {
-    emu->trackOn(source);
+    if (source < 0 || source > 6) throw Error(TIARA_ERROR_OPT_INV_ARG, "0...6");
+    emu->sendAndWait(Command(CMD_TRACK_ON, source));
 }
 
-void 
+void
+Tiara::trackOnAsync(isize source)
+{
+    emu->put(Command(CMD_TRACK_ON, source));
+}
+
+void
 Tiara::trackOff(isize source)
 {
-    emu->trackOff(source);
+    if (source < 0 || source > 6) throw Error(TIARA_ERROR_OPT_INV_ARG, "0...6");
+    emu->sendAndWait(Command(CMD_TRACK_OFF, source));
+}
+
+void
+Tiara::trackOffAsync(isize source)
+{
+    emu->put(Command(CMD_TRACK_OFF, source));
 }
 
 void
 Tiara::stepCycle()
 {
-    emu->stepCycle();
+    emu->sendAndWait(Command(CMD_STEP_CYCLE));
+}
+
+void
+Tiara::stepCycleAsync()
+{
+    emu->put(Command(CMD_STEP_CYCLE));
 }
 
 void
 Tiara::stepInto()
 {
-    emu->stepInto();
+    emu->sendAndWait(Command(CMD_STEP_INTO));
+}
+
+void
+Tiara::stepIntoAsync()
+{
+    emu->put(Command(CMD_STEP_INTO));
 }
 
 void
 Tiara::stepOver()
 {
-    emu->stepOver();
+    emu->sendAndWait(Command(CMD_STEP_OVER));
+}
+
+void
+Tiara::stepOverAsync()
+{
+    emu->put(Command(CMD_STEP_OVER));
 }
 
 void
 Tiara::finishLine()
 {
-    emu->finishLine();
+    emu->sendAndWait(Command(CMD_FINISH_LINE));
+}
+
+void
+Tiara::finishLineAsync()
+{
+    emu->put(Command(CMD_FINISH_LINE));
 }
 
 void
 Tiara::finishFrame()
 {
-    emu->finishFrame();
+    emu->sendAndWait(Command(CMD_FINISH_FRAME));
+}
+
+void
+Tiara::finishFrameAsync()
+{
+    emu->put(Command(CMD_FINISH_FRAME));
 }
 
 void
@@ -338,17 +430,25 @@ Tiara::get(Opt option, isize id) const
 void
 Tiara::set(Opt opt, i64 value)
 {
-    emu->check(opt, value);
-    put(CMD_CONFIG_ALL, ConfigCmd { .option = opt, .value = value });
-    emu->markAsDirty();
+    emu->sendAndWait(Command(CMD_CONFIG_ALL, ConfigCmd { .option = opt, .value = value }));
+}
+
+void
+Tiara::setAsync(Opt opt, i64 value)
+{
+    emu->put(Command(CMD_CONFIG_ALL, ConfigCmd { .option = opt, .value = value }));
 }
 
 void
 Tiara::set(Opt opt, i64 value, isize id)
 {
-    emu->check(opt, value, { id });
-    put(CMD_CONFIG, ConfigCmd { .option = opt, .value = value, .id = id });
-    emu->markAsDirty();
+    emu->sendAndWait(Command(CMD_CONFIG, ConfigCmd { .option = opt, .value = value, .id = id }));
+}
+
+void
+Tiara::setAsync(Opt opt, i64 value, isize id)
+{
+    emu->put(Command(CMD_CONFIG, ConfigCmd { .option = opt, .value = value, .id = id }));
 }
 
 void
@@ -376,7 +476,25 @@ Tiara::exportConfig(std::ostream &stream, bool diff) const
 }
 
 void
+Tiara::call(const std::function<void()> &fn)
+{
+    emu->call(fn);
+}
+
+void
+Tiara::callAsync(std::function<void()> fn, std::function<void(std::exception_ptr)> done)
+{
+    emu->callAsync(std::move(fn), std::move(done));
+}
+
+void
 Tiara::put(const Command &cmd)
+{
+    emu->sendAndWait(cmd);
+}
+
+void
+Tiara::putAsync(const Command &cmd)
 {
     emu->put(cmd);
 }
@@ -419,14 +537,19 @@ AtariAPI::takeSnapshot(utl::Compressor compressor)
 void
 AtariAPI::loadSnapshot(const Snapshot &snapshot)
 {
-    atari->loadSnapshot(snapshot);
-    emu->markAsDirty();
+    emu->call([&]{ atari->loadSnapshot(snapshot); });
 }
 
 void
 AtariAPI::loadSnapshot(const std::filesystem::path &path)
 {
-    loadSnapshot(Snapshot(path));
+    emu->call([&]{ atari->loadSnapshot(Snapshot(path)); });
+}
+
+void
+AtariAPI::loadSnapshotAsync(const std::filesystem::path &path)
+{
+    emu->callAsync([this, path]{ atari->loadSnapshot(Snapshot(path)); });
 }
 
 void
@@ -449,36 +572,37 @@ CartPortAPI::getCartridgeTraits() const
 void
 CartPortAPI::attachCartridge(const std::filesystem::path &path, bool reset)
 {
-    cartPort->attachCartridge(path, reset);
-    emu->markAsDirty();
+    emu->call([&]{ cartPort->attachCartridge(path, reset); });
+}
+
+void
+CartPortAPI::attachCartridgeAsync(const std::filesystem::path &path, bool reset)
+{
+    emu->callAsync([this, path, reset]{ cartPort->attachCartridge(path, reset); });
 }
 
 void
 CartPortAPI::attachCartridge(const MediaFile &file, bool reset)
 {
-    cartPort->attachCartridge(file, reset);
-    emu->markAsDirty();
+    emu->call([&]{ cartPort->attachCartridge(file, reset); });
 }
 
 void
 CartPortAPI::attachTestCartridge(bool reset)
 {
-    cartPort->attachTestCartridge(reset);
-    emu->markAsDirty();
+    emu->call([&]{ cartPort->attachTestCartridge(reset); });
 }
 
 void
 CartPortAPI::detachCartridge()
 {
-    cartPort->detachCartridge();
-    emu->markAsDirty();
+    emu->call([&]{ cartPort->detachCartridge(); });
 }
 
 void
 CartPortAPI::revertCartType()
 {
-    cartPort->revertCartType();
-    emu->markAsDirty();
+    emu->call([&]{ cartPort->revertCartType(); });
 }
 
 
@@ -507,73 +631,145 @@ GuardsAPI::guardAt(u32 target) const
 void
 GuardsAPI::setAt(u32 target, isize ignores)
 {
-    guards->setAt(target, ignores);
+    emu->call([&]{ guards->setAt(target, ignores); });
+}
+
+void
+GuardsAPI::setAtAsync(u32 target, isize ignores)
+{
+    emu->callAsync([this, target, ignores]{ guards->setAt(target, ignores); });
 }
 
 void
 GuardsAPI::moveTo(isize nr, u32 newTarget)
 {
-    guards->moveTo(nr, newTarget);
+    emu->call([&]{ guards->moveTo(nr, newTarget); });
+}
+
+void
+GuardsAPI::moveToAsync(isize nr, u32 newTarget)
+{
+    emu->callAsync([this, nr, newTarget]{ guards->moveTo(nr, newTarget); });
 }
 
 void
 GuardsAPI::remove(isize nr)
 {
-    guards->remove(nr);
+    emu->call([&]{ guards->remove(nr); });
+}
+
+void
+GuardsAPI::removeAsync(isize nr)
+{
+    emu->callAsync([this, nr]{ guards->remove(nr); });
 }
 
 void
 GuardsAPI::removeAt(u32 target)
 {
-    guards->removeAt(target);
+    emu->call([&]{ guards->removeAt(target); });
+}
+
+void
+GuardsAPI::removeAtAsync(u32 target)
+{
+    emu->callAsync([this, target]{ guards->removeAt(target); });
 }
 
 void
 GuardsAPI::removeAll()
 {
-    guards->removeAll();
+    emu->call([&]{ guards->removeAll(); });
+}
+
+void
+GuardsAPI::removeAllAsync()
+{
+    emu->callAsync([this]{ guards->removeAll(); });
 }
 
 void
 GuardsAPI::enable(isize nr)
 {
-    guards->enable(nr);
+    emu->call([&]{ guards->enable(nr); });
+}
+
+void
+GuardsAPI::enableAsync(isize nr)
+{
+    emu->callAsync([this, nr]{ guards->enable(nr); });
 }
 
 void
 GuardsAPI::enableAt(u32 target)
 {
-    guards->enableAt(target);
+    emu->call([&]{ guards->enableAt(target); });
+}
+
+void
+GuardsAPI::enableAtAsync(u32 target)
+{
+    emu->callAsync([this, target]{ guards->enableAt(target); });
 }
 
 void
 GuardsAPI::enableAll()
 {
-    guards->enableAll();
+    emu->call([&]{ guards->enableAll(); });
+}
+
+void
+GuardsAPI::enableAllAsync()
+{
+    emu->callAsync([this]{ guards->enableAll(); });
 }
 
 void
 GuardsAPI::disable(isize nr)
 {
-    guards->disable(nr);
+    emu->call([&]{ guards->disable(nr); });
+}
+
+void
+GuardsAPI::disableAsync(isize nr)
+{
+    emu->callAsync([this, nr]{ guards->disable(nr); });
 }
 
 void
 GuardsAPI::disableAt(u32 target)
 {
-    guards->disableAt(target);
+    emu->call([&]{ guards->disableAt(target); });
+}
+
+void
+GuardsAPI::disableAtAsync(u32 target)
+{
+    emu->callAsync([this, target]{ guards->disableAt(target); });
 }
 
 void
 GuardsAPI::disableAll()
 {
-    guards->disableAll();
+    emu->call([&]{ guards->disableAll(); });
+}
+
+void
+GuardsAPI::disableAllAsync()
+{
+    emu->callAsync([this]{ guards->disableAll(); });
 }
 
 void
 GuardsAPI::toggle(isize nr)
 {
-    guards->toggle(nr);
+    emu->call([&]{ guards->toggle(nr); });
+}
+
+void
+GuardsAPI::toggleAsync(isize nr)
+{
+    emu->callAsync([this, nr]{ guards->toggle(nr); });
 }
 
 

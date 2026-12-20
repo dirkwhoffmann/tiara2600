@@ -76,19 +76,13 @@ Emulator::initialize()
 void
 Emulator::hardReset()
 {
-    {   SUSPENDED
-
-        main.hardReset();
-    }
+    main.hardReset();
 }
 
 void
 Emulator::softReset()
 {
-    {   SUSPENDED
-
-        main.softReset();
-    }
+    main.softReset();
 }
 
 void
@@ -170,6 +164,84 @@ void
 Emulator::put(const Command &cmd)
 {
     cmdQueue.put(cmd);
+}
+
+void
+Emulator::put(const Command &cmd, CmdQueue::Completion completion)
+{
+    cmdQueue.put(cmd, std::move(completion));
+}
+
+std::future<void>
+Emulator::send(const Command &cmd)
+{
+    // The promise travels with the handler. If the handler is destroyed
+    // without having been called, get() throws std::future_error.
+    auto promise = std::make_shared<std::promise<void>>();
+    auto future = promise->get_future();
+
+    cmdQueue.put(cmd, [promise](std::exception_ptr error) {
+
+        if (error) { promise->set_exception(error); } else { promise->set_value(); }
+    });
+
+    return future;
+}
+
+void
+Emulator::call(const std::function<void()> &fn)
+{
+    // Throws if the emulator thread cannot carry out the request (see sendAndWait)
+    sendAndWait(Command(CMD_CALL, i64(0), i64(&fn)));
+}
+
+void
+Emulator::callAsync(std::function<void()> fn, CmdQueue::Completion done)
+{
+    /* The function must outlive this call. It is kept alive by the completion
+     * handler, which the queue holds until the command has been carried out
+     * or dropped, so that nobody has to take care of freeing it.
+     */
+    auto holder = std::make_shared<std::function<void()>>(std::move(fn));
+
+    put(Command(CMD_CALL, i64(0), i64(holder.get())),
+        [holder, done = std::move(done)](std::exception_ptr error) {
+
+        if (done) done(error);
+    });
+}
+
+void
+Emulator::sendAndWait(const Command &cmd)
+{
+    // Refuse to wait if the command would never be carried out
+    if (isEmulatorThread()) {
+        throw Error(TIARA_ERROR_LAUNCH, "The emulator thread cannot wait for itself.");
+    }
+    if (!isLaunched()) {
+        throw Error(TIARA_ERROR_LAUNCH, "The emulator thread has not been launched.");
+    }
+    if (isHalted()) {
+        throw Error(TIARA_ERROR_LAUNCH, "The emulator thread has been halted.");
+    }
+    // The command would never be carried out while this thread keeps the emulator suspended
+    if (isSuspendedByCurrentThread()) {
+        throw Error(TIARA_ERROR_LAUNCH, "The emulator thread is suspended by the calling thread.");
+    }
+
+    auto future = send(cmd);
+
+    // The thread sleeps between frames, so nudge it rather than wait for it
+    wakeUp();
+
+    // Wait, but keep an eye on the thread, which might halt in the meantime
+    while (future.wait_for(std::chrono::milliseconds(50)) != std::future_status::ready) {
+
+        if (isHalted()) throw Error(TIARA_ERROR_LAUNCH, "The emulator thread has been halted.");
+    }
+
+    // Rethrows the exception of a failed command
+    future.get();
 }
 
 /*

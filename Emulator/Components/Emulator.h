@@ -18,6 +18,8 @@
 #include "Host.h"
 #include "Thread.h"
 #include "CmdQueue.h"
+#include <functional>
+#include <future>
 
 namespace tiara {
 
@@ -198,7 +200,44 @@ public:
 
     // Feeds a command into the command queue
     void put(const Command &cmd);
+    void put(const Command &cmd, CmdQueue::Completion completion);
     void put(Cmd type, i64 payload) { put (Command(type, payload)); }
+
+    /* Runs a function on the emulator thread and waits until it is done. The
+     * function is executed in update(), i.e., in the order of the commands
+     * that were queued before, and never while a frame is computed or while
+     * another thread has suspended the emulator. An exception thrown by the
+     * function is passed on to the caller. Throws an Error (LAUNCH) if the
+     * emulator thread is not running, because the function must not run on
+     * any other thread.
+     */
+    void call(const std::function<void()> &fn);
+
+    /* Queues a function for the emulator thread and returns at once. The
+     * function is executed under the same conditions as in call(), but the
+     * caller does not wait for it. If 'done' is given, it is called on the
+     * emulator thread when the function has been carried out, with the
+     * exception it threw (or null). It is also called, on the calling thread,
+     * if the command queue is full and the request is dropped.
+     */
+    void callAsync(std::function<void()> fn, CmdQueue::Completion done = nullptr);
+
+    /* Sends a command and returns a future that becomes ready once the
+     * emulator thread has carried it out. A command that fails makes get()
+     * throw the exception. This only works while the emulator thread is
+     * running: a thread that polls nothing never fulfills the promise.
+     */
+    std::future<void> send(const Command &cmd);
+
+    /* Sends a command and waits until it has been carried out. A command that
+     * fails makes this function throw the exception.
+     *
+     * Because waiting for a thread that does not process commands would block
+     * forever, the function throws an Error (LAUNCH) if the emulator thread
+     * has not been launched yet, is halted or suspended by the calling
+     * thread, or if the function is called from the emulator thread itself.
+     */
+    void sendAndWait(const Command &cmd);
 
 
     //

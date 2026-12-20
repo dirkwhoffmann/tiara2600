@@ -411,13 +411,16 @@ void
 Atari::update(CmdQueue &queue)
 {
     Command cmd;
+    CmdQueue::Completion completion;
     bool cmdConfig = false;
 
-    while (queue.poll(cmd)) {
+    while (queue.poll(cmd, completion)) {
 
-        debug(CMD_DEBUG, "RSCommand: %s\n", CmdEnum::key(cmd.type));
+        debug(CMD_DEBUG, "Command: %s\n", CmdEnum::key(cmd.type));
 
-        switch (cmd.type) {
+        std::exception_ptr error;
+
+        try { switch (cmd.type) {
 
             case CMD_CONFIG:
 
@@ -431,6 +434,26 @@ Atari::update(CmdQueue &queue)
                 emulator.set(cmd.config.option, cmd.config.value, { });
                 break;
 
+            case CMD_NONE:
+
+                // Does nothing (can be used as a barrier)
+                break;
+
+            case CMD_HARD_RESET:
+            case CMD_SOFT_RESET:
+            case CMD_POWER_ON:
+            case CMD_POWER_OFF:
+            case CMD_RUN:
+            case CMD_PAUSE:
+            case CMD_WARP_ON:
+            case CMD_WARP_OFF:
+            case CMD_TRACK_ON:
+            case CMD_TRACK_OFF:
+            case CMD_STEP_INTO:
+            case CMD_STEP_OVER:
+            case CMD_STEP_CYCLE:
+            case CMD_FINISH_LINE:
+            case CMD_FINISH_FRAME:
             case CMD_SET_SLIDER:
             case CMD_INSPECTION_TARGET:
 
@@ -470,6 +493,12 @@ Atari::update(CmdQueue &queue)
                 retroShell.exec();
                 break;
 
+            case CMD_CALL:
+
+                // The sender keeps the function alive (see Emulator::call)
+                (*reinterpret_cast<const std::function<void()> *>(cmd.value2))();
+                break;
+
             case CMD_FOCUS:
 
                 cmd.value ? focus() : unfocus();
@@ -477,7 +506,15 @@ Atari::update(CmdQueue &queue)
 
             default:
                 fatal("Unhandled command: %s\n", CmdEnum::key(cmd.type));
+
+        } } catch (std::exception &e) {
+
+            warn("Command: %s Exception: %s\n", CmdEnum::key(cmd.type), e.what());
+            error = std::current_exception();
         }
+
+        // Tell the sender about the outcome
+        if (completion) completion(error);
     }
 
     // Inform the GUI about a changed machine configuration
@@ -664,6 +701,78 @@ Atari::processCommand(const Command &cmd)
             setAutoInspectionMask(cmd.value);
             break;
 
+        case CMD_HARD_RESET:
+
+            emulator.hardReset();
+            break;
+
+        case CMD_SOFT_RESET:
+
+            emulator.softReset();
+            break;
+
+        case CMD_POWER_ON:
+
+            emulator.Thread::powerOn();
+            break;
+
+        case CMD_POWER_OFF:
+
+            emulator.Thread::powerOff();
+            break;
+
+        case CMD_RUN:
+
+            emulator.run();
+            break;
+
+        case CMD_PAUSE:
+
+            emulator.pause();
+            break;
+
+        case CMD_WARP_ON:
+        case CMD_WARP_OFF:
+        case CMD_TRACK_ON:
+        case CMD_TRACK_OFF:
+
+            if (cmd.value < 0 || cmd.value > 6) {
+                throw Error(TIARA_ERROR_OPT_INV_ARG, "0...6");
+            }
+            switch (cmd.type) {
+
+                case CMD_WARP_ON:   emulator.warpOn(isize(cmd.value)); break;
+                case CMD_WARP_OFF:  emulator.warpOff(isize(cmd.value)); break;
+                case CMD_TRACK_ON:  emulator.trackOn(isize(cmd.value)); break;
+                default:            emulator.trackOff(isize(cmd.value)); break;
+            }
+            break;
+
+        case CMD_STEP_INTO:
+
+            emulator.stepInto();
+            break;
+
+        case CMD_STEP_OVER:
+
+            emulator.stepOver();
+            break;
+
+        case CMD_STEP_CYCLE:
+
+            emulator.stepCycle();
+            break;
+
+        case CMD_FINISH_LINE:
+
+            emulator.finishLine();
+            break;
+
+        case CMD_FINISH_FRAME:
+
+            emulator.finishFrame();
+            break;
+
         default:
             fatalError;
     }
@@ -790,27 +899,24 @@ Atari::loadSnapshot(const MediaFile &file)
         // Uncompress the snapshot
         snapshot.uncompress();
 
-        {   SUSPENDED
+        try {
 
-            try {
+            // Restore the saved state
+            load(snapshot.getSnapshotData());
 
-                // Restore the saved state
-                load(snapshot.getSnapshotData());
+            // Print some debug info if requested
+            if (SNP_DEBUG) dump(Category::State);
 
-                // Print some debug info if requested
-                if (SNP_DEBUG) dump(Category::State);
+        } catch (Error &error) {
 
-            } catch (Error &error) {
-
-                /* If we reach this point, the emulator has been put into an
-                 * inconsistent state due to corrupted snapshot data. We cannot
-                 * continue emulation, because it would likely crash the
-                 * application. Because we cannot revert to the old state either,
-                 * we perform a hard reset to eliminate the inconsistency.
-                 */
-                hardReset();
-                throw error;
-            }
+            /* If we reach this point, the emulator has been put into an
+             * inconsistent state due to corrupted snapshot data. We cannot
+             * continue emulation, because it would likely crash the
+             * application. Because we cannot revert to the old state either,
+             * we perform a hard reset to eliminate the inconsistency.
+             */
+            hardReset();
+            throw error;
         }
 
         // Inform the GUI

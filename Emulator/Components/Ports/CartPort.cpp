@@ -77,8 +77,6 @@ CartPort::attachCartridge(const fs::path &path, bool reset)
 void
 CartPort::attachCartridge(const MediaFile &file, bool reset)
 {
-    SUSPENDED
-
     try {
 
         const auto &romFile = dynamic_cast<const CartFile &>(file);
@@ -159,8 +157,6 @@ CartPort::lookupTraits()
 void
 CartPort::detachCartridge()
 {
-    SUSPENDED
-
     cartridge = nullptr;
     image.dealloc();
     traits = { .cartType = CART_NONE, .sha1 = "", .name = "", .manufacturer = "", .year = 0, .supported = false };
@@ -181,8 +177,6 @@ CartPort::setCartType(CartType newType)
     debug(CART_DEBUG, "Setting cartridge type to %s\n", CartTypeEnum::key(newType));
 
     if (traits.cartType != newType) {
-
-        SUSPENDED
 
         // Create a new cartridge of the proper class from the image file
         cartridge = Cartridge::make(newType, { image.ptr, usize(image.size) });

@@ -19,9 +19,29 @@
 #include "Snapshot.h"
 #include "Suspendable.h"
 #include "PeddleDebuggerTypes.h"
+#include <exception>
 #include <filesystem>
+#include <functional>
 
 namespace tiara {
+
+/* Threading
+ *
+ * Functions of this API are called from threads other than the emulator
+ * thread. Requests that change the state of the emulator are carried out on
+ * the emulator thread, in the order in which they arrive:
+ *
+ *   plain name : The function waits until the emulator thread has carried
+ *                out the request and passes on failures as exceptions. It
+ *                throws an Error (TIARA_ERROR_LAUNCH) if the emulator thread
+ *                has not been launched (see launch()).
+ *   "Async"    : The function queues the request and returns at once.
+ *   input      : Joystick, paddle and RetroShell input is queued.
+ *
+ * Functions that only read the state of the emulator or export it to a file
+ * (e.g., disassemble, saveSnapshot) access it directly. A thread can suspend
+ * the emulator with suspend() and resume() to get a consistent view.
+ */
 
 using peddle::Guard;
 using peddle::DasmStyle;
@@ -153,55 +173,79 @@ struct GuardsAPI : public API {
      *                  execution is paused.
      */
     void setAt(u32 target, isize ignores = 0);
+    /// Asynchronous version of setAt(): queues the request and returns at once.
+    void setAtAsync(u32 target, isize ignores = 0);
 
     /** @brief  Relocates a guard.
      *  @param  nr      Number of the guard in the guard list
      *  @param  target  New target
      */
     void moveTo(isize nr, u32 target);
+    /// Asynchronous version of moveTo(): queues the request and returns at once.
+    void moveToAsync(isize nr, u32 target);
 
     /** @brief  Deletes a guard.
      *  @param  nr      Number of the guard in the guard list
      */
     void remove(isize nr);
+    /// Asynchronous version of remove(): queues the request and returns at once.
+    void removeAsync(isize nr);
 
     /** @brief  Deletes a guard.
      *  @param  target  The target of the guard to be deleted.
      */
     void removeAt(u32 target);
+    /// Asynchronous version of removeAt(): queues the request and returns at once.
+    void removeAtAsync(u32 target);
 
     /** @brief  Deletes all guards.
      */
     void removeAll();
+    /// Asynchronous version of removeAll(): queues the request and returns at once.
+    void removeAllAsync();
 
     /** @brief  Enables a guard.
      *  @param  nr      Number of the guard in the guard list
      */
     void enable(isize nr);
+    /// Asynchronous version of enable(): queues the request and returns at once.
+    void enableAsync(isize nr);
 
     /** @brief  Enables a guard.
      *  @param  target  The target of the guard to be deleted
      */
     void enableAt(u32 target);
+    /// Asynchronous version of enableAt(): queues the request and returns at once.
+    void enableAtAsync(u32 target);
 
     /** @brief  Enables all guards.
      */
     void enableAll();
+    /// Asynchronous version of enableAll(): queues the request and returns at once.
+    void enableAllAsync();
 
     /** @brief  Disables a guard.
      *  @param  nr      Number of the guard in the guard list
      */
     void disable(isize nr);
+    /// Asynchronous version of disable(): queues the request and returns at once.
+    void disableAsync(isize nr);
 
     /** @brief  Disables a guard.
      *  @param  target  The target of the guard to be deleted
      */
     void disableAt(u32 target);
+    /// Asynchronous version of disableAt(): queues the request and returns at once.
+    void disableAtAsync(u32 target);
 
     /** @brief  Disables all guards.
      */
     void disableAll();
+    /// Asynchronous version of disableAll(): queues the request and returns at once.
+    void disableAllAsync();
     void toggle(isize nr);
+    /// Asynchronous version of toggle(): queues the request and returns at once.
+    void toggleAsync(isize nr);
 
 };
 
@@ -600,6 +644,12 @@ struct CartPortAPI : API {
      */
     void attachCartridge(const std::filesystem::path &path, bool reset = true);
 
+    /** @brief  Asynchronous version of attachCartridge(): queues the request and returns at once.
+     *
+     *  A failure is not reported. Use the blocking version if the result matters.
+     */
+    void attachCartridgeAsync(const std::filesystem::path &path, bool reset = true);
+
     /** @brief  Attaches a cartridge, provided by a MediaFile object.
      */
     void attachCartridge(const MediaFile &file, bool reset = true);
@@ -997,6 +1047,12 @@ struct AtariAPI : public API {
      */
     void loadSnapshot(const std::filesystem::path &path);
 
+    /** @brief  Asynchronous version of loadSnapshot(): queues the request and returns at once.
+     *
+     *  On success, MSG_SNAPSHOT_RESTORED is sent. A failure is not reported.
+     */
+    void loadSnapshotAsync(const std::filesystem::path &path);
+
     /** @brief  Takes a snapshot and saves it to a file.
      *
      *  @throw  Error if the file cannot be written.
@@ -1116,6 +1172,8 @@ public:
      *  Calling this function on an already powered-on emulator has no effect.
      *  */
     void powerOn();
+    /// Asynchronous version of powerOn(): queues the request and returns at once.
+    void powerOnAsync();
 
     /** @brief  Switches the emulator off
      *
@@ -1123,6 +1181,8 @@ public:
      *  Calling this function on an already powered-off emulator has no effect.
      */
     void powerOff();
+    /// Asynchronous version of powerOff(): queues the request and returns at once.
+    void powerOffAsync();
 
     /** @brief  Starts emulation
      *
@@ -1133,6 +1193,8 @@ public:
      *  emulator, an implicit call to powerOn() will be performed.
      */
     void run();
+    /// Asynchronous version of run(): queues the request and returns at once.
+    void runAsync();
 
     /** @brief   Pauses emulation
      *
@@ -1141,6 +1203,8 @@ public:
      * enteres a frozes state where no more frames are computed.
      */
     void pause();
+    /// Asynchronous version of pause(): queues the request and returns at once.
+    void pauseAsync();
 
     /** @brief   Terminates the emulator thread
      *
@@ -1156,28 +1220,40 @@ public:
      *  switching power off and on.
      */
     void hardReset();
+    /// Asynchronous version of hardReset(): queues the request and returns at once.
+    void hardResetAsync();
 
     /** @brief  Performs a soft reset
      *
      *  A soft reset emulates pressing the reset switch of the console.
      */
     void softReset();
+    /// Asynchronous version of softReset(): queues the request and returns at once.
+    void softResetAsync();
 
     /** @brief  Enables warp mode.
      */
     void warpOn(isize source = 0);
+    /// Asynchronous version of warpOn(): queues the request and returns at once.
+    void warpOnAsync(isize source = 0);
 
     /** @brief  Disables warp mode.
      */
     void warpOff(isize source = 0);
+    /// Asynchronous version of warpOff(): queues the request and returns at once.
+    void warpOffAsync(isize source = 0);
 
     /** @brief  Enables track mode.
      */
     void trackOn(isize source = 0);
+    /// Asynchronous version of trackOn(): queues the request and returns at once.
+    void trackOnAsync(isize source = 0);
 
     /** @brief  Disables track mode.
      */
     void trackOff(isize source = 0);
+    /// Asynchronous version of trackOff(): queues the request and returns at once.
+    void trackOffAsync(isize source = 0);
 
 
     /// @}
@@ -1185,6 +1261,8 @@ public:
     /// @{
 
     void stepCycle();
+    /// Asynchronous version of stepCycle(): queues the request and returns at once.
+    void stepCycleAsync();
 
     /** @brief  Steps a single instruction
      *
@@ -1194,6 +1272,8 @@ public:
      *  stepping.
      */
     void stepInto();
+    /// Asynchronous version of stepInto(): queues the request and returns at once.
+    void stepIntoAsync();
 
     /** @brief  Steps over the current instruction
      *
@@ -1215,9 +1295,15 @@ public:
      *  location.
      */
     void stepOver();
+    /// Asynchronous version of stepOver(): queues the request and returns at once.
+    void stepOverAsync();
 
     void finishLine();
+    /// Asynchronous version of finishLine(): queues the request and returns at once.
+    void finishLineAsync();
     void finishFrame();
+    /// Asynchronous version of finishFrame(): queues the request and returns at once.
+    void finishFrameAsync();
 
 
     /// @}
@@ -1301,6 +1387,8 @@ public:
      *  components, all components are configured with the specified value.
      */
     void set(Opt opt, i64 value);
+    /// Asynchronous version of set(): queues the request and returns at once.
+    void setAsync(Opt opt, i64 value);
 
     /** @brief  Configures a component.
      *
@@ -1314,6 +1402,8 @@ public:
      *  an additional parameter to uniquely determine the configured component.
      */
     void set(Opt opt, i64 value, isize id);
+    /// Asynchronous version of set(): queues the request and returns at once.
+    void setAsync(Opt opt, i64 value, isize id);
 
     /** @brief  Checks an option value without applying it.
      *
@@ -1338,7 +1428,34 @@ public:
     /// @name Using the command queue
     /// @{
 
-    /** @brief  Feeds a command into the command queue.
+    /** @brief  Runs a function on the emulator thread and waits until it is done.
+     *
+     *  The function is executed between two frames, in the order of the
+     *  requests that were queued before. An exception thrown by the function
+     *  is passed on to the caller.
+     *
+     *  @throw  Error (TIARA_ERROR_LAUNCH) if the emulator thread cannot carry
+     *          out the request (see put()).
+     */
+    void call(const std::function<void()> &fn);
+
+    /** @brief  Queues a function for the emulator thread and returns at once.
+     *
+     *  @param  done    If given, called on the emulator thread once the
+     *                  function has been carried out, with the exception the
+     *                  function threw (or null).
+     */
+    void callAsync(std::function<void()> fn,
+                   std::function<void(std::exception_ptr)> done = nullptr);
+
+    /** @brief  Feeds a command into the command queue and waits until it has
+     *          been carried out.
+     *
+     *  @throw  The exception thrown by the command, or Error
+     *          (TIARA_ERROR_LAUNCH) if the emulator thread has not been
+     *          launched, is halted, is suspended by the calling thread, or if
+     *          the function is called from the emulator thread itself. Use
+     *          putAsync() in these situations.
      */
     void put(const Command &cmd);
     void put(Cmd type, i64 payload = 0, i64 payload2 = 0) { put(Command(type, payload, payload2)); }
@@ -1348,6 +1465,17 @@ public:
     void put(Cmd type, CoordCmd payload)  { put(Command(type, payload)); }
     void put(Cmd type, GamePadCmd payload)  { put(Command(type, payload)); }
     void put(Cmd type, TapeCmd payload)  { put(Command(type, payload)); }
+
+    /** @brief  Feeds a command into the command queue and returns at once.
+     */
+    void putAsync(const Command &cmd);
+    void putAsync(Cmd type, i64 payload = 0, i64 payload2 = 0) { putAsync(Command(type, payload, payload2)); }
+    void putAsync(Cmd type, ConfigCmd payload)  { putAsync(Command(type, payload)); }
+    void putAsync(Cmd type, SliderCmd payload)  { putAsync(Command(type, payload)); }
+    void putAsync(Cmd type, KeyCmd payload)  { putAsync(Command(type, payload)); }
+    void putAsync(Cmd type, CoordCmd payload)  { putAsync(Command(type, payload)); }
+    void putAsync(Cmd type, GamePadCmd payload)  { putAsync(Command(type, payload)); }
+    void putAsync(Cmd type, TapeCmd payload)  { putAsync(Command(type, payload)); }
     /// @}
 
 

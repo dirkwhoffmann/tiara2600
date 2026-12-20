@@ -127,8 +127,15 @@ Thread::runLoop()
 
     while (state != STATE_HALTED) {
 
-        // Prepare for the next frame
-        update();
+        /* Prepare for the next frame. Processing the command queue changes
+         * the emulator state, so it is protected like the computation of a
+         * frame: a thread that has suspended the emulator never overlaps
+         * with it. The lock is not held while the thread sleeps.
+         */
+        {   std::lock_guard<utl::ReentrantMutex> guard(lock);
+
+            update();
+        }
 
         // Compute missing frames
         execute();
@@ -296,8 +303,6 @@ Thread::warpOn(isize source)
 
     if (!GET_BIT(warp, source)) {
 
-        SUSPENDED
-
         auto old = warp;
         SET_BIT(warp, source);
         if (!!old != !!warp) _warpOn();
@@ -310,8 +315,6 @@ Thread::warpOff(isize source)
     assert(source < 7);
 
     if (GET_BIT(warp, source)) {
-
-        SUSPENDED
 
         auto old = warp;
         CLR_BIT(warp, source);
@@ -326,8 +329,6 @@ Thread::trackOn(isize source)
 
     if (!GET_BIT(track, source)) {
 
-        SUSPENDED
-
         auto old = track;
         SET_BIT(track, source);
         if (!!old != !!track) _trackOn();
@@ -340,8 +341,6 @@ Thread::trackOff(isize source)
     assert(source < 7);
 
     if (GET_BIT(track, source)) {
-
-        SUSPENDED
 
         auto old = track;
         CLR_BIT(track, source);
@@ -394,10 +393,14 @@ Thread::suspend()
         warn("suspend() called by the emulator thread\n");
         return;
     }
-    if (suspendCounter++ == 0) {
-        
-        lock.lock();
-    }
+    /* Only one thread can hold the suspension at a time. A thread that
+     * already holds it can suspend again (nested suspensions), any other
+     * thread waits here until the holder has resumed the emulator.
+     */
+    suspensionLock.lock();
+    lock.lock();
+
+    if (suspendCounter++ == 0) suspender = std::this_thread::get_id();
 }
 
 void
@@ -408,11 +411,16 @@ Thread::resume()
         warn("resume() called by the emulator thread\n");
         return;
     }
-    assert(suspendCounter > 0);
-    if (--suspendCounter == 0) {
-        
-        lock.unlock();
+    if (!isSuspendedByCurrentThread()) {
+
+        warn("resume() called with no call to suspend()\n");
+        return;
     }
+
+    if (--suspendCounter == 0) suspender = std::thread::id();
+
+    lock.unlock();
+    suspensionLock.unlock();
 }
 
 }

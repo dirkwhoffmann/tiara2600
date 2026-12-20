@@ -47,6 +47,12 @@ protected:
 
     // Synchronization mutex
     utl::ReentrantMutex lock;
+
+    // Serializes the threads that suspend the emulator (see suspend())
+    utl::ReentrantMutex suspensionLock;
+
+    // The thread that holds the suspension (no thread if not suspended)
+    std::atomic<std::thread::id> suspender { };
     
     // Warp and track state
     u8 warp = 0;
@@ -168,7 +174,8 @@ public:
     bool isPoweredOff() const { return state == STATE_UNINIT || state == STATE_OFF; }
     bool isPaused() const { return state == STATE_PAUSED; }
     bool isRunning() const { return state == STATE_RUNNING; }
-    bool isSuspended() const { return suspendCounter > 0; }
+    bool isSuspended() const { return suspender.load() != std::thread::id(); }
+    bool isSuspendedByCurrentThread() const { return suspender.load() == std::this_thread::get_id(); }
     bool isHalted() const { return state == STATE_HALTED; }
     bool isWarping() const { return warp != 0; }
     bool isTracking() const { return track != 0; }

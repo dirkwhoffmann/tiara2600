@@ -202,7 +202,7 @@ using namespace tiara;
 
 - (void)removeAll
 {
-    return [self guards]->removeAll();
+    try { [self guards]->removeAll(); } catch (tiara::Error &) { }
 }
 
 - (void)replace:(NSInteger)nr addr:(NSInteger)addr exception:(ExceptionWrapper *)ex
@@ -1112,7 +1112,7 @@ static void forwardMessage(const void *context, Message msg, std::exception_ptr 
 
 - (void)powerOff
 {
-    [self emu]->powerOff();
+    try { [self emu]->powerOff(); } catch (tiara::Error &) { }
 }
 
 - (EmulatorInfo)info
@@ -1178,7 +1178,7 @@ static void forwardMessage(const void *context, Message msg, std::exception_ptr 
 
 - (void)pause
 {
-    [self emu]->pause();
+    try { [self emu]->pause(); } catch (tiara::Error &) { }
 }
 
 - (void)halt
@@ -1188,12 +1188,12 @@ static void forwardMessage(const void *context, Message msg, std::exception_ptr 
 
 - (void)hardReset
 {
-    [self emu]->hardReset();
+    try { [self emu]->hardReset(); } catch (tiara::Error &) { }
 }
 
 - (void)softReset
 {
-    [self emu]->softReset();
+    try { [self emu]->softReset(); } catch (tiara::Error &) { }
 }
 
 - (void)suspend
@@ -1208,42 +1208,42 @@ static void forwardMessage(const void *context, Message msg, std::exception_ptr 
 
 - (void)warpOn
 {
-    [self emu]->warpOn();
+    try { [self emu]->warpOn(); } catch (tiara::Error &) { }
 }
 
 - (void)warpOn:(NSInteger)source
 {
-    [self emu]->warpOn(source);
+    try { [self emu]->warpOn(source); } catch (tiara::Error &) { }
 }
 
 - (void)warpOff
 {
-    [self emu]->warpOff();
+    try { [self emu]->warpOff(); } catch (tiara::Error &) { }
 }
 
 - (void)warpOff:(NSInteger)source
 {
-    [self emu]->warpOff(source);
+    try { [self emu]->warpOff(source); } catch (tiara::Error &) { }
 }
 
 - (void)trackOn
 {
-    [self emu]->trackOn();
+    try { [self emu]->trackOn(); } catch (tiara::Error &) { }
 }
 
 - (void)trackOn:(NSInteger)source
 {
-    [self emu]->trackOn(source);
+    try { [self emu]->trackOn(source); } catch (tiara::Error &) { }
 }
 
 - (void)trackOff
 {
-    [self emu]->trackOff();
+    try { [self emu]->trackOff(); } catch (tiara::Error &) { }
 }
 
 - (void)trackOff:(NSInteger)source
 {
-    [self emu]->trackOff(source);
+    try { [self emu]->trackOff(source); } catch (tiara::Error &) { }
 }
 
 - (NSInteger)get:(Opt)opt
@@ -1264,7 +1264,8 @@ static void forwardMessage(const void *context, Message msg, std::exception_ptr 
 - (BOOL)set:(Opt)opt value:(NSInteger)val
 {
     try {
-        [self emu]->set(opt, val);
+        [self emu]->check(opt, val);
+        [self emu]->setAsync(opt, val);
         return true;
     } catch (tiara::Error &exception) {
         return false;
@@ -1274,7 +1275,8 @@ static void forwardMessage(const void *context, Message msg, std::exception_ptr 
 - (BOOL)set:(Opt)opt enable:(BOOL)val
 {
     try {
-        [self emu]->set(opt, val ? 1 : 0);
+        [self emu]->check(opt, val ? 1 : 0);
+        [self emu]->setAsync(opt, val ? 1 : 0);
         return true;
     } catch (tiara::Error &exception) {
         return false;
@@ -1284,7 +1286,8 @@ static void forwardMessage(const void *context, Message msg, std::exception_ptr 
 - (BOOL)set:(Opt)opt id:(NSInteger)id value:(NSInteger)val
 {
     try {
-        [self emu]->set(opt, val, id);
+        [self emu]->check(opt, val, id);
+        [self emu]->setAsync(opt, val, id);
         return true;
     } catch (tiara::Error &exception) {
         return false;
@@ -1294,7 +1297,8 @@ static void forwardMessage(const void *context, Message msg, std::exception_ptr 
 - (BOOL)set:(Opt)opt id:(NSInteger)id enable:(BOOL)val
 {
     try {
-        [self emu]->set(opt, val ? 1 : 0, id);
+        [self emu]->check(opt, val ? 1 : 0, id);
+        [self emu]->setAsync(opt, val ? 1 : 0, id);
         return true;
     } catch (tiara::Error &exception) {
         return false;
@@ -1304,7 +1308,8 @@ static void forwardMessage(const void *context, Message msg, std::exception_ptr 
 - (BOOL)set:(Opt)opt drive:(NSInteger)id value:(NSInteger)val
 {
     try {
-        [self emu]->set(opt, val, (long)id);
+        [self emu]->check(opt, val, (long)id);
+        [self emu]->setAsync(opt, val, (long)id);
         return true;
     } catch (tiara::Error &exception) {
         return false;
@@ -1314,7 +1319,8 @@ static void forwardMessage(const void *context, Message msg, std::exception_ptr 
 - (BOOL)set:(Opt)opt drive:(NSInteger)id enable:(BOOL)val
 {
     try {
-        [self emu]->set(opt, val ? 1 : 0, (long)id);
+        [self emu]->check(opt, val ? 1 : 0, (long)id);
+        [self emu]->setAsync(opt, val ? 1 : 0, (long)id);
         return true;
     } catch (tiara::Error &exception) {
         return false;
@@ -1334,27 +1340,27 @@ static void forwardMessage(const void *context, Message msg, std::exception_ptr 
 
 - (void)stepCycle
 {
-    [self emu]->stepCycle();
+    try { [self emu]->stepCycle(); } catch (tiara::Error &) { }
 }
 
 - (void)stepInto
 {
-    [self emu]->stepInto();
+    try { [self emu]->stepInto(); } catch (tiara::Error &) { }
 }
 
 - (void)stepOver
 {
-    [self emu]->stepOver();
+    try { [self emu]->stepOver(); } catch (tiara::Error &) { }
 }
 
 - (void)finishLine
 {
-    [self emu]->finishLine();
+    try { [self emu]->finishLine(); } catch (tiara::Error &) { }
 }
 
 - (void)finishFrame
 {
-    [self emu]->finishFrame();
+    try { [self emu]->finishFrame(); } catch (tiara::Error &) { }
 }
 
 - (BOOL) isRom:(NSURL *)url
@@ -1371,22 +1377,22 @@ static void forwardMessage(const void *context, Message msg, std::exception_ptr 
 
 - (void) attachCart:(MediaFileProxy *)proxy reset:(BOOL)reset
 {
-    [self emu]->cartPort.attachCartridge(*(MediaFile *)proxy->obj, reset);
+    try { [self emu]->cartPort.attachCartridge(*(MediaFile *)proxy->obj, reset); } catch (tiara::Error &) { }
 }
 
 - (void)attachTestCart
 {
-    [self emu]->cartPort.attachTestCartridge();
+    try { [self emu]->cartPort.attachTestCartridge(); } catch (tiara::Error &) { }
 }
 
 - (void)detachCart
 {
-    [self emu]->cartPort.detachCartridge();
+    try { [self emu]->cartPort.detachCartridge(); } catch (tiara::Error &) { }
 }
 
 - (void)revertCartType
 {
-    [self emu]->cartPort.revertCartType();
+    try { [self emu]->cartPort.revertCartType(); } catch (tiara::Error &) { }
 }
 
 - (CartTraits)cartridgeTraits
@@ -1409,37 +1415,37 @@ static void forwardMessage(const void *context, Message msg, std::exception_ptr 
 
 - (void)put:(Cmd)type
 {
-    [self emu]->put(type, 0);
+    [self emu]->putAsync(type, 0);
 }
 
 - (void)put:(Cmd)type value:(NSInteger)value
 {
-    [self emu]->put(type, value);
+    [self emu]->putAsync(type, value);
 }
 
 - (void)put:(Cmd)type value:(NSInteger)value value2:(NSInteger)value2
 {
-    [self emu]->put(type, value, value2);
+    [self emu]->putAsync(type, value, value2);
 }
 
 - (void)put:(Cmd)type slider:(SliderCmd)cmd
 {
-    [self emu]->put(type, cmd);
+    [self emu]->putAsync(type, cmd);
 }
 
 - (void)put:(Cmd)type key:(KeyCmd)cmd
 {
-    [self emu]->put(type, cmd);
+    [self emu]->putAsync(type, cmd);
 }
 
 - (void)put:(Cmd)type coord:(CoordCmd)cmd
 {
-    [self emu]->put(type, cmd);
+    [self emu]->putAsync(type, cmd);
 }
 
 - (void)put:(Cmd)type action:(GamePadCmd)cmd
 {
-    [self emu]->put(type, cmd);
+    [self emu]->putAsync(type, cmd);
 }
 
 @end
