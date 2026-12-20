@@ -134,10 +134,7 @@ class CPUInspector: Inspector {
             cpuC.state = (cpuInfo.sr & 0x01) != 0 ? .on : .off
 
             cpuRdy.state = cpuInfo.rdy ? .on : .off
-            cpuJam.state = cpuInfo.jam ? .on : .off
-
-            cpuPortReg.integerValue = Int(cpuInfo.processorPort)
-            cpuPortDir.integerValue = Int(cpuInfo.processorPortDir)
+            cpuJam.state = cpuInfo.jammed ? .on : .off
 
             cpuInstrView.refresh(count: count, full: full, addr: Int(cpuInfo.pc0))
             cpuTraceView.refresh(count: count, full: full)

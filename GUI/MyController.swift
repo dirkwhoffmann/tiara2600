@@ -289,12 +289,7 @@ extension MyController {
     func process(message msg: Message, attachment attachedString: String, exception: ExceptionWrapper?) {
 
         var value: Int { return Int(msg.value) }
-        var nr: Int { return Int(msg.drive.nr) }
-        var halftrack: Int { return Int(msg.drive.value) }
-        var drive: tiara.DriveMsg { return msg.drive }
         var pc: Int { return Int(msg.cpu.pc) }
-        var vol: Int { return Int(msg.drive.volume) }
-        var pan: Int { return Int(msg.drive.pan) }
 
         // Only proceed if the proxy object is still alive
         if emu == nil { return }
@@ -365,9 +360,6 @@ extension MyController {
         case .RSH_UPDATE:
             renderer.console.isDirty = true
 
-        case .RSH_DEBUGGER:
-            break
-
         case .RSH_WAIT:
             renderer.console.isDirty = true
 
@@ -395,44 +387,17 @@ extension MyController {
         case .CPU_JUMPED:
             for inspector in inspectors { inspector.signalGoto(pc: pc) }
 
-        case .TIA_REVISION:
+        case .VIDEO_FORMAT:
             renderer.canvas.updateTextureRect()
-
-        case .DRIVE_STEP, .DISK_INSERT, .DISK_EJECT:
-            break
-
-        case .FILE_FLASHED:
-            break
-
-        case .DISK_PROTECTED,
-                .DISK_MODIFIED,
-                .DRIVE_LED,
-                .SER_BUSY,
-                .SER_IDLE,
-                .DRIVE_MOTOR:
-            refreshStatusBar()
-
-        case .DRIVE_CONNECT, .DRIVE_POWER, .DRIVE_POWER_SAVE:
-            break
 
         case .CRT_ATTACHED:
             refreshStatusBar()
-            
-        case .SHAKING:
-            metal.lastShake = DispatchTime(uptimeNanoseconds: 0)
-            if pref.releaseMouseByShaking {
-                metal.releaseMouse()
-            }
 
         case .SNAPSHOT_RESTORED:
             // renderer.canvas.updateTextureRect()
             refreshStatusBar()
             hideOrShowDriveMenus()
 
-        case .DMA_DEBUG:
-            // if value != 0 { renderer.zoomTextureOut() } else { renderer.zoomTextureIn() }
-            break
-            
         case .SRV_STATE:
             refreshStatusBar()
 

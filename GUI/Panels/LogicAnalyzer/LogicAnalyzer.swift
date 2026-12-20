@@ -78,27 +78,32 @@ class LogicAnalyzer: DialogController, InspectorToolbarHost {
 
         func initPopup(button: NSPopUpButton) {
 
-            func add(_ title: String, _ probe: Probe) {
+            func add(_ title: String, _ probe: LogicProbe) {
 
                 button.addItem(withTitle: title)
-                button.lastItem!.tag = probe.rawValue
+                button.lastItem!.tag = probe.tag
             }
 
             button.removeAllItems()
-            add("None", .NONE)
-            add("Address Bus", .ADDR_BUS)
-            add("Data Bus", .DATA_BUS)
-            add("Strobe", .STROBE)
-            add("PHI1", .PHI1)
-            add("PHI2", .PHI2)
-            add("RDY", .RDY)
-            add("SEC", .SEC)
-            add("SECL", .SECL)
-            add("HMC", .HMC)
-            add("VSYNC", .VSYNC)
-            add("VBLANK", .VBLANK)
-            add("HBLANK", .HBLANK)
-            add("INTIM", .INTIM)
+            add("None", .core(.NONE))
+            add("Address Bus", .addrBus)
+            add("Data Bus", .dataBus)
+            add("PHI1", .core(.PHI1))
+            add("PHI2", .core(.PHI2))
+            add("RDY", .core(.RDY))
+            add("SEC", .core(.SEC))
+            add("SECL", .core(.SECL))
+            add("HMC", .core(.HMC))
+            add("VSYNC", .core(.VSYNC))
+            add("VBLANK", .core(.VBLANK))
+            add("HBLANK", .core(.HBLANK))
+            add("INTIM", .intim)
+            add("PF", .core(.PF))
+            add("BL", .core(.BL))
+            add("M0", .core(.M0))
+            add("M1", .core(.M1))
+            add("P0", .core(.P0))
+            add("P1", .core(.P1))
         }
 
         super.awakeFromNib()
@@ -139,7 +144,32 @@ class LogicAnalyzer: DialogController, InspectorToolbarHost {
             window?.toolbarStyle = .unifiedCompact
             window?.titleVisibility = .hidden
         }
+
+        // Record samples while the panel is open
+        emu?.setAsync(.LA_CONNECT, enable: true)
+        for c in 0...3 { setCoreProbe(channel: c) }
+
         fullRefresh()
+    }
+
+    override func unregister() {
+
+        super.unregister()
+        emu?.setAsync(.LA_CONNECT, enable: false)
+    }
+
+    // Tells the core which signal to record in a channel
+    func setCoreProbe(channel c: Int) {
+
+        let probe = laLogicView.probe[c].coreProbe.rawValue
+
+        switch c {
+        case 0:  emu?.setAsync(.LA_PROBE0, value: probe)
+        case 1:  emu?.setAsync(.LA_PROBE1, value: probe)
+        case 2:  emu?.setAsync(.LA_PROBE2, value: probe)
+        case 3:  emu?.setAsync(.LA_PROBE3, value: probe)
+        default: break
+        }
     }
 
     func fullRefresh() {
@@ -159,7 +189,6 @@ class LogicAnalyzer: DialogController, InspectorToolbarHost {
         guard let emu = emu else { return }
 
         let info = emu.tia.info
-        let atariInfo = emu.atari.info
         if emu.running { running += 1 } else { running = 0 }
 
         // Probes
@@ -168,15 +197,10 @@ class LogicAnalyzer: DialogController, InspectorToolbarHost {
         laLineField.isEnabled = !linked
         laLineStepper.isEnabled = !linked
 
-        let probe0 = emu.get(.LA_PROBE0)
-        let probe1 = emu.get(.LA_PROBE1)
-        let probe2 = emu.get(.LA_PROBE2)
-        let probe3 = emu.get(.LA_PROBE3)
-
-        laProbe0.selectItem(withTag: probe0)
-        laProbe1.selectItem(withTag: probe1)
-        laProbe2.selectItem(withTag: probe2)
-        laProbe3.selectItem(withTag: probe3)
+        laProbe0.selectItem(withTag: laLogicView.probe[0].tag)
+        laProbe1.selectItem(withTag: laLogicView.probe[1].tag)
+        laProbe2.selectItem(withTag: laLogicView.probe[2].tag)
+        laProbe3.selectItem(withTag: laLogicView.probe[3].tag)
 
         // Bottom bar
         laX.isEnabled = laBeamTrap.state == .on
@@ -198,15 +222,6 @@ class LogicAnalyzer: DialogController, InspectorToolbarHost {
             laRecordBox.isHidden = true
             laSpinIcon.stopAnimation(self)
         }
-
-        laLogicView.probe[0] = Probe(rawValue: probe0)!
-        laLogicView.probe[1] = Probe(rawValue: probe1)!
-        laLogicView.probe[2] = Probe(rawValue: probe2)!
-        laLogicView.probe[3] = Probe(rawValue: probe3)!
-
-        laLogicView.x = info.posx
-        laLogicView.y = info.posy
-        laLogicView.sof = atariInfo.flags & tiara.RL.SYNC_THREAD != 0
 
         if linked && running == 0 {
 
@@ -231,10 +246,11 @@ class LogicAnalyzer: DialogController, InspectorToolbarHost {
         guard let emu = emu, laLogicView.visible,
               let sample = laLogicView.hoveredSample else { laInfo.stringValue = ""; return }
 
+        let frame = laLogicView.traceFrame ?? Int(emu.atari.info.frame)
         let fmt = hex ? "%X:%03X:%03X" : "%d:%03d:%03d"
-        var result = String(format: fmt, emu.atari.info.frame, line, sample.hpos)
+        var result = String(format: fmt, frame, line, sample.hpos)
 
-        if let channel = sample.channel, laLogicView.probe[channel] != .NONE,
+        if let channel = sample.channel, laLogicView.probe[channel] != .core(.NONE),
            let value = laLogicView.getData(x: sample.hpos, channel: channel) {
 
             let text = laLogicView.formatter.string(from: value, bitWidth: laLogicView.bitWidth[channel])
@@ -308,15 +324,12 @@ class LogicAnalyzer: DialogController, InspectorToolbarHost {
 
     @IBAction func probeAction(_ sender: NSPopUpButton!) {
 
-        let tag = sender.selectedTag()
+        let channel = sender.tag
+        guard (0...3).contains(channel) else { return }
 
-        switch sender.tag {
-        case 0:  emu?.setAsync(.LA_PROBE0, value: tag)
-        case 1:  emu?.setAsync(.LA_PROBE1, value: tag)
-        case 2:  emu?.setAsync(.LA_PROBE2, value: tag)
-        case 3:  emu?.setAsync(.LA_PROBE3, value: tag)
-        default: break
-        }
+        laLogicView.probe[channel] = LogicProbe(tag: sender.selectedTag())
+        setCoreProbe(channel: channel)
+        refresh()
     }
 
     @IBAction func colorAction(_ sender: NSColorWell!) {

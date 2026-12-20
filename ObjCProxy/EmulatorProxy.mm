@@ -10,6 +10,9 @@
 #import "tiaraconfig.h"
 #import "EmulatorProxy.h"
 #import "Tiara.h"
+#import "Snapshot.h"
+#import "CartDetector.h"
+#import "utl/abilities/Hashable.h"
 
 using namespace tiara;
 
@@ -86,6 +89,18 @@ static void forwardMessage(const void *context, Message msg, std::exception_ptr 
 
 + (NSInteger)texWidth { return Texture::width; }
 + (NSInteger)texHeight { return Texture::height; }
++ (NSInteger)firstVisiblePixel { return FIRST_VISIBLE_PIXEL; }
++ (NSInteger)visiblePixels { return VISIBLE_PIXELS; }
+
+@end
+
+@implementation EnumNames
+
++ (NSString *)tiaRegister:(TIARegister)value { return @(TIARegisterEnum::key(value)); }
++ (NSString *)piaRegister:(PIARegister)value { return @(PIARegisterEnum::key(value)); }
++ (NSString *)eventSlot:(EventSlot)value { return @(EventSlotEnum::help(value)); }
++ (NSString *)cartType:(CartType)value { return @(CartTypeEnum::help(value)); }
++ (NSString *)probe:(Probe)value { return @(ProbeEnum::key(value)); }
 
 @end
 
@@ -528,8 +543,7 @@ static void forwardMessage(const void *context, Message msg, std::exception_ptr 
 
 - (BOOL) isRom:(NSURL *)url
 {
-    auto fileType = MediaFile::type([url fileSystemRepresentation]);
-    return fileType == FileType::CART;
+    return [MediaFileProxy typeOfUrl:url] == FileType::CART;
 }
 
 - (void)flash:(MediaFileProxy *)proxy exception:(ExceptionWrapper *)ex
@@ -537,9 +551,8 @@ static void forwardMessage(const void *context, Message msg, std::exception_ptr 
     try {
 
         // Snapshots are the only files that can be flashed
-        auto &file = *(MediaFile *)proxy->obj;
-        if (file.type() == FileType::SNAPSHOT) {
-            [self emu]->atari.loadSnapshot(dynamic_cast<const Snapshot &>(file));
+        if (proxy.type == FileType::SNAPSHOT) {
+            [self emu]->atari.loadSnapshot(*(Snapshot *)proxy->obj);
         }
     }
     catch (tiara::Error &error) { [ex save:error]; }
@@ -560,24 +573,34 @@ static void forwardMessage(const void *context, Message msg, std::exception_ptr 
     [self emu]->putAsync(type, value, value2);
 }
 
-- (void)putAsync:(Cmd)type slider:(SliderCmd)cmd
-{
-    [self emu]->putAsync(type, cmd);
-}
-
-- (void)putAsync:(Cmd)type key:(KeyCmd)cmd
-{
-    [self emu]->putAsync(type, cmd);
-}
-
-- (void)putAsync:(Cmd)type coord:(CoordCmd)cmd
-{
-    [self emu]->putAsync(type, cmd);
-}
-
 - (void)putAsync:(Cmd)type action:(GamePadCmd)cmd
 {
     [self emu]->putAsync(type, cmd);
+}
+
+- (BOOL)getSwitch:(PanelSwitch)s
+{
+    return [self emu]->getSwitch(s);
+}
+
+- (void)setSwitchAsync:(PanelSwitch)s value:(BOOL)value
+{
+    [self emu]->setSwitchAsync(s, value);
+}
+
+- (void)paddleAsync:(NSInteger)port nr:(NSInteger)nr position:(double)pos
+{
+    [self emu]->paddleAsync(port, nr, pos);
+}
+
+- (void)movePaddleAsync:(NSInteger)port nr:(NSInteger)nr delta:(double)delta
+{
+    [self emu]->movePaddleAsync(port, nr, delta);
+}
+
+- (void)paddleButtonAsync:(NSInteger)port nr:(NSInteger)nr pressed:(BOOL)pressed
+{
+    [self emu]->paddleButtonAsync(port, nr, pressed);
 }
 
 @end
@@ -978,11 +1001,6 @@ static void forwardMessage(const void *context, Message msg, std::exception_ptr 
     return [self pia]->getCachedInfo();
 }
 
-- (PIAMetrics)stats
-{
-    return [self pia]->getMetrics();
-}
-
 @end
 
 
@@ -1264,9 +1282,29 @@ static NSString *padded(const string &dump, isize pad)
     return (CartPortAPI *)obj;
 }
 
-- (CartTraits)traits
+- (CartType)type
 {
-    return [self cartPort]->getCartridgeTraits();
+    return [self cartPort]->getCartridgeTraits().type;
+}
+
+- (NSString *)title
+{
+    return @([self cartPort]->getCartridgeTraits().title.c_str());
+}
+
+- (NSString *)sha1
+{
+    return @([self cartPort]->getCartridgeTraits().sha1.c_str());
+}
+
+- (CartVideo)video
+{
+    return [self cartPort]->getCartridgeTraits().video;
+}
+
+- (CartController)controller
+{
+    return [self cartPort]->getCartridgeTraits().controller;
 }
 
 - (void)attachCartridge:(NSURL *)url reset:(BOOL)reset exception:(ExceptionWrapper *)ex
@@ -1277,7 +1315,8 @@ static NSString *padded(const string &dump, isize pad)
 
 - (void)attachCartridge:(MediaFileProxy *)proxy reset:(BOOL)reset
 {
-    try { [self cartPort]->attachCartridge(*(MediaFile *)proxy->obj, reset); } catch (tiara::Error &) { }
+    if (!proxy.url) return;
+    try { [self cartPort]->attachCartridge(string([proxy.url fileSystemRepresentation]), reset); } catch (tiara::Error &) { }
 }
 
 - (void)attachTestCartridge
@@ -1288,11 +1327,6 @@ static NSString *padded(const string &dump, isize pad)
 - (void)detachCartridge
 {
     try { [self cartPort]->detachCartridge(); } catch (tiara::Error &) { }
-}
-
-- (void)revertCartType
-{
-    try { [self cartPort]->revertCartType(); } catch (tiara::Error &) { }
 }
 
 @end
@@ -1343,14 +1377,14 @@ static NSString *padded(const string &dump, isize pad)
     return (PaddleAPI *)obj;
 }
 
-- (BOOL)detectShakeAbs:(NSPoint)pos
+- (PaddleInfo)info
 {
-    return [self paddle]->detectShakeXY(pos.x, pos.y);
+    return [self paddle]->getInfo();
 }
 
-- (BOOL)detectShakeRel:(NSPoint)pos
+- (PaddleInfo)cachedInfo
 {
-    return [self paddle]->detectShakeDxDy(pos.x, pos.y);
+    return [self paddle]->getCachedInfo();
 }
 
 @end
@@ -1380,15 +1414,61 @@ static NSString *padded(const string &dump, isize pad)
 //
 
 @implementation LogicAnalyzerProxy
+{
+    std::vector<LogicAnalyzerSample> trace;
+}
 
 - (LogicAnalyzerAPI *)la
 {
     return (LogicAnalyzerAPI *)obj;
 }
 
-- (const LaSignals *)getData:(NSInteger)line
+- (LogicAnalyzerConfig)config
 {
-    return [self la]->getData(line);
+    return [self la]->getConfig();
+}
+
+- (NSInteger)fetchTrace
+{
+    trace = [self la]->getTrace();
+    return (NSInteger)trace.size();
+}
+
+- (NSInteger)frame:(NSInteger)nr
+{
+    return nr >= 0 && nr < (NSInteger)trace.size() ? trace[nr].frame : 0;
+}
+
+- (NSInteger)vpos:(NSInteger)nr
+{
+    return nr >= 0 && nr < (NSInteger)trace.size() ? trace[nr].vpos : 0;
+}
+
+- (NSInteger)hpos:(NSInteger)nr
+{
+    return nr >= 0 && nr < (NSInteger)trace.size() ? trace[nr].hpos : 0;
+}
+
+- (NSInteger)value:(NSInteger)nr channel:(NSInteger)channel
+{
+    if (nr < 0 || nr >= (NSInteger)trace.size()) return -1;
+    if (channel < 0 || channel >= LA_CHANNEL_COUNT) return -1;
+    return trace[nr].values[channel];
+}
+
+- (NSInteger)addrBus:(NSInteger)nr
+{
+    return nr >= 0 && nr < (NSInteger)trace.size() ? trace[nr].state.addrBus : -1;
+}
+
+- (NSInteger)dataBus:(NSInteger)nr
+{
+    return nr >= 0 && nr < (NSInteger)trace.size() ? trace[nr].state.dataBus : -1;
+}
+
+- (NSInteger)intim:(NSInteger)nr
+{
+    return nr >= 0 && nr < (NSInteger)trace.size() ? trace[nr].state.intim : -1;
 }
 
 @end
@@ -1467,7 +1547,8 @@ static NSString *padded(const string &dump, isize pad)
 
 - (void)executeScript:(MediaFileProxy *)file
 {
-    [self shell]->execScript(*(MediaFile *)file->obj);
+    if (!file.data) return;
+    [self shell]->execScript(std::string((const char *)file.data.bytes, file.data.length));
 }
 
 - (void)executeString:(NSString *)str
@@ -1483,34 +1564,91 @@ static NSString *padded(const string &dump, isize pad)
 //
 
 @implementation MediaFileProxy
-
-- (MediaFile *)file
 {
-    return (MediaFile *)obj;
+    FileType fileType;
+}
+
+@synthesize url;
+@synthesize data;
+
+- (Snapshot *)snapshot
+{
+    return (Snapshot *)obj;
+}
+
+- (void)dealloc
+{
+    delete [self snapshot];
 }
 
 + (FileType)typeOfUrl:(NSURL *)url
 {
-    return MediaFile::type([url fileSystemRepresentation]);
+    if (!url) return FileType::UNKNOWN;
+    auto path = fs::path([url fileSystemRepresentation]);
+    auto ext = utl::uppercased(path.extension().string());
+
+    if (!fs::is_regular_file(path) || fs::file_size(path) == 0) return FileType::UNKNOWN;
+    if (ext == ".A26" || ext == ".BIN") return FileType::CART;
+    if (retro::vault::CartDetector::typeOf(path) != CartType::UNKNOWN) return FileType::CART;
+    if (Snapshot::isCompatible(path)) return FileType::SNAPSHOT;
+    if (ext == ".INI") return FileType::SCRIPT;
+    return FileType::UNKNOWN;
 }
 
-+ (instancetype)make:(void *)file
+- (instancetype)initWithType:(FileType)t
 {
-    return file ? [[self alloc] initWith:file] : nil;
+    if (self = [super init]) { fileType = t; }
+    return self;
+}
+
++ (instancetype)make:(void *)snapshot
+{
+    if (!snapshot) return nil;
+    MediaFileProxy *proxy = [[self alloc] initWithType:FileType::SNAPSHOT];
+    proxy->obj = snapshot;
+    return proxy;
 }
 
 + (instancetype)makeWithFile:(NSString *)path
                    exception:(ExceptionWrapper *)ex
 {
-    try { return [self make: MediaFile::make([path fileSystemRepresentation])]; }
-    catch (tiara::Error &error) { [ex save:error]; return nil; }
+    return [self makeWithFile:path type:[self typeOfUrl:[NSURL fileURLWithPath:path]] exception:ex];
 }
 
 + (instancetype)makeWithFile:(NSString *)path
                         type:(FileType)type
                    exception:(ExceptionWrapper *)ex
 {
-    try { return [self make: MediaFile::make([path fileSystemRepresentation], type)]; }
+    try {
+
+        auto fspath = fs::path([path fileSystemRepresentation]);
+
+        if (!fs::is_regular_file(fspath)) throw IOError(IOError::FILE_NOT_FOUND, fspath);
+
+        switch (type) {
+
+            case FileType::SNAPSHOT:
+
+                return [self make:new Snapshot(fspath)];
+
+            case FileType::CART:
+            case FileType::SCRIPT:
+            {
+                auto detected = [self typeOfUrl:[NSURL fileURLWithPath:path]];
+                if (detected != type) throw IOError(IOError::FILE_TYPE_MISMATCH, fspath);
+
+                NSData *contents = [NSData dataWithContentsOfFile:path];
+                if (!contents) throw IOError(IOError::FILE_CANT_READ, fspath);
+
+                MediaFileProxy *proxy = [[self alloc] initWithType:type];
+                proxy->url = [NSURL fileURLWithPath:path];
+                proxy->data = contents;
+                return proxy;
+            }
+            default:
+                throw IOError(IOError::FILE_TYPE_UNSUPPORTED, fspath);
+        }
+    }
     catch (tiara::Error &error) { [ex save:error]; return nil; }
 }
 
@@ -1518,7 +1656,24 @@ static NSString *padded(const string &dump, isize pad)
                           type:(FileType)type
                      exception:(ExceptionWrapper *)ex
 {
-    try { return [self make: MediaFile::make((u8 *)buf, len, type)]; }
+    try {
+
+        switch (type) {
+
+            case FileType::SNAPSHOT:
+
+                return [self make:new Snapshot((const u8 *)buf, len)];
+
+            case FileType::SCRIPT:
+            {
+                MediaFileProxy *proxy = [[self alloc] initWithType:type];
+                proxy->data = [NSData dataWithBytes:buf length:len];
+                return proxy;
+            }
+            default:
+                throw IOError(IOError::FILE_TYPE_UNSUPPORTED);
+        }
+    }
     catch (tiara::Error &error) { [ex save:error]; return nil; }
 }
 
@@ -1530,27 +1685,36 @@ static NSString *padded(const string &dump, isize pad)
 
 - (FileType)type
 {
-    return [self file]->type();
+    return fileType;
 }
 
 - (u64)fnv
 {
-    return [self file]->fnv64();
+    if ([self snapshot]) return [self snapshot]->fnv64();
+    return data ? utl::Hashable::fnv64((const u8 *)data.bytes, (isize)data.length) : 0;
 }
 
 - (NSInteger)size
 {
-    return [self file]->getSize();
+    if ([self snapshot]) return [self snapshot]->getSize();
+    return data ? (NSInteger)data.length : 0;
 }
 
 - (BOOL)compressed
 {
-    return [self file]->isCompressed();
+    return [self snapshot] ? [self snapshot]->isCompressed() : NO;
 }
 
 - (void)writeToFile:(NSString *)path exception:(ExceptionWrapper *)ex
 {
-    try { [self file]->writeToFile(string([path fileSystemRepresentation])); }
+    try {
+
+        if ([self snapshot]) {
+            [self snapshot]->writeToFile(fs::path([path fileSystemRepresentation]));
+        } else if (data && ![data writeToFile:path atomically:YES]) {
+            throw IOError(IOError::FILE_CANT_WRITE, fs::path([path fileSystemRepresentation]));
+        }
+    }
     catch (tiara::Error &err) { [ex save:err]; }
 }
 
@@ -1559,15 +1723,18 @@ static NSString *padded(const string &dump, isize pad)
     // Return cached image (if any)
     if (preview) { return preview; }
 
+    // Only snapshots have a preview image
+    if (![self snapshot]) { return nil; }
+
     // Get dimensions and data
-    auto size = [self file]->previewImageSize();
-    auto data = (unsigned char *)[self file]->previewImageData();
+    auto size = [self snapshot]->previewImageSize();
+    auto pixels = (unsigned char *)[self snapshot]->previewImageData();
 
     // Create preview image
-    if (data) {
+    if (pixels) {
 
         NSBitmapImageRep *rep = [[NSBitmapImageRep alloc]
-                                 initWithBitmapDataPlanes: &data
+                                 initWithBitmapDataPlanes: &pixels
                                  pixelsWide:size.first
                                  pixelsHigh:size.second
                                  bitsPerSample:8
@@ -1580,15 +1747,13 @@ static NSString *padded(const string &dump, isize pad)
 
         preview = [[NSImage alloc] initWithSize:[rep size]];
         [preview addRepresentation:rep];
-
-        // image.makeGlossy()
     }
     return preview;
 }
 
 - (time_t)timeStamp
 {
-    return [self file]->timestamp();
+    return [self snapshot] ? [self snapshot]->timestamp() : 0;
 }
 
 @end

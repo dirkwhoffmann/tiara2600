@@ -72,6 +72,19 @@ NS_SWIFT_UI_ACTOR
 
 @property (class, readonly) NSInteger texWidth;
 @property (class, readonly) NSInteger texHeight;
+@property (class, readonly) NSInteger firstVisiblePixel;
+@property (class, readonly) NSInteger visiblePixels;
+
+@end
+
+// Names of the emulator's enumeration values (taken from the core)
+@interface EnumNames : NSObject { }
+
++ (NSString *)tiaRegister:(TIARegister)value;
++ (NSString *)piaRegister:(PIARegister)value;
++ (NSString *)eventSlot:(EventSlot)value;
++ (NSString *)cartType:(CartType)value;
++ (NSString *)probe:(Probe)value;
 
 @end
 
@@ -212,10 +225,13 @@ NS_SWIFT_UI_ACTOR
 - (void)putAsync:(Cmd)cmd;
 - (void)putAsync:(Cmd)type value:(NSInteger)value;
 - (void)putAsync:(Cmd)type value:(NSInteger)value value2:(NSInteger)value2;
-- (void)putAsync:(Cmd)type slider:(SliderCmd)cmd;
-- (void)putAsync:(Cmd)type key:(KeyCmd)cmd;
-- (void)putAsync:(Cmd)type coord:(CoordCmd)cmd;
 - (void)putAsync:(Cmd)type action:(GamePadCmd)cmd;
+
+- (BOOL)getSwitch:(PanelSwitch)s;
+- (void)setSwitchAsync:(PanelSwitch)s value:(BOOL)value;
+- (void)paddleAsync:(NSInteger)port nr:(NSInteger)nr position:(double)pos;
+- (void)movePaddleAsync:(NSInteger)port nr:(NSInteger)nr delta:(double)delta;
+- (void)paddleButtonAsync:(NSInteger)port nr:(NSInteger)nr pressed:(BOOL)pressed;
 
 - (BOOL)isRom:(NSURL *)url;
 
@@ -339,7 +355,6 @@ NS_SWIFT_UI_ACTOR
 @property (readonly) PIAConfig config;
 @property (readonly) PIAInfo info;
 @property (readonly) PIAInfo cachedInfo;
-@property (readonly) PIAMetrics stats;
 
 @end
 
@@ -440,13 +455,16 @@ NS_SWIFT_UI_ACTOR
 
 @interface CartPortProxy : CoreComponentProxy { }
 
-@property (readonly) CartTraits traits;
+@property (readonly) CartType type;
+@property (readonly) NSString *title;
+@property (readonly) NSString *sha1;
+@property (readonly) CartVideo video;
+@property (readonly) CartController controller;
 
 - (void)attachCartridge:(NSURL *)url reset:(BOOL)reset exception:(ExceptionWrapper *)ex;
 - (void)attachCartridge:(MediaFileProxy *)proxy reset:(BOOL)reset;
 - (void)attachTestCartridge;
 - (void)detachCartridge;
-- (void)revertCartType;
 
 @end
 
@@ -472,8 +490,8 @@ NS_SWIFT_UI_ACTOR
 
 @interface PaddleProxy : CoreComponentProxy { }
 
-- (BOOL)detectShakeAbs:(NSPoint)pos;
-- (BOOL)detectShakeRel:(NSPoint)pos;
+@property (readonly) PaddleInfo info;
+@property (readonly) PaddleInfo cachedInfo;
 
 @end
 
@@ -495,7 +513,18 @@ NS_SWIFT_UI_ACTOR
 
 @interface LogicAnalyzerProxy : Proxy { }
 
-- (const LaSignals *)getData:(NSInteger)line;
+@property (readonly) LogicAnalyzerConfig config;
+
+// Fetches the recorded samples and returns their number. The accessors below
+// read the fetched samples (0 = oldest).
+- (NSInteger)fetchTrace;
+- (NSInteger)frame:(NSInteger)nr;
+- (NSInteger)vpos:(NSInteger)nr;
+- (NSInteger)hpos:(NSInteger)nr;
+- (NSInteger)value:(NSInteger)nr channel:(NSInteger)channel;
+- (NSInteger)addrBus:(NSInteger)nr;
+- (NSInteger)dataBus:(NSInteger)nr;
+- (NSInteger)intim:(NSInteger)nr;
 
 
 @end
@@ -534,6 +563,9 @@ NS_SWIFT_UI_ACTOR
 // MediaFile
 //
 
+/* A file the GUI handles: a snapshot (kept in memory), or a cartridge or a
+ * script (kept as a path and the file's contents).
+ */
 @interface MediaFileProxy : Proxy
 {
     NSImage *preview;
@@ -541,13 +573,15 @@ NS_SWIFT_UI_ACTOR
 
 + (FileType) typeOfUrl:(NSURL *)url;
 
-+ (instancetype)make:(void *)file;
++ (instancetype)make:(void *)snapshot;
 + (instancetype)makeWithFile:(NSString *)path exception:(ExceptionWrapper *)ex;
 + (instancetype)makeWithFile:(NSString *)path type:(FileType)t exception:(ExceptionWrapper *)ex;
 + (instancetype)makeWithBuffer:(const void *)buf length:(NSInteger)len type:(FileType)t exception:(ExceptionWrapper *)ex;
 + (instancetype)makeWithTiara:(EmulatorProxy *)proxy;
 
 @property (readonly) FileType type;
+@property (readonly, strong) NSURL *url;
+@property (readonly, strong) NSData *data;
 @property (readonly) u64 fnv;
 @property (readonly) NSInteger size;
 @property (readonly) BOOL compressed;

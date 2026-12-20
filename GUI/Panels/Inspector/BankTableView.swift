@@ -63,7 +63,7 @@ extension BankTableView: NSTableViewDataSource {
             case .TIA:    return "TIA"
             case .PIA:    return "PIA"
             case .RAM:    return "RAM"
-            case .CRT:   return "Cart"
+            case .CART:   return "Cart"
             default:      return "???"
             }
 

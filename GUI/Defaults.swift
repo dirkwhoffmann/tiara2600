@@ -555,7 +555,7 @@ extension DefaultsProxy {
 
         remove(.TIA_REVISION)
         remove(.TIA_AUTO_DETECT)
-        remove(.RAM_INIT_PATTERN)
+        remove(.MEM_INIT_PATTERN)
     }
 }
 
@@ -573,7 +573,7 @@ extension Configuration {
 
             defaults.set(.TIA_REVISION, tiaRevision)
 
-            defaults.set(.RAM_INIT_PATTERN, ramPattern)
+            defaults.set(.MEM_INIT_PATTERN, ramPattern)
 
             defaults.save()
 
@@ -592,7 +592,7 @@ extension Configuration {
             let defaults = EmulatorProxy.defaults!
 
             tiaRevision = defaults.get(.TIA_REVISION)
-            ramPattern = defaults.get(.RAM_INIT_PATTERN)
+            ramPattern = defaults.get(.MEM_INIT_PATTERN)
 
             emu.resume()
         }
@@ -647,7 +647,6 @@ extension Configuration {
 
             defaults.set(Keys.Per.gameDevice1, gameDevice1)
             defaults.set(Keys.Per.gameDevice2, gameDevice2)
-            defaults.set(.PADDLE_ORIENTATION, paddleOrientation)
 
             defaults.save()
 
@@ -667,7 +666,6 @@ extension Configuration {
 
             gameDevice1 = defaults.int(Keys.Per.gameDevice1)
             gameDevice2 = defaults.int(Keys.Per.gameDevice2)
-            paddleOrientation = defaults.get(.PADDLE_ORIENTATION)
 
             emu.resume()
         }

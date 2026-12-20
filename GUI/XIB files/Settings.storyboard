@@ -1438,9 +1438,6 @@
                                     <font key="font" metaFont="message" />
                                     <menu key="menu" id="vez-Mb-UAZ" />
                                 </popUpButtonCell>
-                                <connections>
-                                    <action selector="cartSetTypeAction:" target="pn3-vc-000" id="Dxe-rl-h5e" />
-                                </connections>
                             </popUpButton>
                             <button verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="wF6-vA-6xk">
                                 <rect key="frame" x="240" y="278" width="20.5" height="28" />
@@ -2250,17 +2247,6 @@
                                     <action selector="prfVSyncAction:" target="pn6-vc-000" id="U4K-AE-d2j" />
                                 </connections>
                             </button>
-                            <button verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="ydw-M4-hyi">
-                                <rect key="frame" x="97" y="86" width="133" height="18" />
-                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
-                                <buttonCell key="cell" type="check" title="Enable fast-paths" bezelStyle="regularSquare" imagePosition="left" state="on" inset="2" id="5hs-zl-HNn">
-                                    <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES" />
-                                    <font key="font" metaFont="system" />
-                                </buttonCell>
-                                <connections>
-                                    <action selector="prfFastPathsAction:" target="pn6-vc-000" id="Tyx-ww-ITt" />
-                                </connections>
-                            </button>
                             <box fixedFrame="YES" title="Box" titlePosition="noTitle" translatesAutoresizingMaskIntoConstraints="NO" id="RgC-xn-S8U">
                                 <rect key="frame" x="336" y="165" width="258" height="192" />
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
@@ -2539,7 +2525,6 @@
                     </view>
                     <connections>
                         <outlet property="prfBLPF" destination="4ga-ug-aHC" id="Un1-XJ-8Kk" />
-                        <outlet property="prfFastPaths" destination="ydw-M4-hyi" id="MtF-z0-BUo" />
                         <outlet property="prfM0BL" destination="2Ae-Mu-RCL" id="2BE-T5-sTP" />
                         <outlet property="prfM0M1" destination="NhP-Bp-Ij2" id="qH1-OI-eG7" />
                         <outlet property="prfM0PF" destination="XZM-AP-Aaf" id="N5e-Fk-xIF" />

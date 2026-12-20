@@ -21,7 +21,6 @@ class PerformanceSettingsViewController: SettingsViewController {
     @IBOutlet weak var prfRunAheadInfo: NSTextField!
 
     // Emulation core
-    @IBOutlet weak var prfFastPaths: NSButton!
 
     // Collisions
     @IBOutlet weak var prfP0P1: NSButton!
@@ -60,7 +59,6 @@ class PerformanceSettingsViewController: SettingsViewController {
         prfSpeedBoostInfo.textColor = config.vsync ? .tertiaryLabelColor : .labelColor
 
         // Emulation core
-        prfFastPaths.state = config.fastPaths ? .on : .off
 
         // Collisions
         let coll = config.tiaCollisions
@@ -108,15 +106,6 @@ class PerformanceSettingsViewController: SettingsViewController {
     @IBAction func prfRunAheadAction(_ sender: NSSlider!) {
 
         config.runAhead = sender.integerValue
-    }
-
-    //
-    // Action methods (Emulation core)
-    //
-
-    @IBAction func prfFastPathsAction(_ sender: NSButton!) {
-
-        config.fastPaths = sender.state == .on
     }
 
     //

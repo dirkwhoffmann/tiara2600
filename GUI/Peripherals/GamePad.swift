@@ -21,6 +21,19 @@ enum SDLAxis: Int {
     case leftX = 0, leftY, rightX, rightY, leftTrigger, rightTrigger
 }
 
+// Kinds of input devices
+enum GamePadType {
+
+    case MOUSE, JOYSTICK
+}
+
+// Actions that can be bound to keys (the raw values are stored in the key maps)
+enum KeyAction: Int {
+
+    case PULL_UP = 0, PULL_DOWN, PULL_LEFT, PULL_RIGHT, PRESS_FIRE
+    case PRESS_LEFT, PRESS_RIGHT
+}
+
 /* An object of this class represents an input device connected to the Game
  * Port. The object can either represent a connected game pad, a connected HID
  * mouse, or a keyboard emulated device. In the first case, the object
@@ -61,12 +74,15 @@ class GamePad {
     var locationID: String { return device?.locationID ?? "" }
     
     // Type of the managed device (joystick or mouse)
-    var type: ControlPortDevice
+    var type: GamePadType
     var isMouse: Bool { return type == .MOUSE }
     var isJoystick: Bool { return type == .JOYSTICK }
 
     // Name of the managed device
     var name = ""
+
+    // Detects a shaking mouse
+    var shakeDetector = ShakeDetector()
 
     // Icon of this device
     var icon: NSImage?
@@ -89,7 +105,7 @@ class GamePad {
      */
     var oldEvents: [Int: [GamePadAction]] = [:]
 
-    init(manager: GamePadManager, device: IOHIDDevice? = nil, sdlId: Int? = nil, type: ControlPortDevice) {
+    init(manager: GamePadManager, device: IOHIDDevice? = nil, sdlId: Int? = nil, type: GamePadType) {
 
         self.manager = manager
         self.device = device
@@ -133,7 +149,7 @@ class GamePad {
     //
 
     // Binds a key to a gamepad action
-    func bind(key: MacKey, action: GamePadAction) {
+    func bind(key: MacKey, action: KeyAction) {
 
         guard let n = keyMap else { return }
         
@@ -144,7 +160,7 @@ class GamePad {
     }
 
     // Removes a key binding to the specified gampad action (if any)
-    func unbind(action: GamePadAction) {
+    func unbind(action: KeyAction) {
 
         guard let n = keyMap else { return }
         
@@ -160,7 +176,7 @@ class GamePad {
         macKey2.carbonFlags = 0
         guard let n = keyMap, let direction = prefs.keyMaps[n][macKey2] else { return [] }
                     
-        switch GamePadAction(rawValue: direction) {
+        switch KeyAction(rawValue: direction) {
 
         case .PULL_UP:
             keyUp = true
@@ -181,14 +197,8 @@ class GamePad {
         case .PRESS_FIRE:
             return [.PRESS_FIRE]
             
-        case .PRESS_LEFT:
-            return [.PRESS_LEFT]
-            
-        case .PRESS_RIGHT:
-            return [.PRESS_RIGHT]
-            
         default:
-            fatalError()
+            return []
         }
     }
         
@@ -201,7 +211,7 @@ class GamePad {
                 
         loginfo(.events, "keyUpEvents \(direction)")
         
-        switch GamePadAction(rawValue: direction) {
+        switch KeyAction(rawValue: direction) {
 
         case .PULL_UP:
             keyUp = false
@@ -222,14 +232,8 @@ class GamePad {
         case .PRESS_FIRE:
             return [.RELEASE_FIRE]
             
-        case .PRESS_LEFT:
-            return [.RELEASE_LEFT]
-            
-        case .PRESS_RIGHT:
-            return [.RELEASE_RIGHT]
-            
         default:
-            fatalError()
+            return []
         }
     }
     
@@ -334,31 +338,61 @@ class GamePad {
         return events != []
     }
 
-    @discardableResult
-    func processMouseEvents(events: [GamePadAction]) -> Bool {
+    // Returns the device that is connected to the control port in use
+    var connectedDevice: ControlPortDevice? {
 
-        let c64 = manager.parent.emu!
-
-        if let id = port {
-
-            for event in events {
-                c64.putAsync(.MOUSE_EVENT, action: GamePadCmd(port: id, action: event))
-            }
-        }
-
-        return events != []
+        guard let emu = manager.parent.emu, let id = port else { return nil }
+        return ControlPortDevice(rawValue: emu.get(.PORT_DEVICE, id: id))
     }
-    
+
+    // Handles a mouse button (0 = left, 1 = right)
+    func processMouseButton(_ button: Int, down: Bool) {
+
+        guard let emu = manager.parent.emu, let id = port else { return }
+
+        switch connectedDevice {
+
+        case .PADDLES:
+            emu.paddleButtonAsync(id, nr: button == 0 ? 0 : 1, pressed: down)
+
+        case .JOYSTICK:
+            emu.putAsync(.JOY_EVENT, action: GamePadCmd(port: id, action: down ? .PRESS_FIRE : .RELEASE_FIRE))
+
+        default:
+            break
+        }
+    }
+
+    // Handles a mouse movement (unscaled host coordinates)
     func processMouseEvents(delta: NSPoint) {
-        
-        let c64 = manager.parent.emu!
 
         // Check for a shaking mouse
-        c64.port1.paddle.detectShakeRel(delta)
+        if shakeDetector.isShaking(dx: delta.x) {
 
-        if let id = port {
+            let metal = manager.parent.metal!
+            metal.lastShake = DispatchTime(uptimeNanoseconds: 0)
+            if prefs.releaseMouseByShaking { metal.releaseMouse() }
+        }
 
-            c64.putAsync(.MOUSE_MOVE_REL, coord: CoordCmd(port: id, x: delta.x, y: delta.y))
+        guard let emu = manager.parent.emu, let id = port else { return }
+
+        // 500 points turn the knob from one end to the other
+        if connectedDevice == .PADDLES {
+            emu.movePaddleAsync(id, nr: 0, delta: delta.x / 250.0)
+        }
+    }
+
+    // Returns the mouse button bound to a key (if any)
+    func mouseButton(_ macKey: MacKey) -> Int? {
+
+        var macKey2 = macKey
+        macKey2.carbonFlags = 0
+        guard let n = keyMap, let action = prefs.keyMaps[n][macKey2] else { return nil }
+
+        switch KeyAction(rawValue: action) {
+        case .PRESS_LEFT: return 0
+        case .PRESS_RIGHT: return 1
+        default: return nil
         }
     }
 
@@ -366,6 +400,12 @@ class GamePad {
 
         // Only proceed if a keymap is present
         if keyMap == nil { return false }
+
+        // Check for an emulated mouse button
+        if let button = mouseButton(macKey) {
+            processMouseButton(button, down: true)
+            return true
+        }
 
         // Only proceed if this key is used for emulation
         let events = keyDownEvents(macKey)
@@ -381,6 +421,12 @@ class GamePad {
         // Only proceed if a keymap is present
         if keyMap == nil { return false }
         
+        // Check for an emulated mouse button
+        if let button = mouseButton(macKey) {
+            processMouseButton(button, down: false)
+            return true
+        }
+
         // Only proceed if this key is used for emulation
         let events = keyUpEvents(macKey)
         if events.isEmpty { return false }
@@ -396,10 +442,8 @@ class GamePad {
 
         if let id = port {
 
-            let type  = isMouse ? Cmd.MOUSE_EVENT : Cmd.JOY_EVENT
-
             for e in events {
-                c64.putAsync(type, action: GamePadCmd(port: id, action: e))
+                c64.putAsync(.JOY_EVENT, action: GamePadCmd(port: id, action: e))
             }
         }
     }

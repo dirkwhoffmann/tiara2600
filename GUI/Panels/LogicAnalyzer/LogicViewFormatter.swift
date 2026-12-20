@@ -19,10 +19,10 @@ class LogicViewFormatter {
         if symbolic, bitWidth == 16 {
 
             if TIARegister.isTIAAddr(addr: value) {
-                return TIARegister(rawValue: value)?.description ?? "???"
+                return TIARegister(rawValue: value).description
             }
             if PIARegister.isPIAAddr(addr: value) {
-                return PIARegister(rawValue: value)?.description ?? "???"
+                return PIARegister(rawValue: value).description
             }
         }
 

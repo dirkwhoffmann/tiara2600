@@ -54,13 +54,8 @@ extension MyController: NSMenuItemValidation {
 
                 // Switch menu
             case #selector(MyController.sliderAction(_:)):
-                switch item.tag {
-                case 0: item.state = emu.atari.info.slider.0 ? .on : .off
-                case 1: item.state = emu.atari.info.slider.1 ? .on : .off
-                case 2: item.state = emu.atari.info.slider.2 ? .on : .off
-                case 3: item.state = emu.atari.info.slider.3 ? .on : .off
-                case 4: item.state = emu.atari.info.slider.4 ? .on : .off
-                default: break
+                if let s = PanelSwitch(rawValue: item.tag) {
+                    item.state = emu.getSwitch(s) ? .on : .off
                 }
                 return true
 
@@ -404,17 +399,24 @@ extension MyController: NSMenuItemValidation {
 
     @IBAction func sliderAction(_ sender: NSMenuItem!) {
 
-        let s = tiara.Slider(rawValue: sender.tag)!
+        let s = PanelSwitch(rawValue: sender.tag)!
 
         switch s {
         case .RESET, .SELECT:
-            emu?.putAsync(.SET_SLIDER,
-                     slider: tiara.SliderCmd(slider: s, value: true, delay: 0.2))
-        case .COLOR, .DIFFA, .DIFFB:
-            emu?.putAsync(.SET_SLIDER,
-                     slider: tiara.SliderCmd(slider: s, value: sender.state == .off, delay: 0.0))
+            pressButton(s)
+        case .COLOR, .DIFF_A, .DIFF_B:
+            emu?.setSwitchAsync(s, value: sender.state == .off)
         default:
             fatalError()
+        }
+    }
+
+    // Presses a console button and releases it after a short while
+    func pressButton(_ s: PanelSwitch, duration: Double = 0.2) {
+
+        emu?.setSwitchAsync(s, value: true)
+        DispatchQueue.main.asyncAfter(deadline: .now() + duration) {
+            self.emu?.setSwitchAsync(s, value: false)
         }
     }
 

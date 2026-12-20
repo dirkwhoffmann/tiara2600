@@ -58,7 +58,7 @@ class ControlsSettingsViewController: SettingsViewController {
 
         guard isViewLoaded, controller != nil else { return }
                 
-        func refreshKey(map: Int, dir: GamePadAction, button: NSButton, txt: NSTextField) {
+        func refreshKey(map: Int, dir: KeyAction, button: NSButton, txt: NSTextField) {
 
             var keyDesc = ""
             var keyCode = ""
@@ -114,12 +114,12 @@ class ControlsSettingsViewController: SettingsViewController {
     }
     
     // Translates a button tag back to the related slot and gamepad action
-    func gamePadAction(for tag: Int) -> (Int, GamePadAction) {
+    func gamePadAction(for tag: Int) -> (Int, KeyAction) {
         
         switch tag {
-        case 5...6:   return (0, GamePadAction(rawValue: tag)!)      // Mouse
-        case 0...4:   return (1, GamePadAction(rawValue: tag)!)      // Joy 1
-        case 10...14: return (2, GamePadAction(rawValue: tag - 10)!) // Joy 2
+        case 5...6:   return (0, KeyAction(rawValue: tag)!)      // Mouse
+        case 0...4:   return (1, KeyAction(rawValue: tag)!)      // Joy 1
+        case 10...14: return (2, KeyAction(rawValue: tag - 10)!) // Joy 2
         default:      fatalError()
         }
     }

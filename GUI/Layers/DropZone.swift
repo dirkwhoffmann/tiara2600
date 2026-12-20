@@ -115,25 +115,13 @@ class DropZone: Layer {
 
         open(delay: delay)
 
-        if let info = emu?.atari?.info {
+        if let emu = emu {
 
-            func update(zone nr: Int, slider: Slider) {
-
-                switch slider.rawValue {
-                case 0: zones[nr].state = info.slider.0
-                case 1: zones[nr].state = info.slider.1
-                case 2: zones[nr].state = info.slider.2
-                case 3: zones[nr].state = info.slider.3
-                case 4: zones[nr].state = info.slider.4
-                default: fatalError()
-                }
-            }
-
-            update(zone: 0, slider: Slider.COLOR)
-            update(zone: 1, slider: Slider.DIFFA)
-            update(zone: 2, slider: Slider.DIFFB)
-            update(zone: 3, slider: Slider.SELECT)
-            update(zone: 4, slider: Slider.RESET)
+            zones[0].state = emu.getSwitch(.COLOR)
+            zones[1].state = emu.getSwitch(.DIFF_A)
+            zones[2].state = emu.getSwitch(.DIFF_B)
+            zones[3].state = emu.getSwitch(.SELECT)
+            zones[4].state = emu.getSwitch(.RESET)
         }
         for i in 0..<numZones { zones[i].updateImage(hover: false) }
         resize()
@@ -217,21 +205,18 @@ class DropZone: Layer {
     func click(zone: Int) {
 
         let val = zones[zone].state
-        let cmd: tiara.SliderCmd
 
         switch zone {
 
-        case 0:  cmd = SliderCmd(slider: .COLOR, value: val, delay: 0.0)
-        case 1:  cmd = SliderCmd(slider: .DIFFA, value: val, delay: 0.0)
-        case 2:  cmd = SliderCmd(slider: .DIFFB, value: val, delay: 0.0)
-        case 3:  cmd = SliderCmd(slider: .SELECT, value: val, delay: 0.2)
-        case 4:  cmd = SliderCmd(slider: .RESET, value: val, delay: 0.2)
+        case 0:  emu?.setSwitchAsync(.COLOR, value: val)
+        case 1:  emu?.setSwitchAsync(.DIFF_A, value: val)
+        case 2:  emu?.setSwitchAsync(.DIFF_B, value: val)
+        case 3:  controller.pressButton(.SELECT)
+        case 4:  controller.pressButton(.RESET)
 
         default:
             fatalError()
         }
-
-        emu?.putAsync(.SET_SLIDER, slider: cmd)
 
         print("Zone \(zone) clicked")
         close()

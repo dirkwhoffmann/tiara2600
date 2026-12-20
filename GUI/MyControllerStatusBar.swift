@@ -11,14 +11,7 @@ extension MyController {
 
     var hourglassIcon: NSImage? {
 
-        if Warp(rawValue: config.warpMode) == .AUTO {
-
-            return NSImage(named: emu?.info.warping == true ? "hourglass3Template" : "hourglass1Template")
-
-        } else {
-
-            return NSImage(named: emu?.info.warping == true ? "warpOnTemplate" : "warpOffTemplate")
-        }
+        return NSImage(named: emu?.info.warping == true ? "warpOnTemplate" : "warpOffTemplate")
     }
 
     public func refreshStatusBar() {
@@ -173,9 +166,8 @@ extension MyController {
 
         switch Warp(rawValue: config.warpMode) {
 
-        case .AUTO: config.warpMode = Warp.NEVER.rawValue
         case .NEVER: config.warpMode = Warp.ALWAYS.rawValue
-        case .ALWAYS: config.warpMode = Warp.AUTO.rawValue
+        case .ALWAYS: config.warpMode = Warp.NEVER.rawValue
 
         default:
             fatalError()

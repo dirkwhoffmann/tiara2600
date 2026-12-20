@@ -67,11 +67,6 @@ class PeripheralsSettingsViewController: SettingsViewController {
         default: fatalError()
         }
     }
-    
-    @IBAction func perPaddleOrientationAction(_ sender: NSPopUpButton!) {
-
-        config.paddleOrientation = sender.selectedTag()
-    }
 
     @IBAction func perAutofireAction(_ sender: NSButton!) {
 

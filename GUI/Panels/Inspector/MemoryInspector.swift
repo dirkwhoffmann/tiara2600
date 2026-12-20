@@ -57,43 +57,17 @@ class MemoryInspector: Inspector {
     
     var mem: MemoryProxy? { return emu?.mem }
 
+    // Returns the component that is accessed in each 128 byte segment
+    private func sources(_ info: tiara.MemInfo?) -> [MemType] {
+
+        guard var info = info else { return [] }
+        return withUnsafeBytes(of: &info.source) { Array($0.bindMemory(to: MemType.self)) }
+    }
+
     private func updateBankMap() {
 
-        bankType[0x00] = memInfo.peekSrc.0
-        bankType[0x01] = memInfo.peekSrc.1
-        bankType[0x02] = memInfo.peekSrc.2
-        bankType[0x03] = memInfo.peekSrc.3
-        bankType[0x04] = memInfo.peekSrc.4
-        bankType[0x05] = memInfo.peekSrc.5
-        bankType[0x06] = memInfo.peekSrc.6
-        bankType[0x07] = memInfo.peekSrc.7
-        bankType[0x08] = memInfo.peekSrc.8
-        bankType[0x09] = memInfo.peekSrc.9
-        bankType[0x0A] = memInfo.peekSrc.10
-        bankType[0x0B] = memInfo.peekSrc.11
-        bankType[0x0C] = memInfo.peekSrc.12
-        bankType[0x0D] = memInfo.peekSrc.13
-        bankType[0x0E] = memInfo.peekSrc.14
-        bankType[0x0F] = memInfo.peekSrc.15
-        bankType[0x10] = memInfo.peekSrc.16
-        bankType[0x11] = memInfo.peekSrc.17
-        bankType[0x12] = memInfo.peekSrc.18
-        bankType[0x13] = memInfo.peekSrc.19
-        bankType[0x14] = memInfo.peekSrc.20
-        bankType[0x15] = memInfo.peekSrc.21
-        bankType[0x16] = memInfo.peekSrc.22
-        bankType[0x17] = memInfo.peekSrc.23
-        bankType[0x18] = memInfo.peekSrc.24
-        bankType[0x19] = memInfo.peekSrc.25
-        bankType[0x1A] = memInfo.peekSrc.26
-        bankType[0x1B] = memInfo.peekSrc.27
-        bankType[0x1C] = memInfo.peekSrc.28
-        bankType[0x1D] = memInfo.peekSrc.29
-        bankType[0x1E] = memInfo.peekSrc.30
-        bankType[0x1F] = memInfo.peekSrc.31
-
-        for i in 0x20 ... 0x3F {
-            bankType[i] = .CRT
+        for (i, type) in sources(memInfo).enumerated() where i < 0x40 {
+            bankType[i] = type
         }
     }
     
@@ -101,9 +75,9 @@ class MemoryInspector: Inspector {
         
         if let emu = emu {
             
-            let oldBankMap = memInfo?.bankMap
+            let oldSources = sources(memInfo)
             memInfo = emu.paused ? emu.mem.info : emu.mem.cachedInfo
-            if oldBankMap != memInfo.bankMap { layoutIsDirty = true }
+            if oldSources != sources(memInfo) { layoutIsDirty = true }
         }
     }
     
@@ -198,7 +172,7 @@ class MemoryInspector: Inspector {
 
     @IBAction func memCartAction(_ sender: NSButton!) {
 
-        jumpTo(type: [.CRT])
+        jumpTo(type: [.CART])
     }
 
     @IBAction func memSliderAction(_ sender: NSSlider!) {
@@ -247,7 +221,7 @@ extension MemoryInspector {
             case .TIA:  color = MemColors.tia
             case .RAM:  color = MemColors.ram
             case .PIA:  color = MemColors.pia
-            case .CRT: color = MemColors.cart
+            case .CART: color = MemColors.cart
             default: color = MemColors.unmapped
             }
 

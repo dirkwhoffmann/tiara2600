@@ -214,18 +214,35 @@ extension RemoteManagerProxy {
 
     var icon: NSImage? {
 
-        let info = info
+        var numConnected = 0, numListening = 0, numLaunching = 0, numErroneous = 0
 
-        if info.numConnected > 0 {
+        func count(_ info: RemoteServerInfo) {
+
+            switch info.state {
+            case .CONNECTED: numConnected += 1
+            case .LISTENING: numListening += 1
+            case .WAITING, .STARTING: numLaunching += 1
+            case .INVALID: numErroneous += 1
+            default: break
+            }
+        }
+
+        let info = info
+        count(info.rshInfo)
+        count(info.rpcInfo)
+        count(info.promInfo)
+        count(info.mcpInfo)
+
+        if numConnected > 0 {
             return NSImage(named: "srvConnectTemplate")!
         }
-        if info.numListening > 0 {
+        if numListening > 0 {
             return NSImage(named: "srvListenTemplate")!
         }
-        if info.numLaunching > 0 {
+        if numLaunching > 0 {
             return NSImage(named: "srvLaunchTemplate")!
         }
-        if info.numErroneous > 0 {
+        if numErroneous > 0 {
             return NSImage(named: "srvErrorTemplate")!
         }
 

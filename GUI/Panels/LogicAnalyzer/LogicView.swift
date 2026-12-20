@@ -7,6 +7,57 @@
 // See https://www.gnu.org for license information
 // -----------------------------------------------------------------------------
 
+// A signal shown in a channel of the logic analyzer
+enum LogicProbe: Equatable {
+
+    // A signal probed by the core's logic analyzer
+    case core(Probe)
+
+    // Signals taken from the recorded machine state
+    case addrBus, dataBus, intim
+
+    init(tag: Int) {
+
+        switch tag {
+        case LogicProbe.addrBusTag: self = .addrBus
+        case LogicProbe.dataBusTag: self = .dataBus
+        case LogicProbe.intimTag: self = .intim
+        default: self = .core(Probe(rawValue: tag) ?? .NONE)
+        }
+    }
+
+    static let addrBusTag = 100
+    static let dataBusTag = 101
+    static let intimTag = 102
+
+    var tag: Int {
+
+        switch self {
+        case .core(let probe): return probe.rawValue
+        case .addrBus: return LogicProbe.addrBusTag
+        case .dataBus: return LogicProbe.dataBusTag
+        case .intim: return LogicProbe.intimTag
+        }
+    }
+
+    // The probe the core needs to record for this signal
+    var coreProbe: Probe {
+
+        if case .core(let probe) = self { return probe }
+        return .NONE
+    }
+
+    var bitWidth: Int {
+
+        switch self {
+        case .addrBus: return 16
+        case .dataBus, .intim, .core(.MEMORY): return 8
+        case .core(.HMC): return 4
+        default: return 1
+        }
+    }
+}
+
 class LogicView: NSView {
 
     // Reference to the logic analyzer this view is embedded in
@@ -21,19 +72,17 @@ class LogicView: NSView {
     // The visualized rasterline
     var line: Int { return analyzer.line }
 
-    // Beam position
-    var sof = false
-    var x: Int?
-    var y: Int?
-
-    // The probed signal
-    var probe: [Probe] = [ .ADDR_BUS, .DATA_BUS, .PHI1, .PHI2 ]
+    // The probed signals
+    var probe: [LogicProbe] = [ .addrBus, .dataBus, .core(.PHI1), .core(.PHI2) ]
 
     // Bit-width of the probed signals (e.g., 8 for data bus, 1 for RDY)
-    var bitWidth: [Int] = [ 16, 8, 1, 1 ]
+    var bitWidth: [Int] { return probe.map { $0.bitWidth } }
 
-    // The recorded data
-    var data = Array(repeating: Array(repeating: 0, count: 230), count: 4)
+    // The recorded data (nil if no sample has been recorded)
+    var data = Array(repeating: [Int?](repeating: nil, count: 228), count: 4)
+
+    // The frame the displayed data belongs to
+    var traceFrame: Int?
 
     // Number formatter
     let formatter = LogicViewFormatter()
@@ -116,50 +165,45 @@ class LogicView: NSView {
 
     func updateData() {
 
-        guard let emu = emu else { return }
+        guard let la = emu?.logicAnalyzer else { return }
 
-        if let values = emu.logicAnalyzer.getData(line) {
+        for c in 0...3 { for i in 0..<228 { data[c][i] = nil } }
+        traceFrame = nil
+
+        // Fetch the recorded samples (one per color clock)
+        let count = la.fetchTrace()
+
+        // Find the latest frame in which the displayed line has been recorded
+        for nr in stride(from: count - 1, through: 0, by: -1) where la.vpos(nr) == line {
+            traceFrame = la.frame(nr)
+            break
+        }
+        guard let frame = traceFrame else { return }
+
+        for nr in 0..<count where la.vpos(nr) == line && la.frame(nr) == frame {
+
+            let hpos = la.hpos(nr)
+            if hpos < 0 || hpos >= 228 { continue }
 
             for c in 0...3 {
 
-                switch probe[c] {
-
-                case .NONE:     for i in 0..<228 { data[c][i] = 0 }
-                case .ADDR_BUS: for i in 0..<228 { data[c][i] = Int((values + i).pointee.addrBus) }
-                case .DATA_BUS: for i in 0..<228 { data[c][i] = Int((values + i).pointee.dataBus) }
-                case .STROBE:   for i in 0..<228 { data[c][i] = Int((values + i).pointee.strobe) }
-                case .PHI1:     for i in 0..<228 { data[c][i] = (values + i).pointee.phi1 ? 1 : 0 }
-                case .PHI2:     for i in 0..<228 { data[c][i] = (values + i).pointee.phi2 ? 1 : 0 }
-                case .RDY:      for i in 0..<228 { data[c][i] = (values + i).pointee.rdy ? 1 : 0 }
-                case .SEC:      for i in 0..<228 { data[c][i] = (values + i).pointee.sec ? 1 : 0 }
-                case .SECL:     for i in 0..<228 { data[c][i] = (values + i).pointee.secl ? 1 : 0 }
-                case .HMC:      for i in 0..<228 { data[c][i] = Int((values + i).pointee.hmc) }
-                case .VSYNC:    for i in 0..<228 { data[c][i] = (values + i).pointee.vsync ? 1 : 0 }
-                case .VBLANK:   for i in 0..<228 { data[c][i] = (values + i).pointee.vblank ? 1 : 0 }
-                case .HBLANK:   for i in 0..<228 { data[c][i] = (values + i).pointee.hblank ? 1 : 0 }
-                case .INTIM:    for i in 0..<228 { data[c][i] = Int((values + i).pointee.intim) }
-                default: break
-                }
+                var value: Int
 
                 switch probe[c] {
-
-                case .ADDR_BUS: bitWidth[c] = 16
-                case .DATA_BUS, .STROBE, .INTIM: bitWidth[c] = 8
-                case .HMC: bitWidth[c] = 4
-                default: bitWidth[c] = 1
+                case .addrBus: value = la.addrBus(nr)
+                case .dataBus: value = la.dataBus(nr)
+                case .intim: value = la.intim(nr)
+                case .core(.NONE): value = -1
+                case .core: value = la.value(nr, channel: c)
                 }
+                data[c][hpos] = value >= 0 ? value : nil
             }
         }
     }
 
     func getData(x pos: Int, channel: Int) -> Int? {
 
-        if let x = x, let y = y {
-
-            return line < y || (line == y && pos < x) ? data[channel][pos] : nil
-        }
-
-        return nil
+        return pos >= 0 && pos < 228 ? data[channel][pos] : nil
     }
 
     //
@@ -236,7 +280,7 @@ class LogicView: NSView {
                               width: bounds.width,
                               height: 24)
 
-            if probe[i] != .NONE { drawSignalTrace(in: rect, channel: i) }
+            if probe[i] != .core(.NONE) { drawSignalTrace(in: rect, channel: i) }
         }
     }
 
@@ -250,7 +294,13 @@ class LogicView: NSView {
 
         for i in 0..<228 {
 
-            if curr == nil { break }
+            if curr == nil {
+
+                prev = curr
+                curr = next
+                next = getData(x: i+2, channel: channel)
+                continue
+            }
 
             let r = CGRect(x: CGFloat(i) * w,
                            y: rect.minY,

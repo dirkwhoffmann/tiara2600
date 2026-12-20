@@ -58,33 +58,43 @@ class AudioInspector: Inspector {
 
             cacheTIA()
 
+            var info = tiaInfo!
+            let regs = withUnsafeBytes(of: &info.regs) { Array($0) }
+            let poly4 = [Int(info.poly4.0), Int(info.poly4.1)]
+            let poly5 = [Int(info.poly5.0), Int(info.poly5.1)]
+
+            func audc(_ ch: Int) -> Int { return Int(regs[0x15 + ch] & 0x0F) }
+            func audf(_ ch: Int) -> Int { return Int(regs[0x17 + ch] & 0x1F) }
+            func audv(_ ch: Int) -> Int { return Int(regs[0x19 + ch] & 0x0F) }
+            func bit(_ value: Int, _ nr: Int) -> Int { return (value & (1 << nr)) != 0 ? 1 : 0 }
+
             // Audio unit 0
-            aud0AUDV.integerValue = Int(tiaInfo.audio0.audv)
-            aud0AUDF.integerValue = Int(tiaInfo.audio0.audf)
-            aud0AUDC.integerValue = Int(tiaInfo.audio0.audc)
-            aud0Poly40.integerValue = (Int(tiaInfo.audio0.poly4) & 0x01) != 0 ? 1 : 0
-            aud0Poly41.integerValue = (Int(tiaInfo.audio0.poly4) & 0x02) != 0 ? 1 : 0
-            aud0Poly42.integerValue = (Int(tiaInfo.audio0.poly4) & 0x04) != 0 ? 1 : 0
-            aud0Poly43.integerValue = (Int(tiaInfo.audio0.poly4) & 0x08) != 0 ? 1 : 0
-            aud0Poly50.integerValue = (Int(tiaInfo.audio0.poly5) & 0x01) != 0 ? 1 : 0
-            aud0Poly51.integerValue = (Int(tiaInfo.audio0.poly5) & 0x02) != 0 ? 1 : 0
-            aud0Poly52.integerValue = (Int(tiaInfo.audio0.poly5) & 0x04) != 0 ? 1 : 0
-            aud0Poly53.integerValue = (Int(tiaInfo.audio0.poly5) & 0x08) != 0 ? 1 : 0
-            aud0Poly54.integerValue = (Int(tiaInfo.audio0.poly5) & 0x10) != 0 ? 1 : 0
+            aud0AUDV.integerValue = audv(0)
+            aud0AUDF.integerValue = audf(0)
+            aud0AUDC.integerValue = audc(0)
+            aud0Poly40.integerValue = bit(poly4[0], 0)
+            aud0Poly41.integerValue = bit(poly4[0], 1)
+            aud0Poly42.integerValue = bit(poly4[0], 2)
+            aud0Poly43.integerValue = bit(poly4[0], 3)
+            aud0Poly50.integerValue = bit(poly5[0], 0)
+            aud0Poly51.integerValue = bit(poly5[0], 1)
+            aud0Poly52.integerValue = bit(poly5[0], 2)
+            aud0Poly53.integerValue = bit(poly5[0], 3)
+            aud0Poly54.integerValue = bit(poly5[0], 4)
 
             // Audio unit 1
-            aud1AUDV.integerValue = Int(tiaInfo.audio1.audv)
-            aud1AUDF.integerValue = Int(tiaInfo.audio1.audf)
-            aud1AUDC.integerValue = Int(tiaInfo.audio1.audc)
-            aud1Poly40.integerValue = (Int(tiaInfo.audio1.poly4) & 0x01) != 0 ? 1 : 0
-            aud1Poly41.integerValue = (Int(tiaInfo.audio1.poly4) & 0x02) != 0 ? 1 : 0
-            aud1Poly42.integerValue = (Int(tiaInfo.audio1.poly4) & 0x04) != 0 ? 1 : 0
-            aud1Poly43.integerValue = (Int(tiaInfo.audio1.poly4) & 0x08) != 0 ? 1 : 0
-            aud1Poly50.integerValue = (Int(tiaInfo.audio1.poly5) & 0x01) != 0 ? 1 : 0
-            aud1Poly51.integerValue = (Int(tiaInfo.audio1.poly5) & 0x02) != 0 ? 1 : 0
-            aud1Poly52.integerValue = (Int(tiaInfo.audio1.poly5) & 0x04) != 0 ? 1 : 0
-            aud1Poly53.integerValue = (Int(tiaInfo.audio1.poly5) & 0x08) != 0 ? 1 : 0
-            aud1Poly54.integerValue = (Int(tiaInfo.audio1.poly5) & 0x10) != 0 ? 1 : 0
+            aud1AUDV.integerValue = audv(1)
+            aud1AUDF.integerValue = audf(1)
+            aud1AUDC.integerValue = audc(1)
+            aud1Poly40.integerValue = bit(poly4[1], 0)
+            aud1Poly41.integerValue = bit(poly4[1], 1)
+            aud1Poly42.integerValue = bit(poly4[1], 2)
+            aud1Poly43.integerValue = bit(poly4[1], 3)
+            aud1Poly50.integerValue = bit(poly5[1], 0)
+            aud1Poly51.integerValue = bit(poly5[1], 1)
+            aud1Poly52.integerValue = bit(poly5[1], 2)
+            aud1Poly53.integerValue = bit(poly5[1], 3)
+            aud1Poly54.integerValue = bit(poly5[1], 4)
 
             // Waveforms
             aud0WaveformView.update()

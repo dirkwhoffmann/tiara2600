@@ -93,9 +93,9 @@ extension MetalView {
         }
 
         if mouse2 == nil || event.deviceID != 0 {
-            mouse1!.processMouseEvents(events: [.PRESS_LEFT])
+            mouse1!.processMouseButton(0, down: true)
         } else {
-            mouse2!.processMouseEvents(events: [.PRESS_LEFT])
+            mouse2!.processMouseButton(0, down: true)
         }
     }
     
@@ -104,9 +104,9 @@ extension MetalView {
         if !gotMouse { return }
 
         if mouse2 == nil || event.deviceID != 0 {
-            mouse1!.processMouseEvents(events: [.RELEASE_LEFT])
+            mouse1!.processMouseButton(0, down: false)
         } else {
-            mouse2!.processMouseEvents(events: [.RELEASE_LEFT])
+            mouse2!.processMouseButton(0, down: false)
         }
     }
 
@@ -115,9 +115,9 @@ extension MetalView {
         if !gotMouse { return }
         
         if mouse2 == nil || event.deviceID != 0 {
-            mouse1!.processMouseEvents(events: [.PRESS_RIGHT])
+            mouse1!.processMouseButton(1, down: true)
         } else {
-            mouse2!.processMouseEvents(events: [.PRESS_RIGHT])
+            mouse2!.processMouseButton(1, down: true)
         }
     }
 
@@ -126,9 +126,9 @@ extension MetalView {
         if !gotMouse { return }
         
         if mouse2 == nil || event.deviceID != 0 {
-            mouse1!.processMouseEvents(events: [.RELEASE_RIGHT])
+            mouse1!.processMouseButton(1, down: false)
         } else {
-            mouse2!.processMouseEvents(events: [.RELEASE_RIGHT])
+            mouse2!.processMouseButton(1, down: false)
         }
     }
         
@@ -136,13 +136,7 @@ extension MetalView {
         
         if !gotMouse { return }
         
-        let dx = event.deltaX
-        let dy = event.deltaY
-        
-        // Make coordinate independent of window size
-        let scaleX = (256.0 * 400.0) / frame.width
-        let scaleY = (256.0 * 300.0) / frame.height
-        let dxdy = NSPoint(x: dx * scaleX, y: dy * scaleY)
+        let dxdy = NSPoint(x: event.deltaX, y: event.deltaY)
 
         // Report the new location to the mouse
         if mouse2 == nil || event.deviceID != 0 {

@@ -130,7 +130,6 @@ class PIAInspector: Inspector {
 
     // Cached state
     var piaInfo: tiara.PIAInfo!
-    var piaStats: tiara.PIAMetrics!
 
     override var displayedPanel: Panel { return .pia }
 

@@ -22,8 +22,8 @@ class CartridgeSettingsViewController: SettingsViewController {
 
         super.viewDidLoad()
 
-        let first = CartType.A26_0840.rawValue
-        let last = CartType.A26_X07.rawValue
+        let first = CartType.A26_2K.rawValue
+        let last = CartType.A26_32IN1.rawValue
 
         for i in first ... last {
 
@@ -37,22 +37,13 @@ class CartridgeSettingsViewController: SettingsViewController {
 
         guard isViewLoaded, controller != nil else { return }
 
-        func validCartType(_ type: CartType) -> Bool {
-
-            return type.rawValue >= CartType.A26_0840.rawValue &&
-            type.rawValue <= CartType.A26_X07.rawValue
-        }
-
         if let emu = emu {
 
-            let traits = emu.cartPort.traits
+            let cart = emu.cartPort!
 
-            let type = traits.cartType
-            let hasCart = type != .NONE
-            let known = hasCart && type != .UNKNOWN
-            let name = traits.name != nil ? String(cString: traits.name) : ""
-            let manufacturer = traits.manufacturer != nil ? String(cString: traits.manufacturer) : ""
-            let supported = traits.supported
+            let type = cart.type
+            let hasCart = type != .UNKNOWN
+            let name = cart.title ?? ""
 
             let romMissing = NSImage(named: "cart_missing")
             let romDefault = NSImage(named: "cart_original")
@@ -65,7 +56,7 @@ class CartridgeSettingsViewController: SettingsViewController {
             if hasCart {
 
                 cartName.stringValue = name == "" ? "Unknown cartridge" : name
-                cartManufacturer.stringValue = manufacturer
+                cartManufacturer.stringValue = ""
                 cartModel.stringValue = ""
                 cartType.stringValue = type.description
 
@@ -77,15 +68,11 @@ class CartridgeSettingsViewController: SettingsViewController {
                 cartType.stringValue = ""
             }
             
-            // PopUps
+            // PopUps (the cartridge type is detected automatically)
             cartType.isHidden = !hasCart
-            if validCartType(type) {
-                cartType.selectItem(withTag: traits.cartType.rawValue)
-                cartType.isEnabled = true
-            } else {
-                cartType.isEnabled = false
-            }
-            cartWarning.isHidden = !hasCart || supported
+            cartType.selectItem(withTag: type.rawValue)
+            cartType.isEnabled = false
+            cartWarning.isHidden = true
         }
     }
 
@@ -96,18 +83,6 @@ class CartridgeSettingsViewController: SettingsViewController {
     @IBAction func cartDeleteAction(_ sender: Any!) {
 
         emu?.cartPort.detachCartridge()
-        refresh()
-    }
-
-    @IBAction func cartSetTypeAction(_ sender: NSPopUpButton!) {
-
-        emu?.setAsync(.CART_TYPE, value: sender.selectedTag())
-        refresh()
-    }
-
-    override func preset(tag: Int) {
-
-        emu?.cartPort.revertCartType()
         refresh()
     }
 

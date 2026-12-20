@@ -53,8 +53,8 @@ class Configuration {
     }
 
     var ramPattern: Int {
-        get { return emu?.get(.RAM_INIT_PATTERN) ?? 0 }
-        set { emu?.setAsync(.RAM_INIT_PATTERN, value: newValue) }
+        get { return emu?.get(.MEM_INIT_PATTERN) ?? 0 }
+        set { emu?.setAsync(.MEM_INIT_PATTERN, value: newValue) }
     }
     
     //
@@ -93,11 +93,6 @@ class Configuration {
         }
     }
     
-    var paddleOrientation: Int {
-        get { return emu?.get(.PADDLE_ORIENTATION, id: 1) ?? 0 }
-        set { emu?.setAsync(.PADDLE_ORIENTATION, value: newValue) }
-    }
-
     var autofire: Bool {
         get { return emu?.get(.AUTOFIRE, id: 1) != 0 }
         set { emu?.setAsync(.AUTOFIRE, enable: newValue) }
@@ -139,11 +134,6 @@ class Configuration {
     var runAhead: Int {
         get { return emu?.get(.ATARI_RUN_AHEAD) ?? 0 }
         set { emu?.setAsync(.ATARI_RUN_AHEAD, value: newValue) }
-    }
-
-    var fastPaths: Bool {
-        get { return emu?.get(.ATARI_FAST_PATHS) != 0 }
-        set { emu?.setAsync(.ATARI_FAST_PATHS, enable: newValue) }
     }
 
     //
