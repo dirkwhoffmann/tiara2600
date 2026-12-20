@@ -205,7 +205,7 @@ AudioPort::setOption(Opt opt, i64 value)
         case Opt::AUD_VOL0:
 
             config.vol[channel] = std::clamp(value, 0LL, 100LL);
-            vol[channel] = powf(config.vol[channel] / 100.0f, 1.4f) * 0.000025f;
+            vol[channel] = powf(config.vol[channel] / 100.0f, 1.4f);
             if (emscript) vol[channel] *= 0.15f;
             return;
 

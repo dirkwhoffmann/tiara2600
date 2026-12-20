@@ -84,6 +84,9 @@ class AudioPort final : public SubComponent, public Inspectable<AudioPortInfo, A
     // Panning factors
     float pan[2] ={ };
 
+    // High-pass filter, removes the direct component
+    struct { float x, y; } filter[2] = { };
+
     // Master volumes (fadable)
     utl::Animated<float> volL;
     utl::Animated<float> volR;

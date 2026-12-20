@@ -107,30 +107,52 @@ AudioPort::synthesize(long count, double cyclesPerSample)
 {
     assert(count > 0);
 
+    // Amplitude of the loudest signal at a master volume of 50%
+    constexpr float amplitude = 0.3f;
+
+    // Cutoff frequency of the high-pass filter in Hz
+    constexpr double cutoff = 10.0;
+
+    // Maximum value of a TIA sample (16 * AUDV)
+    constexpr float maxSample = 240.0f;
+
     float vol0 = vol[0]; float pan0 = pan[0];
     float vol1 = vol[1]; float pan1 = pan[1];
     bool fading = volL.isFading() || volR.isFading();
     double cycle = (double)clock;
+    auto decay = float(1.0 - 2.0 * M_PI * cutoff / sampleRate());
+
+    auto process = [&](isize side, float x) {
+
+        /* The outputs of both channels are connected. Together with a resistor
+         * on the main board, they form a voltage divider. That's why two
+         * channels are less than twice as loud as a single one.
+         */
+        x = 2.0f * x / (1.0f + x);
+
+        // Remove the direct component
+        auto &f = filter[side];
+        f.y = x - f.x + decay * f.y;
+        f.x = x;
+        return f.y;
+    };
 
     for (isize i = 0; i < count; i++) {
 
-        float ch0 = sampler[0].interpolate <method> (Cycle(cycle), Cycle(cycle + cyclesPerSample)) * vol0 * 4;
-        float ch1 = sampler[1].interpolate <method> (Cycle(cycle), Cycle(cycle + cyclesPerSample)) * vol1 * 4;
+        // Normalize both channels to the range 0 ... 1
+        float ch0 = sampler[0].interpolate <method> (Cycle(cycle), Cycle(cycle + cyclesPerSample)) / maxSample * vol0;
+        float ch1 = sampler[1].interpolate <method> (Cycle(cycle), Cycle(cycle + cyclesPerSample)) / maxSample * vol1;
 
         // Compute left and right channel output
-        double l = ch0 * (1 - pan0) + ch1 * (1 - pan1);
-        double r = ch0 * pan0 + ch1 * pan1;
+        float l = process(0, ch0 * (1 - pan0) + ch1 * (1 - pan1));
+        float r = process(1, ch0 * pan0 + ch1 * pan1);
 
         // Modulate the master volume
         if (fading) { volL.shift(); volR.shift(); }
 
         // Apply master volume
-        l *= volL;
-        r *= volR;
-
-        // Prevent hearing loss
-        assert(std::abs(l) < 1.0);
-        assert(std::abs(r) < 1.0);
+        l = std::clamp(l * amplitude * volL, -1.0f, 1.0f);
+        r = std::clamp(r * amplitude * volR, -1.0f, 1.0f);
 
         // Write sample into ringbuffer
         stream.write( SamplePair { float(l), float(r) } );
