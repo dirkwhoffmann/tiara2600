@@ -30,7 +30,7 @@ let fmt16x = MyFormatter(radix: 16, min: 0, max: 0xFFFF)
 
 // Base class of all inspector windows. Each panel is implemented by a subclass
 // that is backed by its own XIB file.
-class Inspector: DialogController {
+class Inspector: DialogController, InspectorToolbarHost {
     
     // The available inspector panels
     enum Panel: Int, CaseIterable {
@@ -105,7 +105,7 @@ class Inspector: DialogController {
 
         if window?.toolbar == nil {
 
-            window?.toolbar = InspectorToolbar(inspector: self)
+            window?.toolbar = InspectorToolbar(host: self)
             window?.toolbarStyle = .unifiedCompact
         }
         window?.title = displayedPanel.title

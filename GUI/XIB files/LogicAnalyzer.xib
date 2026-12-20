@@ -13,9 +13,6 @@
                 <outlet property="laColor1" destination="gWw-fl-wE5" id="Rol-OS-lX2"/>
                 <outlet property="laColor2" destination="rhh-2z-4fm" id="YiT-9a-UM5"/>
                 <outlet property="laColor3" destination="oKZ-2a-bGE" id="Mb5-1M-J32"/>
-                <outlet property="laFinishCycleButton" destination="Nby-nM-utH" id="URV-bG-0ii"/>
-                <outlet property="laFinishFrameButton" destination="pp8-Te-COJ" id="r67-4L-Gn5"/>
-                <outlet property="laFinishLineButton" destination="K5y-53-gvg" id="hR3-CE-xo2"/>
                 <outlet property="laHexButtom" destination="XFi-zN-Q9w" id="6oe-Pa-K78"/>
                 <outlet property="laLineField" destination="H7b-QO-4Oo" id="IP1-8U-xm5"/>
                 <outlet property="laLineStepper" destination="9O5-RR-WK8" id="gh8-mP-wg9"/>
@@ -26,11 +23,9 @@
                 <outlet property="laProbe2" destination="8JZ-Ek-Huy" id="H5s-xM-28n"/>
                 <outlet property="laProbe3" destination="aI2-IB-WIS" id="tKa-PG-mtS"/>
                 <outlet property="laRecordBox" destination="EtY-Tj-K6d" id="L9o-be-9Jv"/>
-                <outlet property="laRunButton" destination="2rO-0q-kWb" id="0B2-rW-p4a"/>
                 <outlet property="laScrollView" destination="epY-WN-8k2" id="5y1-l9-kuP"/>
                 <outlet property="laSpinIcon" destination="SQz-QG-gQN" id="NXJ-oc-gSs"/>
                 <outlet property="laSymButtom" destination="WkT-WE-36F" id="Ps5-by-mlk"/>
-                <outlet property="laTimeStamp" destination="neL-Ai-pAD" id="oAM-ea-CnN"/>
                 <outlet property="laX" destination="BlH-nc-yGa" id="qSY-P5-988"/>
                 <outlet property="laY" destination="c3N-oC-KL9" id="3sZ-1W-cLU"/>
                 <outlet property="window" destination="QvC-M9-y7g" id="Psk-RA-Owv"/>
@@ -47,41 +42,8 @@
                 <rect key="frame" x="0.0" y="0.0" width="868" height="329"/>
                 <autoresizingMask key="autoresizingMask"/>
                 <subviews>
-                    <button toolTip="Run / Pause" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="2rO-0q-kWb">
-                        <rect key="frame" x="19" y="18" width="34" height="34"/>
-                        <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
-                        <buttonCell key="cell" type="squareTextured" bezelStyle="texturedSquare" image="pauseTemplate" imagePosition="only" alignment="center" borderStyle="border" imageScaling="proportionallyUpOrDown" inset="2" id="0Iw-ih-Vt2">
-                            <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
-                            <font key="font" metaFont="system"/>
-                        </buttonCell>
-                        <connections>
-                            <action selector="runAction:" target="-2" id="FiJ-ad-P0T"/>
-                        </connections>
-                    </button>
-                    <button toolTip="Finish line" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="K5y-53-gvg">
-                        <rect key="frame" x="87" y="18" width="34" height="34"/>
-                        <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
-                        <buttonCell key="cell" type="squareTextured" bezelStyle="texturedSquare" image="execLineTemplate" imagePosition="only" alignment="center" borderStyle="border" imageScaling="proportionallyUpOrDown" inset="2" id="aOb-Ik-OCT">
-                            <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
-                            <font key="font" metaFont="system"/>
-                        </buttonCell>
-                        <connections>
-                            <action selector="finishLineAction:" target="-2" id="ewn-sl-F43"/>
-                        </connections>
-                    </button>
-                    <button toolTip="Finish frame" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="pp8-Te-COJ">
-                        <rect key="frame" x="121" y="18" width="34" height="34"/>
-                        <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
-                        <buttonCell key="cell" type="squareTextured" bezelStyle="texturedSquare" image="execFrameTemplate" imagePosition="only" alignment="center" borderStyle="border" imageScaling="proportionallyUpOrDown" inset="2" id="IsP-C6-lDn">
-                            <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
-                            <font key="font" metaFont="system"/>
-                        </buttonCell>
-                        <connections>
-                            <action selector="finishFrameAction:" target="-2" id="O66-lP-AJa"/>
-                        </connections>
-                    </button>
                     <button verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="mGW-YN-iYx">
-                        <rect key="frame" x="304" y="26" width="76" height="18"/>
+                        <rect key="frame" x="19" y="26" width="76" height="18"/>
                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
                         <buttonCell key="cell" type="check" title="Break at" bezelStyle="regularSquare" imagePosition="left" inset="2" id="a6T-tO-XPL">
                             <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
@@ -92,7 +54,7 @@
                         </connections>
                     </button>
                     <textField focusRingType="none" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="c3N-oC-KL9">
-                        <rect key="frame" x="381" y="24" width="31" height="21"/>
+                        <rect key="frame" x="96" y="24" width="31" height="21"/>
                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
                         <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" borderStyle="bezel" title="100" drawsBackground="YES" id="AGZ-nb-iqV">
                             <font key="font" metaFont="system"/>
@@ -104,7 +66,7 @@
                         </connections>
                     </textField>
                     <textField focusRingType="none" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="BlH-nc-yGa">
-                        <rect key="frame" x="425" y="24" width="33" height="21"/>
+                        <rect key="frame" x="140" y="24" width="33" height="21"/>
                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
                         <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" borderStyle="bezel" title="0" drawsBackground="YES" id="vFx-6S-7Lq">
                             <font key="font" metaFont="system"/>
@@ -116,7 +78,7 @@
                         </connections>
                     </textField>
                     <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Oja-Gs-KvB">
-                        <rect key="frame" x="414" y="27" width="8" height="16"/>
+                        <rect key="frame" x="129" y="27" width="8" height="16"/>
                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
                         <textFieldCell key="cell" lineBreakMode="clipping" title=":" id="u8p-d0-HCZ">
                             <font key="font" metaFont="system"/>
@@ -360,36 +322,6 @@
                                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                     <textFieldCell key="cell" controlSize="small" lineBreakMode="clipping" title="Zoom:" id="fiw-vk-7Hi">
                                         <font key="font" metaFont="smallSystem"/>
-                                        <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
-                                        <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
-                                    </textFieldCell>
-                                </textField>
-                            </subviews>
-                        </view>
-                    </box>
-                    <button toolTip="Step one cycle" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Nby-nM-utH">
-                        <rect key="frame" x="53" y="18" width="34" height="34"/>
-                        <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
-                        <buttonCell key="cell" type="squareTextured" bezelStyle="texturedSquare" image="execCycleTemplate" imagePosition="only" alignment="center" borderStyle="border" imageScaling="proportionallyUpOrDown" inset="2" id="2hr-UK-n6R">
-                            <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
-                            <font key="font" metaFont="system"/>
-                        </buttonCell>
-                        <connections>
-                            <action selector="finishCycleAction:" target="-2" id="q47-rh-ijb"/>
-                        </connections>
-                    </button>
-                    <box fixedFrame="YES" title="Box" titlePosition="noTitle" translatesAutoresizingMaskIntoConstraints="NO" id="oEU-YG-hGh">
-                        <rect key="frame" x="155" y="16" width="142" height="37"/>
-                        <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                        <view key="contentView" id="wIN-QX-Kpf">
-                            <rect key="frame" x="4" y="5" width="134" height="29"/>
-                            <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
-                            <subviews>
-                                <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="neL-Ai-pAD">
-                                    <rect key="frame" x="4" y="7" width="127" height="16"/>
-                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
-                                    <textFieldCell key="cell" lineBreakMode="clipping" alignment="center" title="9999999:000:000" id="AZA-C4-T5y">
-                                        <font key="font" metaFont="system"/>
                                         <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
                                         <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
                                     </textFieldCell>

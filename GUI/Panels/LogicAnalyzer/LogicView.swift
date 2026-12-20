@@ -60,12 +60,49 @@ class LogicView: NSView {
     let mono = NSFont.monospacedSystemFont(ofSize: 10, weight: .regular)
     let system = NSFont.systemFont(ofSize: 12)
 
-    /*
-    override func awakeFromNib() {
+    // The sample below the mouse pointer (nil if the pointer is outside)
+    var hoveredSample: (hpos: Int, channel: Int?)?
+    private var trackingArea: NSTrackingArea?
 
-        super.awakeFromNib()
+    //
+    // Tracking the mouse
+    //
+
+    override func updateTrackingAreas() {
+
+        super.updateTrackingAreas()
+
+        if let area = trackingArea { removeTrackingArea(area) }
+        trackingArea = NSTrackingArea(rect: .zero,
+                                      options: [.mouseMoved, .mouseEnteredAndExited,
+                                                .activeAlways, .inVisibleRect],
+                                      owner: self, userInfo: nil)
+        addTrackingArea(trackingArea!)
     }
-    */
+
+    override func mouseMoved(with event: NSEvent) {
+
+        hoveredSample = sample(at: convert(event.locationInWindow, from: nil))
+        analyzer.updateInfo()
+    }
+
+    override func mouseExited(with event: NSEvent) {
+
+        hoveredSample = nil
+        analyzer.updateInfo()
+    }
+
+    // Returns the horizontal position and the channel at a point in the view
+    func sample(at point: NSPoint) -> (hpos: Int, channel: Int?)? {
+
+        if !visible || !bounds.contains(point) { return nil }
+
+        let hpos = min(Int(point.x / (bounds.width / 228)), 227)
+
+        // Each channel occupies a 36 pixel high row below the marker row
+        let row = Int((bounds.maxY - 6 - point.y) / 36) - 1
+        return (hpos, (0...3).contains(row) ? row : nil)
+    }
 
     func update() {
 

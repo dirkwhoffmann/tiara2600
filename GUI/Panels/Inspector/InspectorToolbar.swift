@@ -12,21 +12,60 @@ extension NSToolbarItem.Identifier {
     static let progress = NSToolbarItem.Identifier("Inspector.Progress")
     static let execution = NSToolbarItem.Identifier("Inspector.Execution")
     static let format = NSToolbarItem.Identifier("Inspector.Format")
+    static let info = NSToolbarItem.Identifier("Inspector.Info")
 }
 
 /* Toolbar of an inspector window. In contrast to VirtualC64, there is no item
  * for selecting the displayed panel. The panel is chosen when the inspector is
  * opened (see MyController.openInspector).
+ *
+ * The layout follows Si2600: the execution controls on the left, a line of
+ * panel-specific information in the middle (see 'info'), and the beam
+ * position and the number format on the right.
  */
+/* A window that shows an inspector toolbar (an inspector or the logic analyzer)
+ */
+@MainActor
+protocol InspectorToolbarHost: AnyObject {
+
+    var emu: EmulatorProxy? { get }
+
+    // Indicates if numbers are shown in hexadecimal format
+    var hex: Bool { get set }
+
+    func fullRefresh()
+}
+
 @MainActor
 class InspectorToolbar: NSToolbar, NSToolbarDelegate {
 
-    var inspector: Inspector!
-    var emu: EmulatorProxy? { inspector.emu }
+    weak var host: InspectorToolbarHost?
+    var emu: EmulatorProxy? { host?.emu }
+
+    // Color of the beam position (nil = default color)
+    var progressColor: NSColor? { didSet { updateToolbar(full: false) } }
 
     var progress: MyToolbarItem!
     var execution: MyToolbarItemGroup!
     var format: MyToolbarMenuItem!
+    var infoItem: NSToolbarItem!
+
+    // A line of text shown right of the execution controls (empty if unused)
+    let infoField: NSTextField = {
+
+        let field = NSTextField(labelWithString: "")
+        field.font = NSFont.monospacedSystemFont(ofSize: 12, weight: .regular)
+        field.textColor = .secondaryLabelColor
+        field.lineBreakMode = .byTruncatingTail
+        field.translatesAutoresizingMaskIntoConstraints = false
+        field.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        return field
+    }()
+
+    var info: String {
+        get { infoField.stringValue }
+        set { if infoField.stringValue != newValue { infoField.stringValue = newValue } }
+    }
 
     override init(identifier: NSToolbar.Identifier) {
 
@@ -36,26 +75,31 @@ class InspectorToolbar: NSToolbar, NSToolbarDelegate {
         self.displayMode = .iconOnly
     }
 
-    convenience init(inspector: Inspector) {
+    convenience init(host: InspectorToolbarHost) {
 
         self.init(identifier: "InspectorToolbar")
-        self.inspector = inspector
+        self.host = host
     }
 
     func toolbarAllowedItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
 
-        return [ .progress,
-                 .execution,
+        return [ .execution,
+                 .info,
+                 .progress,
                  .format,
+                 .space,
                  .flexibleSpace ]
     }
 
     func toolbarDefaultItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
 
-        return [ .progress,
+        // The spaces keep macOS from merging the items into a single group
+        return [ .execution,
+                 .space,
+                 .info,
                  .flexibleSpace,
-                 .execution,
-                 .flexibleSpace,
+                 .progress,
+                 .space,
                  .format ]
     }
 
@@ -110,6 +154,33 @@ class InspectorToolbar: NSToolbar, NSToolbarDelegate {
             execution.setToolTip("Finish frame", forSegment: 5)
             return execution
 
+        case .info:
+
+            // The field has a fixed preferred width and shrinks in narrow windows
+            let container = NSView()
+            container.translatesAutoresizingMaskIntoConstraints = false
+            container.addSubview(infoField)
+
+            let preferred = container.widthAnchor.constraint(equalToConstant: 320)
+            preferred.priority = .defaultHigh
+
+            NSLayoutConstraint.activate([
+
+                infoField.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 8),
+                infoField.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -8),
+                infoField.centerYAnchor.constraint(equalTo: container.centerYAnchor),
+                container.heightAnchor.constraint(equalToConstant: 24),
+                container.widthAnchor.constraint(greaterThanOrEqualToConstant: 80),
+                preferred
+            ])
+
+            infoItem = NSToolbarItem(itemIdentifier: .info)
+            infoItem.view = container
+            infoItem.label = "Info"
+            infoItem.paletteLabel = "Info"
+            infoItem.visibilityPriority = .low
+            return infoItem
+
         case .format:
 
             let menuItems = [ (Symbol.bulletlist, "Hexadecimal", 0),
@@ -137,12 +208,12 @@ class InspectorToolbar: NSToolbar, NSToolbarDelegate {
 
     func updateToolbar(full: Bool) {
 
-        guard let emu = emu else { return }
+        guard let emu = emu, let host = host, progress != nil else { return }
 
         if full {
 
             progress.button.font = NSFont.monospacedSystemFont(ofSize: 14, weight: .regular)
-            format.selectItem(withTag: inspector.hex ? 0 : 1)
+            format.selectItem(withTag: host.hex ? 0 : 1)
             format.button.image = Symbol.get(.bulletlist)
 
             let running = emu.running
@@ -154,8 +225,23 @@ class InspectorToolbar: NSToolbar, NSToolbarDelegate {
 
         let frame = emu.atari.info.frame
         let tiaInfo = emu.tia.info
-        let fmt = inspector.hex ? "%X:%03X:%03X" : "%d:%03d:%03d"
-        progress.button.title = String(format: fmt, frame, tiaInfo.posy, tiaInfo.posx)
+        let fmt = host.hex ? "%X:%03X:%03X" : "%d:%03d:%03d"
+        let title = String(format: fmt, frame, tiaInfo.posy, tiaInfo.posx)
+
+        if let color = progressColor {
+
+            let style = NSMutableParagraphStyle()
+            style.alignment = .center
+            progress.button.attributedTitle = NSAttributedString(string: title, attributes: [
+                .font: progress.button.font ?? NSFont.monospacedSystemFont(ofSize: 14, weight: .regular),
+                .foregroundColor: color,
+                .paragraphStyle: style
+            ])
+
+        } else {
+
+            progress.button.title = title
+        }
     }
 
     //
@@ -195,7 +281,7 @@ class InspectorToolbar: NSToolbar, NSToolbarDelegate {
 
     @objc private func formatAction(_ sender: NSMenuItem) {
 
-        inspector.hex = sender.tag == 0
-        inspector.fullRefresh()
+        host?.hex = sender.tag == 0
+        host?.fullRefresh()
     }
 }

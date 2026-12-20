@@ -7,7 +7,7 @@
 // See https://www.gnu.org for license information
 // -----------------------------------------------------------------------------
 
-class LogicAnalyzer: DialogController {
+class LogicAnalyzer: DialogController, InspectorToolbarHost {
     
     var config: Configuration { return parent.config }
 
@@ -34,15 +34,18 @@ class LogicAnalyzer: DialogController {
     @IBOutlet weak var laSymButtom: NSButton!
     @IBOutlet weak var laHexButtom: NSButton!
 
-    @IBOutlet weak var laRunButton: NSButton!
-    @IBOutlet weak var laFinishCycleButton: NSButton!
-    @IBOutlet weak var laFinishLineButton: NSButton!
-    @IBOutlet weak var laFinishFrameButton: NSButton!
-
-    @IBOutlet weak var laTimeStamp: NSTextField!
     @IBOutlet weak var laBeamTrap: NSButton!
     @IBOutlet weak var laX: NSTextField!
     @IBOutlet weak var laY: NSTextField!
+
+    // The toolbar with the execution controls and the beam position
+    var toolbar: InspectorToolbar? { return window?.toolbar as? InspectorToolbar }
+
+    // Indicates if numbers are shown in hexadecimal format
+    var hex: Bool {
+        get { laLogicView.formatter.hex }
+        set { laLogicView.formatter.hex = newValue }
+    }
 
     // Indicates if the panel needs to be updated
     var isDirty = false
@@ -119,14 +122,17 @@ class LogicAnalyzer: DialogController {
         initPopup(button: laProbe1)
         initPopup(button: laProbe2)
         initPopup(button: laProbe3)
-
-        // Assign styles
-        laTimeStamp.font = NSFont.monospacedSystemFont(ofSize: 12, weight: .regular)
     }
 
     override func showWindow(_ sender: Any?) {
 
         super.showWindow(self)
+
+        if window?.toolbar == nil {
+
+            window?.toolbar = InspectorToolbar(host: self)
+            window?.toolbarStyle = .unifiedCompact
+        }
         fullRefresh()
     }
 
@@ -150,26 +156,6 @@ class LogicAnalyzer: DialogController {
         let atariInfo = emu.atari.info
         if emu.running { running += 1 } else { running = 0 }
 
-        if full {
-
-            if running > 0 {
-
-                laRunButton.image = NSImage(named: "pauseTemplate")
-                laRunButton.toolTip = "Pause"
-                laFinishCycleButton.isEnabled = false
-                laFinishLineButton.isEnabled = false
-                laFinishFrameButton.isEnabled = false
-
-            } else {
-
-                laRunButton.image = NSImage(named: "runTemplate")
-                laRunButton.toolTip = "Run"
-                laFinishCycleButton.isEnabled = true
-                laFinishLineButton.isEnabled = true
-                laFinishFrameButton.isEnabled = true
-            }
-        }
-
         // Probes
         if linked { line = info.posy }
         laLineField.integerValue = line
@@ -187,8 +173,6 @@ class LogicAnalyzer: DialogController {
         laProbe3.selectItem(withTag: probe3)
 
         // Bottom bar
-        laTimeStamp.stringValue = String(format: "%d:%03d:%03d",
-                                         atariInfo.frame, info.posy, info.posx)
         laX.isEnabled = laBeamTrap.state == .on
         laY.isEnabled = laBeamTrap.state == .on
         laSymButtom.state = laLogicView.formatter.symbolic ? .on : .off
@@ -229,8 +213,29 @@ class LogicAnalyzer: DialogController {
         }
 
         laLogicView.update()
+        toolbar?.updateToolbar(full: full)
+        updateInfo()
 
         isDirty = false
+    }
+
+    // Shows the sample below the mouse pointer in the toolbar
+    func updateInfo() {
+
+        guard let toolbar = toolbar else { return }
+        guard let emu = emu, laLogicView.visible,
+              let sample = laLogicView.hoveredSample else { toolbar.info = ""; return }
+
+        let fmt = hex ? "%X:%03X:%03X" : "%d:%03d:%03d"
+        var result = String(format: fmt, emu.atari.info.frame, line, sample.hpos)
+
+        if let channel = sample.channel, laLogicView.probe[channel] != .NONE,
+           let value = laLogicView.getData(x: sample.hpos, channel: channel) {
+
+            let text = laLogicView.formatter.string(from: value, bitWidth: laLogicView.bitWidth[channel])
+            result += "   Value: " + text
+        }
+        toolbar.info = result
     }
 
     //
@@ -249,7 +254,7 @@ class LogicAnalyzer: DialogController {
 
     func run() {
 
-        laTimeStamp.textColor = .labelColor
+        toolbar?.progressColor = nil
         fullRefresh()
     }
 
@@ -260,7 +265,7 @@ class LogicAnalyzer: DialogController {
 
     func step() {
 
-        laTimeStamp.textColor = .labelColor
+        toolbar?.progressColor = nil
         fullRefresh()
     }
 
@@ -271,7 +276,7 @@ class LogicAnalyzer: DialogController {
 
     func signalBeamtrap() {
 
-        laTimeStamp.textColor = .warning
+        toolbar?.progressColor = .warning
     }
 
     //
@@ -329,28 +334,6 @@ class LogicAnalyzer: DialogController {
         zoom = sender.doubleValue
     }
 
-    @IBAction func runAction(_ sender: NSButton!) {
-
-        if let emu = emu {
-            if emu.running { emu.pauseAsync() } else { try? emu.runAsync() }
-        }
-    }
-
-    @IBAction func finishCycleAction(_ sender: NSButton!) {
-
-        emu?.stepCycle()
-    }
-
-    @IBAction func finishLineAction(_ sender: NSButton!) {
-
-        emu?.finishLine()
-    }
-
-    @IBAction func finishFrameAction(_ sender: NSButton!) {
-
-        emu?.finishFrame()
-    }
-
     @IBAction func beamtrapAction(_ sender: NSButton!) {
 
         if sender.state == .on {
@@ -389,12 +372,12 @@ class LogicAnalyzer: DialogController {
     @IBAction func symAction(_ sender: NSButton!) {
 
         laLogicView.formatter.symbolic = sender.state == .on
-        refresh()
+        fullRefresh()
     }
 
     @IBAction func hexAction(_ sender: NSButton!) {
 
         laLogicView.formatter.hex = sender.state == .on
-        refresh()
+        fullRefresh()
     }
 }
