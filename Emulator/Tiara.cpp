@@ -127,10 +127,10 @@ Tiara::getCachedInfo() const
     return emu->getCachedInfo();
 }
 
-const EmulatorStats &
-Tiara::getStats() const 
+const EmulatorMetrics &
+Tiara::getMetrics() const 
 {
-    return emu->getStats();
+    return emu->getMetrics();
 }
 
 bool
@@ -182,9 +182,9 @@ Tiara::isTracking() const
 }
 
 void 
-Tiara::isReady() const
+Tiara::checkReady() const
 {
-    return emu->isReady();
+    return emu->checkReady();
 }
 
 void 
@@ -302,19 +302,19 @@ Tiara::isLaunched() const
 }
 
 i64
-Tiara::get(Option option) const
+Tiara::get(Opt option) const
 {
     return emu->get(option);
 }
 
 i64
-Tiara::get(Option option, long id) const
+Tiara::get(Opt option, long id) const
 {
     return emu->get(option, id);
 }
 
 void
-Tiara::set(Option opt, i64 value)
+Tiara::set(Opt opt, i64 value)
 {
     emu->check(opt, value);
     put(CMD_CONFIG_ALL, ConfigCmd { .option = opt, .value = value });
@@ -322,7 +322,7 @@ Tiara::set(Option opt, i64 value)
 }
 
 void
-Tiara::set(Option opt, i64 value, long id)
+Tiara::set(Opt opt, i64 value, long id)
 {
     emu->check(opt, value, { id });
     put(CMD_CONFIG, ConfigCmd { .option = opt, .value = value, .id = id });
@@ -342,7 +342,7 @@ Tiara::exportConfig(std::ostream& stream) const
 }
 
 void
-Tiara::put(const Cmd &cmd)
+Tiara::put(const Command &cmd)
 {
     emu->put(cmd);
 }
@@ -660,13 +660,13 @@ MemoryAPI::poke(u16 addr, u8 val)
 }
 
 string
-MemoryAPI::memdump(u16 addr, isize num, bool hex, isize pads, MemoryType src) const
+MemoryAPI::memdump(u16 addr, isize num, bool hex, isize pads, MemType src) const
 {
     return mem->memdump(addr, num, hex, pads, src);
 }
 
 string
-MemoryAPI::txtdump(u16 addr, isize num, MemoryType src) const
+MemoryAPI::txtdump(u16 addr, isize num, MemType src) const
 {
     return mem->txtdump(addr, num, src);
 }
@@ -700,10 +700,10 @@ PIAAPI::getCachedInfo() const
     return pia->getCachedInfo();
 }
 
-PIAStats
-PIAAPI::getStats() const
+PIAMetrics
+PIAAPI::getMetrics() const
 {
-    return pia->getStats();
+    return pia->getMetrics();
 }
 
 
@@ -735,10 +735,10 @@ TIAAPI::getCachedInfo() const
     return tia->getCachedInfo();
 }
 
-TIAStats
-TIAAPI::getStats() const
+TIAMetrics
+TIAAPI::getMetrics() const
 {
-    return tia->getStats();
+    return tia->getMetrics();
 }
 
 u32
@@ -801,10 +801,10 @@ TIAAPI::toggleRegWatch(TIARegister reg)
 // Audio port
 //
 
-AudioPortStats
-AudioPortAPI::getStats() const
+AudioPortMetrics
+AudioPortAPI::getMetrics() const
 {
-    return audioPort->getStats();
+    return audioPort->getMetrics();
 }
 
 isize
@@ -945,7 +945,7 @@ RetroShellAPI::cursorRel()
 }
 
 void
-RetroShellAPI::press(RetroShellKey key, bool shift)
+RetroShellAPI::press(RSKey key, bool shift)
 {
     retroShell->press(key, shift);
 }
@@ -1071,7 +1071,7 @@ DefaultsAPI::get(const string &key) const
 }
 
 i64
-DefaultsAPI::get(Option option, isize nr) const
+DefaultsAPI::get(Opt option, isize nr) const
 {
     return defaults->get(option, nr);
 }
@@ -1089,7 +1089,7 @@ DefaultsAPI::getFallback(const string &key) const
 }
 
 i64
-DefaultsAPI::getFallback(Option option, isize nr) const
+DefaultsAPI::getFallback(Opt option, isize nr) const
 {
     return defaults->getFallback(option, nr);
 }
@@ -1101,25 +1101,25 @@ DefaultsAPI::set(const string &key, const string &value)
 }
 
 void
-DefaultsAPI::set(Option opt, const string &value)
+DefaultsAPI::set(Opt opt, const string &value)
 {
     defaults->set(opt, value);
 }
 
 void
-DefaultsAPI::set(Option opt, const string &value, std::vector<isize> objids)
+DefaultsAPI::set(Opt opt, const string &value, std::vector<isize> objids)
 {
     defaults->set(opt, value, objids);
 }
 
 void
-DefaultsAPI::set(Option opt, i64 value)
+DefaultsAPI::set(Opt opt, i64 value)
 {
     defaults->set(opt, value);
 }
 
 void
-DefaultsAPI::set(Option opt, i64 value, std::vector<isize> objids)
+DefaultsAPI::set(Opt opt, i64 value, std::vector<isize> objids)
 {
     defaults->set(opt, value, objids);
 }
@@ -1131,25 +1131,25 @@ DefaultsAPI::setFallback(const string &key, const string &value)
 }
 
 void
-DefaultsAPI::setFallback(Option opt, const string &value)
+DefaultsAPI::setFallback(Opt opt, const string &value)
 {
     defaults->setFallback(opt, value);
 }
 
 void
-DefaultsAPI::setFallback(Option opt, const string &value, std::vector<isize> objids)
+DefaultsAPI::setFallback(Opt opt, const string &value, std::vector<isize> objids)
 {
     defaults->setFallback(opt, value, objids);
 }
 
 void
-DefaultsAPI::setFallback(Option opt, i64 value)
+DefaultsAPI::setFallback(Opt opt, i64 value)
 {
     defaults->setFallback(opt, value);
 }
 
 void
-DefaultsAPI::setFallback(Option opt, i64 value, std::vector<isize> objids)
+DefaultsAPI::setFallback(Opt opt, i64 value, std::vector<isize> objids)
 {
     defaults->setFallback(opt, value, objids);
 }
@@ -1167,13 +1167,13 @@ DefaultsAPI::remove(const string &key)
 }
 
 void
-DefaultsAPI::remove(Option option)
+DefaultsAPI::remove(Opt option)
 {
     defaults->remove(option);
 }
 
 void
-DefaultsAPI::remove(Option option, std::vector <isize> objids)
+DefaultsAPI::remove(Opt option, std::vector <isize> objids)
 {
     defaults->remove(option, objids);
 }

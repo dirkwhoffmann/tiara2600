@@ -122,7 +122,7 @@ ControlPort::readPotY() const
 }
 
 void
-ControlPort::processCommand(const Cmd &cmd)
+ControlPort::processCommand(const Command &cmd)
 {
     switch (cmd.type) {
 

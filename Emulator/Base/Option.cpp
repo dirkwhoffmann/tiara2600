@@ -20,7 +20,7 @@
 namespace tiara {
 
 std::unique_ptr<OptionParser>
-OptionParser::create(Option opt, i64 arg)
+OptionParser::create(Opt opt, i64 arg)
 {
     auto enumParser = [&]<typename T>() { return std::unique_ptr<EnumParser<T>>(new EnumParser<T>(opt, arg)); };
     auto boolParser = [&]() { return std::unique_ptr<BoolParser>(new BoolParser(opt, arg)); };
@@ -138,31 +138,31 @@ OptionParser::create(Option opt, i64 arg)
 }
 
 i64 
-OptionParser::parse(Option opt, const string &arg)
+OptionParser::parse(Opt opt, const string &arg)
 {
     return create(opt)->parse(arg);
 }
 
 string
-OptionParser::asPlainString(Option opt, i64 arg)
+OptionParser::asPlainString(Opt opt, i64 arg)
 {
     return create(opt, arg)->asPlainString();
 }
 
 string
-OptionParser::asString(Option opt, i64 arg)
+OptionParser::asString(Opt opt, i64 arg)
 {
     return create(opt, arg)->asString();
 }
 
 string
-OptionParser::keyList(Option opt)
+OptionParser::keyList(Opt opt)
 {
     return create(opt)->keyList();
 }
 
 string
-OptionParser::argList(Option opt)
+OptionParser::argList(Opt opt)
 {
     return create(opt)->argList();
 }

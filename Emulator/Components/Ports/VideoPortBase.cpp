@@ -29,7 +29,7 @@ VideoPort::_dump(Category category, std::ostream& os) const
 }
 
 i64
-VideoPort::getOption(Option option) const
+VideoPort::getOption(Opt option) const
 {
     switch (option) {
 
@@ -41,7 +41,7 @@ VideoPort::getOption(Option option) const
 }
 
 void
-VideoPort::checkOption(Option opt, i64 value)
+VideoPort::checkOption(Opt opt, i64 value)
 {
     switch (opt) {
 
@@ -55,7 +55,7 @@ VideoPort::checkOption(Option opt, i64 value)
 }
 
 void
-VideoPort::setOption(Option opt, i64 value)
+VideoPort::setOption(Opt opt, i64 value)
 {
     checkOption(opt, value);
 

@@ -87,7 +87,7 @@ DebugConsole::pressReturn(bool shift)
 }
 
 void
-DebugConsole::initCommands(Command &root)
+DebugConsole::initCommands(RSCommand &root)
 {
     Console::initCommands(root);
 
@@ -123,7 +123,7 @@ DebugConsole::initCommands(Command &root)
     // Program execution
     //
 
-    Command::currentGroup = "Program execution";
+    RSCommand::currentGroup = "Program execution";
 
     root.add({"goto"}, { }, { Arg::value },
              std::pair <string, string>("g[oto]", "Goto address"),
@@ -249,7 +249,7 @@ DebugConsole::initCommands(Command &root)
     // Monitoring
     //
 
-    Command::currentGroup = "Monitoring";
+    RSCommand::currentGroup = "Monitoring";
 
     root.add({"d"}, { }, { Arg::address },
              "Disassemble instructions",
@@ -345,7 +345,7 @@ DebugConsole::initCommands(Command &root)
     root.add({"?"},
              "Inspect a component");
 
-    Command::currentGroup = "Components";
+    RSCommand::currentGroup = "Components";
 
     root.add({"?", "thread"},       "Emulator thread");
 
@@ -403,7 +403,7 @@ DebugConsole::initCommands(Command &root)
         dump(cartPort, { Category::Config, Category::State });
     });
 
-    Command::currentGroup = "Peripherals";
+    RSCommand::currentGroup = "Peripherals";
 
     cmd = port1.shellName();
     description = port1.description();
@@ -440,7 +440,7 @@ DebugConsole::initCommands(Command &root)
         dump(audioPort, { Category::Config, Category::State });
     });
 
-    Command::currentGroup = "Miscellaneous";
+    RSCommand::currentGroup = "Miscellaneous";
 
     cmd = host.shellName();
     description = host.description();
@@ -454,7 +454,7 @@ DebugConsole::initCommands(Command &root)
     // Miscellaneous
     //
 
-    Command::currentGroup = "Miscellaneous";
+    RSCommand::currentGroup = "Miscellaneous";
 
     root.add({"checksums"},
              "Displays checksum of various components",

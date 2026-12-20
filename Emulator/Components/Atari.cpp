@@ -291,9 +291,9 @@ Atari::exportConfig(std::ostream &stream) const
 }
 
 i64
-Atari::get(Option opt, isize objid) const
+Atari::get(Opt opt, isize objid) const
 {
-    debug(CNF_DEBUG, "get(%s, %ld)\n", OptionEnum::key(opt), objid);
+    debug(CNF_DEBUG, "get(%s, %ld)\n", OptEnum::key(opt), objid);
 
     auto target = routeOption(opt, objid);
     if (target == nullptr) throw Error(TIARA_ERROR_OPT_INV_ID);
@@ -301,7 +301,7 @@ Atari::get(Option opt, isize objid) const
 }
 
 void
-Atari::check(Option opt, i64 value, const std::vector<isize> objids)
+Atari::check(Opt opt, i64 value, const std::vector<isize> objids)
 {
     value = overrideOption(opt, value);
 
@@ -312,13 +312,13 @@ Atari::check(Option opt, i64 value, const std::vector<isize> objids)
             auto target = routeOption(opt, objid);
             if (target == nullptr) break;
 
-            debug(CNF_DEBUG, "check(%s, %lld, %ld)\n", OptionEnum::key(opt), value, objid);
+            debug(CNF_DEBUG, "check(%s, %lld, %ld)\n", OptEnum::key(opt), value, objid);
             target->checkOption(opt, value);
         }
     }
     for (auto &objid : objids) {
 
-        debug(CNF_DEBUG, "check(%s, %lld, %ld)\n", OptionEnum::key(opt), value, objid);
+        debug(CNF_DEBUG, "check(%s, %lld, %ld)\n", OptEnum::key(opt), value, objid);
 
         auto target = routeOption(opt, objid);
         if (target == nullptr) throw Error(TIARA_ERROR_OPT_INV_ID);
@@ -328,7 +328,7 @@ Atari::check(Option opt, i64 value, const std::vector<isize> objids)
 }
 
 void
-Atari::set(Option opt, i64 value, const std::vector<isize> objids)
+Atari::set(Opt opt, i64 value, const std::vector<isize> objids)
 {
     if (!isInitialized()) initialize();
 
@@ -341,13 +341,13 @@ Atari::set(Option opt, i64 value, const std::vector<isize> objids)
             auto target = routeOption(opt, objid);
             if (target == nullptr) break;
 
-            debug(CNF_DEBUG, "set(%s, %lld, %ld)\n", OptionEnum::key(opt), value, objid);
+            debug(CNF_DEBUG, "set(%s, %lld, %ld)\n", OptEnum::key(opt), value, objid);
             target->setOption(opt, value);
         }
     }
     for (auto &objid : objids) {
 
-        debug(CNF_DEBUG, "set(%s, %lld, %ld)\n", OptionEnum::key(opt), value, objid);
+        debug(CNF_DEBUG, "set(%s, %lld, %ld)\n", OptEnum::key(opt), value, objid);
 
         auto target = routeOption(opt, objid);
         if (target == nullptr) throw Error(TIARA_ERROR_OPT_INV_ID);
@@ -357,7 +357,7 @@ Atari::set(Option opt, i64 value, const std::vector<isize> objids)
 }
 
 void
-Atari::set(Option opt, const string &value, const std::vector<isize> objids)
+Atari::set(Opt opt, const string &value, const std::vector<isize> objids)
 {
     set(opt, OptionParser::parse(opt, value), objids);
 }
@@ -365,30 +365,30 @@ Atari::set(Option opt, const string &value, const std::vector<isize> objids)
 void
 Atari::set(const string &opt, const string &value, const std::vector<isize> objids)
 {
-    set(Option(utl::parseEnum<OptionEnum>(opt)), value, objids);
+    set(Opt(utl::parseEnum<OptEnum>(opt)), value, objids);
 }
 
 Configurable *
-Atari::routeOption(Option opt, isize objid)
+Atari::routeOption(Opt opt, isize objid)
 {
     return CoreComponent::routeOption(opt, objid);
 }
 
 const Configurable *
-Atari::routeOption(Option opt, isize objid) const
+Atari::routeOption(Opt opt, isize objid) const
 {
     auto result = const_cast<Atari *>(this)->routeOption(opt, objid);
     return const_cast<const Configurable *>(result);
 }
 
 i64
-Atari::overrideOption(Option opt, i64 value) const
+Atari::overrideOption(Opt opt, i64 value) const
 {
-    static std::map<Option,i64> overrides = OVERRIDES;
+    static std::map<Opt,i64> overrides = OVERRIDES;
 
     if (overrides.find(opt) != overrides.end()) {
 
-        msg("Overriding option: %s = %lld\n", OptionEnum::key(opt), value);
+        msg("Overriding option: %s = %lld\n", OptEnum::key(opt), value);
         return overrides[opt];
     }
 
@@ -398,12 +398,12 @@ Atari::overrideOption(Option opt, i64 value) const
 void
 Atari::update(CmdQueue &queue)
 {
-    Cmd cmd;
+    Command cmd;
     bool cmdConfig = false;
 
     while (queue.poll(cmd)) {
 
-        debug(CMD_DEBUG, "Command: %s\n", CmdTypeEnum::key(cmd.type));
+        debug(CMD_DEBUG, "RSCommand: %s\n", CmdEnum::key(cmd.type));
 
         switch (cmd.type) {
 
@@ -464,7 +464,7 @@ Atari::update(CmdQueue &queue)
                 break;
 
             default:
-                fatal("Unhandled command: %s\n", CmdTypeEnum::key(cmd.type));
+                fatal("Unhandled command: %s\n", CmdEnum::key(cmd.type));
         }
     }
 
@@ -638,7 +638,7 @@ Atari::eofHandler()
 }
 
 void
-Atari::processCommand(const Cmd &cmd)
+Atari::processCommand(const Command &cmd)
 {
     switch (cmd.type) {
 

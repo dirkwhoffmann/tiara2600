@@ -85,7 +85,7 @@ CommandConsole::pressReturn(bool shift)
 }
 
 void
-CommandConsole::initCommands(Command &root)
+CommandConsole::initCommands(RSCommand &root)
 {
     Console::initCommands(root);
 
@@ -93,7 +93,7 @@ CommandConsole::initCommands(Command &root)
     // Components
     //
 
-    Command::currentGroup = "Components";
+    RSCommand::currentGroup = "Components";
 
     //
     // Components (Atari)
@@ -225,7 +225,7 @@ CommandConsole::initCommands(Command &root)
     // Ports
     //
 
-    Command::currentGroup = "Ports";
+    RSCommand::currentGroup = "Ports";
 
 
     //
@@ -246,7 +246,7 @@ CommandConsole::initCommands(Command &root)
     // Peripherals
     //
 
-    Command::currentGroup = "Peripherals";
+    RSCommand::currentGroup = "Peripherals";
 
 
     //
@@ -357,7 +357,7 @@ CommandConsole::initCommands(Command &root)
     // Miscellaneous
     //
 
-    Command::currentGroup = "Miscellaneous";
+    RSCommand::currentGroup = "Miscellaneous";
 
     //
     // Miscellaneous (Host)

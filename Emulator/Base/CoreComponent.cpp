@@ -88,9 +88,9 @@ CoreComponent::isHalted() const
 }
 
 void
-CoreComponent::isReady() const
+CoreComponent::checkReady() const
 {
-    for (auto c : subComponents) { c->isReady(); }
+    for (auto c : subComponents) { c->checkReady(); }
     _isReady();
 }
 
@@ -128,13 +128,13 @@ CoreComponent::resetConfig()
 }
 
 i64
-CoreComponent::getFallback(Option opt) const
+CoreComponent::getFallback(Opt opt) const
 {
     return emulator.defaults.get(opt);
 }
 
 Configurable *
-CoreComponent::routeOption(Option opt, isize objid)
+CoreComponent::routeOption(Opt opt, isize objid)
 {
     if (this->objid == objid) {
         for (auto &o : getOptions()) if (o == opt) return this;
@@ -412,8 +412,8 @@ void CoreComponent::exportConfig(std::ostream& ss, bool diff) const
             auto currentStr = OptionParser::asPlainString(opt, current);
             auto fallbackStr = OptionParser::asPlainString(opt, fallback);
 
-            string line = cmd + " set " + OptionEnum::key(opt) + " " + currentStr;
-            string comment = diff ? fallbackStr : OptionEnum::help(opt);
+            string line = cmd + " set " + OptEnum::key(opt) + " " + currentStr;
+            string comment = diff ? fallbackStr : OptEnum::help(opt);
 
             ss << std::setw(40) << std::left << line << " # " << comment << std::endl;
         }

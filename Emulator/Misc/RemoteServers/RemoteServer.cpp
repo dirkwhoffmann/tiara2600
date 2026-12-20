@@ -62,7 +62,7 @@ RemoteServer::_didLoad()
 }
 
 i64
-RemoteServer::getOption(Option option) const
+RemoteServer::getOption(Opt option) const
 {
     switch (option) {
             
@@ -77,7 +77,7 @@ RemoteServer::getOption(Option option) const
 }
 
 void
-RemoteServer::checkOption(Option opt, i64 value)
+RemoteServer::checkOption(Opt opt, i64 value)
 {
     switch (opt) {
 
@@ -94,7 +94,7 @@ RemoteServer::checkOption(Option opt, i64 value)
 }
 
 void
-RemoteServer::setOption(Option option, i64 value)
+RemoteServer::setOption(Opt option, i64 value)
 {
     switch (option) {
 

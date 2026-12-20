@@ -395,7 +395,7 @@ class GamePad {
 
         if let id = port {
 
-            let type  = isMouse ? CmdType.MOUSE_EVENT : CmdType.JOY_EVENT
+            let type  = isMouse ? Cmd.MOUSE_EVENT : Cmd.JOY_EVENT
 
             for e in events {
                 c64.put(type, action: GamePadCmd(port: id, action: e))

@@ -51,7 +51,7 @@ AudioPort::cacheInfo(AudioPortInfo &result) const
 }
 
 void
-AudioPort::cacheStats(AudioPortStats &result) const
+AudioPort::cacheMetrics(AudioPortMetrics &result) const
 {
     {   SYNCHRONIZED
         
@@ -80,7 +80,7 @@ AudioPort::_didReset(bool hard)
     clear();
 
     // Clear statistics
-    if (hard) clearStats();
+    if (hard) clearMetrics();
 }
 
 void 
@@ -138,7 +138,7 @@ AudioPort::clear()
 }
 
 i64
-AudioPort::getOption(Option option) const
+AudioPort::getOption(Opt option) const
 {
     switch (option) {
 
@@ -156,7 +156,7 @@ AudioPort::getOption(Option option) const
 }
 
 void
-AudioPort::checkOption(Option opt, i64 value)
+AudioPort::checkOption(Opt opt, i64 value)
 {
     switch (opt) {
 
@@ -188,7 +188,7 @@ AudioPort::checkOption(Option opt, i64 value)
 }
 
 void
-AudioPort::setOption(Option opt, i64 value)
+AudioPort::setOption(Opt opt, i64 value)
 {
     checkOption(opt, value);
 

@@ -145,9 +145,9 @@ enum_long(OPT)
 
     OPT_COUNT
 };
-typedef OPT Option;
+typedef OPT Opt;
 
-struct OptionEnum : utl::Reflectable<OptionEnum, Option> {
+struct OptEnum : utl::Reflectable<OptEnum, Opt> {
 
     static constexpr long minVal = 0;
     static constexpr long maxVal = OPT_COUNT - 1;
@@ -265,7 +265,7 @@ struct OptionEnum : utl::Reflectable<OptionEnum, Option> {
         return "???";
     }
 
-    static const char *help(Option value)
+    static const char *help(Opt value)
     {
         switch (value) {
 

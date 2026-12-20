@@ -332,15 +332,15 @@ Defaults::get(const string &key) const
 }
 
 i64
-Defaults::get(Option option, isize nr) const
+Defaults::get(Opt option, isize nr) const
 {
     try {
 
-        return get(string(OptionEnum::fullKey(option)) + std::to_string(nr));
+        return get(string(OptEnum::fullKey(option)) + std::to_string(nr));
 
     } catch (...) {
 
-        return get(string(OptionEnum::fullKey(option)));
+        return get(string(OptEnum::fullKey(option)));
     }
 }
 
@@ -369,15 +369,15 @@ Defaults::getFallback(const string &key) const
 }
 
 i64
-Defaults::getFallback(Option option, isize nr) const
+Defaults::getFallback(Opt option, isize nr) const
 {
     try {
 
-        return getFallback(string(OptionEnum::fullKey(option)) + std::to_string(nr));
+        return getFallback(string(OptEnum::fullKey(option)) + std::to_string(nr));
 
     } catch (...) {
 
-        return getFallback(string(OptionEnum::fullKey(option)));
+        return getFallback(string(OptEnum::fullKey(option)));
     }
 }
 
@@ -400,15 +400,15 @@ Defaults::set(const string &key, const string &value)
 }
 
 void
-Defaults::set(Option option, const string &value)
+Defaults::set(Opt option, const string &value)
 {
-    set(OptionEnum::fullKey(option), value);
+    set(OptEnum::fullKey(option), value);
 }
 
 void
-Defaults::set(Option option, const string &value, std::vector <isize> objids)
+Defaults::set(Opt option, const string &value, std::vector <isize> objids)
 {
-    auto key = string(OptionEnum::fullKey(option));
+    auto key = string(OptEnum::fullKey(option));
 
     for (auto &nr : objids) {
         set(key + std::to_string(nr), value);
@@ -416,13 +416,13 @@ Defaults::set(Option option, const string &value, std::vector <isize> objids)
 }
 
 void 
-Defaults::set(Option option, i64 value)
+Defaults::set(Opt option, i64 value)
 {
     set(option, std::to_string(value));
 }
 
 void
-Defaults::set(Option option, i64 value, std::vector <isize> objids)
+Defaults::set(Opt option, i64 value, std::vector <isize> objids)
 {
     set(option, std::to_string(value), objids);
 }
@@ -438,15 +438,15 @@ Defaults::setFallback(const string &key, const string &value)
 }
 
 void
-Defaults::setFallback(Option option, const string &value)
+Defaults::setFallback(Opt option, const string &value)
 {
-    setFallback(OptionEnum::fullKey(option), value);
+    setFallback(OptEnum::fullKey(option), value);
 }
 
 void
-Defaults::setFallback(Option option, const string &value, std::vector <isize> objids)
+Defaults::setFallback(Opt option, const string &value, std::vector <isize> objids)
 {
-    auto key = string(OptionEnum::fullKey(option));
+    auto key = string(OptEnum::fullKey(option));
 
     for (auto &nr : objids) {
         setFallback(key + std::to_string(nr), value);
@@ -454,13 +454,13 @@ Defaults::setFallback(Option option, const string &value, std::vector <isize> ob
 }
 
 void
-Defaults::setFallback(Option option, i64 value)
+Defaults::setFallback(Opt option, i64 value)
 {
     setFallback(option, std::to_string(value));
 }
 
 void
-Defaults::setFallback(Option option, i64 value, std::vector <isize> objids)
+Defaults::setFallback(Opt option, i64 value, std::vector <isize> objids)
 {
     setFallback(option, std::to_string(value), objids);
 }
@@ -489,16 +489,16 @@ Defaults::remove(const string &key)
 }
 
 void
-Defaults::remove(Option option)
+Defaults::remove(Opt option)
 {
-    remove(string(OptionEnum::fullKey(option)));
+    remove(string(OptEnum::fullKey(option)));
 }
 
 void
-Defaults::remove(Option option, std::vector <isize> nrs)
+Defaults::remove(Opt option, std::vector <isize> nrs)
 {
     for (auto &nr : nrs) {
-        remove(string(OptionEnum::fullKey(option)) + std::to_string(nr));
+        remove(string(OptEnum::fullKey(option)) + std::to_string(nr));
     }
 }
 

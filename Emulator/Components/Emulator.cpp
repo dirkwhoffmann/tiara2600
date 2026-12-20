@@ -167,39 +167,39 @@ Emulator::getDmaTexture() const
 }
 
 void
-Emulator::put(const Cmd &cmd)
+Emulator::put(const Command &cmd)
 {
     cmdQueue.put(cmd);
 }
 
 /*
 void
-Emulator::process(const Cmd &cmd)
+Emulator::process(const Command &cmd)
 {
 
 }
 */
 
 i64
-Emulator::get(Option opt, isize objid) const
+Emulator::get(Opt opt, isize objid) const
 {
     return main.get(opt, objid);
 }
 
 void
-Emulator::check(Option opt, i64 value, const std::vector<isize> objids)
+Emulator::check(Opt opt, i64 value, const std::vector<isize> objids)
 {
     return main.check(opt, value, objids);
 }
 
 void
-Emulator::set(Option opt, i64 value, const std::vector<isize> objids)
+Emulator::set(Opt opt, i64 value, const std::vector<isize> objids)
 {
     return main.set(opt, value, objids);
 }
 
 void
-Emulator::set(Option opt, const string &value, const std::vector<isize> objids)
+Emulator::set(Opt opt, const string &value, const std::vector<isize> objids)
 {
     return main.set(opt, value, objids);
 }
@@ -336,9 +336,9 @@ Emulator::recreateRunAheadInstance()
 }
 
 void
-Emulator::isReady()
+Emulator::checkReady()
 {
-    main.isReady();
+    main.checkReady();
 }
 
 int

@@ -24,7 +24,7 @@ namespace tiara {
 class Tiara;
 
 class Emulator : public Thread, public Synchronizable,
-public Inspectable<EmulatorInfo, EmulatorStats> {
+public Inspectable<EmulatorInfo, EmulatorMetrics> {
 
     friend class API;
     friend class Tiara;
@@ -96,7 +96,7 @@ private:
 public:
 
     void cacheInfo(EmulatorInfo &result) const override;
-    void cacheStats(EmulatorStats &result) const override;
+    void cacheMetrics(EmulatorMetrics &result) const override;
 
 
     //
@@ -106,16 +106,16 @@ public:
 public:
 
     // Queries an option
-    i64 get(Option opt, isize objid = 0) const;
+    i64 get(Opt opt, isize objid = 0) const;
 
     // Checks an option
-    void check(Option opt, i64 value, const std::vector<isize> objids = { });
+    void check(Opt opt, i64 value, const std::vector<isize> objids = { });
 
     // Sets an option
-    void set(Option opt, i64 value, const std::vector<isize> objids = { });
+    void set(Opt opt, i64 value, const std::vector<isize> objids = { });
 
     // Convenience wrappers
-    void set(Option opt, const string &value, const std::vector<isize> objids = { });
+    void set(Opt opt, const string &value, const std::vector<isize> objids = { });
     void set(const string &opt, const string &value, const std::vector<isize> objids = { });
 
     // Configures the emulator to match a specific C64 model
@@ -147,7 +147,7 @@ private:
     void _trackOn() override { main.trackOn(); }
     void _trackOff() override { main.trackOff(); }
 
-    void isReady() override;
+    void checkReady() override;
 
 public:
 
@@ -191,14 +191,14 @@ public:
 
 
     //
-    // Command queue
+    // RSCommand queue
     //
 
 public:
 
     // Feeds a command into the command queue
-    void put(const Cmd &cmd);
-    void put(CmdType type, i64 payload) { put (Cmd(type, payload)); }
+    void put(const Command &cmd);
+    void put(Cmd type, i64 payload) { put (Command(type, payload)); }
 
 
     //

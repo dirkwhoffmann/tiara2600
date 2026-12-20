@@ -46,7 +46,7 @@ static const std::string volume     = "<volume>";
 
 };
 
-struct Command {
+struct RSCommand {
 
     // Used during command registration
     static string currentGroup;
@@ -70,9 +70,9 @@ struct Command {
     std::vector<string> optionalArgs;
 
     // List of subcommands
-    std::vector<Command> subCommands;
+    std::vector<RSCommand> subCommands;
 
-    // Command handler
+    // RSCommand handler
     std::function<void (Arguments&, long)> callback = nullptr;
 
     // Additional argument passed to the command handler
@@ -132,14 +132,14 @@ struct Command {
     isize maxArgs() const { return minArgs() + optArgs(); }
 
     // Seeks a command object inside the command object tree
-    const Command *seek(const string& token) const;
-    Command *seek(const string& token);
-    const Command *seek(const std::vector<string> &tokens) const;
-    Command *seek(const std::vector<string> &tokens);
-    Command &operator/(const string& token) { return *seek(token); }
+    const RSCommand *seek(const string& token) const;
+    RSCommand *seek(const string& token);
+    const RSCommand *seek(const std::vector<string> &tokens) const;
+    RSCommand *seek(const std::vector<string> &tokens);
+    RSCommand &operator/(const string& token) { return *seek(token); }
 
     // Filters the argument list (used by auto-completion)
-    std::vector<const Command *> filterPrefix(const string& prefix) const;
+    std::vector<const RSCommand *> filterPrefix(const string& prefix) const;
 
     // Automatically completes a partial token string
     string autoComplete(const string& token);

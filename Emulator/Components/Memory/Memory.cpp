@@ -60,7 +60,7 @@ Memory::operator << (SerWriter &worker)
 }
 
 u8
-Memory::peek(u16 addr, MemoryType source)
+Memory::peek(u16 addr, MemType source)
 {
     // printf("Peek(%x) (%s)\n", addr, MemoryTypeEnum::key(source));
 
@@ -91,7 +91,7 @@ Memory::peek(u16 addr, MemoryType source)
 }
 
 u8
-Memory::spy(u16 addr, MemoryType source) const
+Memory::spy(u16 addr, MemType source) const
 {
     addr &= 0x1FFF;
 
@@ -108,7 +108,7 @@ Memory::spy(u16 addr, MemoryType source) const
 }
 
 void
-Memory::poke(u16 addr, u8 val, MemoryType target)
+Memory::poke(u16 addr, u8 val, MemType target)
 {
     assert(addr <= 0x1FFF);
 
@@ -132,7 +132,7 @@ Memory::poke(u16 addr, u8 val, MemoryType target)
 }
 
 string
-Memory::memdump(u16 addr, isize num, bool hex, isize pads, MemoryType src) const
+Memory::memdump(u16 addr, isize num, bool hex, isize pads, MemType src) const
 {
     char result[128];
     char *p = result;
@@ -168,19 +168,19 @@ Memory::memdump(u16 addr, isize num, bool hex, isize pads, MemoryType src) const
 }
 
 string
-Memory::hexdump(u16 addr, isize num, isize pads, MemoryType src) const
+Memory::hexdump(u16 addr, isize num, isize pads, MemType src) const
 {
     return memdump(addr, num, true, pads, src);
 }
 
 string
-Memory::decdump(u16 addr, isize num, isize pads, MemoryType src) const
+Memory::decdump(u16 addr, isize num, isize pads, MemType src) const
 {
     return memdump(addr, num, false, pads, src);
 }
 
 string
-Memory::txtdump(u16 addr, isize num, MemoryType src) const
+Memory::txtdump(u16 addr, isize num, MemType src) const
 {
     char result[17];
     char *p = result;

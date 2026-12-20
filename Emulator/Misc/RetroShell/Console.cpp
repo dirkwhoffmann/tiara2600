@@ -176,9 +176,9 @@ Console::printState()
 }
 
 void
-Console::press(RetroShellKey key, bool shift)
+Console::press(RSKey key, bool shift)
 {
-    assert_enum(RetroShellKey, key);
+    assert_enum(RSKey, key);
     assert(ipos >= 0 && ipos < historyLength());
     assert(cursor >= 0 && cursor <= inputLength());
 
@@ -423,7 +423,7 @@ Console::autoComplete(const string& userInput)
 void
 Console::autoComplete(Arguments &argv)
 {
-    Command *current = &getRoot();
+    RSCommand *current = &getRoot();
     string prefix, token;
 
     for (auto it = argv.begin(); current && it != argv.end(); it++) {
@@ -549,7 +549,7 @@ Console::exec(const Arguments &argv, bool verbose)
     if (argv.empty()) return;
 
     // Seek the command in the command tree
-    Command *current = &getRoot(), *next;
+    RSCommand *current = &getRoot(), *next;
     Arguments args = argv;
 
     while (!args.empty() && ((next = current->seek(args.front())) != nullptr)) {
@@ -576,7 +576,7 @@ Console::exec(const Arguments &argv, bool verbose)
 }
 
 void
-Console::usage(const Command& current)
+Console::usage(const RSCommand& current)
 {
     *this << '\r' << "Usage: " << current.usage() << '\n';
 }
@@ -597,7 +597,7 @@ Console::help(const string& userInput)
 void
 Console::help(const Arguments &argv)
 {
-    Command *current = &getRoot();
+    RSCommand *current = &getRoot();
     string prefix, token;
 
     for (auto &it : argv) {
@@ -608,7 +608,7 @@ Console::help(const Arguments &argv)
 }
 
 void
-Console::help(const Command& current)
+Console::help(const RSCommand& current)
 {
     auto indent = string("    ");
 
@@ -734,13 +734,13 @@ Console::_dump(CoreObject &component, Category category)
 }
 
 void
-Console::initCommands(Command &root)
+Console::initCommands(RSCommand &root)
 {
     //
     // Common commands
     //
 
-    Command::currentGroup = "Shell commands";
+    RSCommand::currentGroup = "Shell commands";
 
     root.add({"welcome"},
              "", // Prints the welcome message
@@ -836,7 +836,7 @@ Console::registerComponent(CoreComponent &c)
 }
 
 const char *
-Console::registerComponent(CoreComponent &c, Command &root)
+Console::registerComponent(CoreComponent &c, RSCommand &root)
 {
     // Get the shell name for this component
     auto cmd = c.shellName();
@@ -860,12 +860,12 @@ Console::registerComponent(CoreComponent &c, Command &root)
         root.add({cmd, "set"}, "Configure the component");
         for (auto &opt : options) {
 
-            root.add({cmd, "set", OptionEnum::key(opt)},
+            root.add({cmd, "set", OptEnum::key(opt)},
                      {OptionParser::argList(opt)},
-                     OptionEnum::help(opt),
+                     OptEnum::help(opt),
                      [this](Arguments& argv, long value) {
 
-                emulator.set(Option(HI_WORD(value)), argv[0], { LO_WORD(value) });
+                emulator.set(Opt(HI_WORD(value)), argv[0], { LO_WORD(value) });
 
             }, HI_W_LO_W(opt, c.objid));
         }

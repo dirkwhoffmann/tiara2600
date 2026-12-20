@@ -27,17 +27,17 @@ public:
 
 protected:
 
-    Option opt;
+    Opt opt;
     i64 arg;
     string unit;
 
-    OptionParser(Option opt) : opt(opt), arg(0) { };
-    OptionParser(Option opt, const string &unit) : opt(opt), arg(0), unit(unit) { };
-    OptionParser(Option opt, i64 arg) : opt(opt), arg(arg) { };
-    OptionParser(Option opt, i64 arg, const string &unit) : opt(opt), arg(arg), unit(unit) { };
+    OptionParser(Opt opt) : opt(opt), arg(0) { };
+    OptionParser(Opt opt, const string &unit) : opt(opt), arg(0), unit(unit) { };
+    OptionParser(Opt opt, i64 arg) : opt(opt), arg(arg) { };
+    OptionParser(Opt opt, i64 arg, const string &unit) : opt(opt), arg(arg), unit(unit) { };
 
     // Factory method for creating the proper parser instance for an option
-    static std::unique_ptr<OptionParser> create(Option opt, i64 arg = 0);
+    static std::unique_ptr<OptionParser> create(Opt opt, i64 arg = 0);
 
     // Parses an argument provides as string
     virtual i64 parse(const string &arg) { return 0; }
@@ -50,11 +50,11 @@ protected:
 
 public:
 
-    static i64 parse(Option opt, const string &arg);
-    static string asPlainString(Option opt, i64 arg);
-    static string asString(Option opt, i64 arg);
-    static string keyList(Option opt);
-    static string argList(Option opt);
+    static i64 parse(Opt opt, const string &arg);
+    static string asPlainString(Opt opt, i64 arg);
+    static string asString(Opt opt, i64 arg);
+    static string keyList(Opt opt);
+    static string argList(Opt opt);
 };
 
 class BoolParser : public OptionParser {

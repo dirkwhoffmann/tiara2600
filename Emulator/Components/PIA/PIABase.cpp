@@ -145,13 +145,13 @@ PIA::cacheInfo(PIAInfo &result) const
 }
 
 void
-PIA::cacheStats(PIAStats &result) const
+PIA::cacheMetrics(PIAMetrics &result) const
 {
 
 }
 
 i64
-PIA::getOption(Option opt) const
+PIA::getOption(Opt opt) const
 {
     switch (opt) {
 
@@ -163,7 +163,7 @@ PIA::getOption(Option opt) const
 }
 
 void
-PIA::checkOption(Option opt, i64 value)
+PIA::checkOption(Opt opt, i64 value)
 {
     switch (opt) {
 
@@ -180,7 +180,7 @@ PIA::checkOption(Option opt, i64 value)
 }
 
 void
-PIA::setOption(Option opt, i64 value)
+PIA::setOption(Opt opt, i64 value)
 {
     checkOption(opt, value);
 

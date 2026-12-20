@@ -18,7 +18,7 @@
 namespace tiara {
 
 i64
-Monitor::getOption(Option option) const
+Monitor::getOption(Opt option) const
 {
     switch (option) {
             
@@ -52,7 +52,7 @@ Monitor::getOption(Option option) const
 }
 
 void
-Monitor::checkOption(Option opt, i64 value)
+Monitor::checkOption(Opt opt, i64 value)
 {
     switch (opt) {
             
@@ -127,7 +127,7 @@ Monitor::checkOption(Option opt, i64 value)
 }
 
 void
-Monitor::setOption(Option opt, i64 value)
+Monitor::setOption(Opt opt, i64 value)
 {
     checkOption(opt, value);
     

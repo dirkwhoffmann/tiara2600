@@ -63,7 +63,7 @@ public:
 
 private:
 
-    // Command queue (stores all pending commands)
+    // RSCommand queue (stores all pending commands)
     std::vector<QueuedCmd> commands;
 
     // The currently active console
@@ -160,7 +160,7 @@ public:
 
     const char *text();
     isize cursorRel();
-    void press(RetroShellKey key, bool shift = false);
+    void press(RSKey key, bool shift = false);
     void press(char c);
     void press(const string &s);
     void setStream(std::ostream &os);

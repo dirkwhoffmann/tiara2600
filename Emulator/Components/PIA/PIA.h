@@ -18,7 +18,7 @@
 
 namespace tiara {
 
-class PIA : public SubComponent, public Inspectable<PIAInfo, PIAStats> {
+class PIA : public SubComponent, public Inspectable<PIAInfo, PIAMetrics> {
 
     friend class TOD;
     friend class ParCable;
@@ -170,7 +170,7 @@ private:
 public:
 
     void cacheInfo(PIAInfo &result) const override;
-    void cacheStats(PIAStats &result) const override;
+    void cacheMetrics(PIAMetrics &result) const override;
 
 
     //
@@ -181,9 +181,9 @@ public:
 
     const PIAConfig &getConfig() const { return config; }
     const Options &getOptions() const override { return options; }
-    i64 getOption(Option opt) const override;
-    void checkOption(Option opt, i64 val) override;
-    void setOption(Option opt, i64 val) override;
+    i64 getOption(Opt opt) const override;
+    void checkOption(Opt opt, i64 val) override;
+    void setOption(Opt opt, i64 val) override;
 
 
     //

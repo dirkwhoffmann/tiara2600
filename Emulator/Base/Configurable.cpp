@@ -20,7 +20,7 @@
 namespace tiara {
 
 bool
-Configurable::isValidOption(Option opt) const
+Configurable::isValidOption(Opt opt) const
 {
     for (auto &it: getOptions()) {
         if (it == opt) return true;
@@ -29,7 +29,7 @@ Configurable::isValidOption(Option opt) const
 }
 
 void
-Configurable::checkOption(Option opt, const string &value)
+Configurable::checkOption(Opt opt, const string &value)
 {
     checkOption(opt, OptionParser::parse(opt, value));
 }
@@ -37,11 +37,11 @@ Configurable::checkOption(Option opt, const string &value)
 void
 Configurable::checkOption(const string &opt, const string &value)
 {
-    checkOption(Option(utl::parseEnum<OptionEnum>(opt)), value);
+    checkOption(Opt(utl::parseEnum<OptEnum>(opt)), value);
 }
 
 void
-Configurable::setOption(Option opt, const string &value) 
+Configurable::setOption(Opt opt, const string &value) 
 {
     setOption(opt, OptionParser::parse(opt, value));
 }
@@ -49,7 +49,7 @@ Configurable::setOption(Option opt, const string &value)
 void
 Configurable::setOption(const string &opt, const string &value)
 {
-    setOption(Option(utl::parseEnum<OptionEnum>(opt)), value);
+    setOption(Opt(utl::parseEnum<OptEnum>(opt)), value);
 }
 
 void
@@ -65,8 +65,8 @@ Configurable::dumpConfig(std::ostream& os) const
 {
     for (auto &opt: getOptions()) {
 
-        auto name = OptionEnum::key(opt);
-        auto help = OptionEnum::help(opt);
+        auto name = OptEnum::key(opt);
+        auto help = OptEnum::help(opt);
         auto arg  = OptionParser::asString(opt, getOption(opt));
 
         os << tab(name);

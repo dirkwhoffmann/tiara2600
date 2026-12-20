@@ -52,18 +52,18 @@ public:
         return info;
     }
 
-    T2 &getStats() const {
+    T2 &getMetrics() const {
 
-        cacheStats(stats);
+        cacheMetrics(stats);
         return stats;
     }
 
-    T2 &getCachedStats() const {
+    T2 &getCachedMetrics() const {
 
         return stats;
     }
 
-    virtual void clearStats() {
+    virtual void clearMetrics() {
 
         memset(&stats, 0, sizeof(stats));
     }
@@ -71,13 +71,13 @@ public:
     virtual void record() const {
 
         cacheInfo(info);
-        cacheStats(stats);
+        cacheMetrics(stats);
     }
 
 private:
 
     virtual void cacheInfo(T1 &result) const { };
-    virtual void cacheStats(T2 &result) const { };
+    virtual void cacheMetrics(T2 &result) const { };
 };
 
 }

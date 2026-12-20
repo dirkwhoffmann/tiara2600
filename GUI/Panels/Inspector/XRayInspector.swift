@@ -58,8 +58,8 @@ class XRayInspector: Inspector {
 
     override var displayedPanel: Panel { return .xray }
 
-    func channelOption(_ nr: Int) -> Option { Option(rawValue: Option.XRAY_CHANNEL0.rawValue + nr)! }
-    func colorOption(_ nr: Int) -> Option { Option(rawValue: Option.XRAY_COLOR0.rawValue + nr)! }
+    func channelOption(_ nr: Int) -> Opt { Opt(rawValue: Opt.XRAY_CHANNEL0.rawValue + nr)! }
+    func colorOption(_ nr: Int) -> Opt { Opt(rawValue: Opt.XRAY_COLOR0.rawValue + nr)! }
 
     override func refreshPanel(count: Int, full: Bool) {
 

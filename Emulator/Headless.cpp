@@ -166,7 +166,7 @@ Headless::runScript(const std::filesystem::path &path)
 }
 
 void
-process(const void *listener, Message msg)
+process(const void *listener, Message msg, std::exception_ptr exception)
 {
     ((Headless *)listener)->process(msg);
 }
@@ -178,7 +178,7 @@ Headless::process(Message msg)
     
     if (messages) {
         
-        std::cout << MsgTypeEnum::key(msg.type);
+        std::cout << MsgEnum::key(msg.type);
         std::cout << "(" << msg.value << ")";
         std::cout << std::endl;
     }

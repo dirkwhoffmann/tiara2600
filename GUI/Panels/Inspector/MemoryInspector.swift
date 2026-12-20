@@ -31,7 +31,7 @@ class MemoryInspector: Inspector {
     @IBOutlet weak var memTableView: MemTableView!
     @IBOutlet weak var memHeatmapView: HeatmapView!
 
-    var bankType: [Int: MemoryType] = [:]
+    var bankType: [Int: MemType] = [:]
     var displayedBank = 0
     var layoutIsDirty = true
     var nextLayoutRefresh = 0
@@ -160,7 +160,7 @@ class MemoryInspector: Inspector {
         }
     }
 
-    func jumpTo(type: [MemoryType]) {
+    func jumpTo(type: [MemType]) {
 
         for i in 0...63 where type.contains(bankType[i]!) {
             jumpTo(bank: i)

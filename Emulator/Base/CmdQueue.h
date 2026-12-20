@@ -21,11 +21,11 @@
 
 namespace tiara {
 
-/// Command queue
+/// RSCommand queue
 class CmdQueue final : CoreObject, Synchronizable {
 
     /// Ring buffer storing all pending commands
-    utl::RingBuffer <Cmd, 128> queue;
+    utl::RingBuffer <Command, 128> queue;
 
 public:
     
@@ -48,11 +48,11 @@ private:
 public:
 
     // Sends a command
-    void put(const Cmd &cmd);
-    // void put(CmdType type, KeyCmd payload);
+    void put(const Command &cmd);
+    // void put(Cmd type, KeyCmd payload);
 
     // Polls a command
-    bool poll(Cmd &cmd);
+    bool poll(Command &cmd);
 };
 
 }

@@ -174,7 +174,7 @@ struct DebugFlagEnum : utl::Reflectable<DebugFlagEnum, DebugFlag>
             case FLAG_RUN_DEBUG:                return "Run loop, component states";
             case FLAG_TIM_DEBUG:                return "Thread synchronization";
             case FLAG_WARP_DEBUG:               return "Warp mode";
-            case FLAG_CMD_DEBUG:                return "Command queue";
+            case FLAG_CMD_DEBUG:                return "RSCommand queue";
             case FLAG_MSG_DEBUG:                return "Message queue";
             case FLAG_SNP_DEBUG:                return "Serializing (snapshots)";
 
@@ -254,6 +254,6 @@ typedef struct
     double fps;             ///< Measured frames per seconds
     isize resyncs;          ///< Number of out-of-sync conditions
 }
-EmulatorStats;
+EmulatorMetrics;
 
 }

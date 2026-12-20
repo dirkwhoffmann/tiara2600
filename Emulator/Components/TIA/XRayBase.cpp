@@ -26,7 +26,7 @@ XRay::_dump(Category category, std::ostream &os) const
 }
 
 i64
-XRay::getOption(Option opt) const
+XRay::getOption(Opt opt) const
 {
     switch (opt) {
 
@@ -66,7 +66,7 @@ XRay::getOption(Option opt) const
 }
 
 void
-XRay::checkOption(Option opt, i64 value)
+XRay::checkOption(Opt opt, i64 value)
 {
     switch (opt) {
 
@@ -126,7 +126,7 @@ XRay::checkOption(Option opt, i64 value)
 }
 
 void
-XRay::setOption(Option opt, i64 value)
+XRay::setOption(Opt opt, i64 value)
 {
     checkOption(opt, value);
 

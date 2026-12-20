@@ -47,9 +47,9 @@ enum_long(M_TYPE)
     M_RAM,          ///< RAM
     M_CRT          ///< Cartridge
 };
-typedef M_TYPE MemoryType;
+typedef M_TYPE MemType;
 
-struct MemoryTypeEnum : utl::Reflectable<MemoryTypeEnum, MemoryType> {
+struct MemoryTypeEnum : utl::Reflectable<MemoryTypeEnum, MemType> {
 
     static constexpr long minVal = 1;
     static constexpr long maxVal = M_NONE;
@@ -83,8 +83,8 @@ typedef struct
 {
     u8   bankMap;
 
-    MemoryType peekSrc[32];
-    MemoryType vicPeekSrc[32];
+    MemType peekSrc[32];
+    MemType vicPeekSrc[32];
 }
 MemInfo;
 
@@ -93,6 +93,6 @@ typedef struct
     isize reads[65536];
     isize writes[65536];
 }
-MemStats;
+MemMetrics;
 
 }

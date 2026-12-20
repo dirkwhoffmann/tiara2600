@@ -66,7 +66,7 @@ Paddle::cacheInfo(PaddleInfo &result) const
 }
 
 i64
-Paddle::getOption(Option option) const
+Paddle::getOption(Opt option) const
 {
     switch (option) {
 
@@ -79,7 +79,7 @@ Paddle::getOption(Option option) const
 }
 
 void
-Paddle::checkOption(Option opt, i64 value)
+Paddle::checkOption(Opt opt, i64 value)
 {
     switch (opt) {
 
@@ -100,7 +100,7 @@ Paddle::checkOption(Option opt, i64 value)
 }
 
 void
-Paddle::setOption(Option opt, i64 value)
+Paddle::setOption(Opt opt, i64 value)
 {
     switch (opt) {
             

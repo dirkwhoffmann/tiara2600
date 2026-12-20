@@ -95,7 +95,7 @@ public:
     virtual bool isHalted() const;
 
     // Throws an exception if the emulator is not ready to power on
-    virtual void isReady() const;
+    virtual void checkReady() const;
 
     // Computes a checksum
     u64 checksum(bool recursive);
@@ -120,10 +120,10 @@ public:
     virtual void resetConfig();
 
     // Returns the target component for a given configuration option
-    Configurable *routeOption(Option opt, isize objid);
+    Configurable *routeOption(Opt opt, isize objid);
 
     // Returns the fallback value for a config option
-    i64 getFallback(Option opt) const override;
+    i64 getFallback(Opt opt) const override;
 
 
     //

@@ -14,6 +14,7 @@
 #pragma once
 
 #include "BasicTypes.h"
+#include <exception>
 
 namespace tiara {
 
@@ -44,7 +45,7 @@ enum_long(MSG_TYPE)
     MSG_RSH_UPDATE,         ///< RetroShell has generated new output
     MSG_RSH_DEBUGGER,       ///< The RetroShell debugger has been opend or closed
     MSG_RSH_WAIT,           ///< Execution has peen postponed due to a wait command
-    MSG_RSH_ERROR,          ///< Command execution has been aborted due to an error
+    MSG_RSH_ERROR,          ///< RSCommand execution has been aborted due to an error
 
     // CPU
     MSG_GUARD_UPDATED,      ///< The guard list has beed modified
@@ -95,9 +96,9 @@ enum_long(MSG_TYPE)
     MSG_SRV_SEND
 };
 
-typedef MSG_TYPE MsgType;
+typedef MSG_TYPE Msg;
 
-struct MsgTypeEnum : utl::Reflectable<MsgTypeEnum, MsgType> {
+struct MsgEnum : utl::Reflectable<MsgEnum, Msg> {
 
     static constexpr long minVal = 0;
     static constexpr long maxVal = MSG_SRV_SEND;
@@ -181,7 +182,7 @@ typedef struct { void *snapshot; } SnapshotMsg;
 typedef struct
 {
     // Header
-    MsgType type;
+    Msg type;
 
     // Payload
     union {
@@ -199,6 +200,6 @@ Message;
 // Signatures
 //
 
-typedef void Callback(const void *, Message);
+typedef void Callback(const void *, Message, std::exception_ptr);
 
 }

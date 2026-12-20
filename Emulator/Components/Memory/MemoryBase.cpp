@@ -40,7 +40,7 @@ Memory::cacheInfo(MemInfo &result) const
 }
 
 i64
-Memory::getOption(Option option) const
+Memory::getOption(Opt option) const
 {
     switch (option) {
 
@@ -52,7 +52,7 @@ Memory::getOption(Option option) const
 }
 
 void
-Memory::checkOption(Option opt, i64 value)
+Memory::checkOption(Opt opt, i64 value)
 {
     switch (opt) {
 
@@ -66,7 +66,7 @@ Memory::checkOption(Option opt, i64 value)
 }
 
 void
-Memory::setOption(Option opt, i64 value)
+Memory::setOption(Opt opt, i64 value)
 {
     checkOption(opt, value);
     

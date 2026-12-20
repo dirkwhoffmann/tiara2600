@@ -91,7 +91,7 @@ Emulator::cacheInfo(EmulatorInfo &result) const
 }
 
 void
-Emulator::cacheStats(EmulatorStats &result) const
+Emulator::cacheMetrics(EmulatorMetrics &result) const
 {
     {   SYNCHRONIZED
         

@@ -25,7 +25,7 @@
 
 namespace tiara {
 
-class TIA final : public SubComponent, public Inspectable<TIAInfo, TIAStats> {
+class TIA final : public SubComponent, public Inspectable<TIAInfo, TIAMetrics> {
 
     friend class Playfield;
     friend class Player;
@@ -487,7 +487,7 @@ private:
 private:
 
     void cacheInfo(TIAInfo &result) const override;
-    void cacheStats(TIAStats &result) const override;
+    void cacheMetrics(TIAMetrics &result) const override;
 
 
     //
@@ -498,9 +498,9 @@ public:
 
     const TIAConfig &getConfig() const { return config; }
     const Options &getOptions() const override { return options; }
-    i64 getOption(Option opt) const override;
-    void checkOption(Option opt, i64 value) override;
-    void setOption(Option opt, i64 value) override;
+    i64 getOption(Opt opt) const override;
+    void checkOption(Opt opt, i64 value) override;
+    void setOption(Opt opt, i64 value) override;
 
 
     //
@@ -600,7 +600,7 @@ public:
 public:
 
     // Processes a command from the command queue
-    // void processCommand(const Cmd &cmd) { };
+    // void processCommand(const Command &cmd) { };
 
 };
 

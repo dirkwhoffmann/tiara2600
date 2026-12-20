@@ -53,7 +53,7 @@ LogicAnalyzer::_dump(Category category, std::ostream& os) const
 }
 
 i64
-LogicAnalyzer::getOption(Option option) const
+LogicAnalyzer::getOption(Opt option) const
 {
     switch (option) {
 
@@ -68,7 +68,7 @@ LogicAnalyzer::getOption(Option option) const
 }
 
 void
-LogicAnalyzer::checkOption(Option opt, i64 value)
+LogicAnalyzer::checkOption(Opt opt, i64 value)
 {
     switch (opt) {
 
@@ -88,7 +88,7 @@ LogicAnalyzer::checkOption(Option opt, i64 value)
 }
 
 void
-LogicAnalyzer::setOption(Option opt, i64 value)
+LogicAnalyzer::setOption(Opt opt, i64 value)
 {
     checkOption(opt, value);
 

@@ -45,7 +45,7 @@ CartPort::_isReady() const
 }
 
 i64
-CartPort::getOption(Option option) const
+CartPort::getOption(Opt option) const
 {
     switch (option) {
 
@@ -57,7 +57,7 @@ CartPort::getOption(Option option) const
 }
 
 void
-CartPort::checkOption(Option opt, i64 value)
+CartPort::checkOption(Opt opt, i64 value)
 {
     switch (opt) {
 
@@ -74,7 +74,7 @@ CartPort::checkOption(Option opt, i64 value)
 }
 
 void
-CartPort::setOption(Option opt, i64 value)
+CartPort::setOption(Opt opt, i64 value)
 {
     checkOption(opt, value);
 

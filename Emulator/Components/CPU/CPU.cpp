@@ -68,7 +68,7 @@ CPU::jump(u16 addr)
 }
 
 void 
-CPU::processCommand(const Cmd &cmd)
+CPU::processCommand(const Command &cmd)
 {
     switch (cmd.type) {
             

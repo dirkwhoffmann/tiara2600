@@ -163,7 +163,7 @@ Atari::_dump(Category category, std::ostream& os) const
 //
 
 i64
-Atari::getOption(Option opt) const
+Atari::getOption(Opt opt) const
 {
     switch (opt) {
 
@@ -180,7 +180,7 @@ Atari::getOption(Option opt) const
 }
 
 void
-Atari::checkOption(Option opt, i64 value)
+Atari::checkOption(Opt opt, i64 value)
 {
     switch (opt) {
 
@@ -223,7 +223,7 @@ Atari::checkOption(Option opt, i64 value)
 }
 
 void
-Atari::setOption(Option opt, i64 value)
+Atari::setOption(Opt opt, i64 value)
 {
     checkOption(opt, value);
 

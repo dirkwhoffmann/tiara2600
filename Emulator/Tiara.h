@@ -72,8 +72,8 @@ struct MemoryAPI : API {
 
     /** @brief  Returns a string representations for a portion of memory.
      */
-    string memdump(u16 addr, isize num, bool hex, isize pads, MemoryType src) const;
-    string txtdump(u16 addr, isize num, MemoryType src) const;
+    string memdump(u16 addr, isize num, bool hex, isize pads, MemType src) const;
+    string txtdump(u16 addr, isize num, MemType src) const;
 
     /** @brief Experimental
      */
@@ -253,7 +253,7 @@ struct PIAAPI : API {
 
     /** @brief  Returns statistical information about the components.
      */
-    PIAStats getStats() const;
+    PIAMetrics getMetrics() const;
 };
 
 
@@ -278,7 +278,7 @@ struct TIAAPI : API {
 
     /** @brief  Returns statistical information about the components.
      */
-    TIAStats getStats() const;
+    TIAMetrics getMetrics() const;
 
     /** @brief  Returns the RGBA value of a color
      */
@@ -322,7 +322,7 @@ struct AudioPortAPI : API {
 
     /** @brief  Returns statistical information about the components.
      */
-    AudioPortStats getStats() const;
+    AudioPortMetrics getMetrics() const;
 
 
     /// @}
@@ -550,7 +550,7 @@ struct RetroShellAPI : API {
      *  @param  key     The pressed key
      *  @param  shift   Status of the shift key
      */
-    void press(RetroShellKey key, bool shift = false);
+    void press(RSKey key, bool shift = false);
 
     /** @brief  Informs RetroShell that a key has been typed.
      *  @param  c       The pressed key
@@ -684,7 +684,7 @@ public:
      *  @result The value as an integer.
      *  @throw  VC64Error (#ERROR\_INVALID\_KEY)
      */
-    i64 get(Option option, isize nr = 0) const;
+    i64 get(Opt option, isize nr = 0) const;
 
     /** @brief  Queries a fallback key-value pair.
      *  @param  key     The key.
@@ -706,7 +706,7 @@ public:
      *  @result The value as an integer.
      *  @throw  VC64Error (#ERROR\_INVALID\_KEY)
      */
-    i64 getFallback(Option option, isize nr = 0) const;
+    i64 getFallback(Opt option, isize nr = 0) const;
 
 
     /// @}
@@ -725,7 +725,7 @@ public:
      *  @param  value   The value, given as a string.
      *  @throw  VC64Error (#TIARA_ERROR_INVALID_KEY)
      */
-    void set(Option opt, const string &value);
+    void set(Opt opt, const string &value);
 
     /** @brief  Writes multiple key-value pairs into the user storage.
      *  @param  opt     The option's name forms the prefix of the keys.
@@ -733,14 +733,14 @@ public:
      *  @param  objids  The keys are parameterized by adding the vector values as suffixes.
      *  @throw  VC64Error (#TIARA_ERROR_INVALID_KEY)
      */
-    void set(Option opt, const string &value, std::vector<isize> objids);
+    void set(Opt opt, const string &value, std::vector<isize> objids);
 
     /** @brief  Writes a key-value pair into the user storage.
      *  @param  opt     The option's name forms the prefix of the keys.
      *  @param  value   The value, given as an integer.
      *  @throw  VC64Error (#TIARA_ERROR_INVALID_KEY)
      */
-    void set(Option opt, i64 value);
+    void set(Opt opt, i64 value);
 
     /** @brief  Writes multiple key-value pairs into the user storage.
      *  @param  opt     The option's name forms the prefix of the keys.
@@ -748,7 +748,7 @@ public:
      *  @param  objids  The keys are parameterized by adding the vector values as suffixes.
      *  @throw  VC64Error (#TIARA_ERROR_INVALID_KEY)
      */
-    void set(Option opt, i64 value, std::vector<isize> objids);
+    void set(Opt opt, i64 value, std::vector<isize> objids);
 
     /** @brief  Writes a key-value pair into the fallback storage.
      *  @param  key     The key, given as a string.
@@ -761,28 +761,28 @@ public:
      *  @param  value   The value, given as an integer.
      *  @throw  VC64Error (#TIARA_ERROR_INVALID_KEY)
      */
-    void setFallback(Option opt, const string &value);
+    void setFallback(Opt opt, const string &value);
 
     /** @brief  Writes multiple key-value pairs into the fallback storage.
      *  @param  opt     The option's name forms the prefix of the keys.
      *  @param  value   The shared value for all pairs, given as a string.
      *  @param  objids  The keys are parameterized by adding the vector values as suffixes.
      */
-    void setFallback(Option opt, const string &value, std::vector<isize> objids);
+    void setFallback(Opt opt, const string &value, std::vector<isize> objids);
 
     /** @brief  Writes a key-value pair into the fallback storage.
      *  @param  opt     The option's name forms the prefix of the keys.
      *  @param  value   The value, given as an integer.
      *  @throw  VC64Error (#TIARA_ERROR_INVALID_KEY)
      */
-    void setFallback(Option opt, i64 value);
+    void setFallback(Opt opt, i64 value);
 
     /** @brief  Writes multiple key-value pairs into the fallback storage.
      *  @param  opt     The option's name forms the prefix of the keys.
      *  @param  value   The shared value for all pairs, given as an integer.
      *  @param  objids  The keys are parameterized by adding the vector values as suffixes.
      */
-    void setFallback(Option opt, i64 value, std::vector<isize> objids);
+    void setFallback(Opt opt, i64 value, std::vector<isize> objids);
 
 
     /// @}
@@ -803,14 +803,14 @@ public:
      *  @param  option  The option's name forms the key.
      *  @throw  VC64Error (#TIARA_ERROR_INVALID_KEY)
      */
-    void remove(Option option);
+    void remove(Opt option);
 
     /** @brief  Deletes multiple key-value pairs.
      *  @param  option  The option's name forms the prefix of the keys.
      *  @param  objids  The keys are parameterized by adding the vector values as suffixes.
      *  @throw  VC64Error (#TIARA_ERROR_INVALID_KEY)
      */
-    void remove(Option option, std::vector <isize> objids);
+    void remove(Opt option, std::vector <isize> objids);
 
     /// @}
 };
@@ -1000,7 +1000,7 @@ public:
 
     /** @brief  Returns statistical information about the components.
      */
-    const EmulatorStats &getStats() const;
+    const EmulatorMetrics &getMetrics() const;
 
     /// @}
     /// @name Querying the emulator state
@@ -1049,7 +1049,7 @@ public:
      *  @throw  Error (TIARA_ERROR_ROM_CHAR_MISSING)
      *  @throw  Error (TIARA_ERROR_ROM_MEGA65_MISMATCH)
      */
-    void isReady() const;
+    void checkReady() const;
 
 
     /// @}
@@ -1217,7 +1217,7 @@ public:
      *  determine the configured component. For those options, this function
      *  must not be called.
      */
-    i64 get(Option option) const;
+    i64 get(Opt option) const;
 
     /** @brief  Queries a configuration option.
      *
@@ -1229,7 +1229,7 @@ public:
      *  @note This function must only be called for those options that require
      *  an additional parameter to uniquely determine the configured component.
      */
-    i64 get(Option option, long id) const;
+    i64 get(Opt option, long id) const;
 
     /** @brief  Configures a component.
      *
@@ -1241,7 +1241,7 @@ public:
      *  @note If this function is called for an options that applies to multiple
      *  components, all components are configured with the specified value.
      */
-    void set(Option opt, i64 value);
+    void set(Opt opt, i64 value);
 
     /** @brief  Configures a component.
      *
@@ -1254,7 +1254,7 @@ public:
      *  @note This function must only be called for those options that require
      *  an additional parameter to uniquely determine the configured component.
      */
-    void set(Option opt, i64 value, long id);
+    void set(Opt opt, i64 value, long id);
 
     /** @brief  Exports the current configuration.
      *
@@ -1271,14 +1271,14 @@ public:
 
     /** @brief  Feeds a command into the command queue.
      */
-    void put(const Cmd &cmd);
-    void put(CmdType type, i64 payload = 0, i64 payload2 = 0) { put(Cmd(type, payload, payload2)); }
-    void put(CmdType type, ConfigCmd payload)  { put(Cmd(type, payload)); }
-    void put(CmdType type, SliderCmd payload)  { put(Cmd(type, payload)); }
-    void put(CmdType type, KeyCmd payload)  { put(Cmd(type, payload)); }
-    void put(CmdType type, CoordCmd payload)  { put(Cmd(type, payload)); }
-    void put(CmdType type, GamePadCmd payload)  { put(Cmd(type, payload)); }
-    void put(CmdType type, TapeCmd payload)  { put(Cmd(type, payload)); }
+    void put(const Command &cmd);
+    void put(Cmd type, i64 payload = 0, i64 payload2 = 0) { put(Command(type, payload, payload2)); }
+    void put(Cmd type, ConfigCmd payload)  { put(Command(type, payload)); }
+    void put(Cmd type, SliderCmd payload)  { put(Command(type, payload)); }
+    void put(Cmd type, KeyCmd payload)  { put(Command(type, payload)); }
+    void put(Cmd type, CoordCmd payload)  { put(Command(type, payload)); }
+    void put(Cmd type, GamePadCmd payload)  { put(Command(type, payload)); }
+    void put(Cmd type, TapeCmd payload)  { put(Command(type, payload)); }
     /// @}
 
 

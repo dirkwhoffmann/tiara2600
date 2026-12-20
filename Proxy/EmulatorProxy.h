@@ -81,7 +81,13 @@ using namespace tiara;
 // Emulator
 //
 
+// Message callback of the GUI (the core's callback minus the exception)
+typedef void MessageCallback(const void *, Message);
+
 @interface EmulatorProxy : Proxy {
+
+    // Forwards messages from the core to the GUI's callback
+    void *messageBridge;
         
     AudioPortProxy *audioPort;
     GuardsProxy *beamtraps;
@@ -121,7 +127,7 @@ using namespace tiara;
 
 @property (readonly) EmulatorInfo info;
 @property (readonly) EmulatorInfo cachedInfo;
-@property (readonly) EmulatorStats stats;
+@property (readonly) EmulatorMetrics stats;
 
 @property (readonly) BOOL poweredOn;
 @property (readonly) BOOL poweredOff;
@@ -132,7 +138,7 @@ using namespace tiara;
 @property (readonly) BOOL warping;
 @property (readonly) BOOL tracking;
 
-- (void)isReady:(ExceptionWrapper *)ex;
+- (void)checkReady:(ExceptionWrapper *)ex;
 - (void)powerOn:(ExceptionWrapper *)ex;
 - (void)powerOff;
 - (void)run:(ExceptionWrapper *)ex;
@@ -155,27 +161,27 @@ using namespace tiara;
 - (void)finishLine;
 - (void)finishFrame;
 
-- (void)launch:(const void *)listener function:(Callback *)func;
+- (void)launch:(const void *)listener function:(MessageCallback *)func;
 - (void)wakeUp;
 
-- (NSInteger)get:(Option)opt;
-- (NSInteger)get:(Option)opt id:(NSInteger)id;
-- (NSInteger)get:(Option)opt drive:(NSInteger)id;
-- (BOOL)set:(Option)opt value:(NSInteger)val;
-- (BOOL)set:(Option)opt enable:(BOOL)val;
-- (BOOL)set:(Option)opt id:(NSInteger)id value:(NSInteger)val;
-- (BOOL)set:(Option)opt id:(NSInteger)id enable:(BOOL)val;
-- (BOOL)set:(Option)opt drive:(NSInteger)id value:(NSInteger)val;
-- (BOOL)set:(Option)opt drive:(NSInteger)id enable:(BOOL)val;
+- (NSInteger)get:(Opt)opt;
+- (NSInteger)get:(Opt)opt id:(NSInteger)id;
+- (NSInteger)get:(Opt)opt drive:(NSInteger)id;
+- (BOOL)set:(Opt)opt value:(NSInteger)val;
+- (BOOL)set:(Opt)opt enable:(BOOL)val;
+- (BOOL)set:(Opt)opt id:(NSInteger)id value:(NSInteger)val;
+- (BOOL)set:(Opt)opt id:(NSInteger)id enable:(BOOL)val;
+- (BOOL)set:(Opt)opt drive:(NSInteger)id value:(NSInteger)val;
+- (BOOL)set:(Opt)opt drive:(NSInteger)id enable:(BOOL)val;
 - (void)exportConfig:(NSURL *)url exception:(ExceptionWrapper *)ex;
 
-- (void)put:(CmdType)cmd;
-- (void)put:(CmdType)type value:(NSInteger)value;
-- (void)put:(CmdType)type value:(NSInteger)value value2:(NSInteger)value2;
-- (void)put:(CmdType)type slider:(SliderCmd)cmd;
-- (void)put:(CmdType)type key:(KeyCmd)cmd;
-- (void)put:(CmdType)type coord:(CoordCmd)cmd;
-- (void)put:(CmdType)type action:(GamePadCmd)cmd;
+- (void)put:(Cmd)cmd;
+- (void)put:(Cmd)type value:(NSInteger)value;
+- (void)put:(Cmd)type value:(NSInteger)value value2:(NSInteger)value2;
+- (void)put:(Cmd)type slider:(SliderCmd)cmd;
+- (void)put:(Cmd)type key:(KeyCmd)cmd;
+- (void)put:(Cmd)type coord:(CoordCmd)cmd;
+- (void)put:(Cmd)type action:(GamePadCmd)cmd;
 
 - (BOOL)isRom:(NSURL *)url;
 
@@ -203,17 +209,17 @@ using namespace tiara;
 
 - (NSString *)getString:(NSString *)key;
 - (NSInteger)getInt:(NSString *)key;
-- (NSInteger)getOpt:(Option)option;
-- (NSInteger)getOpt:(Option)option nr:(NSInteger)nr;
+- (NSInteger)getOpt:(Opt)option;
+- (NSInteger)getOpt:(Opt)option nr:(NSInteger)nr;
 
 - (void)setKey:(NSString *)key value:(NSString *)value;
-- (void)setOpt:(Option)option value:(NSInteger)value;
-- (void)setOpt:(Option)option nr:(NSInteger)nr value:(NSInteger)value;
+- (void)setOpt:(Opt)option value:(NSInteger)value;
+- (void)setOpt:(Opt)option nr:(NSInteger)nr value:(NSInteger)value;
 
 - (void)removeAll;
 - (void)removeKey:(NSString *)key;
-- (void)remove:(Option)option;
-- (void)remove:(Option) option nr:(NSInteger)nr;
+- (void)remove:(Opt)option;
+- (void)remove:(Opt) option nr:(NSInteger)nr;
 
 @end
 
@@ -307,7 +313,7 @@ using namespace tiara;
 @property (readonly) PIAConfig config;
 @property (readonly) PIAInfo info;
 @property (readonly) PIAInfo cachedInfo;
-@property (readonly) PIAStats stats;
+@property (readonly) PIAMetrics stats;
 
 @end
 
@@ -322,8 +328,8 @@ using namespace tiara;
 @property (readonly) MemInfo info;
 @property (readonly) MemInfo cachedInfo;
 
-- (NSString *)memdump:(NSInteger)addr num:(NSInteger)num hex:(BOOL)hex src:(MemoryType)src;
-- (NSString *)txtdump:(NSInteger)addr num:(NSInteger)num src:(MemoryType)src;
+- (NSString *)memdump:(NSInteger)addr num:(NSInteger)num hex:(BOOL)hex src:(MemType)src;
+- (NSString *)txtdump:(NSInteger)addr num:(NSInteger)num src:(MemType)src;
 
 - (void)drawHeatmap:(u32 *)buffer w:(NSInteger)w h:(NSInteger)h;
 
@@ -343,7 +349,7 @@ using namespace tiara;
 @property (readonly) TIAConfig config;
 @property (readonly) TIAInfo info;
 @property (readonly) TIAInfo cachedInfo;
-@property (readonly) TIAStats stats;
+@property (readonly) TIAMetrics stats;
 
 - (NSColor *)color:(NSInteger)nr;
 - (UInt32)rgbaColor:(NSInteger)nr palette:(Palette)palette;
@@ -373,7 +379,7 @@ using namespace tiara;
 
 @interface AudioPortProxy : Proxy { }
 
-@property (readonly) AudioPortStats stats;
+@property (readonly) AudioPortMetrics stats;
 
 - (NSInteger)copyMono:(float *)target size:(NSInteger)n;
 - (NSInteger)copyStereo:(float *)target1 buffer2:(float *)target2 size:(NSInteger)n;
@@ -455,8 +461,8 @@ using namespace tiara;
 
 - (NSString *)getText;
 - (void)pressKey:(char)c;
-- (void)pressSpecialKey:(RetroShellKey)key;
-- (void)pressSpecialKey:(RetroShellKey)key shift:(BOOL)shift;
+- (void)pressSpecialKey:(RSKey)key;
+- (void)pressSpecialKey:(RSKey)key shift:(BOOL)shift;
 - (void)executeScript:(MediaFileProxy *)file;
 - (void)executeString:(NSString *)string;
 

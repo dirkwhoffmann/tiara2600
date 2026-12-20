@@ -145,7 +145,7 @@ public:
 public:
 
     // Processes a control port command
-    void processCommand(const Cmd &cmd);
+    void processCommand(const Command &cmd);
 };
 
 }

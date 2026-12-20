@@ -8,7 +8,7 @@
 // -----------------------------------------------------------------------------
 
 typealias CartType = tiara.CartType
-typealias CmdType = tiara.CmdType
+typealias Cmd = tiara.Cmd
 typealias ControlPortDevice = tiara.ControlPortDevice
 typealias CoordCmd = tiara.CoordCmd
 typealias ErrorCode = tiara.ErrorCode
@@ -17,9 +17,9 @@ typealias EventSlotInfo = tiara.EventSlotInfo
 typealias FileType = tiara.FileType
 typealias GamePadAction = tiara.GamePadAction
 typealias GamePadCmd = tiara.GamePadCmd
-typealias MemoryType = tiara.MemoryType
+typealias MemType = tiara.MemType
 typealias Message = tiara.Message
-typealias Option = tiara.Option
+typealias Opt = tiara.Opt
 typealias Palette = tiara.Palette
 typealias PIARegister = tiara.PIARegister
 typealias Probe = tiara.Probe

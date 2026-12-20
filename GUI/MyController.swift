@@ -169,7 +169,7 @@ extension MyController {
 
         do {
             // Let the C64 throw an exception if it is not ready to power on
-            try emu?.isReady()
+            try emu?.checkReady()
 
             // Start emulation
             try emu?.run()

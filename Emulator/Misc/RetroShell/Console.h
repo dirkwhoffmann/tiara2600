@@ -14,7 +14,7 @@
 
 #include "RetroShellTypes.h"
 #include "SubComponent.h"
-#include "Command.h"
+#include "RSCommand.h"
 #include "utl/io/Parser.h"
 #include "TextStorage.h"
 
@@ -52,7 +52,7 @@ class Console : public SubComponent
     Descriptions descriptions = {
         {
             .name           = "CmdConsole",
-            .description    = "Command shell",
+            .description    = "RSCommand shell",
             .shell          = ""
         },
         {
@@ -69,7 +69,7 @@ class Console : public SubComponent
 protected:
 
     // Root node of the command tree
-    Command root;
+    RSCommand root;
 
 
     //
@@ -115,9 +115,9 @@ public:
 
 protected:
 
-    virtual void initCommands(Command &root);
+    virtual void initCommands(RSCommand &root);
     const char *registerComponent(CoreComponent &c);
-    const char *registerComponent(CoreComponent &c, Command &root);
+    const char *registerComponent(CoreComponent &c, RSCommand &root);
 
 
     //
@@ -223,7 +223,7 @@ public:
     isize inputLength() { return (isize)input.length(); }
 
     // Presses a key or a series of keys
-    void press(RetroShellKey key, bool shift = false);
+    void press(RSKey key, bool shift = false);
     void press(char c);
     void press(const string &s);
 
@@ -305,7 +305,7 @@ protected:
 public:
 
     // Returns the root node of the instruction tree
-    Command &getRoot() { return root; }
+    RSCommand &getRoot() { return root; }
 
 protected:
 
@@ -314,19 +314,19 @@ protected:
     void exec(const Arguments &argv, bool verbose = false);
 
     // Prints a usage string for a command
-    void usage(const Command &command);
+    void usage(const RSCommand &command);
 
     // Displays a help text for a (partially typed in) command
     void help(const string &userInput);
     void help(const Arguments &argv);
-    void help(const Command &command);
+    void help(const RSCommand &command);
 
     // Prints a textual description of an error in the console
     void describe(const std::exception &exception, isize line = 0, const string &cmd = "");
 
 
     //
-    // Command handlers
+    // RSCommand handlers
     //
 
 public:
@@ -343,7 +343,7 @@ class CommandConsole : public Console
 {
     using Console::Console;
 
-    virtual void initCommands(Command &root) override;
+    virtual void initCommands(RSCommand &root) override;
     void _enter() override;
     void _pause() override;
     string getPrompt() override;
@@ -356,7 +356,7 @@ class DebugConsole : public Console
 {
     using Console::Console;
 
-    virtual void initCommands(Command &root) override;
+    virtual void initCommands(RSCommand &root) override;
     void _enter() override;
     void _pause() override;
     string getPrompt() override;

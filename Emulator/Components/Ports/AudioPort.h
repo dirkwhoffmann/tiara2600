@@ -39,7 +39,7 @@
 
 namespace tiara {
 
-class AudioPort final : public SubComponent, public Inspectable<AudioPortInfo, AudioPortStats> {
+class AudioPort final : public SubComponent, public Inspectable<AudioPortInfo, AudioPortMetrics> {
 
     Descriptions descriptions = {{
 
@@ -188,7 +188,7 @@ private:
 public:
 
     void cacheInfo(AudioPortInfo &result) const override;
-    void cacheStats(AudioPortStats &result) const override;
+    void cacheMetrics(AudioPortMetrics &result) const override;
 
 
     //
@@ -199,9 +199,9 @@ public:
 
     const AudioPortConfig &getConfig() const { return config; }
     const Options &getOptions() const override { return options; }
-    i64 getOption(Option opt) const override;
-    void checkOption(Option opt, i64 value) override;
-    void setOption(Option opt, i64 value) override;
+    i64 getOption(Opt opt) const override;
+    void checkOption(Opt opt, i64 value) override;
+    void setOption(Opt opt, i64 value) override;
 
 
     //

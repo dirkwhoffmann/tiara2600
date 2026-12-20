@@ -87,10 +87,10 @@ extension DefaultsProxy {
     func register(_ key: String, _ val: Double) {
         register(key, value: "\(val)")
     }
-    func remove(_ option: Option, _ nr: Int) {
+    func remove(_ option: Opt, _ nr: Int) {
         remove(option, nr: nr)
     }
-    func remove(_ option: Option, _ nr: [Int]) {
+    func remove(_ option: Opt, _ nr: [Int]) {
         for n in nr { remove(option, nr: n) }
     }
     func set(_ key: String, _ val: String) {
@@ -111,28 +111,28 @@ extension DefaultsProxy {
     func set(_ key: String, _ val: Double) {
         setKey(key, value: "\(val)")
     }
-    func set(_ option: Option, _ val: Int) {
+    func set(_ option: Opt, _ val: Int) {
         setOpt(option, value: val)
     }
-    func set(_ option: Option, _ val: Bool) {
+    func set(_ option: Opt, _ val: Bool) {
         setOpt(option, value: val ? 1 : 0)
     }
-    func set(_ option: Option, _ nr: Int, _ val: Int) {
+    func set(_ option: Opt, _ nr: Int, _ val: Int) {
         setOpt(option, nr: nr, value: val)
     }
-    func set(_ option: Option, _ nr: Int, _ val: Bool) {
+    func set(_ option: Opt, _ nr: Int, _ val: Bool) {
         setOpt(option, nr: nr, value: val ? 1 : 0)
     }
-    func set(_ option: Option, _ nr: [Int], _ val: Int) {
+    func set(_ option: Opt, _ nr: [Int], _ val: Int) {
         for n in nr { setOpt(option, nr: n, value: val) }
     }
-    func set(_ option: Option, _ nr: [Int], _ val: Bool) {
+    func set(_ option: Opt, _ nr: [Int], _ val: Bool) {
         for n in nr { setOpt(option, nr: n, value: val ? 1 : 0) }
     }
-    func get(_ option: Option) -> Int {
+    func get(_ option: Opt) -> Int {
         return getOpt(option)
     }
-    func get(_ option: Option, _ nr: Int) -> Int {
+    func get(_ option: Opt, _ nr: Int) -> Int {
         return getOpt(option, nr: nr)
     }
     func string(_ key: String) -> String {

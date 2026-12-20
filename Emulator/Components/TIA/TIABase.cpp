@@ -89,7 +89,7 @@ TIA::_didReset(bool hard)
 {
     if (hard) {
 
-        clearStats();
+        clearMetrics();
         frameCycles = haltCycles = 0;
         wsyncHalt = 0.0;
 
@@ -146,7 +146,7 @@ TIA::cacheInfo(TIAInfo &result) const
 }
 
 void
-TIA::cacheStats(TIAStats &result) const
+TIA::cacheMetrics(TIAMetrics &result) const
 {
     result.wsyncHalt = wsyncHalt;
 }
@@ -195,7 +195,7 @@ TIA::_dump(Category category, std::ostream& os) const
 }
 
 i64
-TIA::getOption(Option opt) const
+TIA::getOption(Opt opt) const
 {
     switch (opt) {
 
@@ -211,7 +211,7 @@ TIA::getOption(Option opt) const
 }
 
 void
-TIA::checkOption(Option opt, i64 value)
+TIA::checkOption(Opt opt, i64 value)
 {
     switch (opt) {
 
@@ -244,7 +244,7 @@ TIA::checkOption(Option opt, i64 value)
 }
 
 void
-TIA::setOption(Option opt, i64 value)
+TIA::setOption(Opt opt, i64 value)
 {
     checkOption(opt, value);
 

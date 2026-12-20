@@ -192,6 +192,6 @@ typedef struct
 {
 
 }
-PIAStats;
+PIAMetrics;
 
 }

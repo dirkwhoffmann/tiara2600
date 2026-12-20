@@ -380,9 +380,9 @@ public:
     const AtariConfig &getConfig() const { return config; }
     const Options &getOptions() const override { return options; }
     
-    i64 getOption(Option opt) const override;
-    void checkOption(Option opt, i64 value) override;
-    void setOption(Option opt, i64 value) override;
+    i64 getOption(Opt opt) const override;
+    void checkOption(Opt opt, i64 value) override;
+    void setOption(Opt opt, i64 value) override;
     
     // Exports the current configuration to a script file
     void exportConfig(const fs::path &path) const;
@@ -396,26 +396,26 @@ public:
 public:
 
     // Queries an option
-    i64 get(Option opt, isize objid = 0) const;
+    i64 get(Opt opt, isize objid = 0) const;
 
     // Checks an option
-    void check(Option opt, i64 value, const std::vector<isize> objids = { });
+    void check(Opt opt, i64 value, const std::vector<isize> objids = { });
 
     // Sets an option
-    void set(Option opt, i64 value, const std::vector<isize> objids = { });
+    void set(Opt opt, i64 value, const std::vector<isize> objids = { });
 
     // Convenience wrappers
-    void set(Option opt, const string &value, const std::vector<isize> objids = { });
+    void set(Opt opt, const string &value, const std::vector<isize> objids = { });
     void set(const string &opt, const string &value, const std::vector<isize> objids = { });
 
 public: // private
 
     // Returns the target component for an option
-    Configurable *routeOption(Option opt, isize objid);
-    const Configurable *routeOption(Option opt, isize objid) const;
+    Configurable *routeOption(Opt opt, isize objid);
+    const Configurable *routeOption(Opt opt, isize objid) const;
 
     // Overrides a config option if the corresponding debug option is enabled
-    i64 overrideOption(Option opt, i64 value) const;
+    i64 overrideOption(Opt opt, i64 value) const;
 
 
     //
@@ -514,7 +514,7 @@ public:
 public:
 
     // Processes a command from the command queue
-    void processCommand(const Cmd &cmd);
+    void processCommand(const Command &cmd);
 
     // Processes all pending events
     void processEvents(Cycle cycle);

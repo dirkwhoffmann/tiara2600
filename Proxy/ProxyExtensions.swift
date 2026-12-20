@@ -60,10 +60,10 @@ extension MediaFileProxy {
 
 extension EmulatorProxy {
 
-    func isReady() throws {
+    func checkReady() throws {
         
         let exception = ExceptionWrapper()
-        isReady(exception)
+        checkReady(exception)
         if exception.errorCode != .OK { throw VC64Error(exception) }
     }
 

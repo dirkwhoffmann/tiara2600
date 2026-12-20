@@ -20,7 +20,7 @@
 
 namespace tiara {
 
-class Memory final : public SubComponent, public Inspectable<MemInfo, MemStats> {
+class Memory final : public SubComponent, public Inspectable<MemInfo, MemMetrics> {
 
     friend class Heatmap;
 
@@ -46,8 +46,8 @@ public:
     MemoryDebugger debugger = MemoryDebugger(atari);
 
     // Address decoding table
-    MemoryType peekSrc[64];
-    MemoryType pokeTarget[64];
+    MemType peekSrc[64];
+    MemType pokeTarget[64];
 
     // Random Access Memory
     // u8 ram[128];
@@ -133,9 +133,9 @@ public:
 
     const MemConfig &getConfig() const { return config; }
     const Options &getOptions() const override { return options; }
-    i64 getOption(Option opt) const override;
-    void checkOption(Option opt, i64 value) override;
-    void setOption(Option opt, i64 value) override;
+    i64 getOption(Opt opt) const override;
+    void checkOption(Opt opt, i64 value) override;
+    void setOption(Opt opt, i64 value) override;
 
 
     //
@@ -154,31 +154,31 @@ public:
 public:
 
     // Returns the current peek source of the specified memory address
-    MemoryType getPeekSource(u16 addr) { return peekSrc[(addr & 0x1FFF) >> 7]; }
+    MemType getPeekSource(u16 addr) { return peekSrc[(addr & 0x1FFF) >> 7]; }
 
     // Returns the current poke target of the specified memory address
-    MemoryType getPokeTarget(u16 addr) { return pokeTarget[(addr & 0x1FFF) >> 7]; }
+    MemType getPokeTarget(u16 addr) { return pokeTarget[(addr & 0x1FFF) >> 7]; }
 
     // Reads a value from memory
-    u8 peek(u16 addr, MemoryType source);
+    u8 peek(u16 addr, MemType source);
     u8 peek(u16 addr) { return peek(addr, peekSrc[(addr & 0x1FFF) >> 7]); }
 
     // Reads a value from memory without side effects
-    u8 spy(u16 addr, MemoryType source) const;
+    u8 spy(u16 addr, MemType source) const;
     u8 spy(u16 addr) const { return spy(addr, peekSrc[(addr & 0x1FFF) >> 7]); }
 
     // Writing a value into memory
-    void poke(u16 addr, u8 value, MemoryType target);
+    void poke(u16 addr, u8 value, MemType target);
     void poke(u16 addr, u8 value) { poke(addr, value, pokeTarget[(addr & 0x1FFF) >> 7]); }
 
     // Reads a vector address from memory
     // u16 resetVector() const;
 
     // Returns a string representations for a portion of memory
-    string memdump(u16 addr, isize num, bool hex, isize pads, MemoryType src) const;
-    string hexdump(u16 addr, isize num, isize pads, MemoryType src) const;
-    string decdump(u16 addr, isize num, isize pads, MemoryType src) const;
-    string txtdump(u16 addr, isize num, MemoryType src) const;
+    string memdump(u16 addr, isize num, bool hex, isize pads, MemType src) const;
+    string hexdump(u16 addr, isize num, isize pads, MemType src) const;
+    string decdump(u16 addr, isize num, isize pads, MemType src) const;
+    string txtdump(u16 addr, isize num, MemType src) const;
 
     // Convenience wrappers
     string memdump(u16 addr, isize num, bool hex) { return memdump(addr, num, hex, 1, peekSrc[addr >> 12]); }

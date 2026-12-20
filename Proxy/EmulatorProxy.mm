@@ -100,12 +100,12 @@ using namespace tiara;
     return [self props]->get([key UTF8String]);
 }
 
-- (NSInteger)getOpt:(Option)option
+- (NSInteger)getOpt:(Opt)option
 {
     return [self props]->get(option);
 }
 
-- (NSInteger)getOpt:(Option)option nr:(NSInteger)nr
+- (NSInteger)getOpt:(Opt)option nr:(NSInteger)nr
 {
     return [self props]->get(option, nr);
 }
@@ -115,12 +115,12 @@ using namespace tiara;
     [self props]->set(string([key UTF8String]), string([value UTF8String]));
 }
 
-- (void)setOpt:(Option)option value:(NSInteger)value
+- (void)setOpt:(Opt)option value:(NSInteger)value
 {
     [self props]->set(option, value);
 }
 
-- (void)setOpt:(Option)option nr:(NSInteger)nr value:(NSInteger)value
+- (void)setOpt:(Opt)option nr:(NSInteger)nr value:(NSInteger)value
 {
     [self props]->set(option, value, {nr});
 }
@@ -135,12 +135,12 @@ using namespace tiara;
     [self props]->remove(string([key UTF8String]));
 }
 
-- (void)remove:(Option)option
+- (void)remove:(Opt)option
 {
     [self props]->remove(option);
 }
 
-- (void)remove:(Option) option nr:(NSInteger)nr
+- (void)remove:(Opt) option nr:(NSInteger)nr
 {
     [self props]->remove(option, {nr});
 }
@@ -423,12 +423,12 @@ using namespace tiara;
     [self mem]->poke(u16(addr), u8(value));
 }
 
-- (NSString *)memdump:(NSInteger)addr num:(NSInteger)num hex:(BOOL)hex src:(MemoryType)src
+- (NSString *)memdump:(NSInteger)addr num:(NSInteger)num hex:(BOOL)hex src:(MemType)src
 {
     return @([self mem]->memdump((u16)addr, num, hex, hex ? 2 : 1, src).c_str());
 }
 
-- (NSString *)txtdump:(NSInteger)addr num:(NSInteger)num src:(MemoryType)src
+- (NSString *)txtdump:(NSInteger)addr num:(NSInteger)num src:(MemType)src
 {
     return @([self mem]->txtdump((u16)addr, num, src).c_str());
 }
@@ -467,9 +467,9 @@ using namespace tiara;
     return [self pia]->getCachedInfo();
 }
 
-- (PIAStats)stats
+- (PIAMetrics)stats
 {
-    return [self pia]->getStats();
+    return [self pia]->getMetrics();
 }
 
 @end
@@ -501,9 +501,9 @@ using namespace tiara;
     return [self tia]->getInfo();
 }
 
-- (TIAStats)stats
+- (TIAMetrics)stats
 {
-    return [self tia]->getStats();
+    return [self tia]->getMetrics();
 }
 
 - (TIAInfo)cachedInfo
@@ -593,9 +593,9 @@ using namespace tiara;
     return (AudioPortAPI *)obj;
 }
 
-- (AudioPortStats)stats
+- (AudioPortMetrics)stats
 {
-    return [self port]->getStats();
+    return [self port]->getMetrics();
 }
 
 - (NSInteger)copyMono:(float *)target size:(NSInteger)n
@@ -791,12 +791,12 @@ using namespace tiara;
 	[self shell]->press(c);
 }
 
-- (void)pressSpecialKey:(RetroShellKey)key
+- (void)pressSpecialKey:(RSKey)key
 {
     [self shell]->press(key);
 }
 
-- (void)pressSpecialKey:(RetroShellKey)key shift:(BOOL)shift
+- (void)pressSpecialKey:(RSKey)key shift:(BOOL)shift
 {
     [self shell]->press(key, shift);
 }
@@ -1005,6 +1005,16 @@ using namespace tiara;
 // Emulator
 //
 
+// Connects the core's message queue with the GUI's callback
+struct MessageBridge { const void *listener; MessageCallback *func; };
+
+static void forwardMessage(const void *context, Message msg, std::exception_ptr exception)
+{
+    // The core does not report exceptions through messages yet
+    auto bridge = (const MessageBridge *)context;
+    bridge->func(bridge->listener, msg);
+}
+
 @implementation EmulatorProxy
 
 @synthesize audioPort;
@@ -1067,6 +1077,9 @@ using namespace tiara;
     assert([self emu] != NULL);
     delete [self emu];
     obj = NULL;
+
+    delete (MessageBridge *)messageBridge;
+    messageBridge = NULL;
 }
 
 + (NSString *)build
@@ -1089,14 +1102,16 @@ using namespace tiara;
     return [self emu]->isTracking();
 }
 
-- (void)launch:(const void *)listener function:(Callback *)func
+- (void)launch:(const void *)listener function:(MessageCallback *)func
 {
-    [self emu]->launch(listener, func);
+    delete (MessageBridge *)messageBridge;
+    messageBridge = new MessageBridge { listener, func };
+    [self emu]->launch(messageBridge, forwardMessage);
 }
 
-- (void)isReady:(ExceptionWrapper *)ex
+- (void)checkReady:(ExceptionWrapper *)ex
 {
-    try { [self emu]->isReady(); }
+    try { [self emu]->checkReady(); }
     catch (tiara::Error &error) { [ex save:error]; }
 }
 
@@ -1121,9 +1136,9 @@ using namespace tiara;
     return [self emu]->getCachedInfo();
 }
 
-- (EmulatorStats)stats
+- (EmulatorMetrics)stats
 {
-    return [self emu]->getStats();
+    return [self emu]->getMetrics();
 }
 
 - (BOOL)poweredOn
@@ -1232,22 +1247,22 @@ using namespace tiara;
     [self emu]->trackOff(source);
 }
 
-- (NSInteger)get:(Option)opt
+- (NSInteger)get:(Opt)opt
 {
     return [self emu]->get(opt);
 }
 
-- (NSInteger)get:(Option)opt id:(NSInteger)id
+- (NSInteger)get:(Opt)opt id:(NSInteger)id
 {
     return [self emu]->get(opt, id);
 }
 
-- (NSInteger)get:(Option)opt drive:(NSInteger)id
+- (NSInteger)get:(Opt)opt drive:(NSInteger)id
 {
     return [self emu]->get(opt, (long)id);
 }
 
-- (BOOL)set:(Option)opt value:(NSInteger)val
+- (BOOL)set:(Opt)opt value:(NSInteger)val
 {
     try {
         [self emu]->set(opt, val);
@@ -1257,7 +1272,7 @@ using namespace tiara;
     }
 }
 
-- (BOOL)set:(Option)opt enable:(BOOL)val
+- (BOOL)set:(Opt)opt enable:(BOOL)val
 {
     try {
         [self emu]->set(opt, val ? 1 : 0);
@@ -1267,7 +1282,7 @@ using namespace tiara;
     }
 }
 
-- (BOOL)set:(Option)opt id:(NSInteger)id value:(NSInteger)val
+- (BOOL)set:(Opt)opt id:(NSInteger)id value:(NSInteger)val
 {
     try {
         [self emu]->set(opt, val, id);
@@ -1277,7 +1292,7 @@ using namespace tiara;
     }
 }
 
-- (BOOL)set:(Option)opt id:(NSInteger)id enable:(BOOL)val
+- (BOOL)set:(Opt)opt id:(NSInteger)id enable:(BOOL)val
 {
     try {
         [self emu]->set(opt, val ? 1 : 0, id);
@@ -1287,7 +1302,7 @@ using namespace tiara;
     }
 }
 
-- (BOOL)set:(Option)opt drive:(NSInteger)id value:(NSInteger)val
+- (BOOL)set:(Opt)opt drive:(NSInteger)id value:(NSInteger)val
 {
     try {
         [self emu]->set(opt, val, (long)id);
@@ -1297,7 +1312,7 @@ using namespace tiara;
     }
 }
 
-- (BOOL)set:(Option)opt drive:(NSInteger)id enable:(BOOL)val
+- (BOOL)set:(Opt)opt drive:(NSInteger)id enable:(BOOL)val
 {
     try {
         [self emu]->set(opt, val ? 1 : 0, (long)id);
@@ -1381,37 +1396,37 @@ using namespace tiara;
     catch (tiara::Error &error) { [ex save:error]; }
 }
 
-- (void)put:(CmdType)type
+- (void)put:(Cmd)type
 {
     [self emu]->put(type, 0);
 }
 
-- (void)put:(CmdType)type value:(NSInteger)value
+- (void)put:(Cmd)type value:(NSInteger)value
 {
     [self emu]->put(type, value);
 }
 
-- (void)put:(CmdType)type value:(NSInteger)value value2:(NSInteger)value2
+- (void)put:(Cmd)type value:(NSInteger)value value2:(NSInteger)value2
 {
     [self emu]->put(type, value, value2);
 }
 
-- (void)put:(CmdType)type slider:(SliderCmd)cmd
+- (void)put:(Cmd)type slider:(SliderCmd)cmd
 {
     [self emu]->put(type, cmd);
 }
 
-- (void)put:(CmdType)type key:(KeyCmd)cmd
+- (void)put:(Cmd)type key:(KeyCmd)cmd
 {
     [self emu]->put(type, cmd);
 }
 
-- (void)put:(CmdType)type coord:(CoordCmd)cmd
+- (void)put:(Cmd)type coord:(CoordCmd)cmd
 {
     [self emu]->put(type, cmd);
 }
 
-- (void)put:(CmdType)type action:(GamePadCmd)cmd
+- (void)put:(Cmd)type action:(GamePadCmd)cmd
 {
     [self emu]->put(type, cmd);
 }

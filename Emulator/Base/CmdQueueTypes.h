@@ -55,9 +55,9 @@ enum_long(CMD_TYPE)
     // Host machine
     CMD_FOCUS                   ///< The emulator windows got or lost focus
 };
-typedef CMD_TYPE CmdType;
+typedef CMD_TYPE Cmd;
 
-struct CmdTypeEnum : utl::Reflectable<CmdTypeEnum, CmdType> {
+struct CmdEnum : utl::Reflectable<CmdEnum, Cmd> {
 
     static constexpr long minVal = 0;
     static constexpr long maxVal = CMD_FOCUS;
@@ -99,7 +99,7 @@ struct CmdTypeEnum : utl::Reflectable<CmdTypeEnum, CmdType> {
 
 typedef struct
 {
-    Option option;
+    Opt option;
     i64 value;
     isize id;
 }
@@ -147,10 +147,10 @@ typedef struct
 }
 ShellCmd;
 
-struct Cmd
+struct Command
 {
     // Header
-    CmdType type;
+    Cmd type;
 
     // Payload
     union {
@@ -165,15 +165,15 @@ struct Cmd
         TapeCmd tape;
     };
 
-    Cmd() { }
-    Cmd(CmdType type, i64 v1 = 0, i64 v2 = 0) : type(type), value(v1), value2(v2) { }
-    Cmd(CmdType type, const SliderCmd &cmd) : type(type), slider(cmd) { }
-    Cmd(CmdType type, const ConfigCmd &cmd) : type(type), config(cmd) { }
-    Cmd(CmdType type, const CoordCmd &cmd) : type(type), coord(cmd) { }
-    Cmd(CmdType type, const GamePadCmd &cmd) : type(type), action(cmd) { }
-    Cmd(CmdType type, const KeyCmd &cmd) : type(type), key(cmd) { }
-    Cmd(CmdType type, const ShellCmd &cmd) : type(type), shell(cmd) { }
-    Cmd(CmdType type, const TapeCmd &cmd) : type(type), tape(cmd) { }
+    Command() { }
+    Command(Cmd type, i64 v1 = 0, i64 v2 = 0) : type(type), value(v1), value2(v2) { }
+    Command(Cmd type, const SliderCmd &cmd) : type(type), slider(cmd) { }
+    Command(Cmd type, const ConfigCmd &cmd) : type(type), config(cmd) { }
+    Command(Cmd type, const CoordCmd &cmd) : type(type), coord(cmd) { }
+    Command(Cmd type, const GamePadCmd &cmd) : type(type), action(cmd) { }
+    Command(Cmd type, const KeyCmd &cmd) : type(type), key(cmd) { }
+    Command(Cmd type, const ShellCmd &cmd) : type(type), shell(cmd) { }
+    Command(Cmd type, const TapeCmd &cmd) : type(type), tape(cmd) { }
 };
 
 }

@@ -37,9 +37,9 @@ enum_long(RSKEY_KEY)
     RSKEY_RETURN,
     RSKEY_CR
 };
-typedef RSKEY_KEY RetroShellKey;
+typedef RSKEY_KEY RSKey;
 
-struct RetroShellKeyEnum : utl::Reflectable<RetroShellKeyEnum, RetroShellKey>
+struct RSKeyEnum : utl::Reflectable<RSKeyEnum, RSKey>
 {
     static constexpr long minVal = 0;
     static constexpr long maxVal = RSKEY_CR;

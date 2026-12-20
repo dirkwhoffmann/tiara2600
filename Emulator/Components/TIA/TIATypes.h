@@ -376,6 +376,6 @@ typedef struct
     // Share of the CPU cycles of the last frame in which WSYNC held RDY low
     double wsyncHalt;
 }
-TIAStats;
+TIAMetrics;
 
 }

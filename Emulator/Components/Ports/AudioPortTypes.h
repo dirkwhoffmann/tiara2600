@@ -64,6 +64,6 @@ typedef struct
     // Number of buffer overflows since power up
     u64 bufferOverflows;
 }
-AudioPortStats;
+AudioPortMetrics;
 
 }

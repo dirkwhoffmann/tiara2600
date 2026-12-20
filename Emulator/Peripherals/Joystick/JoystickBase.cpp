@@ -68,7 +68,7 @@ Joystick::cacheInfo(JoystickInfo &result) const
 }
 
 i64
-Joystick::getOption(Option option) const
+Joystick::getOption(Opt option) const
 {
     switch (option) {
 
@@ -83,7 +83,7 @@ Joystick::getOption(Option option) const
 }
 
 void
-Joystick::checkOption(Option opt, i64 value)
+Joystick::checkOption(Opt opt, i64 value)
 {
     switch (opt) {
 
@@ -100,7 +100,7 @@ Joystick::checkOption(Option opt, i64 value)
 }
 
 void
-Joystick::setOption(Option opt, i64 value)
+Joystick::setOption(Opt opt, i64 value)
 {
     switch (opt) {
 

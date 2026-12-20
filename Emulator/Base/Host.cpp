@@ -18,7 +18,7 @@
 namespace tiara {
 
 i64
-Host::getOption(Option option) const
+Host::getOption(Opt option) const
 {
     switch (option) {
 
@@ -33,7 +33,7 @@ Host::getOption(Option option) const
 }
 
 void
-Host::checkOption(Option opt, i64 value)
+Host::checkOption(Opt opt, i64 value)
 {
     switch (opt) {
 
@@ -49,7 +49,7 @@ Host::checkOption(Option opt, i64 value)
 }
 
 void
-Host::setOption(Option opt, i64 value)
+Host::setOption(Opt opt, i64 value)
 {
     switch (opt) {
 
