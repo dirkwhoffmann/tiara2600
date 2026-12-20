@@ -73,6 +73,8 @@ struct ProbeEnum : utl::Reflectable<ProbeEnum, Probe> {
         }
         return "???";
     }
+
+    static const char *help(Probe value) { return ""; }
 };
 
 //

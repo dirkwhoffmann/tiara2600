@@ -47,6 +47,8 @@ struct SamplingMethodEnum : utl::Reflectable<SamplingMethodEnum, SamplingMethod>
         }
         return "???";
     }
+
+    static const char *help(SamplingMethod value) { return ""; }
 };
 #endif
 

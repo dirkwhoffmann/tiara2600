@@ -10,7 +10,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later OR MPL-2.0
 // -----------------------------------------------------------------------------
 
-#include "config.h"
+#include "tiaraconfig.h"
 #include "RemoteServer.h"
 #include "Emulator.h"
 #include "utl/io.h"
@@ -25,7 +25,7 @@ RemoteServer::RemoteServer(Atari &ref) : SubComponent(ref)
 void
 RemoteServer::shutDownServer()
 {
-    debug(SRV_DEBUG, "Shutting down\n");
+    logmsg(LOG_SRV, "Shutting down\n");
     try { stop(); } catch(...) { }
 }
 
@@ -140,7 +140,7 @@ RemoteServer::_start()
 {
     if (isOff()) {
         
-        debug(SRV_DEBUG, "Starting server...\n");
+        logmsg(LOG_SRV, "Starting server...\n");
         switchState(SrvState::STARTING);
         
         // Make sure we continue with a terminated server thread
@@ -156,7 +156,7 @@ RemoteServer::_stop()
 {
     if (!isOff()) {
         
-        debug(SRV_DEBUG, "Stopping server...\n");
+        logmsg(LOG_SRV, "Stopping server...\n");
         switchState(SrvState::STOPPING);
         
         // Interrupt the server thread
@@ -172,7 +172,7 @@ RemoteServer::_stop()
 void
 RemoteServer::_disconnect()
 {
-    debug(SRV_DEBUG, "Disconnecting...\n");
+    logmsg(LOG_SRV, "Disconnecting...\n");
     
     // Trigger an exception inside the server thread
     connection.close();
@@ -186,7 +186,7 @@ RemoteServer::switchState(SrvState newState)
     
     if (oldState != newState) {
         
-        debug(SRV_DEBUG, "Switching state: %s -> %s\n",
+        logmsg(LOG_SRV, "Switching state: %s -> %s\n",
               SrvStateEnum::key(state), SrvStateEnum::key(newState));
         
         // Switch state
@@ -267,7 +267,7 @@ RemoteServer::main()
         
     } catch (std::exception &err) {
 
-        debug(SRV_DEBUG, "Server thread interrupted\n");
+        logmsg(LOG_SRV, "Server thread interrupted\n");
         handleError(err.what());
     }
 }
@@ -285,12 +285,12 @@ RemoteServer::mainLoop()
                 
                 // Try to be a client by connecting to an existing server
                 connection.connect(config.port);
-                debug(SRV_DEBUG, "Acting as a client\n");
+                logmsg(LOG_SRV, "Acting as a client\n");
                 
             } catch (...) {
                 
                 // If there is no existing server, be the server
-                debug(SRV_DEBUG, "Acting as a server\n");
+                logmsg(LOG_SRV, "Acting as a server\n");
                 
                 // Create a port listener
                 listener.bind(config.port);
@@ -308,7 +308,7 @@ RemoteServer::mainLoop()
             
         } catch (std::exception &err) {
             
-            debug(SRV_DEBUG, "Main loop interrupted\n");
+            logmsg(LOG_SRV, "Main loop interrupted\n");
 
             // Handle error if we haven't been interrupted purposely
             if (!isStopping()) handleError(err.what());
@@ -333,7 +333,7 @@ RemoteServer::sessionLoop()
         
     } catch (std::exception &err) {
 
-        debug(SRV_DEBUG, "Session loop interrupted\n");
+        logmsg(LOG_SRV, "Session loop interrupted\n");
 
         // Handle error if we haven't been interrupted purposely
         if (!isStopping()) {

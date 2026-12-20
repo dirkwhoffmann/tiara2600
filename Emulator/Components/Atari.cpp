@@ -10,13 +10,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later OR MPL-2.0
 // -----------------------------------------------------------------------------
 
-#include "config.h"
+#include "tiaraconfig.h"
 #include "Emulator.h"
 #include "utl/abilities/Hashable.h"
 #include "utl/io.h"
 #include <algorithm>
 #include <queue>
 #include "utl/io/IOError.h"
+#include "Suspension.h"
 
 namespace tiara {
 
@@ -55,7 +56,7 @@ Atari::build()
 const char *
 Atari::eventName(EventSlot slot, EventID id)
 {
-    assert_enum(EventSlot, slot);
+    assert(EventSlotEnum::isValid(slot));
 
     switch (slot) {
 
@@ -150,29 +151,44 @@ Atari::eventName(EventSlot slot, EventID id)
     }
 }
 
-void
-Atari::prefix(isize level, const char *component, isize line) const
+string
+Atari::prefix(long level, const std::source_location &loc) const
 {
-    if (level) {
+    constexpr isize verbosity = 4;
 
-        if (objid == 1) fprintf(stderr, "[Run-ahead] ");
+    std::string result;
+    result.reserve(256);
 
-        if (level >= 3) {
+    if (level == LOG_DEBUG && verbosity) {
 
-            fprintf(stderr, "[%lld] (%3ld,%3ld) ", frame, tia.getY(), tia.getX());
+        // Run-ahead prefix
+        if (objid == 1) {
+            result += "[Run-ahead] ";
         }
-        if (level >= 4) {
 
-            fprintf(stderr, "%04X ", cpu.getPC0());
+        // verbosity >= 3: frame & position
+        if constexpr (verbosity >= 3) {
+            char buffer[64];
+            std::snprintf(buffer, sizeof(buffer),
+                          "[%lld] (%3d,%3d) ",
+                          (long long)frame, int(tia.getY()), int(tia.getX()));
+            result += buffer;
         }
-        if (level >= 5) {
 
-            fprintf(stderr, "<%s%s> ", (cpu.irqLine ? "I" : "i"), (cpu.nmiLine ? "N" : "n"));
+        // verbosity >= 4: CPU PC
+        if constexpr (verbosity >= 4) {
+            char buffer[32];
+            std::snprintf(buffer, sizeof(buffer),
+                          "%04X ",
+                          cpu.getPC0());
+            result += buffer;
         }
-        if (level >= 2) {
 
-            fprintf(stderr, "%s:%ld ", component, line);
-        }
+        return result;
+
+    } else {
+
+        return CoreObject::prefix(level, loc);
     }
 }
 
@@ -257,7 +273,7 @@ Atari::updateClockFrequency()
 bool
 Atari::getSlider(Slider s) const
 {
-    assert_enum(Slider, s);
+    assert(SliderEnum::isValid(s));
     return slider[isize(s)];
 }
 
@@ -270,7 +286,7 @@ Atari::setSlider(Slider s, bool val)
 void
 Atari::setSlider(Slider s, bool val, double delay)
 {
-    assert_enum(Slider, s);
+    assert(SliderEnum::isValid(s));
 
     slider[isize(s)] = val;
     pia.updatePB();
@@ -306,7 +322,7 @@ Atari::exportConfig(std::ostream &stream, bool diff) const
 i64
 Atari::get(Opt opt, isize objid) const
 {
-    debug(CNF_DEBUG, "get(%s, %ld)\n", OptEnum::key(opt), objid);
+    logmsg(LOG_CNF, "get(%s, %ld)\n", OptEnum::key(opt), objid);
 
     auto target = routeOption(opt, objid);
     if (target == nullptr) throw CoreError(CoreError::OPT_INV_ID);
@@ -325,13 +341,13 @@ Atari::check(Opt opt, i64 value, const std::vector<isize> objids)
             auto target = routeOption(opt, objid);
             if (target == nullptr) break;
 
-            debug(CNF_DEBUG, "check(%s, %lld, %ld)\n", OptEnum::key(opt), value, objid);
+            logmsg(LOG_CNF, "check(%s, %lld, %ld)\n", OptEnum::key(opt), value, objid);
             target->checkOption(opt, value);
         }
     }
     for (auto &objid : objids) {
 
-        debug(CNF_DEBUG, "check(%s, %lld, %ld)\n", OptEnum::key(opt), value, objid);
+        logmsg(LOG_CNF, "check(%s, %lld, %ld)\n", OptEnum::key(opt), value, objid);
 
         auto target = routeOption(opt, objid);
         if (target == nullptr) throw CoreError(CoreError::OPT_INV_ID);
@@ -354,13 +370,13 @@ Atari::set(Opt opt, i64 value, const std::vector<isize> objids)
             auto target = routeOption(opt, objid);
             if (target == nullptr) break;
 
-            debug(CNF_DEBUG, "set(%s, %lld, %ld)\n", OptEnum::key(opt), value, objid);
+            logmsg(LOG_CNF, "set(%s, %lld, %ld)\n", OptEnum::key(opt), value, objid);
             target->setOption(opt, value);
         }
     }
     for (auto &objid : objids) {
 
-        debug(CNF_DEBUG, "set(%s, %lld, %ld)\n", OptEnum::key(opt), value, objid);
+        logmsg(LOG_CNF, "set(%s, %lld, %ld)\n", OptEnum::key(opt), value, objid);
 
         auto target = routeOption(opt, objid);
         if (target == nullptr) throw CoreError(CoreError::OPT_INV_ID);
@@ -401,7 +417,7 @@ Atari::overrideOption(Opt opt, i64 value) const
 
     if (overrides.find(opt) != overrides.end()) {
 
-        msg("Overriding option: %s = %lld\n", OptEnum::key(opt), value);
+        logmsg(LOG_INFO, "Overriding option: %s = %lld\n", OptEnum::key(opt), value);
         return overrides[opt];
     }
 
@@ -417,7 +433,7 @@ Atari::update(CmdQueue &queue)
 
     while (queue.poll(cmd, completion)) {
 
-        debug(CMD_DEBUG, "Command: %s\n", CmdEnum::key(cmd.type));
+        logmsg(LOG_CMD, "Command: %s\n", CmdEnum::key(cmd.type));
 
         std::exception_ptr error;
 
@@ -455,6 +471,7 @@ Atari::update(CmdQueue &queue)
             case Cmd::STEP_CYCLE:
             case Cmd::FINISH_LINE:
             case Cmd::FINISH_FRAME:
+            case Cmd::HALT:
             case Cmd::SET_SLIDER:
             case Cmd::INSPECTION_TARGET:
 
@@ -506,11 +523,11 @@ Atari::update(CmdQueue &queue)
                 break;
 
             default:
-                fatal("Unhandled command: %s\n", CmdEnum::key(cmd.type));
+                { logmsg(LOG_FATAL, "Unhandled command: %s\n", CmdEnum::key(cmd.type)); exit(1); }
 
         } } catch (std::exception &e) {
 
-            warn("Command: %s Exception: %s\n", CmdEnum::key(cmd.type), e.what());
+            logmsg(LOG_WARN, "Command: %s Exception: %s\n", CmdEnum::key(cmd.type), e.what());
             error = std::current_exception();
         }
 
@@ -774,6 +791,11 @@ Atari::processCommand(const Command &cmd)
             emulator.finishFrame();
             break;
 
+        case Cmd::HALT:
+
+            emulator.halt();
+            break;
+
         default:
             fatalError;
     }
@@ -903,10 +925,10 @@ Atari::loadSnapshot(const MediaFile &file)
         try {
 
             // Restore the saved state
-            load(snapshot.getSnapshotData());
+            loadState(snapshot.getSnapshotData());
 
             // Print some debug info if requested
-            if (SNP_DEBUG) dump(Category::State);
+            if CONSTEXPR (LOG_SNP != LOG_OFF) dump(Category::State);
 
         } catch (Error &error) {
 
@@ -983,7 +1005,7 @@ Atari::detachCartridge()
 void
 Atari::setCartType(CartType newType)
 {
-    debug(CRT_DEBUG, "Setting cartridge type to %s\n", CartTypeEnum::key(newType));
+    logmsg(LOG_CRT, "Setting cartridge type to %s\n", CartTypeEnum::key(newType));
 
     if (cart->traits.cartType != newType) {
 

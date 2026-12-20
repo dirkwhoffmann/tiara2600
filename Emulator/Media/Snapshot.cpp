@@ -10,7 +10,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later OR MPL-2.0
 // -----------------------------------------------------------------------------
 
-#include "config.h"
+#include "tiaraconfig.h"
 #include "Snapshot.h"
 #include "Atari.h"
 #include "utl/io.h"
@@ -95,16 +95,16 @@ Snapshot::Snapshot(Atari &c64) : Snapshot(c64.size())
 {
     takeScreenshot(c64);
 
-    if (SNP_DEBUG) c64.dump(Category::State);
-    c64.save(getSnapshotData());
+    if CONSTEXPR (LOG_SNP != LOG_OFF) c64.dump(Category::State);
+    c64.saveState(getSnapshotData());
 }
 
 void
 Snapshot::finalizeRead()
 {
-    if (FORCE_SNAP_TOO_OLD) throw MediaError(MediaError::SNAP_TOO_OLD);
-    if (FORCE_SNAP_TOO_NEW) throw MediaError(MediaError::SNAP_TOO_NEW);
-    if (FORCE_SNAP_IS_BETA) throw MediaError(MediaError::SNAP_IS_BETA);
+    if (SNAP_TOO_OLD) throw MediaError(MediaError::SNAP_TOO_OLD);
+    if (SNAP_TOO_NEW) throw MediaError(MediaError::SNAP_TOO_NEW);
+    if (SNAP_IS_BETA) throw MediaError(MediaError::SNAP_IS_BETA);
 
     if (isTooOld()) throw MediaError(MediaError::SNAP_TOO_OLD);
     if (isTooNew()) throw MediaError(MediaError::SNAP_TOO_NEW);
@@ -186,12 +186,12 @@ Snapshot::compress(utl::Compressor method)
 {
     if (!isCompressed() && method != utl::Compressor::NONE) {
 
-        debug(SNP_DEBUG, "Compressing %ld bytes (hash: 0x%x)...\n", data.size, data.fnv32());
+        logmsg(LOG_SNP, "Compressing %ld bytes (hash: 0x%x)...\n", data.size, data.fnv32());
 
         data.compress(method, sizeof(SnapshotHeader));
         getHeader()->compressor = u8(method);
 
-        debug(SNP_DEBUG, "Compressed size: %ld bytes\n", data.size);
+        logmsg(LOG_SNP, "Compressed size: %ld bytes\n", data.size);
     }
 }
 void 
@@ -201,14 +201,14 @@ Snapshot::uncompress()
 
         isize expectedSize = getHeader()->rawSize;
 
-        debug(SNP_DEBUG, "Uncompressing %ld bytes...\n", data.size);
+        logmsg(LOG_SNP, "Uncompressing %ld bytes...\n", data.size);
 
         data.uncompress(compressor(), sizeof(SnapshotHeader), expectedSize);
         getHeader()->compressor = u8(utl::Compressor::NONE);
 
         if (data.size != expectedSize) throw MediaError(MediaError::SNAP_CORRUPTED);
 
-        debug(SNP_DEBUG, "Uncompressed size: %ld bytes (hash: 0x%x)\n", data.size, data.fnv32());
+        logmsg(LOG_SNP, "Uncompressed size: %ld bytes (hash: 0x%x)\n", data.size, data.fnv32());
     }
 }
 

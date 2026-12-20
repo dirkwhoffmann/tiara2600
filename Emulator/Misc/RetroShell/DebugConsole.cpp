@@ -10,9 +10,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later OR MPL-2.0
 // -----------------------------------------------------------------------------
 
-#include "config.h"
+#include "tiaraconfig.h"
 #include "Console.h"
 #include "Emulator.h"
+#include "rvdebug.h"
 
 namespace tiara {
 
@@ -104,19 +105,31 @@ DebugConsole::initCommands(RSCommand &root)
         dump(emulator, Category::Debug);
     });
 
-    if (debugBuild) {
+#ifndef NDEBUG
+    {
+        // Logging flags (severity levels) and debug flags (switches) of Tiara and rvlib
+        static const std::vector<const std::vector<utl::FlagInfo> *> tables = {
+            &tiara::logFlags, &retro::vault::logFlags, &tiara::debugFlags, &retro::vault::debugFlags
+        };
 
-        for (isize i = DebugFlagEnum::minVal; i < DebugFlagEnum::maxVal; i++) {
+        for (isize t = 0; t < isize(tables.size()); t++) {
 
-            root.add({"debug", DebugFlagEnum::key(DebugFlag(i))}, { Arg::boolean },
-                     DebugFlagEnum::help(DebugFlag(i)),
-                     [](Arguments& argv, long value) {
+            for (isize i = 0; i < isize(tables[t]->size()); i++) {
 
-                Emulator::setDebugVariable(DebugFlag(value), utl::parseBool(argv[0]));
+                const auto &flag = (*tables[t])[i];
 
-            }, i);
+                root.add({"debug", flag.name}, { flag.boolean ? Arg::boolean : Arg::value },
+                         flag.help,
+                         [](Arguments& argv, long value) {
+
+                    const auto &flag = (*tables[value / 1000])[value % 1000];
+                    flag.set(flag.boolean ? utl::parseBool(argv[0]) : utl::parseNum(argv[0]));
+
+                }, t * 1000 + i);
+            }
         }
     }
+#endif
 
 
     //
@@ -474,16 +487,31 @@ DebugConsole::initCommands(RSCommand &root)
 
     if (debugBuild) {
 
-        for (isize i = DebugFlagEnum::minVal; i < DebugFlagEnum::maxVal; i++) {
-
-            root.add({"debug", DebugFlagEnum::key(DebugFlag(i))}, { Arg::boolean },
-                     DebugFlagEnum::help(DebugFlag(i)),
-                     [](Arguments& argv, long value) {
-
-                Emulator::setDebugVariable(DebugFlag(value), int(utl::parseNum(argv[0])));
-
-            }, i);
+#ifndef NDEBUG
+        {
+            // Logging flags (severity levels) and debug flags (switches) of Tiara and rvlib
+            static const std::vector<const std::vector<utl::FlagInfo> *> tables = {
+                &tiara::logFlags, &retro::vault::logFlags, &tiara::debugFlags, &retro::vault::debugFlags
+            };
+    
+            for (isize t = 0; t < isize(tables.size()); t++) {
+    
+                for (isize i = 0; i < isize(tables[t]->size()); i++) {
+    
+                    const auto &flag = (*tables[t])[i];
+    
+                    root.add({"debug", flag.name}, { flag.boolean ? Arg::boolean : Arg::value },
+                             flag.help,
+                             [](Arguments& argv, long value) {
+    
+                        const auto &flag = (*tables[value / 1000])[value % 1000];
+                        flag.set(flag.boolean ? utl::parseBool(argv[0]) : utl::parseNum(argv[0]));
+    
+                    }, t * 1000 + i);
+                }
+            }
         }
+#endif
 
         root.add({"debug", "verbosity"}, { Arg::value },
                  "Set the verbosity level for generated debug output",

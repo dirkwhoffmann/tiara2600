@@ -47,6 +47,8 @@ struct XRayModeEnum : utl::Reflectable<XRayModeEnum, XRayMode> {
         }
         return "???";
     }
+
+    static const char *help(XRayMode value) { return ""; }
 };
 
 /// How the X-Ray texture is merged into the emulator texture
@@ -73,6 +75,8 @@ struct XRayDisplayModeEnum : utl::Reflectable<XRayDisplayModeEnum, XRayDisplayMo
         }
         return "???";
     }
+
+    static const char *help(XRayDisplayMode value) { return ""; }
 };
 
 /* Channels of XRayMode::SIGNALS. If several channels apply to a pixel, the one

@@ -10,7 +10,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later OR MPL-2.0
 // -----------------------------------------------------------------------------
 
-#include "config.h"
+#include "tiaraconfig.h"
 #include "Joystick.h"
 #include "Emulator.h"
 #include "utl/io.h"
@@ -47,7 +47,7 @@ Joystick::getTiaBits() const
 void
 Joystick::trigger(GamePadAction event)
 {
-    debug(JOY_DEBUG, "Port %ld: %s\n", objid, GamePadActionEnum::key(event));
+    logmsg(LOG_JOY, "Port %ld: %s\n", objid, GamePadActionEnum::key(event));
 
     switch (event) {
 
@@ -112,14 +112,14 @@ Joystick::eofHandler()
 
         if (i64(atari.frame) == nextAutofireFrame) {
 
-            debug(JOY_DEBUG, "Autofire press\n");
+            logmsg(LOG_JOY, "Autofire press\n");
             button = true;
             nextAutofireReleaseFrame = nextAutofireFrame + config.autofireDelay;
         }
 
         if (i64(atari.frame) == nextAutofireReleaseFrame) {
 
-            debug(JOY_DEBUG, "Autofire release\n");
+            logmsg(LOG_JOY, "Autofire release\n");
             button = false;
             if (--bulletCounter > 0) {
                 nextAutofireFrame = nextAutofireReleaseFrame + config.autofireDelay;
@@ -145,7 +145,7 @@ Joystick::magazineSize()
 void
 Joystick::startAutofire()
 {
-    debug(JOY_DEBUG, "startAutofire()\n");
+    logmsg(LOG_JOY, "startAutofire()\n");
 
     // Load magazine
     reload();
@@ -160,7 +160,7 @@ Joystick::startAutofire()
 void
 Joystick::stopAutofire()
 {
-    trace(JOY_DEBUG, "stopAutofire()\n");
+    logmsg(LOG_JOY, "stopAutofire()\n");
 
     // Release button and empty the bullet counter
     button = false;

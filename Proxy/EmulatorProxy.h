@@ -7,7 +7,7 @@
 // See https://www.gnu.org for license information
 // -----------------------------------------------------------------------------
 
-#import "config.h"
+#import "tiaraconfig.h"
 #import "TiaraTypes.h"
 #import "utl/abilities/Compressible.h"
 #import <Cocoa/Cocoa.h>

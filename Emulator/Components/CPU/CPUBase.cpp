@@ -10,7 +10,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later OR MPL-2.0
 // -----------------------------------------------------------------------------
 
-#include "config.h"
+#include "tiaraconfig.h"
 #include "CPU.h"
 #include "Emulator.h"
 #include "utl/io.h"
@@ -175,7 +175,7 @@ CPU::_didReset(bool hard)
     // Enable or disable CPU debugging
     atari.emulator.isTracking() ? debugger.enableLogging() : debugger.disableLogging();
 
-    debug(true, "_didReset %d\n", atari.emulator.isTracking());
+    logmsg(LOG_CPU, "_didReset %d\n", atari.emulator.isTracking());
     assert(levelDetector.isClear());
     assert(edgeDetector.isClear());
 }

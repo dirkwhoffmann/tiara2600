@@ -10,7 +10,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later OR MPL-2.0
 // -----------------------------------------------------------------------------
 
-#include "config.h"
+#include "tiaraconfig.h"
 #include "Tiara.h"
 #include "Emulator.h"
 #include "utl/abilities/Dumpable.h"
@@ -125,6 +125,11 @@ Tiara::Tiara() {
 
 Tiara::~Tiara()
 {
+    // A suspended emulator thread cannot be halted, so give up forgotten suspensions
+    while (emu->isSuspendedByCurrentThread()) emu->resume();
+
+    halt();
+
     delete emu;
     emu = nullptr;
 }
@@ -256,9 +261,16 @@ Tiara::pauseAsync()
 }
 
 void 
-Tiara::halt() 
+Tiara::halt()
 {
-    emu->halt();
+    // Nothing to do without a running emulator thread
+    if (!emu->isLaunched()) return;
+
+    // A suspended thread cannot process the halt command, so waiting for it would never end
+    if (emu->isSuspendedByCurrentThread()) throw CoreError(CoreError::NOT_LAUNCHED, "The emulator thread is suspended by the calling thread.");
+
+    emu->put(Cmd::HALT);
+    emu->join();
 }
 
 void

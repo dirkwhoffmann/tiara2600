@@ -19,7 +19,7 @@
 
 namespace tiara {
 
-class Player final : CoreObject, public Serializable {
+class Player final : CoreObject, public Streamable {
 
     const char *objectName() const override { return "Player"; }
 
@@ -67,7 +67,9 @@ public:
         << ena
         << refp;
 
-    } SERIALIZERS(serialize);
+    }
+
+    template <class W> void operator<<(W& worker) { serialize(worker); }
 
     void pokeNUSIZ(u8 val) { nusiz = val & 0x7; }
     void pokeGRP(u8 val) { grp[0] = val; }

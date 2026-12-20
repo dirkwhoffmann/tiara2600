@@ -47,6 +47,8 @@ struct PaddleOrientationEnum : utl::Reflectable<PaddleOrientationEnum, PaddleOri
         }
         return "???";
     }
+
+    static const char *help(PaddleOrientation value) { return ""; }
 };
 
 //

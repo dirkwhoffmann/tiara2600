@@ -10,7 +10,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later OR MPL-2.0
 // -----------------------------------------------------------------------------
 
-#include "config.h"
+#include "tiaraconfig.h"
 #include "XRay.h"
 #include "Emulator.h"
 
@@ -202,7 +202,7 @@ XRay::drawSignals(u32 *xrayTexture) const
     // Disabled channels are transparent
     std::optional<u32> color[XRAY_CHANNEL_COUNT];
     for (isize i = 0; i < XRAY_CHANNEL_COUNT; i++) {
-        if (config.channel[i]) color[i] = GpuColor(rgb(i)).abgr;
+        if (config.channel[i]) color[i] = GpuColor<TexelFormat::ABGR>(rgb(i)).rawValue;
     }
 
     auto wait = color[isize(XRayChannel::WAIT)];
@@ -230,8 +230,8 @@ XRay::drawLayers(u32 *xrayTexture) const
     u32 color[2][XRAY_LAYER_COUNT];
     for (isize i = 0; i < XRAY_LAYER_COUNT; i++) {
 
-        color[0][i] = GpuColor(rgb(i).shade(0.3)).abgr;
-        color[1][i] = GpuColor(rgb(i).shade(0.1)).abgr;
+        color[0][i] = GpuColor<TexelFormat::ABGR>(rgb(i).shade(0.3)).rawValue;
+        color[1][i] = GpuColor<TexelFormat::ABGR>(rgb(i).shade(0.1)).rawValue;
     }
 
     for (isize y = 0, i = 0; y < Texture::height; y++) {
@@ -256,7 +256,7 @@ XRay::drawCrosshairs(u32 *xrayTexture) const
 
     auto x = std::min(tia.x, isize(Texture::width - 1));
     auto y = std::min(tia.y, isize(Texture::height - 1));
-    auto color = GpuColor(u8(0xFF), u8(0x40), u8(0x40)).abgr;
+    auto color = GpuColor<TexelFormat::ABGR>(u8(0xFF), u8(0x40), u8(0x40)).rawValue;
 
     for (isize i = 0; i < Texture::width; i++) xrayTexture[y * Texture::width + i] = color;
     for (isize i = 0; i < Texture::height; i++) xrayTexture[i * Texture::width + x] = color;
@@ -298,14 +298,14 @@ XRay::computeOverlay(u32 *emuTexture, const u32 *xrayTexture) const
 
         if (xrayTexture[i] != black) {
 
-            GpuColor xrayColor(xrayTexture[i]);
-            GpuColor emuColor(emuTexture[i]);
-            emuTexture[i] = xrayColor.mix(emuColor, fgWeight).abgr;
+            GpuColor<TexelFormat::ABGR> xrayColor(xrayTexture[i]);
+            GpuColor<TexelFormat::ABGR> emuColor(emuTexture[i]);
+            emuTexture[i] = xrayColor.mix(emuColor, fgWeight).rawValue;
 
         } else if (bgWeight != 0.0) {
 
-            GpuColor emuColor(emuTexture[i]);
-            emuTexture[i] = emuColor.shade(bgWeight).abgr;
+            GpuColor<TexelFormat::ABGR> emuColor(emuTexture[i]);
+            emuTexture[i] = emuColor.shade(bgWeight).rawValue;
         }
     }
 }
@@ -313,7 +313,7 @@ XRay::computeOverlay(u32 *emuTexture, const u32 *xrayTexture) const
 RgbColor
 XRay::rgb(isize nr) const
 {
-    return RgbColor(GpuColor(config.color[nr]));
+    return RgbColor(GpuColor<TexelFormat::ABGR>(config.color[nr]));
 }
 
 }

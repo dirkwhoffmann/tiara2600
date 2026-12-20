@@ -19,7 +19,6 @@
 #include "utl/io/IOError.h"
 #include "MediaFile.h"
 #include "Snapshot.h"
-#include "Suspendable.h"
 #include "PeddleDebuggerTypes.h"
 #include <exception>
 #include <filesystem>
@@ -71,7 +70,7 @@ using peddle::RecordedInstruction;
 // Base class for all APIs
 //
 
-class API : public Suspendable {
+class API {
 
 public:
 
@@ -82,14 +81,14 @@ public:
 
     /** @brief  Suspends the emulator thread
      *
-     *  See the \ref tiara::Suspendable "Suspendable" class for a detailed
-     *  description of the suspend-resume mechanism.
+     *  The call can be nested: the thread continues once resume() has been
+     *  called as often as suspend().
      */
-    void suspend() override;
+    void suspend();
 
     /** @brief  Resumes the emulator thread after a call to suspend()
      */
-    void resume() override;
+    void resume();
 
 protected:
 

@@ -17,6 +17,7 @@
 #include "Socket.h"
 #include "Thread.h"
 #include <thread>
+#include "Suspension.h"
 
 namespace tiara {
 

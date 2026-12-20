@@ -16,7 +16,7 @@
 #include "CoreObject.h"
 #include "utl/concurrency.h"
 #include "utl/storage/RingBuffer.h"
-#include "Synchronizable.h"
+#include "utl/abilities/Synchronizable.h"
 
 namespace tiara {
 

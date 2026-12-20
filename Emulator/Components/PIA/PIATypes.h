@@ -140,6 +140,8 @@ struct RamPatternEnum : utl::Reflectable<RamPatternEnum, RamPattern> {
         }
         return "???";
     }
+
+    static const char *help(RamPattern value) { return ""; }
 };
 
 //

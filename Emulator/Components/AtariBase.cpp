@@ -10,7 +10,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later OR MPL-2.0
 // -----------------------------------------------------------------------------
 
-#include "config.h"
+#include "tiaraconfig.h"
 #include "Atari.h"
 #include "Option.h"
 #include "Emulator.h"
@@ -20,7 +20,7 @@ namespace tiara {
 
 Atari::Atari(class Emulator& ref, isize id) : CoreComponent(ref, id)
 {    
-    trace(RUN_DEBUG, "Creating virtual C64\n");
+    logmsg(LOG_RUN, "Creating virtual C64\n");
 
     subComponents = std::vector<CoreComponent *> {
 
@@ -43,7 +43,7 @@ Atari::Atari(class Emulator& ref, isize id) : CoreComponent(ref, id)
 
 Atari::~Atari()
 {
-    trace(RUN_DEBUG, "Destructing virtual C64\n");
+    logmsg(LOG_RUN, "Destructing virtual C64\n");
 }
 
 
@@ -70,7 +70,7 @@ Atari::_dump(Category category, std::ostream& os) const
         os << tab("Running");
         os << bol(isRunning()) << std::endl;
         os << tab("Suspended");
-        os << bol(isSuspended()) << std::endl;
+        os << bol(emulator.isSuspended()) << std::endl;
         os << tab("Warping");
         os << bol(emulator.isWarping()) << std::endl;
         os << tab("Tracking");
@@ -260,7 +260,7 @@ Atari::setOption(Opt opt, i64 value)
 void
 Atari::_powerOn()
 {
-    debug(RUN_DEBUG, "_powerOn\n");
+    logmsg(LOG_RUN, "_powerOn\n");
 
     hardReset();
     msgQueue.put(Msg::POWER, 1);
@@ -269,7 +269,7 @@ Atari::_powerOn()
 void
 Atari::_powerOff()
 {
-    debug(RUN_DEBUG, "_powerOff\n");
+    logmsg(LOG_RUN, "_powerOff\n");
 
     msgQueue.put(Msg::POWER, 0);
 }
@@ -277,7 +277,7 @@ Atari::_powerOff()
 void
 Atari::_run()
 {
-    debug(RUN_DEBUG, "_run\n");
+    logmsg(LOG_RUN, "_run\n");
 
     msgQueue.put(Msg::RUN);
 }
@@ -285,7 +285,7 @@ Atari::_run()
 void
 Atari::_pause()
 {
-    debug(RUN_DEBUG, "_pause\n");
+    logmsg(LOG_RUN, "_pause\n");
 
     // Clear pending runloop flags
     // flags = 0;
@@ -296,7 +296,7 @@ Atari::_pause()
 void
 Atari::_halt()
 {
-    debug(RUN_DEBUG, "_halt\n");
+    logmsg(LOG_RUN, "_halt\n");
 
     msgQueue.put(Msg::SHUTDOWN);
 }
@@ -304,7 +304,7 @@ Atari::_halt()
 void
 Atari::_warpOn()
 {
-    debug(RUN_DEBUG, "_warpOn\n");
+    logmsg(LOG_RUN, "_warpOn\n");
 
     msgQueue.put(Msg::WARP, 1);
 }
@@ -312,7 +312,7 @@ Atari::_warpOn()
 void
 Atari::_warpOff()
 {
-    debug(RUN_DEBUG, "_warpOff\n");
+    logmsg(LOG_RUN, "_warpOff\n");
 
     msgQueue.put(Msg::WARP, 0);
 }
@@ -320,7 +320,7 @@ Atari::_warpOff()
 void
 Atari::_trackOn()
 {
-    debug(RUN_DEBUG, "_trackOn\n");
+    logmsg(LOG_RUN, "_trackOn\n");
 
     msgQueue.put(Msg::TRACK, 1);
 }
@@ -328,7 +328,7 @@ Atari::_trackOn()
 void
 Atari::_trackOff()
 {
-    debug(RUN_DEBUG, "_trackOff\n");
+    logmsg(LOG_RUN, "_trackOff\n");
 
     msgQueue.put(Msg::TRACK, 0);
 }

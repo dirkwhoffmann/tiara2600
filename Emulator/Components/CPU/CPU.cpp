@@ -10,12 +10,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later OR MPL-2.0
 // -----------------------------------------------------------------------------
 
-#include "config.h"
+#include "tiaraconfig.h"
 #include "PeddleConfig.h"
 #include "CPU.h"
 #include "CartPort.h"
 #include "Emulator.h"
 #include "utl/io.h"
+#include "Suspension.h"
 
 namespace tiara {
 

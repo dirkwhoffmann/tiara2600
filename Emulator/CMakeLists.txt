@@ -17,10 +17,10 @@ set(CMAKE_BUILD_TYPE Release)
 endif()
 
 # Add the emulator library
-add_library(tiaraCore Tiara.cpp config.cpp)
+add_library(tiaraCore Tiara.cpp tiaradebug.cpp)
 
 # Add the console app (Tiara Headless)
-add_executable(tiaraConsole Headless.cpp config.cpp)
+add_executable(tiaraConsole Headless.cpp)
 target_link_libraries(tiaraConsole tiaraCore)
 
 # Specify compile options
@@ -47,8 +47,12 @@ endif()
 # Add include paths
 target_include_directories(tiaraCore PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
+# Core framework
+include(corelib/corelib.cmake)
+add_corelib(tiaraCore)
+
 # Add sub directories
-add_subdirectory(Base)
+add_subdirectory(Infrastructure)
 add_subdirectory(Components)
 add_subdirectory(Media)
 add_subdirectory(Misc)

@@ -20,7 +20,7 @@ namespace tiara {
  * to emulate a fading effect. Fading is utilized to avoid cracking noises if,
  * e.g., the emulator is put in pause mode.
  */
-template <typename T> struct AudioVolume : Serializable {
+template <typename T> struct AudioVolume : Streamable {
 
     // Current volume
     T current = 1.0;
@@ -59,7 +59,9 @@ template <typename T> struct AudioVolume : Serializable {
 
         << current;
 
-    } SERIALIZERS(serialize);
+    }
+
+    template <class W> void operator<<(W& worker) { serialize(worker); }
 
     // Checks whether the volume is currently modulated
     bool isFadingIn() const { return delta > 0; } //  &&  current != maximum; }

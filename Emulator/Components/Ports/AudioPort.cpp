@@ -10,7 +10,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later OR MPL-2.0
 // -----------------------------------------------------------------------------
 
-#include "config.h"
+#include "tiaraconfig.h"
 #include "Emulator.h"
 
 namespace tiara {
@@ -187,8 +187,8 @@ AudioPort::handleBufferUnderflow()
         sampleRateCorrection += count() / elapsedTime.asSeconds();
          */
         stats.bufferUnderflows++;
-        warn("Last underflow: %f seconds ago\n", elapsedTime.asSeconds());
-        // warn("New sample rate correction: %f\n", sampleRateCorrection);
+        logmsg(LOG_WARN, "Last underflow: %f seconds ago\n", elapsedTime.asSeconds());
+        // logmsg(LOG_WARN, "New sample rate correction: %f\n", sampleRateCorrection);
     }
 }
 
@@ -215,8 +215,8 @@ AudioPort::handleBufferOverflow()
         sampleRateCorrection -= count() / elapsedTime.asSeconds();
          */
         stats.bufferOverflows++;
-        warn("Last overflow: %f seconds ago\n", elapsedTime.asSeconds());
-        // warn("New sample rate correction: %f\n", sampleRateCorrection);
+        logmsg(LOG_WARN, "Last overflow: %f seconds ago\n", elapsedTime.asSeconds());
+        // logmsg(LOG_WARN, "New sample rate correction: %f\n", sampleRateCorrection);
     }
 }
 

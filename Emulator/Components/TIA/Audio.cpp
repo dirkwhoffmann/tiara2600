@@ -10,7 +10,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later OR MPL-2.0
 // -----------------------------------------------------------------------------
 
-#include "config.h"
+#include "tiaraconfig.h"
 #include "Audio.h"
 #include "Atari.h"
 #include "AudioPort.h"
@@ -47,7 +47,7 @@ Audio::cacheInfo(AudioInfo &result) const
 void
 Audio::pokeAUDC(u8 val)
 {
-    debug(AUDREG_DEBUG, "pokeAUDC%ld(%02X)\n", objid, val);
+    logmsg(LOG_AUD, "pokeAUDC%ld(%02X)\n", objid, val);
 
     audc = val & 0x0F;
 }
@@ -55,7 +55,7 @@ Audio::pokeAUDC(u8 val)
 void
 Audio::pokeAUDF(u8 val)
 {
-    debug(AUDREG_DEBUG, "pokeAUDF%ld(%02X)\n", objid, val);
+    logmsg(LOG_AUD, "pokeAUDF%ld(%02X)\n", objid, val);
 
     audf = val & 0x1F;
 }
@@ -63,7 +63,7 @@ Audio::pokeAUDF(u8 val)
 void
 Audio::pokeAUDV(u8 val)
 {
-    debug(AUDREG_DEBUG, "pokeAUDV%ld(%02X)\n", objid, val);
+    logmsg(LOG_AUD, "pokeAUDV%ld(%02X)\n", objid, val);
 
     audv = val & 0x0F;
 }
@@ -90,7 +90,7 @@ Audio::execute()
     if (!sampler.isFull()) {
         sampler.append(cpu.clock, sample);
     } else {
-        trace(AUD_DEBUG, "Sample buffer is full\n");
+        logmsg(LOG_AUD, "Sample buffer is full\n");
     }
 
     // Run the frequency divider (controled by the AUDF register)

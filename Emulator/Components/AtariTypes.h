@@ -80,9 +80,14 @@ struct WarpModeEnum : utl::Reflectable<WarpModeEnum, Warp>
         }
         return "???";
     }
+
+    static const char *help(Warp value) { return ""; }
 };
 
-enum_long(SLOT)
+/* Swift imports the members without the SLOT_ prefix (e.g., EventSlot.PIA),
+ * because the prefix matches the type name.
+ */
+enum __attribute__((enum_extensibility(open))) SLOT : long
 {
     // Primary slots
     SLOT_PIA,                       // Interval timer
@@ -129,7 +134,7 @@ struct EventSlotEnum : utl::Reflectable<EventSlotEnum, EventSlot>
     }
 };
 
-enum_i8(EventID)
+enum __attribute__((enum_extensibility(open))) EventID : i8
 {
     EVENT_NONE          = 0,
 

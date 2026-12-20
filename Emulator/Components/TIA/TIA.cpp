@@ -10,7 +10,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later OR MPL-2.0
 // -----------------------------------------------------------------------------
 
-#include "config.h"
+#include "tiaraconfig.h"
 #include "TIA.h"
 #include "Emulator.h"
 
@@ -170,7 +170,7 @@ TIA::spy(TIARegister reg) const
 
         default:
 
-            debug(TIA_REG_DEBUG,
+            logmsg(LOG_TIA_REG,
                   "Ignoring READ from TIA register %lx (%s)\n", reg, TIARegisterEnum::key(reg));
 
             // The TIA does not drive the lower data lines
@@ -183,18 +183,18 @@ TIA::poke(TIARegister reg, u8 val)
 {
     if (config.lockMask & (1LL << long(reg))) {
 
-        debug(TIA_REG_DEBUG, "Blocking write to %s\n", TIARegisterEnum::key(reg));
+        logmsg(LOG_TIA_REG, "Blocking write to %s\n", TIARegisterEnum::key(reg));
         return;
     }
 
     if (config.watchMask & (1LL << long(reg))) {
 
         atari.signalWatchpoint();
-        debug(TIA_REG_DEBUG, "Interrupting write to %s\n", TIARegisterEnum::key(reg));
+        logmsg(LOG_TIA_REG, "Interrupting write to %s\n", TIARegisterEnum::key(reg));
         return;
     }
 
-    debug(TIA_REG_DEBUG, "%s = %02X\n", TIARegisterEnum::key(reg), val);
+    logmsg(LOG_TIA_REG, "%s = %02X\n", TIARegisterEnum::key(reg), val);
 
     dataBus = val;
     xray.reg = reg;
@@ -400,7 +400,7 @@ TIA::execute(isize cycle)
         // Force a VSYNC event if have reached the texure end
         if (y == Texture::height) {
 
-            debug(TIA_DEBUG, "Emergency VSYNC\n");
+            logmsg(LOG_TIA, "Emergency VSYNC\n");
             y = 0;
             vsedge = true;
         }
@@ -637,7 +637,7 @@ TIA::eofHandler()
     // Auto-detect the chip revision if requested
     if (config.autoDetect && config.revision != videoPort.predict()) {
 
-        trace(true, "Switching to %s\n", TIARevisionEnum::key(videoPort.predict()));
+        logmsg(LOG_TIA, "Switching to %s\n", TIARevisionEnum::key(videoPort.predict()));
         setOption(Opt::TIA_REVISION, i64(videoPort.predict()));
     }
 

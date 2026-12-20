@@ -10,7 +10,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later OR MPL-2.0
 // -----------------------------------------------------------------------------
 
-#include "config.h"
+#include "tiaraconfig.h"
 #include "AudioPort.h"
 #include "Emulator.h"
 #include "utl/io.h"
@@ -130,7 +130,7 @@ AudioPort::_unfocus()
 void
 AudioPort::clear()
 {
-    debug(AUDBUF_DEBUG, "Clearing the audio sample buffer\n");
+    logmsg(LOG_AUD, "Clearing the audio sample buffer\n");
 
     // Wipe out the ringbuffer
     stream.wipeOut();
@@ -206,7 +206,7 @@ AudioPort::setOption(Opt opt, i64 value)
 
             config.vol[channel] = std::clamp(value, 0LL, 100LL);
             vol[channel] = powf(config.vol[channel] / 100.0f, 1.4f);
-            if (emscript) vol[channel] *= 0.15f;
+            if (emscripten) vol[channel] *= 0.15f;
             return;
 
         case Opt::AUD_PAN1: channel++;
@@ -241,14 +241,14 @@ AudioPort::setSampleRate(double hz)
     if (hz != 0.0) {
 
         sampleRate = hz;
-        debug(AUD_DEBUG, "setSampleRate(%.2f)\n", sampleRate);
+        logmsg(LOG_AUD, "setSampleRate(%.2f)\n", sampleRate);
 
     } else {
 
         // sampleRate = detector.sampleRate();
-        // trace(AUD_DEBUG, "setSampleRate(%.2f) (predicted)\n", sampleRate);
+        // logmsg(LOG_AUD, "setSampleRate(%.2f) (predicted)\n", sampleRate);
         sampleRate = 44100;
-        debug(AUD_DEBUG, "setSampleRate(%.2f) (assumed)\n", sampleRate);
+        logmsg(LOG_AUD, "setSampleRate(%.2f) (assumed)\n", sampleRate);
     }
 }
 */

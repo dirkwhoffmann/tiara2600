@@ -19,7 +19,7 @@
 
 namespace tiara {
 
-class Ball final : CoreObject, public Serializable {
+class Ball final : CoreObject, public Streamable {
 
     const char *objectName() const override { return "Ball"; }
     
@@ -53,7 +53,9 @@ public:
         << blsiz
         << blvd;
 
-    } SERIALIZERS(serialize);
+    }
+
+    template <class W> void operator<<(W& worker) { serialize(worker); }
 
     u8 spyENABL() const { return blen[0] ? 0x02 : 0x00; }
     u8 spyVDELBL() const { return blvd ? 0x01 : 0x00; }

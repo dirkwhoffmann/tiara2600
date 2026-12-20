@@ -5,8 +5,6 @@ target_sources(tiaraCore PRIVATE
 
 Atari.cpp
 AtariBase.cpp
-Emulator.cpp
-EmulatorBase.cpp
 
 )
 

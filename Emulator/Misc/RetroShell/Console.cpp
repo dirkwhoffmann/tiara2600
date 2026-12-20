@@ -10,7 +10,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later OR MPL-2.0
 // -----------------------------------------------------------------------------
 
-#include "config.h"
+#include "tiaraconfig.h"
 #include "Console.h"
 #include "Emulator.h"
 #include <istream>
@@ -179,7 +179,7 @@ Console::printState()
 void
 Console::press(RSKey key, bool shift)
 {
-    assert_enum(RSKey, key);
+    assert(RSKeyEnum::isValid(key));
     assert(ipos >= 0 && ipos < historyLength());
     assert(cursor >= 0 && cursor <= inputLength());
 

@@ -10,7 +10,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later OR MPL-2.0
 // -----------------------------------------------------------------------------
 
-#include "config.h"
+#include "tiaraconfig.h"
 #include "CartPort.h"
 #include "TIA.h"
 #include "ControlPort.h"
@@ -90,7 +90,7 @@ CartPort::attachCartridge(const MediaFile &file, bool reset)
         video = romFile.video;
         controller = romFile.controller;
 
-        if (CART_DEBUG) dump(Category::State);
+        if CONSTEXPR (LOG_CRT != LOG_OFF) dump(Category::State);
 
         configureConsole();
 
@@ -175,7 +175,7 @@ CartPort::revertCartType()
 void
 CartPort::setCartType(CartType newType)
 {
-    debug(CART_DEBUG, "Setting cartridge type to %s\n", CartTypeEnum::key(newType));
+    logmsg(LOG_CRT, "Setting cartridge type to %s\n", CartTypeEnum::key(newType));
 
     if (traits.cartType != newType) {
 

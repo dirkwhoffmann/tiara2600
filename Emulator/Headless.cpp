@@ -11,7 +11,7 @@
 // -----------------------------------------------------------------------------
 /// @file
 
-#include "config.h"
+#include "tiaraconfig.h"
 #include "Headless.h"
 #include "HeadlessScripts.h"
 #include "Atari.h"
@@ -204,16 +204,16 @@ Headless::process(Message msg)
 void
 Headless::reportSize()
 {
-    msg("               C64 : %zu bytes\n", sizeof(Atari));
-    msg("            Memory : %zu bytes\n", sizeof(Memory));
-    msg("               CPU : %zu bytes\n", sizeof(CPU));
-    msg("               TIA : %zu bytes\n", sizeof(TIA));
-    msg("               PIA : %zu bytes\n", sizeof(PIA));
-    msg("       ControlPort : %zu bytes\n", sizeof(ControlPort));
-    msg("        RetroShell : %zu bytes\n", sizeof(RetroShell));
-    msg("          MsgQueue : %zu bytes\n", sizeof(MsgQueue));
-    msg("          CmdQueue : %zu bytes\n", sizeof(CmdQueue));
-    msg("\n");
+    fprintf(stderr, "               C64 : %zu bytes\n", sizeof(Atari));
+    fprintf(stderr, "            Memory : %zu bytes\n", sizeof(Memory));
+    fprintf(stderr, "               CPU : %zu bytes\n", sizeof(CPU));
+    fprintf(stderr, "               TIA : %zu bytes\n", sizeof(TIA));
+    fprintf(stderr, "               PIA : %zu bytes\n", sizeof(PIA));
+    fprintf(stderr, "       ControlPort : %zu bytes\n", sizeof(ControlPort));
+    fprintf(stderr, "        RetroShell : %zu bytes\n", sizeof(RetroShell));
+    fprintf(stderr, "          MsgQueue : %zu bytes\n", sizeof(MsgQueue));
+    fprintf(stderr, "          CmdQueue : %zu bytes\n", sizeof(CmdQueue));
+    fprintf(stderr, "\n");
 }
 
 }

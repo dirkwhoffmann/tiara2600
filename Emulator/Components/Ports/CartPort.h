@@ -111,7 +111,7 @@ public:
 private:
 
     void _dump(Category category, std::ostream& os) const override;
-    void _isReady() const override;
+    void _checkReady() const override;
     void _didReset(bool hard) override;
 
 

@@ -51,6 +51,8 @@ struct PaletteEnum : utl::Reflectable<PaletteEnum, Palette> {
         }
         return "???";
     }
+
+    static const char *help(Palette value) { return ""; }
 };
 
 /// Pixel upscaler
@@ -77,6 +79,8 @@ struct UpscalerEnum : utl::Reflectable<UpscalerEnum, Upscaler> {
         }
         return "???";
     }
+
+    static const char *help(Upscaler value) { return ""; }
 };
 
 /// Dotmask
@@ -107,6 +111,8 @@ struct DotmaskEnum : utl::Reflectable<DotmaskEnum, Dotmask> {
         }
         return "???";
     }
+
+    static const char *help(Dotmask value) { return ""; }
 };
 
 /// Scanlines
@@ -133,6 +139,8 @@ struct ScanlinesEnum : utl::Reflectable<ScanlinesEnum, Scanlines> {
         }
         return "???";
     }
+
+    static const char *help(Scanlines value) { return ""; }
 };
 
 //

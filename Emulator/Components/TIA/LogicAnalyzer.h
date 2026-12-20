@@ -15,7 +15,7 @@
 #include "LogicAnalyzerTypes.h"
 #include "SubComponent.h"
 #include "BeamTraps.h"
-#include "Colors.h"
+#include "utl/gfx/Colors.h"
 #include "Constants.h"
 
 namespace tiara {

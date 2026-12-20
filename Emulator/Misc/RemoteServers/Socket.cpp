@@ -10,7 +10,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later OR MPL-2.0
 // -----------------------------------------------------------------------------
 
-#include "config.h"
+#include "tiaraconfig.h"
 #include "Socket.h"
 #include "utl/support/Bits.h"
 #include "ServerError.h"
@@ -19,12 +19,12 @@ namespace tiara {
 
 Socket::Socket() : socket(INVALID_SOCKET)
 {
-    debug(SCK_DEBUG, "Socket constructor\n");
+    logmsg(LOG_SCK, "Socket constructor\n");
 }
 
 Socket::Socket(SOCKET id) : socket(id)
 {
-    debug(SCK_DEBUG, "Wrapping socket %lld\n", (i64)id);
+    logmsg(LOG_SCK, "Wrapping socket %lld\n", (i64)id);
 }
 
 Socket::Socket(Socket&& other)
@@ -48,7 +48,7 @@ Socket& Socket::operator=(Socket&& other)
 
 Socket::~Socket()
 {
-    debug(SCK_DEBUG, "Socket destructor\n");
+    logmsg(LOG_SCK, "Socket destructor\n");
     
     if (socket != INVALID_SOCKET) {
         close();
@@ -92,7 +92,7 @@ void Socket::create()
             throw ServerError(ServerError::SOCK_CANT_CREATE);
         }
         
-        debug(SCK_DEBUG, "Created new socket %lld\n", (i64)socket);
+        logmsg(LOG_SCK, "Created new socket %lld\n", (i64)socket);
     }
 }
 
@@ -185,7 +185,7 @@ Socket::close()
 {    
     if (socket != INVALID_SOCKET) {
 
-        debug(SCK_DEBUG, "Closing socket %lld\n", (i64)socket);
+        logmsg(LOG_SCK, "Closing socket %lld\n", (i64)socket);
 #ifdef _WIN32
         closesocket(socket);
 #else

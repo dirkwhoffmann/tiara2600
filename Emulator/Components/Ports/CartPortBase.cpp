@@ -10,7 +10,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later OR MPL-2.0
 // -----------------------------------------------------------------------------
 
-#include "config.h"
+#include "tiaraconfig.h"
 #include "CartPort.h"
 #include "MediaError.h"
 
@@ -40,7 +40,7 @@ CartPort::_dump(Category category, std::ostream& os) const
 }
 
 void
-CartPort::_isReady() const
+CartPort::_checkReady() const
 {
     if (traits.cartType == CartType::NONE) throw MediaError(MediaError::CRT_NO_CARTRIDGE);
 }

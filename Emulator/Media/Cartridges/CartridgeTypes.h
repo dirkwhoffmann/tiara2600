@@ -152,6 +152,8 @@ struct CartTypeEnum : utl::Reflectable<CartTypeEnum, CartType> {
         }
         return "???";
     }
+
+    static const char *help(CartType value) { return ""; }
 };
 
 

@@ -73,6 +73,8 @@ struct ServerProtocolEnum : utl::Reflectable<ServerProtocolEnum, ServerProtocol>
         }
         return "???";
     }
+
+    static const char *help(ServerProtocol value) { return ""; }
 };
 #endif
 

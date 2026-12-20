@@ -19,7 +19,7 @@
 
 namespace tiara {
 
-class Playfield final : CoreObject, public Serializable {
+class Playfield final : CoreObject, public Streamable {
 
     // The 20-bit playfield register
     u32 playfield = 0;
@@ -68,7 +68,9 @@ public:
         << fwdMask
         << bwdMask;
 
-    } SERIALIZERS(serialize);
+    }
+
+    template <class W> void operator<<(W& worker) { serialize(worker); }
 
 public:
 

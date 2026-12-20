@@ -10,7 +10,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later OR MPL-2.0
 // -----------------------------------------------------------------------------
 
-#include "config.h"
+#include "tiaraconfig.h"
 #include "PIA.h"
 #include "Emulator.h"
 #include "utl/io.h"
@@ -58,7 +58,7 @@ PIA::peekReg(u16 addr)
             break;
     }
 
-    debug(PIA_REG_DEBUG, "PIA::peek(%s) = %02x\n", PIARegisterEnum::key(PIARegister(addr)), result);
+    logmsg(LOG_PIA_REG, "PIA::peek(%s) = %02x\n", PIARegisterEnum::key(PIARegister(addr)), result);
 
     return result;
 }
@@ -99,7 +99,7 @@ PIA::pokeReg(u16 addr, u8 val)
 {
     addr &= 0x1F;
 
-    debug(PIA_REG_DEBUG, "PIA::poke(%s, %02x)\n", PIARegisterEnum::key(PIARegister(addr)), val);
+    logmsg(LOG_PIA_REG, "PIA::poke(%s, %02x)\n", PIARegisterEnum::key(PIARegister(addr)), val);
 
     // 000x x0xx: IO
     // 0001 x1xx: Interval timer

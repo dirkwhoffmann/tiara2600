@@ -52,6 +52,8 @@ struct TIARevisionEnum : utl::Reflectable<TIARevisionEnum, TIARevision> {
         }
         return "???";
     }
+
+    static const char *help(TIARevision value) { return ""; }
 };
 
 

@@ -19,7 +19,7 @@
 
 namespace tiara {
 
-class Missile final : CoreObject, public Serializable {
+class Missile final : CoreObject, public Streamable {
 
     const char *objectName() const override { return "Missile"; }
 
@@ -56,7 +56,9 @@ public:
         << start1
         << start2;
 
-    } SERIALIZERS(serialize);
+    }
+
+    template <class W> void operator<<(W& worker) { serialize(worker); }
 
     u8 spyNUSIZ() const { return (u8)siz; }
     u8 spyENAM() const { return ena ? 0x02 : 0x00; }

@@ -36,6 +36,7 @@
 // Media files
 #include "Snapshot.h"
 #include "CartFile.h"
+#include "Inspectable.h"
 
 // Misc
 #include "Host.h"
@@ -342,7 +343,7 @@ public:
 public:
 
     const Descriptions &getDescriptions() const override { return descriptions; }
-    void prefix(isize level, const char *component, isize line) const override;
+    string prefix(long, const std::source_location &) const override;
         
 private:
 

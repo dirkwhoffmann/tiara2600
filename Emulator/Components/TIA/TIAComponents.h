@@ -18,7 +18,7 @@
 namespace tiara {
 
 template <typename T>
-class DualPhaseDelay : public Serializable {
+class DualPhaseDelay : public Streamable {
 
     T t[2];
 
@@ -36,7 +36,9 @@ public:
     {
         worker << t;
 
-    } SERIALIZERS(serialize);
+    }
+
+    template <class W> void operator<<(W& worker) { serialize(worker); }
 
     void execute(bool phi1, bool phi2, T val, bool reset = false) {
 
@@ -88,7 +90,7 @@ public:
  * 2. The actual counter. The couter is advanced via phi2. It either increments
  *    by one or resets. A reset is triggered by RESL or on overflow.
  */
-template <int max> class DualPhaseCounter : public Serializable {
+template <int max> class DualPhaseCounter : public Streamable {
 
 public:
 
@@ -124,7 +126,9 @@ public:
         << res
         << resl;
 
-    } SERIALIZERS(serialize);
+    }
+
+    template <class W> void operator<<(W& worker) { serialize(worker); }
 
     bool phi1() const { return phase == 0; }
     bool phi2() const { return phase == 2; }
@@ -164,7 +168,7 @@ public:
  * the horizontal dual-phase clock. It produces the dual-phase pulse called
  * SEC in the TIA schematics. */
 
-class SEC : public Serializable {
+class SEC : public Streamable {
 
     friend class TIA;
 
@@ -192,7 +196,9 @@ public:
         << s
         << hmovel;
 
-    } SERIALIZERS(serialize);
+    }
+
+    template <class W> void operator<<(W& worker) { serialize(worker); }
 
     bool get() const { return s[1]; }
 
@@ -214,7 +220,7 @@ public:
  *
  */
 
-class ExtraClock : public Serializable {
+class ExtraClock : public Streamable {
 
     friend class TIA;
     
@@ -239,7 +245,9 @@ public:
         << ena
         << hm;
 
-    } SERIALIZERS(serialize);
+    }
+
+    template <class W> void operator<<(W& worker) { serialize(worker); }
 
     template <bool fastPath, bool phi1, bool phi2>
     void execute(bool sec, isize hmc) {

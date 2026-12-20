@@ -7,7 +7,7 @@
 
 #pragma once
 
-#include "config.h"
+#include "tiaraconfig.h"
 
 /* Namespace
  *
