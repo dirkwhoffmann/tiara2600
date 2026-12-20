@@ -164,6 +164,9 @@ extension MyController {
         pref.applyUserDefaults()
         config.applyUserDefaults()
 
+        // Start receiving game pad events
+        gamePadManager.registerWithBackend()
+
         // Run the built-in test cartridge if no file is provided on startup
         if mydocument.launchUrl == nil { emu?.cartPort.attachTestCartridge() }
 
