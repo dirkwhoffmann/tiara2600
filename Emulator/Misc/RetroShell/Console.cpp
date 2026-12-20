@@ -184,7 +184,7 @@ Console::press(RSKey key, bool shift)
 
     switch(key) {
 
-        case RSKEY_UP:
+        case RSKey::UP:
 
             if (ipos > 0) {
 
@@ -197,7 +197,7 @@ Console::press(RSKey key, bool shift)
             }
             break;
 
-        case RSKEY_DOWN:
+        case RSKey::DOWN:
 
             if (ipos < historyLength() - 1) {
 
@@ -207,48 +207,48 @@ Console::press(RSKey key, bool shift)
             }
             break;
 
-        case RSKEY_LEFT:
+        case RSKey::LEFT:
 
             if (cursor > 0) cursor--;
             break;
 
-        case RSKEY_RIGHT:
+        case RSKey::RIGHT:
 
             if (cursor < (isize)input.size()) cursor++;
             break;
 
-        case RSKEY_DEL:
+        case RSKey::DEL:
 
             if (cursor < inputLength()) {
                 input.erase(input.begin() + cursor);
             }
             break;
 
-        case RSKEY_CUT:
+        case RSKey::CUT:
 
             if (cursor < inputLength()) {
                 input.erase(input.begin() + cursor, input.end());
             }
             break;
 
-        case RSKEY_BACKSPACE:
+        case RSKey::BACKSPACE:
 
             if (cursor > 0) {
                 input.erase(input.begin() + --cursor);
             }
             break;
 
-        case RSKEY_HOME:
+        case RSKey::HOME:
 
             cursor = 0;
             break;
 
-        case RSKEY_END:
+        case RSKey::END:
 
             cursor = (isize)input.length();
             break;
 
-        case RSKEY_TAB:
+        case RSKey::TAB:
 
             if (tabPressed) {
 
@@ -263,19 +263,19 @@ Console::press(RSKey key, bool shift)
             }
             break;
 
-        case RSKEY_RETURN:
+        case RSKey::RETURN:
 
             pressReturn(shift);
             break;
 
-        case RSKEY_CR:
+        case RSKey::CR:
 
             input = "";
             cursor = 0;
             break;
     }
 
-    tabPressed = key == RSKEY_TAB;
+    tabPressed = key == RSKey::TAB;
     needsDisplay();
 
     assert(ipos >= 0 && ipos < historyLength());
@@ -289,17 +289,17 @@ Console::press(char c)
 
         case '\n':
 
-            press(RSKEY_RETURN);
+            press(RSKey::RETURN);
             break;
 
         case '\r':
 
-            press(RSKEY_CR);
+            press(RSKey::CR);
             break;
 
         case '\t':
 
-            press(RSKEY_TAB);
+            press(RSKey::TAB);
             break;
 
         default:
@@ -776,7 +776,7 @@ Console::initCommands(RSCommand &root)
              "Hide the console window",
              [this](Arguments& argv, long value) {
 
-        msgQueue.put(MSG_RSH_CLOSE);
+        msgQueue.put(Msg::RSH_CLOSE);
     });
 
     root.add({"help"}, { }, {Arg::command},
@@ -825,7 +825,7 @@ Console::initCommands(RSCommand &root)
              "Terminates the application",
              [this](Arguments& argv, long value) {
 
-        msgQueue.put(MSG_ABORT, 0);
+        msgQueue.put(Msg::ABORT, 0);
     });
 }
 
@@ -867,7 +867,7 @@ Console::registerComponent(CoreComponent &c, RSCommand &root)
 
                 emulator.set(Opt(HI_WORD(value)), argv[0], { LO_WORD(value) });
 
-            }, HI_W_LO_W(opt, c.objid));
+            }, HI_W_LO_W(long(opt), c.objid));
         }
     }
 

@@ -25,18 +25,18 @@ FileType
 MediaFile::type(const fs::path &path)
 {
     Buffer<u8> buffer(path);
-    if (buffer.empty()) return FILETYPE_UNKNOWN;
+    if (buffer.empty()) return FileType::UNKNOWN;
 
     if (CartFile::isCompatible(path) &&
-        CartFile::isCompatible(buffer)) { return FILETYPE_CART; }
+        CartFile::isCompatible(buffer)) { return FileType::CART; }
 
     if (Snapshot::isCompatible(path) &&
-        Snapshot::isCompatible(buffer)) return FILETYPE_SNAPSHOT;
+        Snapshot::isCompatible(buffer)) return FileType::SNAPSHOT;
 
     if (Script::isCompatible(path) &&
-        Script::isCompatible(buffer)) return FILETYPE_SCRIPT;
+        Script::isCompatible(buffer)) return FileType::SCRIPT;
 
-    return FILETYPE_UNKNOWN;
+    return FileType::UNKNOWN;
 }
 
 MediaFile *
@@ -50,9 +50,9 @@ MediaFile::make(const fs::path &path, FileType type)
 {
     switch (type) {
 
-        case FILETYPE_CART:        return new CartFile(path);
-        case FILETYPE_SNAPSHOT:   return new Snapshot(path);
-        case FILETYPE_SCRIPT:     return new Script(path);
+        case FileType::CART:        return new CartFile(path);
+        case FileType::SNAPSHOT:   return new Snapshot(path);
+        case FileType::SCRIPT:     return new Script(path);
 
         default:
             return nullptr;
@@ -64,9 +64,9 @@ MediaFile::make(const u8 *buf, isize len, FileType type)
 {
     switch (type) {
             
-        // case FILETYPE_CART:        return new CartFile(buf, len);
-        case FILETYPE_SNAPSHOT:   return new Snapshot(buf, len);
-        case FILETYPE_SCRIPT:     return new Script(buf, len);
+        // case FileType::CART:        return new CartFile(buf, len);
+        case FileType::SNAPSHOT:   return new Snapshot(buf, len);
+        case FileType::SCRIPT:     return new Script(buf, len);
             
         default:
             return nullptr;

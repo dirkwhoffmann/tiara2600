@@ -35,20 +35,20 @@ VideoPort::predict() const
 
         case CartVideo::PAL:
 
-            if (is50Hz) return TIA_PAL;
-            if (is60Hz) return TIA_PAL60;
+            if (is50Hz) return TIARevision::PAL;
+            if (is60Hz) return TIARevision::PAL60;
             break;
 
         case CartVideo::SECAM:
 
-            if (is50Hz) return TIA_SECAM;
-            if (is60Hz) return TIA_SECAM60;
+            if (is50Hz) return TIARevision::SECAM;
+            if (is60Hz) return TIARevision::SECAM60;
             break;
 
         default:
 
-            if (is50Hz) return tia.getConfig().revision == TIA_SECAM ? TIA_SECAM : TIA_PAL;
-            if (is60Hz) return TIA_NTSC;
+            if (is50Hz) return tia.getConfig().revision == TIARevision::SECAM ? TIARevision::SECAM : TIARevision::PAL;
+            if (is60Hz) return TIARevision::NTSC;
             break;
     }
 

@@ -20,106 +20,106 @@ namespace tiara {
 
 Defaults::Defaults()
 {
-    setFallback(OPT_HOST_REFRESH_RATE,          60);
-    setFallback(OPT_HOST_SAMPLE_RATE,           44100);
-    setFallback(OPT_HOST_FRAMEBUF_WIDTH,        0);
-    setFallback(OPT_HOST_FRAMEBUF_HEIGHT,       0);
+    setFallback(Opt::HOST_REFRESH_RATE,          60);
+    setFallback(Opt::HOST_SAMPLE_RATE,           44100);
+    setFallback(Opt::HOST_FRAMEBUF_WIDTH,        0);
+    setFallback(Opt::HOST_FRAMEBUF_HEIGHT,       0);
 
-    setFallback(OPT_ATARI_WARP_MODE,            WARP_NEVER);
-    setFallback(OPT_ATARI_VSYNC,                false);
-    setFallback(OPT_ATARI_SPEED_BOOST,          100);
-    setFallback(OPT_ATARI_RUN_AHEAD,            0);
-    setFallback(OPT_ATARI_FAST_PATHS,           1);
+    setFallback(Opt::ATARI_WARP_MODE,            (i64)Warp::NEVER);
+    setFallback(Opt::ATARI_VSYNC,                false);
+    setFallback(Opt::ATARI_SPEED_BOOST,          100);
+    setFallback(Opt::ATARI_RUN_AHEAD,            0);
+    setFallback(Opt::ATARI_FAST_PATHS,           1);
 
 
-    setFallback(OPT_TIA_REVISION,               TIA_NTSC);
-    setFallback(OPT_TIA_AUTO_DETECT,            true);
-    setFallback(OPT_TIA_COLLISIONS,             0xFFFF);
-    setFallback(OPT_TIA_REG_LOCK,               0);
-    setFallback(OPT_TIA_REG_WATCH,              0);
+    setFallback(Opt::TIA_REVISION,               (i64)TIARevision::NTSC);
+    setFallback(Opt::TIA_AUTO_DETECT,            true);
+    setFallback(Opt::TIA_COLLISIONS,             0xFFFF);
+    setFallback(Opt::TIA_REG_LOCK,               0);
+    setFallback(Opt::TIA_REG_WATCH,              0);
 
-    setFallback(OPT_RAM_INIT_PATTERN,           RAM_PATTERN_ZEROES);
+    setFallback(Opt::RAM_INIT_PATTERN,           (i64)RamPattern::ZEROES);
 
-    setFallback(OPT_XRAY_MODE,                  XRAY_MODE_NONE);
-    setFallback(OPT_XRAY_OVERLAY,               false);
-    setFallback(OPT_XRAY_OVERLAY_STYLE,         XRAY_DISPLAY_MODE_FG_LAYER);
-    setFallback(OPT_XRAY_OVERLAY_OPACITY,       0x80);
-    setFallback(OPT_XRAY_CUT_LAYERS,            0);
-    setFallback(OPT_XRAY_CHANNEL0,              true);
-    setFallback(OPT_XRAY_CHANNEL1,              true);
-    setFallback(OPT_XRAY_CHANNEL2,              true);
-    setFallback(OPT_XRAY_CHANNEL3,              true);
-    setFallback(OPT_XRAY_CHANNEL4,              true);
-    setFallback(OPT_XRAY_CHANNEL5,              true);
-    setFallback(OPT_XRAY_CHANNEL6,              true);
-    setFallback(OPT_XRAY_CHANNEL7,              true);
-    setFallback(OPT_XRAY_CHANNEL8,              true);
-    setFallback(OPT_XRAY_COLOR0,                GpuColor(0x40, 0x80, 0xFF).abgr);
-    setFallback(OPT_XRAY_COLOR1,                GpuColor(0xFF, 0x40, 0x40).abgr);
-    setFallback(OPT_XRAY_COLOR2,                GpuColor(0xFF, 0xC0, 0x00).abgr);
-    setFallback(OPT_XRAY_COLOR3,                GpuColor(0xFF, 0xFF, 0x00).abgr);
-    setFallback(OPT_XRAY_COLOR4,                GpuColor(0x00, 0xFF, 0x00).abgr);
-    setFallback(OPT_XRAY_COLOR5,                GpuColor(0xFF, 0x00, 0xFF).abgr);
-    setFallback(OPT_XRAY_COLOR6,                GpuColor(0x00, 0xC0, 0xC0).abgr);
-    setFallback(OPT_XRAY_COLOR7,                GpuColor(0xFF, 0x80, 0x00).abgr);
-    setFallback(OPT_XRAY_COLOR8,                GpuColor(0x60, 0x60, 0x60).abgr);
+    setFallback(Opt::XRAY_MODE,                  (i64)XRayMode::NONE);
+    setFallback(Opt::XRAY_OVERLAY,               false);
+    setFallback(Opt::XRAY_OVERLAY_STYLE,         (i64)XRayDisplayMode::FG_LAYER);
+    setFallback(Opt::XRAY_OVERLAY_OPACITY,       0x80);
+    setFallback(Opt::XRAY_CUT_LAYERS,            0);
+    setFallback(Opt::XRAY_CHANNEL0,              true);
+    setFallback(Opt::XRAY_CHANNEL1,              true);
+    setFallback(Opt::XRAY_CHANNEL2,              true);
+    setFallback(Opt::XRAY_CHANNEL3,              true);
+    setFallback(Opt::XRAY_CHANNEL4,              true);
+    setFallback(Opt::XRAY_CHANNEL5,              true);
+    setFallback(Opt::XRAY_CHANNEL6,              true);
+    setFallback(Opt::XRAY_CHANNEL7,              true);
+    setFallback(Opt::XRAY_CHANNEL8,              true);
+    setFallback(Opt::XRAY_COLOR0,                GpuColor(0x40, 0x80, 0xFF).abgr);
+    setFallback(Opt::XRAY_COLOR1,                GpuColor(0xFF, 0x40, 0x40).abgr);
+    setFallback(Opt::XRAY_COLOR2,                GpuColor(0xFF, 0xC0, 0x00).abgr);
+    setFallback(Opt::XRAY_COLOR3,                GpuColor(0xFF, 0xFF, 0x00).abgr);
+    setFallback(Opt::XRAY_COLOR4,                GpuColor(0x00, 0xFF, 0x00).abgr);
+    setFallback(Opt::XRAY_COLOR5,                GpuColor(0xFF, 0x00, 0xFF).abgr);
+    setFallback(Opt::XRAY_COLOR6,                GpuColor(0x00, 0xC0, 0xC0).abgr);
+    setFallback(Opt::XRAY_COLOR7,                GpuColor(0xFF, 0x80, 0x00).abgr);
+    setFallback(Opt::XRAY_COLOR8,                GpuColor(0x60, 0x60, 0x60).abgr);
 
-    setFallback(OPT_LA_PROBE0,                  PROBE_ADDR_BUS);
-    setFallback(OPT_LA_PROBE1,                  PROBE_DATA_BUS);
-    setFallback(OPT_LA_PROBE2,                  PROBE_NONE);
-    setFallback(OPT_LA_PROBE3,                  PROBE_NONE);
+    setFallback(Opt::LA_PROBE0,                  (i64)Probe::ADDR_BUS);
+    setFallback(Opt::LA_PROBE1,                  (i64)Probe::DATA_BUS);
+    setFallback(Opt::LA_PROBE2,                  (i64)Probe::NONE);
+    setFallback(Opt::LA_PROBE3,                  (i64)Probe::NONE);
 
-    setFallback(OPT_CART_TYPE,                  CART_NONE);
+    setFallback(Opt::CART_TYPE,                  (i64)CartType::NONE);
 
-    setFallback(OPT_VID_WHITE_NOISE,            true);
+    setFallback(Opt::VID_WHITE_NOISE,            true);
 
-    setFallback(OPT_MON_PALETTE,                PALETTE_COLOR);
-    setFallback(OPT_MON_BRIGHTNESS,             50);
-    setFallback(OPT_MON_CONTRAST,               100);
-    setFallback(OPT_MON_SATURATION,             50);
-    setFallback(OPT_MON_HCENTER,                0);
-    setFallback(OPT_MON_VCENTER,                0);
-    setFallback(OPT_MON_HZOOM,                  55);
-    setFallback(OPT_MON_VZOOM,                  46);
-    setFallback(OPT_MON_UPSCALER,               UPSCALER_NONE);
-    setFallback(OPT_MON_BLUR,                   true);
-    setFallback(OPT_MON_BLUR_RADIUS,            0);
-    setFallback(OPT_MON_BLOOM,                  false);
-    setFallback(OPT_MON_BLOOM_RADIUS,           1000);
-    setFallback(OPT_MON_BLOOM_BRIGHTNESS,       400);
-    setFallback(OPT_MON_BLOOM_WEIGHT,           1210);
-    setFallback(OPT_MON_DOTMASK,                DOTMASK_NONE);
-    setFallback(OPT_MON_DOTMASK_BRIGHTNESS,     700);
-    setFallback(OPT_MON_SCANLINES,              SCANLINES_NONE);
-    setFallback(OPT_MON_SCANLINE_BRIGHTNESS,    550);
-    setFallback(OPT_MON_SCANLINE_WEIGHT,        110);
-    setFallback(OPT_MON_DISALIGNMENT,           0);
-    setFallback(OPT_MON_DISALIGNMENT_H,         1000);
-    setFallback(OPT_MON_DISALIGNMENT_V,         1000);
+    setFallback(Opt::MON_PALETTE,                (i64)Palette::COLOR);
+    setFallback(Opt::MON_BRIGHTNESS,             50);
+    setFallback(Opt::MON_CONTRAST,               100);
+    setFallback(Opt::MON_SATURATION,             50);
+    setFallback(Opt::MON_HCENTER,                0);
+    setFallback(Opt::MON_VCENTER,                0);
+    setFallback(Opt::MON_HZOOM,                  55);
+    setFallback(Opt::MON_VZOOM,                  46);
+    setFallback(Opt::MON_UPSCALER,               (i64)Upscaler::NONE);
+    setFallback(Opt::MON_BLUR,                   true);
+    setFallback(Opt::MON_BLUR_RADIUS,            0);
+    setFallback(Opt::MON_BLOOM,                  false);
+    setFallback(Opt::MON_BLOOM_RADIUS,           1000);
+    setFallback(Opt::MON_BLOOM_BRIGHTNESS,       400);
+    setFallback(Opt::MON_BLOOM_WEIGHT,           1210);
+    setFallback(Opt::MON_DOTMASK,                (i64)Dotmask::NONE);
+    setFallback(Opt::MON_DOTMASK_BRIGHTNESS,     700);
+    setFallback(Opt::MON_SCANLINES,              (i64)Scanlines::NONE);
+    setFallback(Opt::MON_SCANLINE_BRIGHTNESS,    550);
+    setFallback(Opt::MON_SCANLINE_WEIGHT,        110);
+    setFallback(Opt::MON_DISALIGNMENT,           0);
+    setFallback(Opt::MON_DISALIGNMENT_H,         1000);
+    setFallback(Opt::MON_DISALIGNMENT_V,         1000);
 
-    setFallback(OPT_AUD_SAMPLING,               SMP_AVERAGE);
-    setFallback(OPT_AUD_VOL0,                   100);
-    setFallback(OPT_AUD_VOL1,                   100);
-    setFallback(OPT_AUD_PAN0,                   0);
-    setFallback(OPT_AUD_PAN1,                   0);
-    setFallback(OPT_AUD_VOL_L,                  50);
-    setFallback(OPT_AUD_VOL_R,                  50);
+    setFallback(Opt::AUD_SAMPLING,               (i64)SamplingMethod::AVERAGE);
+    setFallback(Opt::AUD_VOL0,                   100);
+    setFallback(Opt::AUD_VOL1,                   100);
+    setFallback(Opt::AUD_PAN0,                   0);
+    setFallback(Opt::AUD_PAN1,                   0);
+    setFallback(Opt::AUD_VOL_L,                  50);
+    setFallback(Opt::AUD_VOL_R,                  50);
 
-    setFallback(OPT_MEM_HEATMAP,                false);
+    setFallback(Opt::MEM_HEATMAP,                false);
     
-    setFallback(OPT_MOUSE_SHAKE_DETECT,         true);
+    setFallback(Opt::MOUSE_SHAKE_DETECT,         true);
 
-    setFallback(OPT_AUTOFIRE,                   false);
-    setFallback(OPT_AUTOFIRE_BURSTS,            false);
-    setFallback(OPT_AUTOFIRE_BULLETS,           3);
-    setFallback(OPT_AUTOFIRE_DELAY,             5);
+    setFallback(Opt::AUTOFIRE,                   false);
+    setFallback(Opt::AUTOFIRE_BURSTS,            false);
+    setFallback(Opt::AUTOFIRE_BULLETS,           3);
+    setFallback(Opt::AUTOFIRE_DELAY,             5);
 
-    setFallback(OPT_PADDLE_ORIENTATION,         PADDLE_HORIZONTAL);
+    setFallback(Opt::PADDLE_ORIENTATION,         (i64)PaddleOrientation::HORIZONTAL);
 
-    setFallback(OPT_SRV_PORT,                   8081,                   { SERVER_RSH });
-    setFallback(OPT_SRV_PROTOCOL,               SRVPROT_DEFAULT,        { SERVER_RSH });
-    setFallback(OPT_SRV_AUTORUN,                false,                  { SERVER_RSH });
-    setFallback(OPT_SRV_VERBOSE,                true,                   { SERVER_RSH });
+    setFallback(Opt::SRV_PORT,                   8081,                   { isize(ServerType::RSH) });
+    setFallback(Opt::SRV_PROTOCOL,               (i64)ServerProtocol::DEFAULT,   { isize(ServerType::RSH) });
+    setFallback(Opt::SRV_AUTORUN,                false,                  { isize(ServerType::RSH) });
+    setFallback(Opt::SRV_VERBOSE,                true,                   { isize(ServerType::RSH) });
 
 }
 

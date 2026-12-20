@@ -38,7 +38,7 @@ class Host final : public SubComponent {
 
     Descriptions descriptions = {{
 
-        .type           = HostClass,
+        .type           = Class::Host,
         .name           = "Host",
         .description    = "Host Computer",
         .shell          = "host"
@@ -46,10 +46,10 @@ class Host final : public SubComponent {
 
     Options options = {
 
-        OPT_HOST_REFRESH_RATE,
-        OPT_HOST_SAMPLE_RATE,
-        OPT_HOST_FRAMEBUF_WIDTH,
-        OPT_HOST_FRAMEBUF_HEIGHT
+        Opt::HOST_REFRESH_RATE,
+        Opt::HOST_SAMPLE_RATE,
+        Opt::HOST_FRAMEBUF_WIDTH,
+        Opt::HOST_FRAMEBUF_HEIGHT
     };
     
     // Current configuration

@@ -185,13 +185,13 @@ Headless::process(Message msg)
 
     switch (msg.type) {
 
-        case MSG_RSH_ERROR:
+        case Msg::RSH_ERROR:
 
             returnCode = 1;
             wakeUp();
             break;
 
-        case MSG_ABORT:
+        case Msg::ABORT:
 
             wakeUp();
             break;

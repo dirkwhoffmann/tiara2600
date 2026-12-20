@@ -26,7 +26,7 @@ class Memory final : public SubComponent, public Inspectable<MemInfo, MemMetrics
 
     Descriptions descriptions = {{
 
-        .type           = MemoryClass,
+        .type           = Class::Memory,
         .name           = "Memory",
         .description    = "C64 Memory",
         .shell          = "memory"
@@ -34,7 +34,7 @@ class Memory final : public SubComponent, public Inspectable<MemInfo, MemMetrics
 
     Options options = {
 
-        OPT_MEM_HEATMAP,
+        Opt::MEM_HEATMAP,
     };
 
     // Current configuration

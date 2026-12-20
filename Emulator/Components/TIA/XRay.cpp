@@ -39,9 +39,9 @@ XRay::capture(isize objects, TIAColor color) const
         .addrBus    = atari.addrBus,
         .dataBus    = atari.dataBus,
         .reg        = u8(reg),
-        .objects    = u8(color << 6 | objects),
+        .objects    = u8(u8(color) << 6 | objects),
         .hmc        = u8(tia.hmc),
-        .intim      = pia.spyReg(PIA_INTIM),
+        .intim      = pia.spyReg(u16(PIARegister::INTIM)),
         .flags      = u8(flag(tia.hc.phi1(), XRAY_PHI1) |
                          flag(tia.hc.phi2(), XRAY_PHI2) |
                          flag(tia.rdy, XRAY_RDY) |
@@ -83,7 +83,7 @@ void
 XRay::_pause()
 {
     // Show the position the emulator has stopped at
-    if (config.mode == XRAY_MODE_CROSSHAIRS) refresh();
+    if (config.mode == XRayMode::CROSSHAIRS) refresh();
 }
 
 
@@ -96,35 +96,35 @@ XRay::channelOf(TIARegister reg)
 {
     switch (reg) {
 
-        case TIA_CTRLPF: case TIA_PF0: case TIA_PF1: case TIA_PF2:
+        case TIARegister::CTRLPF: case TIARegister::PF0: case TIARegister::PF1: case TIARegister::PF2:
 
-            return XRAY_CHANNEL_PLAYFIELD;
+            return XRayChannel::PLAYFIELD;
 
-        case TIA_NUSIZ0: case TIA_NUSIZ1: case TIA_REFP0: case TIA_REFP1:
-        case TIA_RESP0: case TIA_RESP1: case TIA_GRP0: case TIA_GRP1:
-        case TIA_VDELP0: case TIA_VDELP1:
+        case TIARegister::NUSIZ0: case TIARegister::NUSIZ1: case TIARegister::REFP0: case TIARegister::REFP1:
+        case TIARegister::RESP0: case TIARegister::RESP1: case TIARegister::GRP0: case TIARegister::GRP1:
+        case TIARegister::VDELP0: case TIARegister::VDELP1:
 
-            return XRAY_CHANNEL_PLAYERS;
+            return XRayChannel::PLAYERS;
 
-        case TIA_RESM0: case TIA_RESM1: case TIA_RESBL: case TIA_ENAM0:
-        case TIA_ENAM1: case TIA_ENABL: case TIA_VDELBL: case TIA_RESMP0:
-        case TIA_RESMP1:
+        case TIARegister::RESM0: case TIARegister::RESM1: case TIARegister::RESBL: case TIARegister::ENAM0:
+        case TIARegister::ENAM1: case TIARegister::ENABL: case TIARegister::VDELBL: case TIARegister::RESMP0:
+        case TIARegister::RESMP1:
 
-            return XRAY_CHANNEL_MISSILES;
+            return XRayChannel::MISSILES;
 
-        case TIA_COLUP0: case TIA_COLUP1: case TIA_COLUPF: case TIA_COLUBK:
+        case TIARegister::COLUP0: case TIARegister::COLUP1: case TIARegister::COLUPF: case TIARegister::COLUBK:
 
-            return XRAY_CHANNEL_COLORS;
+            return XRayChannel::COLORS;
 
-        case TIA_HMP0: case TIA_HMP1: case TIA_HMM0: case TIA_HMM1:
-        case TIA_HMBL: case TIA_HMOVE: case TIA_HMCLR:
+        case TIARegister::HMP0: case TIARegister::HMP1: case TIARegister::HMM0: case TIARegister::HMM1:
+        case TIARegister::HMBL: case TIARegister::HMOVE: case TIARegister::HMCLR:
 
-            return XRAY_CHANNEL_MOTION;
+            return XRayChannel::MOTION;
 
-        case TIA_AUDC0: case TIA_AUDC1: case TIA_AUDF0: case TIA_AUDF1:
-        case TIA_AUDV0: case TIA_AUDV1:
+        case TIARegister::AUDC0: case TIARegister::AUDC1: case TIARegister::AUDF0: case TIARegister::AUDF1:
+        case TIARegister::AUDV0: case TIARegister::AUDV1:
 
-            return XRAY_CHANNEL_SOUND;
+            return XRayChannel::SOUND;
 
         default:
             return { };
@@ -134,7 +134,7 @@ XRay::channelOf(TIARegister reg)
 XRayLayer
 XRay::layerOf(const RecordedSignals &signals)
 {
-    auto has = [&](TIAObject obj) { return signals.objects & (1 << obj); };
+    auto has = [&](TIAObject obj) { return signals.objects & (1 << int(obj)); };
 
     /* The TIA only selects a color. If several objects share this color, it is
      * undefined which one is seen. In score mode, the playfield is drawn in the
@@ -142,20 +142,20 @@ XRay::layerOf(const RecordedSignals &signals)
      */
     switch (signals.color()) {
 
-        case TIA_COLOR_P0:
+        case TIAColor::P0:
 
-            return has(TIA_P0) ? XRAY_LAYER_PLAYER0 : has(TIA_M0) ? XRAY_LAYER_MISSILE0 : XRAY_LAYER_PLAYFIELD;
+            return has(TIAObject::P0) ? XRayLayer::PLAYER0 : has(TIAObject::M0) ? XRayLayer::MISSILE0 : XRayLayer::PLAYFIELD;
 
-        case TIA_COLOR_P1:
+        case TIAColor::P1:
 
-            return has(TIA_P1) ? XRAY_LAYER_PLAYER1 : has(TIA_M1) ? XRAY_LAYER_MISSILE1 : XRAY_LAYER_PLAYFIELD;
+            return has(TIAObject::P1) ? XRayLayer::PLAYER1 : has(TIAObject::M1) ? XRayLayer::MISSILE1 : XRayLayer::PLAYFIELD;
 
-        case TIA_COLOR_PF:
+        case TIAColor::PF:
 
-            return has(TIA_PF) ? XRAY_LAYER_PLAYFIELD : XRAY_LAYER_BALL;
+            return has(TIAObject::PF) ? XRayLayer::PLAYFIELD : XRayLayer::BALL;
 
         default:
-            return XRAY_LAYER_BACKGROUND;
+            return XRayLayer::BACKGROUND;
     }
 }
 
@@ -187,9 +187,9 @@ XRay::draw(u32 *xrayTexture) const
 {
     switch (config.mode) {
 
-        case XRAY_MODE_SIGNALS:     drawSignals(xrayTexture); return;
-        case XRAY_MODE_LAYERS:      drawLayers(xrayTexture); return;
-        case XRAY_MODE_CROSSHAIRS:  drawCrosshairs(xrayTexture); return;
+        case XRayMode::SIGNALS:     drawSignals(xrayTexture); return;
+        case XRayMode::LAYERS:      drawLayers(xrayTexture); return;
+        case XRayMode::CROSSHAIRS:  drawCrosshairs(xrayTexture); return;
 
         default:
             std::fill_n(xrayTexture, Texture::texels, black);
@@ -205,9 +205,9 @@ XRay::drawSignals(u32 *xrayTexture) const
         if (config.channel[i]) color[i] = GpuColor(rgb(i)).abgr;
     }
 
-    auto wait = color[XRAY_CHANNEL_WAIT];
-    auto hmove = color[XRAY_CHANNEL_HMOVE];
-    auto blank = color[XRAY_CHANNEL_BLANK];
+    auto wait = color[isize(XRayChannel::WAIT)];
+    auto hmove = color[isize(XRayChannel::HMOVE)];
+    auto blank = color[isize(XRayChannel::BLANK)];
 
     for (isize i = 0; i < Texture::texels; i++) {
 
@@ -215,7 +215,7 @@ XRay::drawSignals(u32 *xrayTexture) const
         auto channel = channelOf(TIARegister(signals.reg));
 
         xrayTexture[i] =
-        channel && color[*channel] ? *color[*channel] :
+        channel && color[isize(*channel)] ? *color[isize(*channel)] :
         wait && !signals.is(XRAY_RDY) ? *wait :
         hmove && (signals.is(XRAY_SEC) || signals.hmc) ? *hmove :
         blank && signals.flags & (XRAY_VSYNC | XRAY_VBLANK | XRAY_HBLANK) ? *blank :
@@ -274,17 +274,17 @@ XRay::computeOverlay(u32 *emuTexture, const u32 *xrayTexture) const
 
     switch (config.displayMode) {
 
-        case XRAY_DISPLAY_MODE_FG_LAYER:
+        case XRayDisplayMode::FG_LAYER:
 
             fgWeight = 1.0 - opacity;
             break;
 
-        case XRAY_DISPLAY_MODE_BG_LAYER:
+        case XRayDisplayMode::BG_LAYER:
 
             bgWeight = 1.0 - opacity;
             break;
 
-        case XRAY_DISPLAY_MODE_ODD_EVEN_LAYERS:
+        case XRayDisplayMode::ODD_EVEN_LAYERS:
 
             bgWeight = opacity;
             fgWeight = 1.0 - opacity;

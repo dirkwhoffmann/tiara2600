@@ -550,19 +550,19 @@ using namespace tiara;
 
 - (void)lockReg:(TIARegister)reg
 {
-    assert (0 <= reg && reg < 64);
+    assert (0 <= long(reg) && long(reg) < 64);
     [self tia]->lockReg(reg);
 }
 
 - (void)unlockReg:(TIARegister)reg
 {
-    assert (0 <= reg && reg < 64);
+    assert (0 <= long(reg) && long(reg) < 64);
     [self tia]->unlockReg(reg);
 }
 
 - (void)toggleRegLock:(TIARegister)reg
 {
-    assert (0 <= reg && reg < 64);
+    assert (0 <= long(reg) && long(reg) < 64);
     [self tia]->toggleRegLock(reg);
 }
 
@@ -1366,7 +1366,7 @@ static void forwardMessage(const void *context, Message msg, std::exception_ptr 
 - (BOOL) isRom:(NSURL *)url
 {
     auto fileType = MediaFile::type([url fileSystemRepresentation]);
-    return fileType == FILETYPE_CART;
+    return fileType == FileType::CART;
 }
 
 - (void) attachCart:(NSURL *)url reset:(BOOL)reset exception:(ExceptionWrapper *)e
@@ -1406,7 +1406,7 @@ static void forwardMessage(const void *context, Message msg, std::exception_ptr 
 
         // Snapshots are the only files that can be flashed
         auto &file = *(MediaFile *)proxy->obj;
-        if (file.type() == FILETYPE_SNAPSHOT) {
+        if (file.type() == FileType::SNAPSHOT) {
             [self emu]->atari.loadSnapshot(dynamic_cast<const Snapshot &>(file));
         }
     }

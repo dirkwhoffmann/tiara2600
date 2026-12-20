@@ -14,38 +14,40 @@
 
 #include "BasicTypes.h"
 
+namespace tiara {
 
 //
 // Enumerations
 //
 
-enum_long(COMP_TYPE)
+enum class Class : long
 {
-    GenericClass,
+    Generic,
 
     // Components
-    AtariClass,
-    AudioClass,
-    CPUClass,
-    HostClass,
-    MemoryClass,
-    PIAClass,
-    TIAClass,
+    Atari,
+    Audio,
+    CPU,
+    Host,
+    Memory,
+    PIA,
+    TIA,
 
     // Ports
-    CartPortClass,
-    AudioPortClass,
-    ControlPortClass,
-    VideoPortClass,
+    CartPort,
+    AudioPort,
+    ControlPort,
+    VideoPort,
 
     // Peripherals
-    CartridgeClass,
-    JoystickClass,
-    MonitorClass,
-    MouseClass,
-    PaddleClass,
+    Cartridge,
+    Joystick,
+    Monitor,
+    Mouse,
+    Paddle,
 
     // Misc
-    DetectorClass
+    Detector
 };
-typedef COMP_TYPE CType;
+
+}

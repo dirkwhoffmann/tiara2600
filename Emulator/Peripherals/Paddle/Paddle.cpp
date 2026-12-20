@@ -39,10 +39,10 @@ Paddle::setPosXY(isize nr, double x, double y)
 
     switch (config.orientation) {
 
-        case PADDLE_HORIZONTAL:         pos[nr] = x; break;
-        case PADDLE_HORIZONTAL_FLIPPED: pos[nr] = x; break;
-        case PADDLE_VERTICAL:           pos[nr] = y; break;
-        case PADDLE_VERTICAL_FLIPPED:   pos[nr] = y; break;
+        case PaddleOrientation::HORIZONTAL:         pos[nr] = x; break;
+        case PaddleOrientation::HORIZONTAL_FLIPPED: pos[nr] = x; break;
+        case PaddleOrientation::VERTICAL:           pos[nr] = y; break;
+        case PaddleOrientation::VERTICAL_FLIPPED:   pos[nr] = y; break;
 
         default:
             fatalError;
@@ -56,10 +56,10 @@ Paddle::setPosDxDy(isize nr, double x, double y)
 
     switch (config.orientation) {
 
-        case PADDLE_HORIZONTAL:         pos[nr] -= x; break;
-        case PADDLE_HORIZONTAL_FLIPPED: pos[nr] += x; break;
-        case PADDLE_VERTICAL:           pos[nr] += y; break;
-        case PADDLE_VERTICAL_FLIPPED:   pos[nr] -= y; break;
+        case PaddleOrientation::HORIZONTAL:         pos[nr] -= x; break;
+        case PaddleOrientation::HORIZONTAL_FLIPPED: pos[nr] += x; break;
+        case PaddleOrientation::VERTICAL:           pos[nr] += y; break;
+        case PaddleOrientation::VERTICAL_FLIPPED:   pos[nr] -= y; break;
 
         default:
             fatalError;
@@ -79,20 +79,20 @@ Paddle::processMouseMove(double dx, double dy)
     constexpr double scale = 2.0 / 51200.0;
 
     setPosDxDy(0, dx * scale, dy * scale);
-    port.device = CPDEVICE_PADDLE;
+    port.device = ControlPortDevice::PADDLE;
 }
 
 void
 Paddle::processMouseEvent(GamePadAction action)
 {
-    port.device = CPDEVICE_PADDLE;
+    port.device = ControlPortDevice::PADDLE;
 
     switch (action) {
 
-        case PRESS_LEFT:    setButton(0, true); break;
-        case RELEASE_LEFT:  setButton(0, false); break;
-        case PRESS_RIGHT:   setButton(1, true); break;
-        case RELEASE_RIGHT: setButton(1, false); break;
+        case GamePadAction::PRESS_LEFT:    setButton(0, true); break;
+        case GamePadAction::RELEASE_LEFT:  setButton(0, false); break;
+        case GamePadAction::PRESS_RIGHT:   setButton(1, true); break;
+        case GamePadAction::RELEASE_RIGHT: setButton(1, false); break;
 
         default:
             break;
@@ -104,12 +104,12 @@ Paddle::processJoystickEvent(GamePadAction action)
 {
     switch (action) {
 
-        case PULL_LEFT:     turn = 1; break;
-        case PULL_RIGHT:    turn = -1; break;
-        case RELEASE_X:
-        case RELEASE_XY:    turn = 0; break;
-        case PRESS_FIRE:    setButton(0, true); break;
-        case RELEASE_FIRE:  setButton(0, false); break;
+        case GamePadAction::PULL_LEFT:     turn = 1; break;
+        case GamePadAction::PULL_RIGHT:    turn = -1; break;
+        case GamePadAction::RELEASE_X:
+        case GamePadAction::RELEASE_XY:    turn = 0; break;
+        case GamePadAction::PRESS_FIRE:    setButton(0, true); break;
+        case GamePadAction::RELEASE_FIRE:  setButton(0, false); break;
 
         default:
             break;
@@ -155,7 +155,7 @@ bool
 Paddle::detectShakeXY(double x, double y)
 {
     if (config.shakeDetection && shakeDetector.isShakingAbs(x)) {
-        msgQueue.put(MSG_SHAKING);
+        msgQueue.put(Msg::SHAKING);
         return true;
     }
     return false;
@@ -165,7 +165,7 @@ bool
 Paddle::detectShakeDxDy(double dx, double dy)
 {
     if (config.shakeDetection && shakeDetector.isShakingRel(dx)) {
-        msgQueue.put(MSG_SHAKING);
+        msgQueue.put(Msg::SHAKING);
         return true;
     }
     return false;

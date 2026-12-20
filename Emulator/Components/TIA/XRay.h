@@ -40,29 +40,29 @@ class XRay final : public SubComponent {
 
     Options options = {
 
-        OPT_XRAY_MODE,
-        OPT_XRAY_OVERLAY,
-        OPT_XRAY_OVERLAY_STYLE,
-        OPT_XRAY_OVERLAY_OPACITY,
-        OPT_XRAY_CUT_LAYERS,
-        OPT_XRAY_CHANNEL0,
-        OPT_XRAY_CHANNEL1,
-        OPT_XRAY_CHANNEL2,
-        OPT_XRAY_CHANNEL3,
-        OPT_XRAY_CHANNEL4,
-        OPT_XRAY_CHANNEL5,
-        OPT_XRAY_CHANNEL6,
-        OPT_XRAY_CHANNEL7,
-        OPT_XRAY_CHANNEL8,
-        OPT_XRAY_COLOR0,
-        OPT_XRAY_COLOR1,
-        OPT_XRAY_COLOR2,
-        OPT_XRAY_COLOR3,
-        OPT_XRAY_COLOR4,
-        OPT_XRAY_COLOR5,
-        OPT_XRAY_COLOR6,
-        OPT_XRAY_COLOR7,
-        OPT_XRAY_COLOR8
+        Opt::XRAY_MODE,
+        Opt::XRAY_OVERLAY,
+        Opt::XRAY_OVERLAY_STYLE,
+        Opt::XRAY_OVERLAY_OPACITY,
+        Opt::XRAY_CUT_LAYERS,
+        Opt::XRAY_CHANNEL0,
+        Opt::XRAY_CHANNEL1,
+        Opt::XRAY_CHANNEL2,
+        Opt::XRAY_CHANNEL3,
+        Opt::XRAY_CHANNEL4,
+        Opt::XRAY_CHANNEL5,
+        Opt::XRAY_CHANNEL6,
+        Opt::XRAY_CHANNEL7,
+        Opt::XRAY_CHANNEL8,
+        Opt::XRAY_COLOR0,
+        Opt::XRAY_COLOR1,
+        Opt::XRAY_COLOR2,
+        Opt::XRAY_COLOR3,
+        Opt::XRAY_COLOR4,
+        Opt::XRAY_COLOR5,
+        Opt::XRAY_COLOR6,
+        Opt::XRAY_COLOR7,
+        Opt::XRAY_COLOR8
     };
 
     // A texel of this color has no effect
@@ -79,7 +79,7 @@ class XRay final : public SubComponent {
     std::vector<RecordedSignals> stable = std::vector<RecordedSignals>(Texture::texels);
 
     // The TIA register the CPU writes to in the current cycle
-    TIARegister reg = TIA_VOID;
+    TIARegister reg = TIARegister::VOID;
 
 
     //
@@ -157,7 +157,7 @@ public:
 public:
 
     // Indicates whether signals are recorded
-    bool isActive() const { return config.mode != XRAY_MODE_NONE; }
+    bool isActive() const { return config.mode != XRayMode::NONE; }
 
     // Returns the signals of the previous frame (one entry per texel)
     const RecordedSignals *getSignals(isize line) const;

@@ -93,14 +93,14 @@ void
 Monitor::updateColors()
 {
     auto palette = tia.getTraits().palette;
-    assert(palette >= 0 && palette <= 2);
+    assert(isize(palette) >= 0 && isize(palette) <= 2);
 
     // Iterate through all 128 colors
     for (isize i = 0; i < 128; i++) {
 
-        u8 b = (baseColor[palette][i] >> 0) & 0xFF;
-        u8 g = (baseColor[palette][i] >> 8) & 0xFF;
-        u8 r = (baseColor[palette][i] >> 16) & 0xFF;
+        u8 b = (baseColor[isize(palette)][i] >> 0) & 0xFF;
+        u8 g = (baseColor[isize(palette)][i] >> 8) & 0xFF;
+        u8 r = (baseColor[isize(palette)][i] >> 16) & 0xFF;
 
         // Adjust the base color according to the current video settings
         adjustRGB(r, g, b);
@@ -138,33 +138,33 @@ Monitor::adjustRGB(u8 &r, u8 &g, u8 &b)
     // Translate to monochrome if applicable
     switch(config.palette) {
 
-        case PALETTE_BLACK_WHITE:
+        case Palette::BLACK_WHITE:
             u = 0.0;
             v = 0.0;
             break;
 
-        case PALETTE_PAPER_WHITE:
+        case Palette::PAPER_WHITE:
             u = -128.0 + 120.0;
             v = -128.0 + 133.0;
             break;
 
-        case PALETTE_GREEN:
+        case Palette::GREEN:
             u = -128.0 + 29.0;
             v = -128.0 + 64.0;
             break;
 
-        case PALETTE_AMBER:
+        case Palette::AMBER:
             u = -128.0 + 24.0;
             v = -128.0 + 178.0;
             break;
 
-        case PALETTE_SEPIA:
+        case Palette::SEPIA:
             u = -128.0 + 97.0;
             v = -128.0 + 154.0;
             break;
 
         default:
-            assert(config.palette == PALETTE_COLOR);
+            assert(config.palette == Palette::COLOR);
     }
 
     // Convert YUV to RGB

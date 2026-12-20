@@ -28,57 +28,55 @@ typedef i64 Cycle;
 // Enumerations
 //
 
-enum_long(SLIDER)
+enum class Slider : long
 {
-    SLIDER_RESET,
-    SLIDER_SELECT,
-    SLIDER_COLOR,
-    SLIDER_DIFFA,
-    SLIDER_DIFFB
+    RESET,
+    SELECT,
+    COLOR,
+    DIFFA,
+    DIFFB
 };
-typedef SLIDER Slider;
 
 struct SliderEnum : utl::Reflectable<SliderEnum, Slider>
 {
     static constexpr long minVal = 0;
-    static constexpr long maxVal = SLIDER_DIFFB;
+    static constexpr long maxVal = long(Slider::DIFFB);
 
     static const char *prefix() { return "SLIDER"; }
-    static const char *_key(long value)
+    static const char *_key(Slider value)
     {
         switch (value) {
 
-            case SLIDER_RESET:  return "RESET";
-            case SLIDER_SELECT: return "SELECT";
-            case SLIDER_COLOR:  return "COLOR";
-            case SLIDER_DIFFA:  return "DIFFA";
-            case SLIDER_DIFFB:  return "DIFFB";
+            case Slider::RESET:  return "RESET";
+            case Slider::SELECT: return "SELECT";
+            case Slider::COLOR:  return "COLOR";
+            case Slider::DIFFA:  return "DIFFA";
+            case Slider::DIFFB:  return "DIFFB";
         }
         return "???";
     }
 };
 
-enum_long(WARP_MODE)
+enum class Warp : long
 {
-    WARP_AUTO,  // TODO: REMOVE
-    WARP_NEVER,
-    WARP_ALWAYS
+    AUTO,  // TODO: REMOVE
+    NEVER,
+    ALWAYS
 };
-typedef WARP_MODE WarpMode;
 
-struct WarpModeEnum : utl::Reflectable<WarpModeEnum, WarpMode>
+struct WarpModeEnum : utl::Reflectable<WarpModeEnum, Warp>
 {
     static constexpr long minVal = 0;
-    static constexpr long maxVal = WARP_ALWAYS;
+    static constexpr long maxVal = long(Warp::ALWAYS);
 
     static const char *prefix() { return "WARP"; }
-    static const char *_key(long value)
+    static const char *_key(Warp value)
     {
         switch (value) {
 
-            case WARP_AUTO:     return "WARP_AUTO";
-            case WARP_NEVER:    return "WARP_NEVER";
-            case WARP_ALWAYS:   return "WARP_ALWAYS";
+            case Warp::AUTO:     return "WARP_AUTO";
+            case Warp::NEVER:    return "WARP_NEVER";
+            case Warp::ALWAYS:   return "WARP_ALWAYS";
         }
         return "???";
     }
@@ -213,7 +211,7 @@ const u32 SYNC_THREAD       = (1 << 11);
 typedef struct
 {
     //! Warp mode
-    WarpMode warpMode;
+    Warp warpMode;
 
     //! Emulator speed in percent (100 is native speed)
     isize speedBoost;

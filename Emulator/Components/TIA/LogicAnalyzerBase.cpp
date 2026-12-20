@@ -57,10 +57,10 @@ LogicAnalyzer::getOption(Opt option) const
 {
     switch (option) {
 
-        case OPT_LA_PROBE0:     return (i64)probe[0];
-        case OPT_LA_PROBE1:     return (i64)probe[1];
-        case OPT_LA_PROBE2:     return (i64)probe[2];
-        case OPT_LA_PROBE3:     return (i64)probe[3];
+        case Opt::LA_PROBE0:     return (i64)probe[0];
+        case Opt::LA_PROBE1:     return (i64)probe[1];
+        case Opt::LA_PROBE2:     return (i64)probe[2];
+        case Opt::LA_PROBE3:     return (i64)probe[3];
 
         default:
             fatalError;
@@ -72,10 +72,10 @@ LogicAnalyzer::checkOption(Opt opt, i64 value)
 {
     switch (opt) {
 
-        case OPT_LA_PROBE0:
-        case OPT_LA_PROBE1:
-        case OPT_LA_PROBE2:
-        case OPT_LA_PROBE3:
+        case Opt::LA_PROBE0:
+        case Opt::LA_PROBE1:
+        case Opt::LA_PROBE2:
+        case Opt::LA_PROBE3:
 
             if (!ProbeEnum::isValid(value)) {
                 throw Error(TIARA_ERROR_OPT_INV_ARG, ProbeEnum::keyList());
@@ -94,10 +94,10 @@ LogicAnalyzer::setOption(Opt opt, i64 value)
 
     switch (opt) {
 
-        case OPT_LA_PROBE0:     probe[0] = (Probe)value; break;
-        case OPT_LA_PROBE1:     probe[1] = (Probe)value; break;
-        case OPT_LA_PROBE2:     probe[2] = (Probe)value; break;
-        case OPT_LA_PROBE3:     probe[3] = (Probe)value; break;
+        case Opt::LA_PROBE0:     probe[0] = (Probe)value; break;
+        case Opt::LA_PROBE1:     probe[1] = (Probe)value; break;
+        case Opt::LA_PROBE2:     probe[2] = (Probe)value; break;
+        case Opt::LA_PROBE3:     probe[3] = (Probe)value; break;
 
         default:
             fatalError;

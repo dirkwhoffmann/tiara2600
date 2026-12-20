@@ -36,10 +36,10 @@ class LogicAnalyzer final : public SubComponent {
 
     Options options = {
 
-        OPT_LA_PROBE0,
-        OPT_LA_PROBE1,
-        OPT_LA_PROBE2,
-        OPT_LA_PROBE3
+        Opt::LA_PROBE0,
+        Opt::LA_PROBE1,
+        Opt::LA_PROBE2,
+        Opt::LA_PROBE3
     };
 
     // Data buffer

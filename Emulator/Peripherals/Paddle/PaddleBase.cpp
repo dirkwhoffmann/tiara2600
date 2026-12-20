@@ -70,8 +70,8 @@ Paddle::getOption(Opt option) const
 {
     switch (option) {
 
-        case OPT_PADDLE_ORIENTATION:    return config.orientation;
-        case OPT_MOUSE_SHAKE_DETECT:    return config.shakeDetection;
+        case Opt::PADDLE_ORIENTATION:    return (i64)config.orientation;
+        case Opt::MOUSE_SHAKE_DETECT:    return config.shakeDetection;
             
         default:
             fatalError;
@@ -83,14 +83,14 @@ Paddle::checkOption(Opt opt, i64 value)
 {
     switch (opt) {
 
-        case OPT_PADDLE_ORIENTATION:
+        case Opt::PADDLE_ORIENTATION:
 
             if (!PaddleOrientationEnum::isValid(value)) {
                 throw Error(TIARA_ERROR_OPT_INV_ARG, PaddleOrientationEnum::keyList());
             }
             return;
 
-        case OPT_MOUSE_SHAKE_DETECT:
+        case Opt::MOUSE_SHAKE_DETECT:
 
             return;
             
@@ -104,12 +104,12 @@ Paddle::setOption(Opt opt, i64 value)
 {
     switch (opt) {
             
-        case OPT_PADDLE_ORIENTATION:
+        case Opt::PADDLE_ORIENTATION:
             
             config.orientation = PaddleOrientation(value);
             return;
 
-        case OPT_MOUSE_SHAKE_DETECT:
+        case Opt::MOUSE_SHAKE_DETECT:
 
             config.shakeDetection = bool(value);
             return;

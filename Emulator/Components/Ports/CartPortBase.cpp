@@ -41,7 +41,7 @@ CartPort::_dump(Category category, std::ostream& os) const
 void
 CartPort::_isReady() const
 {
-    if (traits.cartType == CART_NONE) throw Error(TIARA_ERROR_CART_MISSING);
+    if (traits.cartType == CartType::NONE) throw Error(TIARA_ERROR_CART_MISSING);
 }
 
 i64
@@ -49,7 +49,7 @@ CartPort::getOption(Opt option) const
 {
     switch (option) {
 
-        case OPT_CART_TYPE: return traits.cartType;
+        case Opt::CART_TYPE: return (i64)traits.cartType;
 
         default:
             fatalError;
@@ -61,7 +61,7 @@ CartPort::checkOption(Opt opt, i64 value)
 {
     switch (opt) {
 
-        case OPT_CART_TYPE:
+        case Opt::CART_TYPE:
 
             if (!CartTypeEnum::isValid(value)) {
                 throw Error(TIARA_ERROR_OPT_INV_ARG, CartTypeEnum::keyList());
@@ -80,7 +80,7 @@ CartPort::setOption(Opt opt, i64 value)
 
     switch (opt) {
 
-        case OPT_CART_TYPE:
+        case Opt::CART_TYPE:
 
             setCartType(CartType(value));
             return;

@@ -85,7 +85,7 @@ struct MemoryDebuggerAPI : API {
 
     /** @brief  Returns a string of characters for a portion of memory.
      *
-     *  Unmapped memory (M_NONE) is shown as nothing.
+     *  Unmapped memory (MemType::NONE) is shown as nothing.
      *
      *  @param  src     The memory type the bytes are read from.
      *  @param  addr    First address to dump.
@@ -98,7 +98,7 @@ struct MemoryDebuggerAPI : API {
      *  hexDump() shows the bytes as hexadecimal numbers, decDump() as decimal
      *  numbers, and memDump() as hexadecimal numbers followed by characters.
      *  Each group of 'sz' bytes forms one number and is followed by a space.
-     *  Unmapped memory (M_NONE) is shown as '--'.
+     *  Unmapped memory (MemType::NONE) is shown as '--'.
      *
      *  @param  src     The memory type the bytes are read from.
      *  @param  addr    First address to dump.
@@ -1018,7 +1018,7 @@ struct AtariAPI : public API {
     /** @brief  Sets the current auto-inspection mask
      *
      *  @example The following call enables auto-inspections for the PIA chip
-     *  and the CPU: setAutoInspectionMask(1 << PIAClass | 1 << CPUClass);
+     *  and the CPU: setAutoInspectionMask(1 << Class::PIA | 1 << Class::CPU);
      *
      *  @param  mask A bit mask indicating the components under inspection
      */
@@ -1049,7 +1049,7 @@ struct AtariAPI : public API {
 
     /** @brief  Asynchronous version of loadSnapshot(): queues the request and returns at once.
      *
-     *  On success, MSG_SNAPSHOT_RESTORED is sent. A failure is not reported.
+     *  On success, Msg::SNAPSHOT_RESTORED is sent. A failure is not reported.
      */
     void loadSnapshotAsync(const std::filesystem::path &path);
 

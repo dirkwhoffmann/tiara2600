@@ -35,7 +35,7 @@ class TIA final : public SubComponent, public Inspectable<TIAInfo, TIAMetrics> {
 
     Descriptions descriptions = {
         {
-            .type           = TIAClass,
+            .type           = Class::TIA,
             .name           = "TIA",
             .description    = "Television Interface Adaptor",
             .shell          = "tia"
@@ -44,8 +44,8 @@ class TIA final : public SubComponent, public Inspectable<TIAInfo, TIAMetrics> {
 
     static constexpr TIATraits traits[6] = {
         {
-            .revision           = TIA_NTSC,
-            .palette            = TIA_PALETTE_NTSC,
+            .revision           = TIARevision::NTSC,
+            .palette            = TIAPalette::NTSC,
 
             .cpuFrequency       = NTSC::CPU_CLOCK_FREQUENCY,
             .cpuCyclesPerFrame  = NTSC::CPU_CYCLES_PER_FRAME,
@@ -59,8 +59,8 @@ class TIA final : public SubComponent, public Inspectable<TIAInfo, TIAMetrics> {
             .visibleHeight      = NTSC::VISIBLE_HEIGHT
         },
         {
-            .revision           = TIA_PAL,
-            .palette            = TIA_PALETTE_PAL,
+            .revision           = TIARevision::PAL,
+            .palette            = TIAPalette::PAL,
 
             .cpuFrequency       = PAL::CPU_CLOCK_FREQUENCY,
             .cpuCyclesPerFrame  = PAL::CPU_CYCLES_PER_FRAME,
@@ -74,8 +74,8 @@ class TIA final : public SubComponent, public Inspectable<TIAInfo, TIAMetrics> {
             .visibleHeight      = PAL::VISIBLE_HEIGHT
         },
         {
-            .revision           = TIA_SECAM,
-            .palette            = TIA_PALETTE_SECAM,
+            .revision           = TIARevision::SECAM,
+            .palette            = TIAPalette::SECAM,
 
             .cpuFrequency       = PAL::CPU_CLOCK_FREQUENCY,
             .cpuCyclesPerFrame  = PAL::CPU_CYCLES_PER_FRAME,
@@ -89,8 +89,8 @@ class TIA final : public SubComponent, public Inspectable<TIAInfo, TIAMetrics> {
             .visibleHeight      = PAL::VISIBLE_HEIGHT
         },
         {
-            .revision           = TIA_NTSC50,
-            .palette            = TIA_PALETTE_NTSC,
+            .revision           = TIARevision::NTSC50,
+            .palette            = TIAPalette::NTSC,
 
             .cpuFrequency       = PAL::CPU_CLOCK_FREQUENCY,
             .cpuCyclesPerFrame  = PAL::CPU_CYCLES_PER_FRAME,
@@ -104,8 +104,8 @@ class TIA final : public SubComponent, public Inspectable<TIAInfo, TIAMetrics> {
             .visibleHeight      = PAL::VISIBLE_HEIGHT
         },
         {
-            .revision           = TIA_PAL60,
-            .palette            = TIA_PALETTE_PAL,
+            .revision           = TIARevision::PAL60,
+            .palette            = TIAPalette::PAL,
 
             .cpuFrequency       = NTSC::CPU_CLOCK_FREQUENCY,
             .cpuCyclesPerFrame  = NTSC::CPU_CYCLES_PER_FRAME,
@@ -119,8 +119,8 @@ class TIA final : public SubComponent, public Inspectable<TIAInfo, TIAMetrics> {
             .visibleHeight      = NTSC::VISIBLE_HEIGHT
         },
         {
-            .revision           = TIA_SECAM60,
-            .palette            = TIA_PALETTE_SECAM,
+            .revision           = TIARevision::SECAM60,
+            .palette            = TIAPalette::SECAM,
 
             .cpuFrequency       = NTSC::CPU_CLOCK_FREQUENCY,
             .cpuCyclesPerFrame  = NTSC::CPU_CYCLES_PER_FRAME,
@@ -137,11 +137,11 @@ class TIA final : public SubComponent, public Inspectable<TIAInfo, TIAMetrics> {
 
     Options options = {
 
-        OPT_TIA_REVISION,
-        OPT_TIA_AUTO_DETECT,
-        OPT_TIA_COLLISIONS,
-        OPT_TIA_REG_LOCK,
-        OPT_TIA_REG_WATCH,
+        Opt::TIA_REVISION,
+        Opt::TIA_AUTO_DETECT,
+        Opt::TIA_COLLISIONS,
+        Opt::TIA_REG_LOCK,
+        Opt::TIA_REG_WATCH,
     };
 
     // Current configuration
@@ -291,7 +291,7 @@ private:
     // Signals
     //
 
-    TIARegister strobe = TIA_VOID;
+    TIARegister strobe = TIARegister::VOID;
 
     u8 dataBus = 0;
 
@@ -510,11 +510,11 @@ public:
 public:
 
     // Returns properties about the currently selected TIA chip
-    const TIATraits &getTraits() const { return traits[config.revision]; }
+    const TIATraits &getTraits() const { return traits[isize(config.revision)]; }
 
     // Returns the number of cycles per frame
-    isize tiaCyclesPerFrame() const { return traits[config.revision].height * TIA_CYCLES_PER_LINE; }
-    isize cpuCyclesPerFrame() const { return traits[config.revision].height * CPU_CYCLES_PER_LINE; }
+    isize tiaCyclesPerFrame() const { return traits[isize(config.revision)].height * TIA_CYCLES_PER_LINE; }
+    isize cpuCyclesPerFrame() const { return traits[isize(config.revision)].height * CPU_CYCLES_PER_LINE; }
 
 
     //

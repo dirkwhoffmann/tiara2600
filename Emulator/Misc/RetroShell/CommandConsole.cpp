@@ -21,7 +21,7 @@ namespace tiara {
 void
 CommandConsole::_enter()
 {
-    msgQueue.put(MSG_RSH_DEBUGGER, false);
+    msgQueue.put(Msg::RSH_DEBUGGER, false);
 
     // If the console is entered the first time...
     if (isEmpty()) {
@@ -167,7 +167,7 @@ CommandConsole::initCommands(RSCommand &root)
              [this](Arguments& argv, long value) {
 
         auto reg = parseEnum<TIARegister, TIARegisterEnum>(argv[0]);
-        atari.set(OPT_TIA_REG_LOCK, atari.get(OPT_TIA_REG_LOCK) ^ (1LL << reg));
+        atari.set(Opt::TIA_REG_LOCK, atari.get(Opt::TIA_REG_LOCK) ^ (1LL << long(reg)));
     });
 
     root.add({cmd, "watch"}, { Arg::reg },
@@ -175,7 +175,7 @@ CommandConsole::initCommands(RSCommand &root)
              [this](Arguments& argv, long value) {
 
         auto reg = parseEnum<TIARegister, TIARegisterEnum>(argv[0]);
-        atari.set(OPT_TIA_REG_WATCH, atari.get(OPT_TIA_REG_WATCH) ^ (1LL << reg));
+        atari.set(Opt::TIA_REG_WATCH, atari.get(Opt::TIA_REG_WATCH) ^ (1LL << long(reg)));
     });
 
 
@@ -270,7 +270,7 @@ CommandConsole::initCommands(RSCommand &root)
                  [this](Arguments& argv, long value) {
 
             auto &port = (value == PORT_1) ? atari.port1 : atari.port2;
-            port.joystick.trigger(PRESS_FIRE);
+            port.joystick.trigger(GamePadAction::PRESS_FIRE);
 
         }, i);
 
@@ -279,7 +279,7 @@ CommandConsole::initCommands(RSCommand &root)
                  [this](Arguments& argv, long value) {
 
             auto &port = (value == PORT_1) ? atari.port1 : atari.port2;
-            port.joystick.trigger(RELEASE_FIRE);
+            port.joystick.trigger(GamePadAction::RELEASE_FIRE);
 
         }, i);
 
@@ -291,7 +291,7 @@ CommandConsole::initCommands(RSCommand &root)
                  [this](Arguments& argv, long value) {
 
             auto &port = (value == PORT_1) ? atari.port1 : atari.port2;
-            port.joystick.trigger(PULL_LEFT);
+            port.joystick.trigger(GamePadAction::PULL_LEFT);
 
         }, i);
 
@@ -300,7 +300,7 @@ CommandConsole::initCommands(RSCommand &root)
                  [this](Arguments& argv, long value) {
 
             auto &port = (value == PORT_1) ? atari.port1 : atari.port2;
-            port.joystick.trigger(PULL_RIGHT);
+            port.joystick.trigger(GamePadAction::PULL_RIGHT);
 
         }, i);
 
@@ -309,7 +309,7 @@ CommandConsole::initCommands(RSCommand &root)
                  [this](Arguments& argv, long value) {
 
             auto &port = (value == PORT_1) ? atari.port1 : atari.port2;
-            port.joystick.trigger(PULL_UP);
+            port.joystick.trigger(GamePadAction::PULL_UP);
 
         }, i);
 
@@ -318,7 +318,7 @@ CommandConsole::initCommands(RSCommand &root)
                  [this](Arguments& argv, long value) {
 
             auto &port = (value == PORT_1) ? atari.port1 : atari.port2;
-            port.joystick.trigger(PULL_DOWN);
+            port.joystick.trigger(GamePadAction::PULL_DOWN);
 
         }, i);
 
@@ -330,7 +330,7 @@ CommandConsole::initCommands(RSCommand &root)
                  [this](Arguments& argv, long value) {
 
             auto &port = (value == PORT_1) ? atari.port1 : atari.port2;
-            port.joystick.trigger(RELEASE_X);
+            port.joystick.trigger(GamePadAction::RELEASE_X);
 
         }, i);
 
@@ -339,7 +339,7 @@ CommandConsole::initCommands(RSCommand &root)
                  [this](Arguments& argv, long value) {
 
             auto &port = (value == PORT_1) ? atari.port1 : atari.port2;
-            port.joystick.trigger(RELEASE_Y);
+            port.joystick.trigger(GamePadAction::RELEASE_Y);
 
         }, i);
     }

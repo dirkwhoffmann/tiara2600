@@ -33,7 +33,7 @@ VideoPort::getOption(Opt option) const
 {
     switch (option) {
 
-        case OPT_VID_WHITE_NOISE:   return config.whiteNoise;
+        case Opt::VID_WHITE_NOISE:   return config.whiteNoise;
 
         default:
             fatalError;
@@ -45,7 +45,7 @@ VideoPort::checkOption(Opt opt, i64 value)
 {
     switch (opt) {
 
-        case OPT_VID_WHITE_NOISE:
+        case Opt::VID_WHITE_NOISE:
 
             return;
 
@@ -61,7 +61,7 @@ VideoPort::setOption(Opt opt, i64 value)
 
     switch (opt) {
 
-        case OPT_VID_WHITE_NOISE:
+        case Opt::VID_WHITE_NOISE:
 
             config.whiteNoise = (bool)value;
             return;

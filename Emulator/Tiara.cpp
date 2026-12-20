@@ -204,49 +204,49 @@ Tiara::checkReady() const
 void
 Tiara::powerOn()
 {
-    emu->sendAndWait(Command(CMD_POWER_ON));
+    emu->sendAndWait(Command(Cmd::POWER_ON));
 }
 
 void
 Tiara::powerOnAsync()
 {
-    emu->put(Command(CMD_POWER_ON));
+    emu->put(Command(Cmd::POWER_ON));
 }
 
 void
 Tiara::powerOff()
 {
-    emu->sendAndWait(Command(CMD_POWER_OFF));
+    emu->sendAndWait(Command(Cmd::POWER_OFF));
 }
 
 void
 Tiara::powerOffAsync()
 {
-    emu->put(Command(CMD_POWER_OFF));
+    emu->put(Command(Cmd::POWER_OFF));
 }
 
 void
 Tiara::run()
 {
-    emu->sendAndWait(Command(CMD_RUN));
+    emu->sendAndWait(Command(Cmd::RUN));
 }
 
 void
 Tiara::runAsync()
 {
-    emu->put(Command(CMD_RUN));
+    emu->put(Command(Cmd::RUN));
 }
 
 void
 Tiara::pause()
 {
-    emu->sendAndWait(Command(CMD_PAUSE));
+    emu->sendAndWait(Command(Cmd::PAUSE));
 }
 
 void
 Tiara::pauseAsync()
 {
-    emu->put(Command(CMD_PAUSE));
+    emu->put(Command(Cmd::PAUSE));
 }
 
 void 
@@ -258,137 +258,137 @@ Tiara::halt()
 void
 Tiara::hardReset()
 {
-    emu->sendAndWait(Command(CMD_HARD_RESET));
+    emu->sendAndWait(Command(Cmd::HARD_RESET));
 }
 
 void
 Tiara::hardResetAsync()
 {
-    emu->put(Command(CMD_HARD_RESET));
+    emu->put(Command(Cmd::HARD_RESET));
 }
 
 void
 Tiara::softReset()
 {
-    emu->sendAndWait(Command(CMD_SOFT_RESET));
+    emu->sendAndWait(Command(Cmd::SOFT_RESET));
 }
 
 void
 Tiara::softResetAsync()
 {
-    emu->put(Command(CMD_SOFT_RESET));
+    emu->put(Command(Cmd::SOFT_RESET));
 }
 
 void
 Tiara::warpOn(isize source)
 {
     if (source < 0 || source > 6) throw Error(TIARA_ERROR_OPT_INV_ARG, "0...6");
-    emu->sendAndWait(Command(CMD_WARP_ON, source));
+    emu->sendAndWait(Command(Cmd::WARP_ON, source));
 }
 
 void
 Tiara::warpOnAsync(isize source)
 {
-    emu->put(Command(CMD_WARP_ON, source));
+    emu->put(Command(Cmd::WARP_ON, source));
 }
 
 void
 Tiara::warpOff(isize source)
 {
     if (source < 0 || source > 6) throw Error(TIARA_ERROR_OPT_INV_ARG, "0...6");
-    emu->sendAndWait(Command(CMD_WARP_OFF, source));
+    emu->sendAndWait(Command(Cmd::WARP_OFF, source));
 }
 
 void
 Tiara::warpOffAsync(isize source)
 {
-    emu->put(Command(CMD_WARP_OFF, source));
+    emu->put(Command(Cmd::WARP_OFF, source));
 }
 
 void
 Tiara::trackOn(isize source)
 {
     if (source < 0 || source > 6) throw Error(TIARA_ERROR_OPT_INV_ARG, "0...6");
-    emu->sendAndWait(Command(CMD_TRACK_ON, source));
+    emu->sendAndWait(Command(Cmd::TRACK_ON, source));
 }
 
 void
 Tiara::trackOnAsync(isize source)
 {
-    emu->put(Command(CMD_TRACK_ON, source));
+    emu->put(Command(Cmd::TRACK_ON, source));
 }
 
 void
 Tiara::trackOff(isize source)
 {
     if (source < 0 || source > 6) throw Error(TIARA_ERROR_OPT_INV_ARG, "0...6");
-    emu->sendAndWait(Command(CMD_TRACK_OFF, source));
+    emu->sendAndWait(Command(Cmd::TRACK_OFF, source));
 }
 
 void
 Tiara::trackOffAsync(isize source)
 {
-    emu->put(Command(CMD_TRACK_OFF, source));
+    emu->put(Command(Cmd::TRACK_OFF, source));
 }
 
 void
 Tiara::stepCycle()
 {
-    emu->sendAndWait(Command(CMD_STEP_CYCLE));
+    emu->sendAndWait(Command(Cmd::STEP_CYCLE));
 }
 
 void
 Tiara::stepCycleAsync()
 {
-    emu->put(Command(CMD_STEP_CYCLE));
+    emu->put(Command(Cmd::STEP_CYCLE));
 }
 
 void
 Tiara::stepInto()
 {
-    emu->sendAndWait(Command(CMD_STEP_INTO));
+    emu->sendAndWait(Command(Cmd::STEP_INTO));
 }
 
 void
 Tiara::stepIntoAsync()
 {
-    emu->put(Command(CMD_STEP_INTO));
+    emu->put(Command(Cmd::STEP_INTO));
 }
 
 void
 Tiara::stepOver()
 {
-    emu->sendAndWait(Command(CMD_STEP_OVER));
+    emu->sendAndWait(Command(Cmd::STEP_OVER));
 }
 
 void
 Tiara::stepOverAsync()
 {
-    emu->put(Command(CMD_STEP_OVER));
+    emu->put(Command(Cmd::STEP_OVER));
 }
 
 void
 Tiara::finishLine()
 {
-    emu->sendAndWait(Command(CMD_FINISH_LINE));
+    emu->sendAndWait(Command(Cmd::FINISH_LINE));
 }
 
 void
 Tiara::finishLineAsync()
 {
-    emu->put(Command(CMD_FINISH_LINE));
+    emu->put(Command(Cmd::FINISH_LINE));
 }
 
 void
 Tiara::finishFrame()
 {
-    emu->sendAndWait(Command(CMD_FINISH_FRAME));
+    emu->sendAndWait(Command(Cmd::FINISH_FRAME));
 }
 
 void
 Tiara::finishFrameAsync()
 {
-    emu->put(Command(CMD_FINISH_FRAME));
+    emu->put(Command(Cmd::FINISH_FRAME));
 }
 
 void
@@ -430,25 +430,25 @@ Tiara::get(Opt option, isize id) const
 void
 Tiara::set(Opt opt, i64 value)
 {
-    emu->sendAndWait(Command(CMD_CONFIG_ALL, ConfigCmd { .option = opt, .value = value }));
+    emu->sendAndWait(Command(Cmd::CONFIG_ALL, ConfigCmd { .option = opt, .value = value }));
 }
 
 void
 Tiara::setAsync(Opt opt, i64 value)
 {
-    emu->put(Command(CMD_CONFIG_ALL, ConfigCmd { .option = opt, .value = value }));
+    emu->put(Command(Cmd::CONFIG_ALL, ConfigCmd { .option = opt, .value = value }));
 }
 
 void
 Tiara::set(Opt opt, i64 value, isize id)
 {
-    emu->sendAndWait(Command(CMD_CONFIG, ConfigCmd { .option = opt, .value = value, .id = id }));
+    emu->sendAndWait(Command(Cmd::CONFIG, ConfigCmd { .option = opt, .value = value, .id = id }));
 }
 
 void
 Tiara::setAsync(Opt opt, i64 value, isize id)
 {
-    emu->put(Command(CMD_CONFIG, ConfigCmd { .option = opt, .value = value, .id = id }));
+    emu->put(Command(Cmd::CONFIG, ConfigCmd { .option = opt, .value = value, .id = id }));
 }
 
 void
@@ -918,11 +918,11 @@ numberDump(const Memory &mem, MemType src, u16 addr, isize bytes, isize sz, isiz
     string unit = group == 4 ? "%l " : group == 2 ? "%w " : "%b ";
 
     // Unmapped memory is shown as '--', no matter which number system is used
-    if (src == M_NONE) unit = string(2 * group, '-') + " ";
+    if (src == MemType::NONE) unit = string(2 * group, '-') + " ";
 
     string fmt;
     for (isize i = 0; i < bytes / group; i++) fmt += unit;
-    if (src == M_NONE) return fmt;
+    if (src == MemType::NONE) return fmt;
 
     std::stringstream ss;
     utl::Dumpable::dump(ss, { .base = base, .uppercase = true, .pad = '0' }, fmt, provider(mem, addr, bytes, src));
@@ -935,7 +935,7 @@ string
 MemoryDebuggerAPI::ascDump(MemType src, u16 addr, isize bytes) const
 {
     // Unmapped memory has no text representation
-    if (src == M_NONE) return "";
+    if (src == MemType::NONE) return "";
 
     string fmt;
     for (isize i = 0; i < bytes; i++) fmt += "%c";
@@ -1105,37 +1105,37 @@ TIAAPI::setColor(TIARegister reg, u8 r, u8 g, u8 b)
 void
 TIAAPI::lockReg(TIARegister reg)
 {
-    emu->set(OPT_TIA_REG_LOCK, emu->get(OPT_TIA_REG_LOCK) | (1LL << reg));
+    emu->set(Opt::TIA_REG_LOCK, emu->get(Opt::TIA_REG_LOCK) | (1LL << long(reg)));
 }
 
 void
 TIAAPI::unlockReg(TIARegister reg)
 {
-    emu->set(OPT_TIA_REG_LOCK, emu->get(OPT_TIA_REG_LOCK) & ~(1LL << reg));
+    emu->set(Opt::TIA_REG_LOCK, emu->get(Opt::TIA_REG_LOCK) & ~(1LL << long(reg)));
 }
 
 void
 TIAAPI::toggleRegLock(TIARegister reg)
 {
-    emu->set(OPT_TIA_REG_LOCK, emu->get(OPT_TIA_REG_LOCK) ^ (1LL << reg));
+    emu->set(Opt::TIA_REG_LOCK, emu->get(Opt::TIA_REG_LOCK) ^ (1LL << long(reg)));
 }
 
 void
 TIAAPI::watchReg(TIARegister reg)
 {
-    emu->set(OPT_TIA_REG_WATCH, emu->get(OPT_TIA_REG_WATCH) | (1LL << reg));
+    emu->set(Opt::TIA_REG_WATCH, emu->get(Opt::TIA_REG_WATCH) | (1LL << long(reg)));
 }
 
 void
 TIAAPI::unwatchReg(TIARegister reg)
 {
-    emu->set(OPT_TIA_REG_WATCH, emu->get(OPT_TIA_REG_WATCH) & ~(1LL << reg));
+    emu->set(Opt::TIA_REG_WATCH, emu->get(Opt::TIA_REG_WATCH) & ~(1LL << long(reg)));
 }
 
 void
 TIAAPI::toggleRegWatch(TIARegister reg)
 {
-    emu->set(OPT_TIA_REG_WATCH, emu->get(OPT_TIA_REG_WATCH) ^ (1LL << reg));
+    emu->set(Opt::TIA_REG_WATCH, emu->get(Opt::TIA_REG_WATCH) ^ (1LL << long(reg)));
 }
 
 //
@@ -1272,7 +1272,7 @@ JoystickAPI::getConfig() const
 void
 JoystickAPI::trigger(GamePadAction event)
 {
-    emu->put(Command(CMD_JOY_EVENT, GamePadCmd { .port = joystick->objid, .action = event }));
+    emu->put(Command(Cmd::JOY_EVENT, GamePadCmd { .port = joystick->objid, .action = event }));
 }
 
 

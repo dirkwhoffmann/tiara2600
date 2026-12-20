@@ -34,7 +34,7 @@ struct Sampler : utl::SortedRingBuffer <i16, Texture::texels> {
     void reset();
 
     /* Computes a sound sample for the specified target cycle. The sample is
-     * valid until 'end', which is only taken into account by SMP_AVERAGE.
+     * valid until 'end', which is only taken into account by SamplingMethod::AVERAGE.
      */
     template <SamplingMethod method> i16 interpolate(Cycle clock, Cycle end);
 

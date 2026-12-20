@@ -23,33 +23,32 @@ namespace tiara {
 //
 
 /// TIA chip revision
-enum_long(TIA_REV)
+enum class TIARevision : long
 {
-    TIA_NTSC,       //! Native NTSC gaming console
-    TIA_PAL,        //! Native PAL gaming console
-    TIA_SECAM,      //! Native SECAM gaming console
-    TIA_NTSC50,     //! Hybrid model (PAL console with NTSC colors)
-    TIA_PAL60,      //! Hybrid model (NTSC console with PAL colors)
-    TIA_SECAM60     //! Hybrid model (NTSC console with SECAM colors)
+    NTSC,       //! Native NTSC gaming console
+    PAL,        //! Native PAL gaming console
+    SECAM,      //! Native SECAM gaming console
+    NTSC50,     //! Hybrid model (PAL console with NTSC colors)
+    PAL60,      //! Hybrid model (NTSC console with PAL colors)
+    SECAM60     //! Hybrid model (NTSC console with SECAM colors)
 };
-typedef TIA_REV TIARevision;
 
 struct TIARevisionEnum : utl::Reflectable<TIARevisionEnum, TIARevision> {
 
     static constexpr long minVal = 0;
-    static constexpr long maxVal = TIA_SECAM60;
+    static constexpr long maxVal = long(TIARevision::SECAM60);
 
     static const char *prefix() { return "TIA"; }
-    static const char *_key(long value)
+    static const char *_key(TIARevision value)
     {
         switch (value) {
 
-            case TIA_NTSC:      return "NTSC";
-            case TIA_PAL:       return "PAL";
-            case TIA_SECAM:     return "SECAM";
-            case TIA_NTSC50:    return "NTSC50";
-            case TIA_PAL60:     return "PAL60";
-            case TIA_SECAM60:   return "SECAM60";
+            case TIARevision::NTSC:      return "NTSC";
+            case TIARevision::PAL:       return "PAL";
+            case TIARevision::SECAM:     return "SECAM";
+            case TIARevision::NTSC50:    return "NTSC50";
+            case TIARevision::PAL60:     return "PAL60";
+            case TIARevision::SECAM60:   return "SECAM60";
         }
         return "???";
     }
@@ -57,27 +56,26 @@ struct TIARevisionEnum : utl::Reflectable<TIARevisionEnum, TIARevision> {
 
 
 /// TIA color palette
-enum_long(TIA_PALETTE)
+enum class TIAPalette : long
 {
-    TIA_PALETTE_NTSC,   //! NTSC color palette
-    TIA_PALETTE_PAL,    //! PAL color palette
-    TIA_PALETTE_SECAM   //! SECAM color palette
+    NTSC,   //! NTSC color palette
+    PAL,    //! PAL color palette
+    SECAM   //! SECAM color palette
 };
-typedef TIA_PALETTE TIAPalette;
 
 struct TIAPaletteEnum : utl::Reflectable<TIAPaletteEnum, TIAPalette> {
 
     static constexpr long minVal = 0;
-    static constexpr long maxVal = TIA_PALETTE_SECAM;
+    static constexpr long maxVal = long(TIAPalette::SECAM);
 
     static const char *prefix() { return "TIA_PALETTE"; }
-    static const char *_key(long value)
+    static const char *_key(TIAPalette value)
     {
         switch (value) {
 
-            case TIA_PALETTE_NTSC:  return "NTSC";
-            case TIA_PALETTE_PAL:   return "PAL";
-            case TIA_PALETTE_SECAM: return "SECAM";
+            case TIAPalette::NTSC:  return "NTSC";
+            case TIAPalette::PAL:   return "PAL";
+            case TIAPalette::SECAM: return "SECAM";
         }
         return "???";
     }
@@ -85,224 +83,222 @@ struct TIAPaletteEnum : utl::Reflectable<TIAPaletteEnum, TIAPalette> {
 
 
 /// TIA registers
-enum_long(TIA_REGISTER)
+enum class TIARegister : long
 {
     // Writable
-    TIA_VSYNC,      ///< 00   ......1.   vertical sync set-clear
-    TIA_VBLANK,     ///< 01   11....1.   vertical blank set-clear
-    TIA_WSYNC,      ///< 02   <strobe>   wait for leading edge of horizontal blank
-    TIA_RSYNC,      ///< 03   <strobe>   reset horizontal sync counter
-    TIA_NUSIZ0,     ///< 04   ..111111   number-size player-missile 0
-    TIA_NUSIZ1,     ///< 05   ..111111   number-size player-missile 1
-    TIA_COLUP0,     ///< 06   1111111.   color-lum player 0 and missile 0
-    TIA_COLUP1,     ///< 07   1111111.   color-lum player 1 and missile 1
-    TIA_COLUPF,     ///< 08   1111111.   color-lum playfield and ball
-    TIA_COLUBK,     ///< 09   1111111.   color-lum background
-    TIA_CTRLPF,     ///< 0A   ..11.111   control playfield ball size & collisions
-    TIA_REFP0,      ///< 0B   ....1...   reflect player 0
-    TIA_REFP1,      ///< 0C   ....1...   reflect player 1
-    TIA_PF0,        ///< 0D   1111....   playfield register byte 0
-    TIA_PF1,        ///< 0E   11111111   playfield register byte 1
-    TIA_PF2,        ///< 0F   11111111   playfield register byte 2
-    TIA_RESP0,      ///< 10   <strobe>   reset player 0
-    TIA_RESP1,      ///< 11   <strobe>   reset player 1
-    TIA_RESM0,      ///< 12   <strobe>   reset missile 0
-    TIA_RESM1,      ///< 13   <strobe>   reset missile 1
-    TIA_RESBL,      ///< 14   <strobe>   reset ball
-    TIA_AUDC0,      ///< 15   ....1111   audio control 0
-    TIA_AUDC1,      ///< 16   ....1111   audio control 1
-    TIA_AUDF0,      ///< 17   ...11111   audio frequency 0
-    TIA_AUDF1,      ///< 18   ...11111   audio frequency 1
-    TIA_AUDV0,      ///< 19   ....1111   audio volume 0
-    TIA_AUDV1,      ///< 1A   ....1111   audio volume 1
-    TIA_GRP0,       ///< 1B   11111111   graphics player 0
-    TIA_GRP1,       ///< 1C   11111111   graphics player 1
-    TIA_ENAM0,      ///< 1D   ......1.   graphics (enable) missile 0
-    TIA_ENAM1,      ///< 1E   ......1.   graphics (enable) missile 1
-    TIA_ENABL,      ///< 1F   ......1.   graphics (enable) ball
-    TIA_HMP0,       ///< 20   1111....   horizontal motion player 0
-    TIA_HMP1,       ///< 21   1111....   horizontal motion player 1
-    TIA_HMM0,       ///< 22   1111....   horizontal motion missile 0
-    TIA_HMM1,       ///< 23   1111....   horizontal motion missile 1
-    TIA_HMBL,       ///< 24   1111....   horizontal motion ball
-    TIA_VDELP0,     ///< 25   .......1   vertical delay player 0
-    TIA_VDELP1,     ///< 26   .......1   vertical delay player 1
-    TIA_VDELBL,     ///< 27   .......1   vertical delay ball
-    TIA_RESMP0,     ///< 28   ......1.   reset missile 0 to player 0
-    TIA_RESMP1,     ///< 29   ......1.   reset missile 1 to player 1
-    TIA_HMOVE,      ///< 2A   <strobe>   apply horizontal motion
-    TIA_HMCLR,      ///< 2B   <strobe>   clear horizontal motion registers
-    TIA_CXCLR,      ///< 2C   <strobe>   clear collision latches
+    VSYNC,      ///< 00   ......1.   vertical sync set-clear
+    VBLANK,     ///< 01   11....1.   vertical blank set-clear
+    WSYNC,      ///< 02   <strobe>   wait for leading edge of horizontal blank
+    RSYNC,      ///< 03   <strobe>   reset horizontal sync counter
+    NUSIZ0,     ///< 04   ..111111   number-size player-missile 0
+    NUSIZ1,     ///< 05   ..111111   number-size player-missile 1
+    COLUP0,     ///< 06   1111111.   color-lum player 0 and missile 0
+    COLUP1,     ///< 07   1111111.   color-lum player 1 and missile 1
+    COLUPF,     ///< 08   1111111.   color-lum playfield and ball
+    COLUBK,     ///< 09   1111111.   color-lum background
+    CTRLPF,     ///< 0A   ..11.111   control playfield ball size & collisions
+    REFP0,      ///< 0B   ....1...   reflect player 0
+    REFP1,      ///< 0C   ....1...   reflect player 1
+    PF0,        ///< 0D   1111....   playfield register byte 0
+    PF1,        ///< 0E   11111111   playfield register byte 1
+    PF2,        ///< 0F   11111111   playfield register byte 2
+    RESP0,      ///< 10   <strobe>   reset player 0
+    RESP1,      ///< 11   <strobe>   reset player 1
+    RESM0,      ///< 12   <strobe>   reset missile 0
+    RESM1,      ///< 13   <strobe>   reset missile 1
+    RESBL,      ///< 14   <strobe>   reset ball
+    AUDC0,      ///< 15   ....1111   audio control 0
+    AUDC1,      ///< 16   ....1111   audio control 1
+    AUDF0,      ///< 17   ...11111   audio frequency 0
+    AUDF1,      ///< 18   ...11111   audio frequency 1
+    AUDV0,      ///< 19   ....1111   audio volume 0
+    AUDV1,      ///< 1A   ....1111   audio volume 1
+    GRP0,       ///< 1B   11111111   graphics player 0
+    GRP1,       ///< 1C   11111111   graphics player 1
+    ENAM0,      ///< 1D   ......1.   graphics (enable) missile 0
+    ENAM1,      ///< 1E   ......1.   graphics (enable) missile 1
+    ENABL,      ///< 1F   ......1.   graphics (enable) ball
+    HMP0,       ///< 20   1111....   horizontal motion player 0
+    HMP1,       ///< 21   1111....   horizontal motion player 1
+    HMM0,       ///< 22   1111....   horizontal motion missile 0
+    HMM1,       ///< 23   1111....   horizontal motion missile 1
+    HMBL,       ///< 24   1111....   horizontal motion ball
+    VDELP0,     ///< 25   .......1   vertical delay player 0
+    VDELP1,     ///< 26   .......1   vertical delay player 1
+    VDELBL,     ///< 27   .......1   vertical delay ball
+    RESMP0,     ///< 28   ......1.   reset missile 0 to player 0
+    RESMP1,     ///< 29   ......1.   reset missile 1 to player 1
+    HMOVE,      ///< 2A   <strobe>   apply horizontal motion
+    HMCLR,      ///< 2B   <strobe>   clear horizontal motion registers
+    CXCLR,      ///< 2C   <strobe>   clear collision latches
 
     // Unmapped
-    TIA_2D,         ///< 2D   unused
-    TIA_2E,         ///< 2E   unused
-    TIA_2F,         ///< 2F   unused
+    UNUSED_2D,         ///< 2D   unused
+    UNUSED_2E,         ///< 2E   unused
+    UNUSED_2F,         ///< 2F   unused
 
     // Readable
-    TIA_CXM0P,      ///< 30   11......   read collision M0-P1, M0-P0 (Bit 7,6
-    TIA_CXM1P,      ///< 31   11......   read collision M1-P0, M1-P1
-    TIA_CXP0FB,     ///< 32   11......   read collision P0-PF, P0-BL
-    TIA_CXP1FB,     ///< 33   11......   read collision P1-PF, P1-BL
-    TIA_CXM0FB,     ///< 34   11......   read collision M0-PF, M0-BL
-    TIA_CXM1FB,     ///< 35   11......   read collision M1-PF, M1-BL
-    TIA_CXBLPF,     ///< 36   1.......   read collision BL-PF, unused
-    TIA_CXPPMM,     ///< 37   11......   read collision P0-P1, M0-M1
-    TIA_INPT0,      ///< 38   1.......   read pot port
-    TIA_INPT1,      ///< 39   1.......   read pot port
-    TIA_INPT2,      ///< 3A   1.......   read pot port
-    TIA_INPT3,      ///< 3B   1.......   read pot port
-    TIA_INPT4,      ///< 3C   1.......   read input
-    TIA_INPT5,      ///< 3D   1.......   read input
+    CXM0P,      ///< 30   11......   read collision M0-P1, M0-P0 (Bit 7,6
+    CXM1P,      ///< 31   11......   read collision M1-P0, M1-P1
+    CXP0FB,     ///< 32   11......   read collision P0-PF, P0-BL
+    CXP1FB,     ///< 33   11......   read collision P1-PF, P1-BL
+    CXM0FB,     ///< 34   11......   read collision M0-PF, M0-BL
+    CXM1FB,     ///< 35   11......   read collision M1-PF, M1-BL
+    CXBLPF,     ///< 36   1.......   read collision BL-PF, unused
+    CXPPMM,     ///< 37   11......   read collision P0-P1, M0-M1
+    INPT0,      ///< 38   1.......   read pot port
+    INPT1,      ///< 39   1.......   read pot port
+    INPT2,      ///< 3A   1.......   read pot port
+    INPT3,      ///< 3B   1.......   read pot port
+    INPT4,      ///< 3C   1.......   read input
+    INPT5,      ///< 3D   1.......   read input
 
     // Unmapped
-    TIA_3E,         ///< 3E  unused
-    TIA_3F,         ///< 3F  unused
+    UNUSED_3E,         ///< 3E  unused
+    UNUSED_3F,         ///< 3F  unused
 
     // Placeholder
-    TIA_VOID
+    VOID
 };
-typedef TIA_REGISTER TIARegister;
 
 struct TIARegisterEnum : utl::Reflectable<TIARegisterEnum, TIARegister> {
 
     static constexpr long minVal = 0;
-    static constexpr long maxVal = TIA_VOID;
+    static constexpr long maxVal = long(TIARegister::VOID);
 
     static const char *prefix() { return "TIA"; }
-    static const char *_key(long value)
+    static const char *_key(TIARegister value)
     {
         switch (value) {
 
-            case TIA_VSYNC:     return "VSYNC";
-            case TIA_VBLANK:    return "VBLANK";
-            case TIA_WSYNC:     return "WSYNC";
-            case TIA_RSYNC:     return "RSYNC";
-            case TIA_NUSIZ0:    return "NUSIZ0";
-            case TIA_NUSIZ1:    return "NUSIZ1";
-            case TIA_COLUP0:    return "COLUP0";
-            case TIA_COLUP1:    return "COLUP1";
-            case TIA_COLUPF:    return "COLUPF";
-            case TIA_COLUBK:    return "COLUBK";
-            case TIA_CTRLPF:    return "CTRLPF";
-            case TIA_REFP0:     return "REFP0";
-            case TIA_REFP1:     return "REFP1";
-            case TIA_PF0:       return "PF0";
-            case TIA_PF1:       return "PF1";
-            case TIA_PF2:       return "PF2";
-            case TIA_RESP0:     return "RESP0";
-            case TIA_RESP1:     return "RESP1";
-            case TIA_RESM0:     return "RESM0";
-            case TIA_RESM1:     return "RESM1";
-            case TIA_RESBL:     return "RESBL";
-            case TIA_AUDC0:     return "AUDC0";
-            case TIA_AUDC1:     return "AUDC1";
-            case TIA_AUDF0:     return "AUDF0";
-            case TIA_AUDF1:     return "AUDF1";
-            case TIA_AUDV0:     return "AUDV0";
-            case TIA_AUDV1:     return "AUDV1";
-            case TIA_GRP0:      return "GRP0";
-            case TIA_GRP1:      return "GRP1";
-            case TIA_ENAM0:     return "ENAM0";
-            case TIA_ENAM1:     return "ENAM1";
-            case TIA_ENABL:     return "ENABL";
-            case TIA_HMP0:      return "HMP0";
-            case TIA_HMP1:      return "HMP1";
-            case TIA_HMM0:      return "HMM0";
-            case TIA_HMM1:      return "HMM1";
-            case TIA_HMBL:      return "HMBL";
-            case TIA_VDELP0:    return "VDELP0";
-            case TIA_VDELP1:    return "VDELP1";
-            case TIA_VDELBL:    return "VDELBL";
-            case TIA_RESMP0:    return "RESMP0";
-            case TIA_RESMP1:    return "RESMP1";
-            case TIA_HMOVE:     return "HMOVE";
-            case TIA_HMCLR:     return "HMCLR";
-            case TIA_CXCLR:     return "CXCLR";
+            case TIARegister::VSYNC:     return "VSYNC";
+            case TIARegister::VBLANK:    return "VBLANK";
+            case TIARegister::WSYNC:     return "WSYNC";
+            case TIARegister::RSYNC:     return "RSYNC";
+            case TIARegister::NUSIZ0:    return "NUSIZ0";
+            case TIARegister::NUSIZ1:    return "NUSIZ1";
+            case TIARegister::COLUP0:    return "COLUP0";
+            case TIARegister::COLUP1:    return "COLUP1";
+            case TIARegister::COLUPF:    return "COLUPF";
+            case TIARegister::COLUBK:    return "COLUBK";
+            case TIARegister::CTRLPF:    return "CTRLPF";
+            case TIARegister::REFP0:     return "REFP0";
+            case TIARegister::REFP1:     return "REFP1";
+            case TIARegister::PF0:       return "PF0";
+            case TIARegister::PF1:       return "PF1";
+            case TIARegister::PF2:       return "PF2";
+            case TIARegister::RESP0:     return "RESP0";
+            case TIARegister::RESP1:     return "RESP1";
+            case TIARegister::RESM0:     return "RESM0";
+            case TIARegister::RESM1:     return "RESM1";
+            case TIARegister::RESBL:     return "RESBL";
+            case TIARegister::AUDC0:     return "AUDC0";
+            case TIARegister::AUDC1:     return "AUDC1";
+            case TIARegister::AUDF0:     return "AUDF0";
+            case TIARegister::AUDF1:     return "AUDF1";
+            case TIARegister::AUDV0:     return "AUDV0";
+            case TIARegister::AUDV1:     return "AUDV1";
+            case TIARegister::GRP0:      return "GRP0";
+            case TIARegister::GRP1:      return "GRP1";
+            case TIARegister::ENAM0:     return "ENAM0";
+            case TIARegister::ENAM1:     return "ENAM1";
+            case TIARegister::ENABL:     return "ENABL";
+            case TIARegister::HMP0:      return "HMP0";
+            case TIARegister::HMP1:      return "HMP1";
+            case TIARegister::HMM0:      return "HMM0";
+            case TIARegister::HMM1:      return "HMM1";
+            case TIARegister::HMBL:      return "HMBL";
+            case TIARegister::VDELP0:    return "VDELP0";
+            case TIARegister::VDELP1:    return "VDELP1";
+            case TIARegister::VDELBL:    return "VDELBL";
+            case TIARegister::RESMP0:    return "RESMP0";
+            case TIARegister::RESMP1:    return "RESMP1";
+            case TIARegister::HMOVE:     return "HMOVE";
+            case TIARegister::HMCLR:     return "HMCLR";
+            case TIARegister::CXCLR:     return "CXCLR";
 
-            case TIA_2D:        return "2D";
-            case TIA_2E:        return "2E";
-            case TIA_2F:        return "2F";
+            case TIARegister::UNUSED_2D:        return "2D";
+            case TIARegister::UNUSED_2E:        return "2E";
+            case TIARegister::UNUSED_2F:        return "2F";
 
-            case TIA_CXM0P:     return "CXM0P";
-            case TIA_CXM1P:     return "CXM1P";
-            case TIA_CXP0FB:    return "CXP0FB";
-            case TIA_CXP1FB:    return "CXP1FB";
-            case TIA_CXM0FB:    return "CXM0FB";
-            case TIA_CXM1FB:    return "CXM1FB";
-            case TIA_CXBLPF:    return "CXBLPF";
-            case TIA_CXPPMM:    return "CXPPMM";
-            case TIA_INPT0:     return "INPT0";
-            case TIA_INPT1:     return "INPT1";
-            case TIA_INPT2:     return "INPT2";
-            case TIA_INPT3:     return "INPT3";
-            case TIA_INPT4:     return "INPT4";
-            case TIA_INPT5:     return "INPT5";
+            case TIARegister::CXM0P:     return "CXM0P";
+            case TIARegister::CXM1P:     return "CXM1P";
+            case TIARegister::CXP0FB:    return "CXP0FB";
+            case TIARegister::CXP1FB:    return "CXP1FB";
+            case TIARegister::CXM0FB:    return "CXM0FB";
+            case TIARegister::CXM1FB:    return "CXM1FB";
+            case TIARegister::CXBLPF:    return "CXBLPF";
+            case TIARegister::CXPPMM:    return "CXPPMM";
+            case TIARegister::INPT0:     return "INPT0";
+            case TIARegister::INPT1:     return "INPT1";
+            case TIARegister::INPT2:     return "INPT2";
+            case TIARegister::INPT3:     return "INPT3";
+            case TIARegister::INPT4:     return "INPT4";
+            case TIARegister::INPT5:     return "INPT5";
 
-            case TIA_3E:        return "3E";
-            case TIA_3F:        return "3F";
+            case TIARegister::UNUSED_3E:        return "3E";
+            case TIARegister::UNUSED_3F:        return "3F";
 
-            case TIA_VOID:      return "VOID";
+            case TIARegister::VOID:      return "VOID";
         }
         return "???";
     }
 };
 
-enum_long(TIA_OBJECT)
+enum class TIAObject : long
 {
-    TIA_PF,         ///< Playfield
-    TIA_BL,         ///< Ball
-    TIA_M0,         ///< First missile
-    TIA_M1,         ///< Second missile
-    TIA_P0,         ///< First player
-    TIA_P1          ///< Second player
+    PF,         ///< Playfield
+    BL,         ///< Ball
+    M0,         ///< First missile
+    M1,         ///< Second missile
+    P0,         ///< First player
+    P1          ///< Second player
 };
-typedef TIA_OBJECT TIAObject;
 
 struct TIAObjectEnum : utl::Reflectable<TIAObjectEnum, TIAObject> {
 
     static constexpr long minVal = 0;
-    static constexpr long maxVal = TIA_P1;
+    static constexpr long maxVal = long(TIAObject::P1);
 
     static const char *prefix() { return "TIA"; }
-    static const char *_key(long value)
+    static const char *_key(TIAObject value)
     {
         switch (value) {
 
-            case TIA_PF:    return "PF";
-            case TIA_BL:    return "BL";
-            case TIA_M0:    return "M0";
-            case TIA_P0:    return "P0";
-            case TIA_P1:    return "P1";
+            case TIAObject::PF:    return "PF";
+            case TIAObject::BL:    return "BL";
+            case TIAObject::M0:    return "M0";
+            case TIAObject::M1:    return "M1";
+            case TIAObject::P0:    return "P0";
+            case TIAObject::P1:    return "P1";
         }
         return "???";
     }
 };
 
 
-enum_i8(TIA_COLOR)
+enum class TIAColor : i8
 {
-    TIA_COLOR_P0,   ///< Player 0 and Missile 0
-    TIA_COLOR_P1,   ///< Player 1 and Missile 1
-    TIA_COLOR_PF,   ///< Playfield
-    TIA_COLOR_BK    ///< Background
+    P0,   ///< Player 0 and Missile 0
+    P1,   ///< Player 1 and Missile 1
+    PF,   ///< Playfield
+    BK    ///< Background
 };
-typedef TIA_COLOR TIAColor;
 
 struct TIAColorEnum : utl::Reflectable<TIAColorEnum, TIAColor> {
 
     static constexpr long minVal = 0;
-    static constexpr long maxVal = TIA_COLOR_BK;
+    static constexpr long maxVal = long(TIAColor::BK);
 
     static const char *prefix() { return "TIA_COLOR"; }
-    static const char *_key(long value)
+    static const char *_key(TIAColor value)
     {
         switch (value) {
 
-            case TIA_COLOR_P0:  return "P0";
-            case TIA_COLOR_P1:  return "P1";
-            case TIA_COLOR_PF:  return "PF";
-            case TIA_COLOR_BK:  return "BK";
+            case TIAColor::P0:  return "P0";
+            case TIAColor::P1:  return "P1";
+            case TIAColor::PF:  return "PF";
+            case TIAColor::BK:  return "BK";
         }
         return "???";
     }

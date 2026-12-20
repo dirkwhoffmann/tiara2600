@@ -142,13 +142,13 @@ AudioPort::getOption(Opt option) const
 {
     switch (option) {
 
-        case OPT_AUD_SAMPLING:  return config.sampling;
-        case OPT_AUD_VOL0:      return config.vol[0];
-        case OPT_AUD_VOL1:      return config.vol[1];
-        case OPT_AUD_PAN0:      return config.pan[0];
-        case OPT_AUD_PAN1:      return config.pan[1];
-        case OPT_AUD_VOL_L:     return config.volL;
-        case OPT_AUD_VOL_R:     return config.volR;
+        case Opt::AUD_SAMPLING:  return (i64)config.sampling;
+        case Opt::AUD_VOL0:      return config.vol[0];
+        case Opt::AUD_VOL1:      return config.vol[1];
+        case Opt::AUD_PAN0:      return config.pan[0];
+        case Opt::AUD_PAN1:      return config.pan[1];
+        case Opt::AUD_VOL_L:     return config.volL;
+        case Opt::AUD_VOL_R:     return config.volR;
 
         default:
             fatalError;
@@ -160,25 +160,25 @@ AudioPort::checkOption(Opt opt, i64 value)
 {
     switch (opt) {
 
-        case OPT_AUD_SAMPLING:
+        case Opt::AUD_SAMPLING:
 
             if (!SamplingMethodEnum::isValid(value)) {
                 throw Error(TIARA_ERROR_OPT_INV_ARG, SamplingMethodEnum::keyList());
             }
             return;
 
-        case OPT_AUD_VOL1:
-        case OPT_AUD_VOL0:
+        case Opt::AUD_VOL1:
+        case Opt::AUD_VOL0:
 
             return;
 
-        case OPT_AUD_PAN1:
-        case OPT_AUD_PAN0:
+        case Opt::AUD_PAN1:
+        case Opt::AUD_PAN0:
 
             return;
 
-        case OPT_AUD_VOL_L:
-        case OPT_AUD_VOL_R:
+        case Opt::AUD_VOL_L:
+        case Opt::AUD_VOL_R:
 
             return;
 
@@ -196,33 +196,33 @@ AudioPort::setOption(Opt opt, i64 value)
 
     switch (opt) {
 
-        case OPT_AUD_SAMPLING:
+        case Opt::AUD_SAMPLING:
 
             config.sampling = (SamplingMethod)value;
             return;
 
-        case OPT_AUD_VOL1: channel++;
-        case OPT_AUD_VOL0:
+        case Opt::AUD_VOL1: channel++;
+        case Opt::AUD_VOL0:
 
             config.vol[channel] = std::clamp(value, 0LL, 100LL);
             vol[channel] = powf(config.vol[channel] / 100.0f, 1.4f) * 0.000025f;
             if (emscript) vol[channel] *= 0.15f;
             return;
 
-        case OPT_AUD_PAN1: channel++;
-        case OPT_AUD_PAN0:
+        case Opt::AUD_PAN1: channel++;
+        case Opt::AUD_PAN0:
 
             config.pan[channel] = value;
             pan[channel] = float(0.5 * (sin(config.pan[channel] * M_PI / 200.0) + 1));
             return;
 
-        case OPT_AUD_VOL_L:
+        case Opt::AUD_VOL_L:
 
             config.volL = std::clamp(value, 0LL, 100LL);
             volL.maximum = powf((float)config.volL / 50, 1.4f);
             return;
 
-        case OPT_AUD_VOL_R:
+        case Opt::AUD_VOL_R:
 
             config.volR = std::clamp(value, 0LL, 100LL);
             volR.maximum = powf((float)config.volR / 50, 1.4f);

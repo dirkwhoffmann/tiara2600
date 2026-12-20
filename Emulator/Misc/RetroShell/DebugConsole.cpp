@@ -19,7 +19,7 @@ namespace tiara {
 void
 DebugConsole::_enter()
 {
-    msgQueue.put(MSG_RSH_DEBUGGER, true);
+    msgQueue.put(Msg::RSH_DEBUGGER, true);
 
     // If the console is entered the first time...
     if (isEmpty()) {
@@ -109,7 +109,7 @@ DebugConsole::initCommands(RSCommand &root)
         for (isize i = DebugFlagEnum::minVal; i < DebugFlagEnum::maxVal; i++) {
 
             root.add({"debug", DebugFlagEnum::key(DebugFlag(i))}, { Arg::boolean },
-                     DebugFlagEnum::help(i),
+                     DebugFlagEnum::help(DebugFlag(i)),
                      [](Arguments& argv, long value) {
 
                 Emulator::setDebugVariable(DebugFlag(value), utl::parseBool(argv[0]));
@@ -477,7 +477,7 @@ DebugConsole::initCommands(RSCommand &root)
         for (isize i = DebugFlagEnum::minVal; i < DebugFlagEnum::maxVal; i++) {
 
             root.add({"debug", DebugFlagEnum::key(DebugFlag(i))}, { Arg::boolean },
-                     DebugFlagEnum::help(i),
+                     DebugFlagEnum::help(DebugFlag(i)),
                      [](Arguments& argv, long value) {
 
                 Emulator::setDebugVariable(DebugFlag(value), int(utl::parseNum(argv[0])));

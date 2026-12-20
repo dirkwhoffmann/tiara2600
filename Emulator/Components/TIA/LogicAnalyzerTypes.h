@@ -22,55 +22,54 @@ namespace tiara {
 //
 
 /// Logic analyzer probes
-enum_long(PROBE)
+enum class Probe : long
 {
-    PROBE_NONE,                         ///< Unconnected
+    NONE,                         ///< Unconnected
 
     // Logic board
-    PROBE_ADDR_BUS,                     ///< Address bus
-    PROBE_DATA_BUS,                     ///< Data bus
-    PROBE_STROBE,                       ///< Strobe signals
+    ADDR_BUS,                     ///< Address bus
+    DATA_BUS,                     ///< Data bus
+    STROBE,                       ///< Strobe signals
 
     // TIA
-    PROBE_PHI1,                         ///< PHI1 (Horizontal counter)
-    PROBE_PHI2,                         ///< PHI2 (Horizontal counter)
-    PROBE_RDY,                          ///< Ready signal
-    PROBE_SEC,                          ///< SEC
-    PROBE_SECL,                         ///< SEC latch
-    PROBE_HMC,                          ///< HMC
-    PROBE_VSYNC,                        ///< Vertical Sync
-    PROBE_VBLANK,                       ///< Vertical Blank
-    PROBE_HBLANK,                       ///< Horizontal Blank
+    PHI1,                         ///< PHI1 (Horizontal counter)
+    PHI2,                         ///< PHI2 (Horizontal counter)
+    RDY,                          ///< Ready signal
+    SEC,                          ///< SEC
+    SECL,                         ///< SEC latch
+    HMC,                          ///< HMC
+    VSYNC,                        ///< Vertical Sync
+    VBLANK,                       ///< Vertical Blank
+    HBLANK,                       ///< Horizontal Blank
 
     // PIA
-    PROBE_INTIM,                        ///< Interval timer
+    INTIM,                        ///< Interval timer
 };
-typedef PROBE Probe;
 
 struct ProbeEnum : utl::Reflectable<ProbeEnum, Probe> {
 
     static constexpr long minVal = 0;
-    static constexpr long maxVal = PROBE_INTIM;
+    static constexpr long maxVal = long(Probe::INTIM);
 
     static const char *prefix() { return "PROBE"; }
-    static const char *_key(long value)
+    static const char *_key(Probe value)
     {
         switch (value) {
 
-            case PROBE_NONE:        return "NONE";
-            case PROBE_ADDR_BUS:    return "ADDR_BUS";
-            case PROBE_DATA_BUS:    return "DATA_BUS";
-            case PROBE_STROBE:      return "STROBE";
-            case PROBE_PHI1:        return "PHI1";
-            case PROBE_PHI2:        return "PHI2";
-            case PROBE_RDY:         return "RDY";
-            case PROBE_SEC:         return "SEC";
-            case PROBE_SECL:        return "SECL";
-            case PROBE_HMC:         return "HMC";
-            case PROBE_VSYNC:       return "VSYNC";
-            case PROBE_VBLANK:      return "VBLANK";
-            case PROBE_HBLANK:      return "HBLANK";
-            case PROBE_INTIM:       return "INTIM";
+            case Probe::NONE:        return "NONE";
+            case Probe::ADDR_BUS:    return "ADDR_BUS";
+            case Probe::DATA_BUS:    return "DATA_BUS";
+            case Probe::STROBE:      return "STROBE";
+            case Probe::PHI1:        return "PHI1";
+            case Probe::PHI2:        return "PHI2";
+            case Probe::RDY:         return "RDY";
+            case Probe::SEC:         return "SEC";
+            case Probe::SECL:        return "SECL";
+            case Probe::HMC:         return "HMC";
+            case Probe::VSYNC:       return "VSYNC";
+            case Probe::VBLANK:      return "VBLANK";
+            case Probe::HBLANK:      return "HBLANK";
+            case Probe::INTIM:       return "INTIM";
         }
         return "???";
     }

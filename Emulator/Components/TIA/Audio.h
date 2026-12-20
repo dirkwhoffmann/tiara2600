@@ -48,13 +48,13 @@ class Audio final : public SubComponent, public Inspectable<AudioInfo> {
 
     Descriptions descriptions = {
         {
-            .type           = AudioClass,
+            .type           = Class::Audio,
             .name           = "Audio0",
             .description    = "Audio Unit 0",
             .shell          = "audio0"
         },
         {
-            .type           = AudioClass,
+            .type           = Class::Audio,
             .name           = "Audio1",
             .description    = "Audio Unit 1",
             .shell          = "audio1"

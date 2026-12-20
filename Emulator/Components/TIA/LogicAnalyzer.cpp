@@ -47,7 +47,7 @@ LogicAnalyzer::recordSignals()
     data[y][x].vsync = tia.vs;
     data[y][x].vblank = tia.vb;
     data[y][x].hblank = tia.hb.get();
-    data[y][x].intim = pia.spyReg(PIA_INTIM);
+    data[y][x].intim = pia.spyReg(u16(PIARegister::INTIM));
 }
 
 void

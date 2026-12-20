@@ -53,22 +53,22 @@ PIA::_didReset(bool hard)
         
         switch (config.ramPattern) {
 
-            case RAM_PATTERN_ZEROES:
+            case RamPattern::ZEROES:
             {
                 memset(ram, 0x00, 128);
                 break;
             }
-            case RAM_PATTERN_ONES:
+            case RamPattern::ONES:
             {
                 memset(ram, 0xFF, 128);
                 break;
             }
-            case RAM_PATTERN_ATARI_7800:
+            case RamPattern::ATARI_7800:
             {
                 memcpy(ram, atari7800, 128);
                 break;
             }
-            case RAM_PATTERN_RANDOM:
+            case RamPattern::RANDOM:
             {
                 auto ran = atari.random();
                 for (isize i = 0; i < 128; i++, ran = atari.random(ran)) ram[i] = (u8)ran;
@@ -155,7 +155,7 @@ PIA::getOption(Opt opt) const
 {
     switch (opt) {
 
-        case OPT_RAM_INIT_PATTERN:  return config.ramPattern;
+        case Opt::RAM_INIT_PATTERN:  return (i64)config.ramPattern;
 
         default:
             fatalError;
@@ -167,7 +167,7 @@ PIA::checkOption(Opt opt, i64 value)
 {
     switch (opt) {
 
-        case OPT_RAM_INIT_PATTERN:
+        case Opt::RAM_INIT_PATTERN:
 
             if (!RamPatternEnum::isValid(value)) {
                 throw Error(TIARA_ERROR_OPT_INV_ARG, RamPatternEnum::keyList());
@@ -186,7 +186,7 @@ PIA::setOption(Opt opt, i64 value)
 
     switch (opt) {
 
-        case OPT_RAM_INIT_PATTERN:
+        case Opt::RAM_INIT_PATTERN:
 
             config.ramPattern = (RamPattern)value;
             return;

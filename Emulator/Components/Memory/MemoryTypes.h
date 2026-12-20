@@ -39,31 +39,30 @@ constexpr u16 CART_MATCH = 0b0001'0000'0000'0000;
 //
 
 /// Memory type
-enum_long(M_TYPE)
+enum class MemType : long
 {
-    M_NONE,         ///< Unmapped
-    M_TIA,          ///< Television Interface Adapter
-    M_PIA,          ///< Peripheral Interface Adapter
-    M_RAM,          ///< RAM
-    M_CRT          ///< Cartridge
+    NONE,         ///< Unmapped
+    TIA,          ///< Television Interface Adapter
+    PIA,          ///< Peripheral Interface Adapter
+    RAM,          ///< RAM
+    CRT          ///< Cartridge
 };
-typedef M_TYPE MemType;
 
 struct MemoryTypeEnum : utl::Reflectable<MemoryTypeEnum, MemType> {
 
     static constexpr long minVal = 1;
-    static constexpr long maxVal = M_NONE;
+    static constexpr long maxVal = long(MemType::NONE);
 
     static const char *prefix() { return "M"; }
-    static const char *_key(long value)
+    static const char *_key(MemType value)
     {
         switch (value) {
 
-            case M_NONE:    return "NONE";
-            case M_TIA:     return "TIA";
-            case M_PIA:     return "PIA";
-            case M_RAM:     return "RAM";
-            case M_CRT:    return "CART";
+            case MemType::NONE:    return "NONE";
+            case MemType::TIA:     return "TIA";
+            case MemType::PIA:     return "PIA";
+            case MemType::RAM:     return "RAM";
+            case MemType::CRT:    return "CART";
         }
         return "???";
     }

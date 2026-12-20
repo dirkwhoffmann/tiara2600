@@ -25,7 +25,7 @@ class PIA : public SubComponent, public Inspectable<PIAInfo, PIAMetrics> {
 
     Descriptions descriptions = {{
 
-        .type           = PIAClass,
+        .type           = Class::PIA,
         .name           = "PIA",
         .description    = "Peripheral Interface Adapter",
         .shell          = "pia"
@@ -33,7 +33,7 @@ class PIA : public SubComponent, public Inspectable<PIAInfo, PIAMetrics> {
 
     Options options{
 
-        OPT_RAM_INIT_PATTERN
+        Opt::RAM_INIT_PATTERN
     };
     
     PIAConfig config{};

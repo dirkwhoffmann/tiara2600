@@ -98,11 +98,11 @@ Atari::_dump(Category category, std::ostream& os) const
         os << dec(cpu.clock) << " Cycles" << std::endl;
 
         str = "";
-        if (slider[SLIDER_RESET])   str = append(str, "RESET");
-        if (slider[SLIDER_SELECT])  str = append(str, "SELECT");
-        if (slider[SLIDER_COLOR])   str = append(str, "COLOR");
-        if (slider[SLIDER_DIFFA])   str = append(str, "DIFFA");
-        if (slider[SLIDER_DIFFB])   str = append(str, "DIFFB");
+        if (slider[isize(Slider::RESET)])   str = append(str, "RESET");
+        if (slider[isize(Slider::SELECT)])  str = append(str, "SELECT");
+        if (slider[isize(Slider::COLOR)])   str = append(str, "COLOR");
+        if (slider[isize(Slider::DIFFA)])   str = append(str, "DIFFA");
+        if (slider[isize(Slider::DIFFB)])   str = append(str, "DIFFB");
         os << std::endl;
 
         os << tab("Switches");
@@ -112,7 +112,7 @@ Atari::_dump(Category category, std::ostream& os) const
 
     if (category == Category::Summary) {
 
-        auto tiaRev = (TIARevision)emulator.get(OPT_TIA_REVISION);
+        auto tiaRev = (TIARevision)emulator.get(Opt::TIA_REVISION);
 
         os << tab("TIA");
         os << TIARevisionEnum::key(tiaRev) << std::endl;
@@ -167,11 +167,11 @@ Atari::getOption(Opt opt) const
 {
     switch (opt) {
 
-        case OPT_ATARI_WARP_MODE:       return config.warpMode;
-        case OPT_ATARI_SPEED_BOOST:     return config.speedBoost;
-        case OPT_ATARI_VSYNC:           return config.vsync;
-        case OPT_ATARI_RUN_AHEAD:       return config.runAhead;
-        case OPT_ATARI_FAST_PATHS:      return config.fastPaths;
+        case Opt::ATARI_WARP_MODE:       return (i64)config.warpMode;
+        case Opt::ATARI_SPEED_BOOST:     return config.speedBoost;
+        case Opt::ATARI_VSYNC:           return config.vsync;
+        case Opt::ATARI_RUN_AHEAD:       return config.runAhead;
+        case Opt::ATARI_FAST_PATHS:      return config.fastPaths;
 
         default:
             fatalError;
@@ -183,32 +183,32 @@ Atari::checkOption(Opt opt, i64 value)
 {
     switch (opt) {
 
-        case OPT_ATARI_WARP_MODE:
+        case Opt::ATARI_WARP_MODE:
 
             if (!WarpModeEnum::isValid(value)) {
                 throw Error(TIARA_ERROR_OPT_INV_ARG, WarpModeEnum::keyList());
             }
             return;
 
-        case OPT_ATARI_SPEED_BOOST:
+        case Opt::ATARI_SPEED_BOOST:
 
             if (value < 50 || value > 200) {
                 throw Error(TIARA_ERROR_OPT_INV_ARG, "50...200");
             }
             return;
 
-        case OPT_ATARI_VSYNC:
+        case Opt::ATARI_VSYNC:
 
             return;
 
-        case OPT_ATARI_RUN_AHEAD:
+        case Opt::ATARI_RUN_AHEAD:
 
             if (value < 0 || value > 12) {
                 throw Error(TIARA_ERROR_OPT_INV_ARG, "0...12");
             }
             return;
 
-        case OPT_ATARI_FAST_PATHS:
+        case Opt::ATARI_FAST_PATHS:
 
             return;
 
@@ -225,28 +225,28 @@ Atari::setOption(Opt opt, i64 value)
 
     switch (opt) {
 
-        case OPT_ATARI_WARP_MODE:
+        case Opt::ATARI_WARP_MODE:
 
-            config.warpMode = WarpMode(value);
+            config.warpMode = Warp(value);
             return;
 
-        case OPT_ATARI_VSYNC:
+        case Opt::ATARI_VSYNC:
 
             config.vsync = bool(value);
             return;
 
-        case OPT_ATARI_SPEED_BOOST:
+        case Opt::ATARI_SPEED_BOOST:
 
             config.speedBoost = isize(value);
             updateClockFrequency();
             return;
 
-        case OPT_ATARI_RUN_AHEAD:
+        case Opt::ATARI_RUN_AHEAD:
 
             config.runAhead = isize(value);
             return;
 
-        case OPT_ATARI_FAST_PATHS:
+        case Opt::ATARI_FAST_PATHS:
 
             config.fastPaths = bool(value);
             return;
@@ -263,7 +263,7 @@ Atari::_powerOn()
     debug(RUN_DEBUG, "_powerOn\n");
 
     hardReset();
-    msgQueue.put(MSG_POWER, 1);
+    msgQueue.put(Msg::POWER, 1);
 }
 
 void
@@ -271,7 +271,7 @@ Atari::_powerOff()
 {
     debug(RUN_DEBUG, "_powerOff\n");
 
-    msgQueue.put(MSG_POWER, 0);
+    msgQueue.put(Msg::POWER, 0);
 }
 
 void
@@ -279,7 +279,7 @@ Atari::_run()
 {
     debug(RUN_DEBUG, "_run\n");
 
-    msgQueue.put(MSG_RUN);
+    msgQueue.put(Msg::RUN);
 }
 
 void
@@ -290,7 +290,7 @@ Atari::_pause()
     // Clear pending runloop flags
     // flags = 0;
 
-    msgQueue.put(MSG_PAUSE);
+    msgQueue.put(Msg::PAUSE);
 }
 
 void
@@ -298,7 +298,7 @@ Atari::_halt()
 {
     debug(RUN_DEBUG, "_halt\n");
 
-    msgQueue.put(MSG_SHUTDOWN);
+    msgQueue.put(Msg::SHUTDOWN);
 }
 
 void
@@ -306,7 +306,7 @@ Atari::_warpOn()
 {
     debug(RUN_DEBUG, "_warpOn\n");
 
-    msgQueue.put(MSG_WARP, 1);
+    msgQueue.put(Msg::WARP, 1);
 }
 
 void
@@ -314,7 +314,7 @@ Atari::_warpOff()
 {
     debug(RUN_DEBUG, "_warpOff\n");
 
-    msgQueue.put(MSG_WARP, 0);
+    msgQueue.put(Msg::WARP, 0);
 }
 
 void
@@ -322,7 +322,7 @@ Atari::_trackOn()
 {
     debug(RUN_DEBUG, "_trackOn\n");
 
-    msgQueue.put(MSG_TRACK, 1);
+    msgQueue.put(Msg::TRACK, 1);
 }
 
 void
@@ -330,7 +330,7 @@ Atari::_trackOff()
 {
     debug(RUN_DEBUG, "_trackOff\n");
 
-    msgQueue.put(MSG_TRACK, 0);
+    msgQueue.put(Msg::TRACK, 0);
 }
 
 void

@@ -37,33 +37,33 @@ Cartridge::make(CartType type)
 {
     switch (type) {
 
-        case CART_2K:     return std::make_unique<PlainCartridge<0x0800>>();
-        case CART_4K:     return std::make_unique<PlainCartridge<0x1000>>();
-        case CART_4KSC:   return std::make_unique<AtariCartridge<1, 0xFF8, 128>>();
-        case CART_CV:     return std::make_unique<CommaVidCartridge>();
-        case CART_DPC:    return std::make_unique<DPCCartridge>();
-        case CART_F8:     return std::make_unique<AtariCartridge<2, 0xFF8>>();
-        case CART_F8SC:   return std::make_unique<AtariCartridge<2, 0xFF8, 128>>();
-        case CART_F6:     return std::make_unique<AtariCartridge<4, 0xFF6>>();
-        case CART_F6SC:   return std::make_unique<AtariCartridge<4, 0xFF6, 128>>();
-        case CART_F4:     return std::make_unique<AtariCartridge<8, 0xFF4>>();
-        case CART_F4SC:   return std::make_unique<AtariCartridge<8, 0xFF4, 128>>();
-        case CART_F0:     return std::make_unique<MegaboyCartridge>();
-        case CART_EF:     return std::make_unique<AtariCartridge<16, 0xFE0>>();
-        case CART_EFSC:   return std::make_unique<AtariCartridge<16, 0xFE0, 128>>();
-        case CART_DF:     return std::make_unique<AtariCartridge<32, 0xFC0>>();
-        case CART_DFSC:   return std::make_unique<AtariCartridge<32, 0xFC0, 128>>();
-        case CART_BF:     return std::make_unique<AtariCartridge<64, 0xF80>>();
-        case CART_BFSC:   return std::make_unique<AtariCartridge<64, 0xF80, 128>>();
-        case CART_E0:     return std::make_unique<ParkerCartridge>();
-        case CART_E7:     return std::make_unique<MNetworkCartridge>();
-        case CART_FA:     return std::make_unique<AtariCartridge<3, 0xFF8, 256>>();
-        case CART_FE:     return std::make_unique<ActivisionCartridge>();
-        case CART_3F:     return std::make_unique<TigervisionCartridge<false>>();
-        case CART_3E:     return std::make_unique<TigervisionCartridge<true>>();
-        case CART_UA:     return std::make_unique<UACartridge<0x12E0, 0x0220, 0x0240, 0x02C0, 0x02A0>>();
-        case CART_0840:   return std::make_unique<UACartridge<0x1840, 0x0800, 0x0840>>();
-        case CART_32IN1:  return std::make_unique<MultiCartridge<32, 0x0800>>();
+        case CartType::A26_2K:     return std::make_unique<PlainCartridge<0x0800>>();
+        case CartType::A26_4K:     return std::make_unique<PlainCartridge<0x1000>>();
+        case CartType::A26_4KSC:   return std::make_unique<AtariCartridge<1, 0xFF8, 128>>();
+        case CartType::A26_CV:     return std::make_unique<CommaVidCartridge>();
+        case CartType::A26_DPC:    return std::make_unique<DPCCartridge>();
+        case CartType::A26_F8:     return std::make_unique<AtariCartridge<2, 0xFF8>>();
+        case CartType::A26_F8SC:   return std::make_unique<AtariCartridge<2, 0xFF8, 128>>();
+        case CartType::A26_F6:     return std::make_unique<AtariCartridge<4, 0xFF6>>();
+        case CartType::A26_F6SC:   return std::make_unique<AtariCartridge<4, 0xFF6, 128>>();
+        case CartType::A26_F4:     return std::make_unique<AtariCartridge<8, 0xFF4>>();
+        case CartType::A26_F4SC:   return std::make_unique<AtariCartridge<8, 0xFF4, 128>>();
+        case CartType::A26_F0:     return std::make_unique<MegaboyCartridge>();
+        case CartType::A26_EF:     return std::make_unique<AtariCartridge<16, 0xFE0>>();
+        case CartType::A26_EFSC:   return std::make_unique<AtariCartridge<16, 0xFE0, 128>>();
+        case CartType::A26_DF:     return std::make_unique<AtariCartridge<32, 0xFC0>>();
+        case CartType::A26_DFSC:   return std::make_unique<AtariCartridge<32, 0xFC0, 128>>();
+        case CartType::A26_BF:     return std::make_unique<AtariCartridge<64, 0xF80>>();
+        case CartType::A26_BFSC:   return std::make_unique<AtariCartridge<64, 0xF80, 128>>();
+        case CartType::A26_E0:     return std::make_unique<ParkerCartridge>();
+        case CartType::A26_E7:     return std::make_unique<MNetworkCartridge>();
+        case CartType::A26_FA:     return std::make_unique<AtariCartridge<3, 0xFF8, 256>>();
+        case CartType::A26_FE:     return std::make_unique<ActivisionCartridge>();
+        case CartType::A26_3F:     return std::make_unique<TigervisionCartridge<false>>();
+        case CartType::A26_3E:     return std::make_unique<TigervisionCartridge<true>>();
+        case CartType::A26_UA:     return std::make_unique<UACartridge<0x12E0, 0x0220, 0x0240, 0x02C0, 0x02A0>>();
+        case CartType::A26_0840:   return std::make_unique<UACartridge<0x1840, 0x0800, 0x0840>>();
+        case CartType::A26_32IN1:  return std::make_unique<MultiCartridge<32, 0x0800>>();
 
         default:
             return nullptr;

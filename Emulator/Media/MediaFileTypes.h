@@ -21,49 +21,47 @@ namespace tiara {
 // Enumerations
 //
 
-enum_long(FILETYPE)
+enum class FileType : long
 {
-    FILETYPE_UNKNOWN,
-    FILETYPE_CART,
-    FILETYPE_SNAPSHOT,
-    FILETYPE_SCRIPT
+    UNKNOWN,
+    CART,
+    SNAPSHOT,
+    SCRIPT
 };
-typedef FILETYPE FileType;
 
 struct FileTypeEnum : utl::Reflectable<FileTypeEnum, FileType> {
 
     static constexpr long minVal = 0;
-    static constexpr long maxVal = FILETYPE_SCRIPT;
+    static constexpr long maxVal = long(FileType::SCRIPT);
 
     static const char *prefix() { return "FILETYPE"; }
-    static const char *_key(long value)
+    static const char *_key(FileType value)
     {
         switch (value) {
 
-            case FILETYPE_UNKNOWN:    return "UNKNOWN";
-            case FILETYPE_CART:       return "CART";
-            case FILETYPE_SNAPSHOT:   return "SNAPSHOT";
-            case FILETYPE_SCRIPT:     return "SCRIPT";
+            case FileType::UNKNOWN:    return "UNKNOWN";
+            case FileType::CART:       return "CART";
+            case FileType::SNAPSHOT:   return "SNAPSHOT";
+            case FileType::SCRIPT:     return "SCRIPT";
         }
         return "???";
     }
 };
 
-enum_long(FILE_ERROR)
+enum class FileError : long
 {
-    ERR_FILE_OK,
+    FILE_OK,
 
     // General
-    ERR_FILE_NOT_FOUND,
-    ERR_INVALID_TYPE,
-    ERR_CANT_READ,
-    ERR_CANT_WRITE,
-    ERR_OUT_OF_MEMORY,
-    ERR_UNKNOWN,
+    FILE_NOT_FOUND,
+    INVALID_TYPE,
+    CANT_READ,
+    CANT_WRITE,
+    OUT_OF_MEMORY,
+    UNKNOWN,
 
     // Snapshots
-    ERR_UNSUPPORTED_SNAPSHOT
+    UNSUPPORTED_SNAPSHOT
 };
-typedef FILE_ERROR FileError;
 
 }

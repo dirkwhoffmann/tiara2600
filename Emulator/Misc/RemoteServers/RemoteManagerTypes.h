@@ -20,24 +20,23 @@ namespace tiara {
 // Enumerations
 //
 
-enum_long(SERVER_TYPE)
+enum class ServerType : long
 {
-    SERVER_RSH
+    RSH
 };
-typedef SERVER_TYPE ServerType;
 
 #ifdef __cplusplus
 struct ServerTypeEnum : utl::Reflectable<ServerTypeEnum, ServerType>
 {
     static constexpr long minVal = 0;
-    static constexpr long maxVal = SERVER_RSH;
+    static constexpr long maxVal = long(ServerType::RSH);
 
     static const char *prefix() { return "SERVER"; }
-    static const char *_key(long value)
+    static const char *_key(ServerType value)
     {
         switch (value) {
 
-            case SERVER_RSH:    return "RSH";
+            case ServerType::RSH:    return "RSH";
         }
         return "???";
     }

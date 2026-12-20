@@ -77,7 +77,7 @@ RetroShell::asyncExec(const string &command, bool append)
     }
 
     // Process the command queue in the next update cycle
-    emulator.put(Command(CMD_RSH_EXECUTE));
+    emulator.put(Command(Cmd::RSH_EXECUTE));
 }
 
 void
@@ -93,7 +93,7 @@ RetroShell::asyncExecScript(std::stringstream &ss)
         commands.push_back({ nr++, line });
     }
 
-    emulator.put(Command(CMD_RSH_EXECUTE));
+    emulator.put(Command(Cmd::RSH_EXECUTE));
 }
 
 void
@@ -119,7 +119,7 @@ RetroShell::asyncExecScript(const MediaFile &file)
 
     switch (file.type()) {
 
-        case FILETYPE_SCRIPT:
+        case FileType::SCRIPT:
 
             s = string((char *)file.getData(), file.getSize());
             asyncExecScript(s);
@@ -165,14 +165,14 @@ RetroShell::exec()
 
     } catch (ScriptInterruption &) {
 
-        msgQueue.put(MSG_RSH_WAIT);
+        msgQueue.put(Msg::RSH_WAIT);
 
     } catch (...) {
 
         // Remove all remaining commands
         commands = { };
 
-        msgQueue.put(MSG_RSH_ERROR);
+        msgQueue.put(Msg::RSH_ERROR);
     }
 
     // Print prompt
@@ -311,7 +311,7 @@ RetroShell::setStream(std::ostream &os)
 void
 RetroShell::serviceEvent()
 {
-    emulator.put(Command(CMD_RSH_EXECUTE));
+    emulator.put(Command(Cmd::RSH_EXECUTE));
     atari.cancel<SLOT_RSH>();
 }
 

@@ -22,8 +22,8 @@ class CartridgeSettingsViewController: SettingsViewController {
 
         super.viewDidLoad()
 
-        let first = CartType._0840.rawValue
-        let last = CartType._X07.rawValue
+        let first = CartType.A26_0840.rawValue
+        let last = CartType.A26_X07.rawValue
 
         for i in first ... last {
 
@@ -39,8 +39,8 @@ class CartridgeSettingsViewController: SettingsViewController {
 
         func validCartType(_ type: CartType) -> Bool {
 
-            return type.rawValue >= CartType._0840.rawValue &&
-            type.rawValue <= CartType._X07.rawValue
+            return type.rawValue >= CartType.A26_0840.rawValue &&
+            type.rawValue <= CartType.A26_X07.rawValue
         }
 
         if let emu = emu {
@@ -48,8 +48,8 @@ class CartridgeSettingsViewController: SettingsViewController {
             let traits = emu.cartridgeTraits
 
             let type = traits.cartType
-            let hasCart = type != ._NONE
-            let known = hasCart && type != ._UNKNOWN
+            let hasCart = type != .NONE
+            let known = hasCart && type != .UNKNOWN
             let name = traits.name != nil ? String(cString: traits.name) : ""
             let manufacturer = traits.manufacturer != nil ? String(cString: traits.manufacturer) : ""
             let supported = traits.supported

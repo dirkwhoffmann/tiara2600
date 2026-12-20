@@ -77,7 +77,7 @@ GuardList::setAt(u32 target, isize ignores)
         guards.setAt(target, ignores);
         update();
     }
-    atari.msgQueue.put(MSG_GUARD_UPDATED);
+    atari.msgQueue.put(Msg::GUARD_UPDATED);
 }
 
 void
@@ -89,7 +89,7 @@ GuardList::moveTo(isize nr, u32 newTarget)
         guards.replace(nr, newTarget);
         update();
     }
-    atari.msgQueue.put(MSG_GUARD_UPDATED);
+    atari.msgQueue.put(Msg::GUARD_UPDATED);
 }
 
 void
@@ -101,7 +101,7 @@ GuardList::ignore(long nr, long count)
         guards.ignore(nr, count);
         update();
     }
-    atari.msgQueue.put(MSG_GUARD_UPDATED);
+    atari.msgQueue.put(Msg::GUARD_UPDATED);
 }
 
 void
@@ -113,7 +113,7 @@ GuardList::remove(isize nr)
         guards.remove(nr);
         update();
     }
-    atari.msgQueue.put(MSG_GUARD_UPDATED);
+    atari.msgQueue.put(Msg::GUARD_UPDATED);
 }
 
 void
@@ -125,7 +125,7 @@ GuardList::removeAt(u32 target)
         guards.removeAt(target);
         update();
     }
-    atari.msgQueue.put(MSG_GUARD_UPDATED);
+    atari.msgQueue.put(Msg::GUARD_UPDATED);
 }
 
 void
@@ -136,7 +136,7 @@ GuardList::removeAll()
         guards.removeAll();
         update();
     }
-    atari.msgQueue.put(MSG_GUARD_UPDATED);
+    atari.msgQueue.put(Msg::GUARD_UPDATED);
 }
 
 void
@@ -148,7 +148,7 @@ GuardList::enable(isize nr)
         guards.enable(nr);
         update();
     }
-    atari.msgQueue.put(MSG_GUARD_UPDATED);
+    atari.msgQueue.put(Msg::GUARD_UPDATED);
 }
 
 void
@@ -160,7 +160,7 @@ GuardList::enableAt(u32 target)
         guards.enableAt(target);
         update();
     }
-    atari.msgQueue.put(MSG_GUARD_UPDATED);
+    atari.msgQueue.put(Msg::GUARD_UPDATED);
 }
 
 void
@@ -171,7 +171,7 @@ GuardList::enableAll()
         guards.enableAll();
         update();
     }
-    atari.msgQueue.put(MSG_GUARD_UPDATED);
+    atari.msgQueue.put(Msg::GUARD_UPDATED);
 }
 
 void
@@ -183,7 +183,7 @@ GuardList::disable(isize nr)
         guards.disable(nr);
         update();
     }
-    atari.msgQueue.put(MSG_GUARD_UPDATED);
+    atari.msgQueue.put(Msg::GUARD_UPDATED);
 }
 
 void
@@ -195,7 +195,7 @@ GuardList::disableAt(u32 target)
         guards.disableAt(target);
         update();
     }
-    atari.msgQueue.put(MSG_GUARD_UPDATED);
+    atari.msgQueue.put(Msg::GUARD_UPDATED);
 }
 
 void
@@ -206,7 +206,7 @@ GuardList::disableAll()
         guards.disableAll();
         update();
     }
-    atari.msgQueue.put(MSG_GUARD_UPDATED);
+    atari.msgQueue.put(Msg::GUARD_UPDATED);
 }
 
 void

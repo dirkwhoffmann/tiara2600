@@ -118,10 +118,10 @@ CartPort::configureConsole()
     if (tia.getConfig().autoDetect) {
 
         auto revision =
-        video == CartVideo::PAL ? TIA_PAL :
-        video == CartVideo::SECAM ? TIA_SECAM : TIA_NTSC;
+        video == CartVideo::PAL ? TIARevision::PAL :
+        video == CartVideo::SECAM ? TIARevision::SECAM : TIARevision::NTSC;
 
-        tia.setOption(OPT_TIA_REVISION, revision);
+        tia.setOption(Opt::TIA_REVISION, i64(revision));
     }
 
     /* Connect paddles if the game is played with them. Otherwise, the device
@@ -130,9 +130,9 @@ CartPort::configureConsole()
     for (auto *port : { &port1, &port2 }) {
 
         if (controller == CartController::PADDLE) {
-            port->device = CPDEVICE_PADDLE;
-        } else if (port->device == CPDEVICE_PADDLE) {
-            port->device = CPDEVICE_NONE;
+            port->device = ControlPortDevice::PADDLE;
+        } else if (port->device == ControlPortDevice::PADDLE) {
+            port->device = ControlPortDevice::NONE;
         }
     }
 }
@@ -159,8 +159,8 @@ CartPort::detachCartridge()
 {
     cartridge = nullptr;
     image.dealloc();
-    traits = { .cartType = CART_NONE, .sha1 = "", .name = "", .manufacturer = "", .year = 0, .supported = false };
-    predictedCartType = CART_NONE;
+    traits = { .cartType = CartType::NONE, .sha1 = "", .name = "", .manufacturer = "", .year = 0, .supported = false };
+    predictedCartType = CartType::NONE;
     video = CartVideo::UNKNOWN;
     controller = CartController::UNKNOWN;
 }

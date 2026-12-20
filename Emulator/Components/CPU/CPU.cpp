@@ -64,7 +64,7 @@ CPU::jump(u16 addr)
 
         Peddle::jump(addr);
     }
-    msgQueue.put(MSG_CPU_JUMPED, CpuMsg { .pc = addr } );
+    msgQueue.put(Msg::CPU_JUMPED, CpuMsg { .pc = addr } );
 }
 
 void 
@@ -72,13 +72,13 @@ CPU::processCommand(const Command &cmd)
 {
     switch (cmd.type) {
             
-        case CMD_CPU_BRK:
+        case Cmd::CPU_BRK:
             
             cpu.next = BRK;
             cpu.reg.pc0 = cpu.reg.pc - 1;
             break;
             
-        case CMD_CPU_NMI:
+        case Cmd::CPU_NMI:
             
             if (cmd.value) {
                 cpu.pullDownNmiLine(INTSRC_EXP);

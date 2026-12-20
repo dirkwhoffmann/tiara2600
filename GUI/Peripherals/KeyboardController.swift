@@ -125,11 +125,11 @@ class KeyboardController: NSObject {
 
     func capsLockDown() {
 
-        parent.config.warpMode = WarpMode.ALWAYS.rawValue
+        parent.config.warpMode = Warp.ALWAYS.rawValue
     }
 
     func capsLockUp() {
 
-        parent.config.warpMode = WarpMode.NEVER.rawValue
+        parent.config.warpMode = Warp.NEVER.rawValue
     }
 }

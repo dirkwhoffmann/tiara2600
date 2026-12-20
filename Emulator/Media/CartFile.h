@@ -76,7 +76,7 @@ public:
     
     bool isCompatiblePath(const fs::path &path) override { return isCompatible(path); }
     bool isCompatibleBuffer(const u8 *buf, isize len) override { return isCompatible(buf, len); }
-    FileType type() const override { return FILETYPE_CART; }
+    FileType type() const override { return FileType::CART; }
     void finalizeRead() override;
 
 

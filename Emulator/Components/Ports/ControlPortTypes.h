@@ -38,29 +38,28 @@ static constexpr i32 POT_CHARGED = 1 << 24;
 //
 
 /// Control port device
-enum_long(CPDEVICE)
+enum class ControlPortDevice : long
 {
-    CPDEVICE_NONE,      ///< No device
-    CPDEVICE_MOUSE,     ///< Mouse
-    CPDEVICE_JOYSTICK,  ///< Joystick
-    CPDEVICE_PADDLE     ///< Pair of paddles
+    NONE,      ///< No device
+    MOUSE,     ///< Mouse
+    JOYSTICK,  ///< Joystick
+    PADDLE     ///< Pair of paddles
 };
-typedef CPDEVICE ControlPortDevice;
 
 struct ControlPortDeviceEnum : utl::Reflectable<ControlPortDeviceEnum, ControlPortDevice> {
 
     static constexpr long minVal = 0;
-    static constexpr long maxVal = CPDEVICE_PADDLE;
+    static constexpr long maxVal = long(ControlPortDevice::PADDLE);
 
     static const char *prefix() { return "CPDEVICE"; }
-    static const char *_key(long value)
+    static const char *_key(ControlPortDevice value)
     {
         switch (value) {
 
-            case CPDEVICE_NONE:      return "NONE";
-            case CPDEVICE_MOUSE:     return "MOUSE";
-            case CPDEVICE_JOYSTICK:  return "JOYSTICK";
-            case CPDEVICE_PADDLE:    return "PADDLE";
+            case ControlPortDevice::NONE:      return "NONE";
+            case ControlPortDevice::MOUSE:     return "MOUSE";
+            case ControlPortDevice::JOYSTICK:  return "JOYSTICK";
+            case ControlPortDevice::PADDLE:    return "PADDLE";
         }
         return "???";
     }

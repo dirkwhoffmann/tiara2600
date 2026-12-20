@@ -66,10 +66,10 @@ RemoteServer::getOption(Opt option) const
 {
     switch (option) {
             
-        case OPT_SRV_PORT: return config.port;
-        case OPT_SRV_PROTOCOL: return config.protocol;
-        case OPT_SRV_AUTORUN: return config.autoRun;
-        case OPT_SRV_VERBOSE: return config.verbose;
+        case Opt::SRV_PORT: return config.port;
+        case Opt::SRV_PROTOCOL: return (i64)config.protocol;
+        case Opt::SRV_AUTORUN: return config.autoRun;
+        case Opt::SRV_VERBOSE: return config.verbose;
 
         default:
             fatalError;
@@ -81,10 +81,10 @@ RemoteServer::checkOption(Opt opt, i64 value)
 {
     switch (opt) {
 
-        case OPT_SRV_PORT:
-        case OPT_SRV_PROTOCOL:
-        case OPT_SRV_AUTORUN:
-        case OPT_SRV_VERBOSE:
+        case Opt::SRV_PORT:
+        case Opt::SRV_PROTOCOL:
+        case Opt::SRV_AUTORUN:
+        case Opt::SRV_VERBOSE:
 
             return;
 
@@ -98,7 +98,7 @@ RemoteServer::setOption(Opt option, i64 value)
 {
     switch (option) {
 
-        case OPT_SRV_PORT:
+        case Opt::SRV_PORT:
             
             if (config.port != (u16)value) {
                 
@@ -115,17 +115,17 @@ RemoteServer::setOption(Opt option, i64 value)
             }
             return;
             
-        case OPT_SRV_PROTOCOL:
+        case Opt::SRV_PROTOCOL:
             
             config.protocol = (ServerProtocol)value;
             return;
             
-        case OPT_SRV_AUTORUN:
+        case Opt::SRV_AUTORUN:
             
             config.autoRun = (bool)value;
             return;
 
-        case OPT_SRV_VERBOSE:
+        case Opt::SRV_VERBOSE:
             
             config.verbose = (bool)value;
             return;
@@ -141,7 +141,7 @@ RemoteServer::_start()
     if (isOff()) {
         
         debug(SRV_DEBUG, "Starting server...\n");
-        switchState(SRV_STATE_STARTING);
+        switchState(SrvState::STARTING);
         
         // Make sure we continue with a terminated server thread
         if (serverThread.joinable()) serverThread.join();
@@ -157,7 +157,7 @@ RemoteServer::_stop()
     if (!isOff()) {
         
         debug(SRV_DEBUG, "Stopping server...\n");
-        switchState(SRV_STATE_STOPPING);
+        switchState(SrvState::STOPPING);
         
         // Interrupt the server thread
         _disconnect();
@@ -165,7 +165,7 @@ RemoteServer::_stop()
         // Wait until the server thread has terminated
         if (serverThread.joinable()) serverThread.join();
         
-        switchState(SRV_STATE_OFF);
+        switchState(SrvState::OFF);
     }
 }
 
@@ -196,7 +196,7 @@ RemoteServer::switchState(SrvState newState)
         didSwitch(oldState, newState);
         
         // Inform the GUI
-        msgQueue.put(MSG_SRV_STATE, newState);
+        msgQueue.put(Msg::SRV_STATE, i64(newState));
     }
 }
 
@@ -208,7 +208,7 @@ RemoteServer::receive()
     if (isConnected()) {
         
         packet = doReceive();
-        msgQueue.put(MSG_SRV_RECEIVE, ++numReceived);
+        msgQueue.put(Msg::SRV_RECEIVE, ++numReceived);
     }
     
     return packet;
@@ -220,7 +220,7 @@ RemoteServer::send(const string &packet)
     if (isConnected()) {
         
         doSend(packet);
-        msgQueue.put(MSG_SRV_SEND, ++numSent);
+        msgQueue.put(Msg::SRV_SEND, ++numSent);
     }
 }
 
@@ -275,7 +275,7 @@ RemoteServer::main()
 void
 RemoteServer::mainLoop()
 {
-    switchState(SRV_STATE_LISTENING);
+    switchState(SrvState::LISTENING);
 
     while (isListening()) {
         
@@ -315,13 +315,13 @@ RemoteServer::mainLoop()
         }
     }
     
-    switchState(SRV_STATE_OFF);
+    switchState(SrvState::OFF);
 }
 
 void
 RemoteServer::sessionLoop()
 {
-    switchState(SRV_STATE_CONNECTED);
+    switchState(SrvState::CONNECTED);
     
     numReceived = 0;
     numSent = 0;
@@ -339,7 +339,7 @@ RemoteServer::sessionLoop()
         if (!isStopping()) {
             
             handleError(err.what());
-            switchState(SRV_STATE_LISTENING);
+            switchState(SrvState::LISTENING);
         }
     }
 
@@ -352,23 +352,23 @@ RemoteServer::sessionLoop()
 void
 RemoteServer::handleError(const char *description)
 {
-    switchState(SRV_STATE_ERROR);
+    switchState(SrvState::ERROR);
     retroShell << "Server Error: " << string(description) << '\n';
 }
 
 void
 RemoteServer::didSwitch(SrvState from, SrvState to)
 {
-    if (from == SRV_STATE_STARTING && to == SRV_STATE_LISTENING) {
+    if (from == SrvState::STARTING && to == SrvState::LISTENING) {
         didStart();
     }
-    if (to == SRV_STATE_OFF) {
+    if (to == SrvState::OFF) {
         didStop();
     }
-    if (to == SRV_STATE_CONNECTED) {
+    if (to == SrvState::CONNECTED) {
         didConnect();
     }
-    if (from == SRV_STATE_CONNECTED) {
+    if (from == SrvState::CONNECTED) {
         didDisconnect();
     }
 }

@@ -20,125 +20,123 @@ namespace tiara {
 
 
 /// PIA registers
-enum_long(PIA_REGISTER)
+enum class PIARegister : long
 {
-    PIA_SWCHA,      ///< 00   11111111  Port A; input or output (read or write)
-    PIA_SWACNT,     ///< 01   11111111  Port A DDR, 0=input, 1=output
-    PIA_SWCHB,      ///< 02   11111111  Port B; console switches (read only)
-    PIA_SWBCNT,     ///< 03   11111111  Port B DDR (hardwired as input)
-    PIA_INTIM,      ///< 04   11111111  Timer output (read only)
-    PIA_INSTAT,     ///< 05   11......  Timer Status (read only, undocumented)
+    SWCHA,      ///< 00   11111111  Port A; input or output (read or write)
+    SWACNT,     ///< 01   11111111  Port A DDR, 0=input, 1=output
+    SWCHB,      ///< 02   11111111  Port B; console switches (read only)
+    SWBCNT,     ///< 03   11111111  Port B DDR (hardwired as input)
+    INTIM,      ///< 04   11111111  Timer output (read only)
+    INSTAT,     ///< 05   11......  Timer Status (read only, undocumented)
 
-    PIA_06,         ///< 06   unused
-    PIA_07,         ///< 07   unused
-    PIA_08,         ///< 08   unused
-    PIA_09,         ///< 09   unused
-    PIA_0A,         ///< 0A   unused
-    PIA_0B,         ///< 0B   unused
-    PIA_0C,         ///< 0C   unused
-    PIA_0D,         ///< 0D   unused
-    PIA_0E,         ///< 0E   unused
-    PIA_0F,         ///< 0F   unused
-    PIA_10,         ///< 10   unused
-    PIA_11,         ///< 11   unused
-    PIA_12,         ///< 12   unused
-    PIA_13,         ///< 13   unused
+    UNUSED_06,         ///< 06   unused
+    UNUSED_07,         ///< 07   unused
+    UNUSED_08,         ///< 08   unused
+    UNUSED_09,         ///< 09   unused
+    UNUSED_0A,         ///< 0A   unused
+    UNUSED_0B,         ///< 0B   unused
+    UNUSED_0C,         ///< 0C   unused
+    UNUSED_0D,         ///< 0D   unused
+    UNUSED_0E,         ///< 0E   unused
+    UNUSED_0F,         ///< 0F   unused
+    UNUSED_10,         ///< 10   unused
+    UNUSED_11,         ///< 11   unused
+    UNUSED_12,         ///< 12   unused
+    UNUSED_13,         ///< 13   unused
 
-    PIA_TIM1T,      ///< 14   11111111  set 1 clock interval (838 nsec/interval)
-    PIA_TIM8T,      ///< 15   11111111  set 8 clock interval (6.7 usec/interval)
-    PIA_TIM64T,     ///< 16   11111111  set 64 clock interval (53.6 usec/interval)
-    PIA_T1024T,     ///< 17   11111111  set 1024 clock interval (858.2 usec/interval)
+    TIM1T,      ///< 14   11111111  set 1 clock interval (838 nsec/interval)
+    TIM8T,      ///< 15   11111111  set 8 clock interval (6.7 usec/interval)
+    TIM64T,     ///< 16   11111111  set 64 clock interval (53.6 usec/interval)
+    T1024T,     ///< 17   11111111  set 1024 clock interval (858.2 usec/interval)
 
-    PIA_18,         ///< 18   unused
-    PIA_19,         ///< 19   unused
-    PIA_1A,         ///< 1A   unused
-    PIA_1B,         ///< 1B   unused
-    PIA_1C,         ///< 1C   unused
-    PIA_1D,         ///< 1D   unused
-    PIA_1E,         ///< 1E   unused
-    PIA_1F,         ///< 1F   unused
+    UNUSED_18,         ///< 18   unused
+    UNUSED_19,         ///< 19   unused
+    UNUSED_1A,         ///< 1A   unused
+    UNUSED_1B,         ///< 1B   unused
+    UNUSED_1C,         ///< 1C   unused
+    UNUSED_1D,         ///< 1D   unused
+    UNUSED_1E,         ///< 1E   unused
+    UNUSED_1F,         ///< 1F   unused
 
     // Placeholder
-    PIA_VOID
+    VOID
 };
-typedef PIA_REGISTER PIARegister;
 
 struct PIARegisterEnum : utl::Reflectable<PIARegisterEnum, PIARegister> {
 
     static constexpr long minVal = 0;
-    static constexpr long maxVal = PIA_VOID;
+    static constexpr long maxVal = long(PIARegister::VOID);
 
     static const char *prefix() { return "PIA"; }
-    static const char *_key(long value)
+    static const char *_key(PIARegister value)
     {
         switch (value) {
 
-            case PIA_SWCHA:     return "SWCHA";
-            case PIA_SWACNT:    return "SWACNT";
-            case PIA_SWCHB:     return "SWCHB";
-            case PIA_SWBCNT:    return "SWBCNT";
-            case PIA_INTIM:     return "INTIM";
-            case PIA_INSTAT:    return "INSTAT";
+            case PIARegister::SWCHA:     return "SWCHA";
+            case PIARegister::SWACNT:    return "SWACNT";
+            case PIARegister::SWCHB:     return "SWCHB";
+            case PIARegister::SWBCNT:    return "SWBCNT";
+            case PIARegister::INTIM:     return "INTIM";
+            case PIARegister::INSTAT:    return "INSTAT";
 
-            case PIA_06:        return "06";
-            case PIA_07:        return "07";
-            case PIA_08:        return "08";
-            case PIA_09:        return "09";
-            case PIA_0A:        return "0A";
-            case PIA_0B:        return "0B";
-            case PIA_0C:        return "0C";
-            case PIA_0D:        return "0D";
-            case PIA_0E:        return "0E";
-            case PIA_0F:        return "0F";
-            case PIA_10:        return "10";
-            case PIA_11:        return "11";
-            case PIA_12:        return "12";
-            case PIA_13:        return "13";
+            case PIARegister::UNUSED_06:        return "06";
+            case PIARegister::UNUSED_07:        return "07";
+            case PIARegister::UNUSED_08:        return "08";
+            case PIARegister::UNUSED_09:        return "09";
+            case PIARegister::UNUSED_0A:        return "0A";
+            case PIARegister::UNUSED_0B:        return "0B";
+            case PIARegister::UNUSED_0C:        return "0C";
+            case PIARegister::UNUSED_0D:        return "0D";
+            case PIARegister::UNUSED_0E:        return "0E";
+            case PIARegister::UNUSED_0F:        return "0F";
+            case PIARegister::UNUSED_10:        return "10";
+            case PIARegister::UNUSED_11:        return "11";
+            case PIARegister::UNUSED_12:        return "12";
+            case PIARegister::UNUSED_13:        return "13";
 
-            case PIA_TIM1T:     return "TIM1T";
-            case PIA_TIM8T:     return "TIM8T";
-            case PIA_TIM64T:    return "TIM64T";
-            case PIA_T1024T:    return "T1024T";
+            case PIARegister::TIM1T:     return "TIM1T";
+            case PIARegister::TIM8T:     return "TIM8T";
+            case PIARegister::TIM64T:    return "TIM64T";
+            case PIARegister::T1024T:    return "T1024T";
 
-            case PIA_18:        return "18";
-            case PIA_19:        return "19";
-            case PIA_1A:        return "1A";
-            case PIA_1B:        return "1B";
-            case PIA_1C:        return "1C";
-            case PIA_1D:        return "1D";
-            case PIA_1E:        return "1E";
-            case PIA_1F:        return "1F";
+            case PIARegister::UNUSED_18:        return "18";
+            case PIARegister::UNUSED_19:        return "19";
+            case PIARegister::UNUSED_1A:        return "1A";
+            case PIARegister::UNUSED_1B:        return "1B";
+            case PIARegister::UNUSED_1C:        return "1C";
+            case PIARegister::UNUSED_1D:        return "1D";
+            case PIARegister::UNUSED_1E:        return "1E";
+            case PIARegister::UNUSED_1F:        return "1F";
 
-            case PIA_VOID:      return "VOID";
+            case PIARegister::VOID:      return "VOID";
         }
         return "???";
     }
 };
 
 /// Ram startup pattern
-enum_long(RAM_PATTERN)
+enum class RamPattern : long
 {
-    RAM_PATTERN_ZEROES,     ///< Initialize with all zeroes
-    RAM_PATTERN_ONES,       ///< Initialize with all ones
-    RAM_PATTERN_RANDOM,     ///< Initialize with pseudo-random values
-    RAM_PATTERN_ATARI_7800, ///< Initialize with the Atari 7800 pattern from Stella
+    ZEROES,     ///< Initialize with all zeroes
+    ONES,       ///< Initialize with all ones
+    RANDOM,     ///< Initialize with pseudo-random values
+    ATARI_7800, ///< Initialize with the Atari 7800 pattern from Stella
 };
-typedef RAM_PATTERN RamPattern;
 
 struct RamPatternEnum : utl::Reflectable<RamPatternEnum, RamPattern> {
 
     static constexpr long minVal = 0;
-    static constexpr long maxVal = RAM_PATTERN_ATARI_7800;
+    static constexpr long maxVal = long(RamPattern::ATARI_7800);
 
     static const char *prefix() { return "RAM_PATTERN"; }
-    static const char *_key(long value)
+    static const char *_key(RamPattern value)
     {
         switch (value) {
 
-            case RAM_PATTERN_ZEROES:        return "ZEROES";
-            case RAM_PATTERN_ONES:          return "ONES";
-            case RAM_PATTERN_RANDOM:        return "RANDOM";
-            case RAM_PATTERN_ATARI_7800:    return "ATARI_7800";
+            case RamPattern::ZEROES:        return "ZEROES";
+            case RamPattern::ONES:          return "ONES";
+            case RamPattern::RANDOM:        return "RANDOM";
+            case RamPattern::ATARI_7800:    return "ATARI_7800";
         }
         return "???";
     }

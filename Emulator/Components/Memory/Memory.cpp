@@ -23,11 +23,11 @@ Memory::Memory(Atari &ref) : SubComponent(ref)
 {
     auto decode = [&](u16 addr) {
 
-        if ((addr & TIA_MASK) == TIA_MATCH) return M_TIA;
-        if ((addr & RAM_MASK) == RAM_MATCH) return M_RAM;
-        if ((addr & PIA_MASK) == PIA_MATCH) return M_PIA;
+        if ((addr & TIA_MASK) == TIA_MATCH) return MemType::TIA;
+        if ((addr & RAM_MASK) == RAM_MATCH) return MemType::RAM;
+        if ((addr & PIA_MASK) == PIA_MATCH) return MemType::PIA;
 
-        return M_CRT;
+        return MemType::CRT;
     };
 
     for (isize i = 0; i < 64; i++) {
@@ -74,10 +74,10 @@ Memory::peek(u16 addr, MemType source)
 
     switch (source) {
 
-        case M_TIA:     result = tia.peek(addr); break;
-        case M_PIA:     result = pia.peekReg(addr); break;
-        case M_RAM:     result = pia.peekRam(addr); break;
-        case M_CRT:     result = cartPort.peek(addr); break;
+        case MemType::TIA:     result = tia.peek(addr); break;
+        case MemType::PIA:     result = pia.peekReg(addr); break;
+        case MemType::RAM:     result = pia.peekRam(addr); break;
+        case MemType::CRT:     result = cartPort.peek(addr); break;
 
         default:
             fatalError;
@@ -97,10 +97,10 @@ Memory::spy(u16 addr, MemType source) const
 
     switch (source) {
 
-        case M_TIA: return tia.spy(addr);
-        case M_PIA: return pia.spyReg(addr);
-        case M_RAM: return pia.spyRam(addr);
-        case M_CRT: return cartPort.spy(addr);
+        case MemType::TIA: return tia.spy(addr);
+        case MemType::PIA: return pia.spyReg(addr);
+        case MemType::RAM: return pia.spyRam(addr);
+        case MemType::CRT: return cartPort.spy(addr);
 
         default:
             fatalError;
@@ -119,10 +119,10 @@ Memory::poke(u16 addr, u8 val, MemType target)
 
     switch (target) {
 
-        case M_TIA: tia.poke(TIARegister(addr & 0x3F), val); break;
-        case M_PIA: pia.pokeReg(addr, val); break;
-        case M_RAM: pia.pokeRam(addr, val); break;
-        case M_CRT: cartPort.poke(addr, val); break;
+        case MemType::TIA: tia.poke(TIARegister(addr & 0x3F), val); break;
+        case MemType::PIA: pia.pokeReg(addr, val); break;
+        case MemType::RAM: pia.pokeRam(addr, val); break;
+        case MemType::CRT: cartPort.poke(addr, val); break;
 
         default:
             fatalError;
@@ -139,7 +139,7 @@ Memory::memdump(u16 addr, isize num, bool hex, isize pads, MemType src) const
     
     assert(num <= 16);
     
-    if (src == M_NONE) {
+    if (src == MemType::NONE) {
         
         for (isize i = 0; i < num; i++) {
 
@@ -187,7 +187,7 @@ Memory::txtdump(u16 addr, isize num, MemType src) const
     
     assert(num <= 16);
     
-    if (src != M_NONE) {
+    if (src != MemType::NONE) {
         
         for (isize i = 0; i < num; i++) {
             

@@ -29,106 +29,106 @@ OptionParser::create(Opt opt, i64 arg)
 
     switch (opt) {
 
-        case OPT_HOST_SAMPLE_RATE:          return numParser(" Hz");
-        case OPT_HOST_REFRESH_RATE:         return numParser(" fps");
-        case OPT_HOST_FRAMEBUF_WIDTH:       return numParser(" pixels");
-        case OPT_HOST_FRAMEBUF_HEIGHT:      return numParser(" pixels");
+        case Opt::HOST_SAMPLE_RATE:          return numParser(" Hz");
+        case Opt::HOST_REFRESH_RATE:         return numParser(" fps");
+        case Opt::HOST_FRAMEBUF_WIDTH:       return numParser(" pixels");
+        case Opt::HOST_FRAMEBUF_HEIGHT:      return numParser(" pixels");
 
-        case OPT_ATARI_WARP_MODE:           return enumParser.template operator()<WarpModeEnum>();
-        case OPT_ATARI_VSYNC:               return boolParser();
-        case OPT_ATARI_SPEED_BOOST:         return numParser("%");
-        case OPT_ATARI_RUN_AHEAD:           return numParser(" frames");
-        case OPT_ATARI_FAST_PATHS:          return boolParser();
+        case Opt::ATARI_WARP_MODE:           return enumParser.template operator()<WarpModeEnum>();
+        case Opt::ATARI_VSYNC:               return boolParser();
+        case Opt::ATARI_SPEED_BOOST:         return numParser("%");
+        case Opt::ATARI_RUN_AHEAD:           return numParser(" frames");
+        case Opt::ATARI_FAST_PATHS:          return boolParser();
 
 
-        case OPT_TIA_REVISION:              return enumParser.template operator()<TIARevisionEnum>();
-        case OPT_TIA_AUTO_DETECT:           return boolParser();
-        case OPT_TIA_COLLISIONS:            return hexParser();
-        case OPT_TIA_REG_LOCK:              return hexParser();
-        case OPT_TIA_REG_WATCH:             return hexParser();
+        case Opt::TIA_REVISION:              return enumParser.template operator()<TIARevisionEnum>();
+        case Opt::TIA_AUTO_DETECT:           return boolParser();
+        case Opt::TIA_COLLISIONS:            return hexParser();
+        case Opt::TIA_REG_LOCK:              return hexParser();
+        case Opt::TIA_REG_WATCH:             return hexParser();
 
-        case OPT_RAM_INIT_PATTERN:          return enumParser.template operator()<RamPatternEnum>();
+        case Opt::RAM_INIT_PATTERN:          return enumParser.template operator()<RamPatternEnum>();
 
-        case OPT_XRAY_MODE:                 return enumParser.template operator()<XRayModeEnum>();
-        case OPT_XRAY_OVERLAY:              return boolParser();
-        case OPT_XRAY_OVERLAY_STYLE:        return enumParser.template operator()<XRayDisplayModeEnum>();
-        case OPT_XRAY_OVERLAY_OPACITY:      return numParser();
-        case OPT_XRAY_CUT_LAYERS:           return hexParser();
-        case OPT_XRAY_CHANNEL0:             return boolParser();
-        case OPT_XRAY_CHANNEL1:             return boolParser();
-        case OPT_XRAY_CHANNEL2:             return boolParser();
-        case OPT_XRAY_CHANNEL3:             return boolParser();
-        case OPT_XRAY_CHANNEL4:             return boolParser();
-        case OPT_XRAY_CHANNEL5:             return boolParser();
-        case OPT_XRAY_CHANNEL6:             return boolParser();
-        case OPT_XRAY_CHANNEL7:             return boolParser();
-        case OPT_XRAY_CHANNEL8:             return boolParser();
-        case OPT_XRAY_COLOR0:               return hexParser();
-        case OPT_XRAY_COLOR1:               return hexParser();
-        case OPT_XRAY_COLOR2:               return hexParser();
-        case OPT_XRAY_COLOR3:               return hexParser();
-        case OPT_XRAY_COLOR4:               return hexParser();
-        case OPT_XRAY_COLOR5:               return hexParser();
-        case OPT_XRAY_COLOR6:               return hexParser();
-        case OPT_XRAY_COLOR7:               return hexParser();
-        case OPT_XRAY_COLOR8:               return hexParser();
+        case Opt::XRAY_MODE:                 return enumParser.template operator()<XRayModeEnum>();
+        case Opt::XRAY_OVERLAY:              return boolParser();
+        case Opt::XRAY_OVERLAY_STYLE:        return enumParser.template operator()<XRayDisplayModeEnum>();
+        case Opt::XRAY_OVERLAY_OPACITY:      return numParser();
+        case Opt::XRAY_CUT_LAYERS:           return hexParser();
+        case Opt::XRAY_CHANNEL0:             return boolParser();
+        case Opt::XRAY_CHANNEL1:             return boolParser();
+        case Opt::XRAY_CHANNEL2:             return boolParser();
+        case Opt::XRAY_CHANNEL3:             return boolParser();
+        case Opt::XRAY_CHANNEL4:             return boolParser();
+        case Opt::XRAY_CHANNEL5:             return boolParser();
+        case Opt::XRAY_CHANNEL6:             return boolParser();
+        case Opt::XRAY_CHANNEL7:             return boolParser();
+        case Opt::XRAY_CHANNEL8:             return boolParser();
+        case Opt::XRAY_COLOR0:               return hexParser();
+        case Opt::XRAY_COLOR1:               return hexParser();
+        case Opt::XRAY_COLOR2:               return hexParser();
+        case Opt::XRAY_COLOR3:               return hexParser();
+        case Opt::XRAY_COLOR4:               return hexParser();
+        case Opt::XRAY_COLOR5:               return hexParser();
+        case Opt::XRAY_COLOR6:               return hexParser();
+        case Opt::XRAY_COLOR7:               return hexParser();
+        case Opt::XRAY_COLOR8:               return hexParser();
 
-        case OPT_LA_PROBE0:                 return enumParser.template operator()<ProbeEnum>();
-        case OPT_LA_PROBE1:                 return enumParser.template operator()<ProbeEnum>();
-        case OPT_LA_PROBE2:                 return enumParser.template operator()<ProbeEnum>();
-        case OPT_LA_PROBE3:                 return enumParser.template operator()<ProbeEnum>();
+        case Opt::LA_PROBE0:                 return enumParser.template operator()<ProbeEnum>();
+        case Opt::LA_PROBE1:                 return enumParser.template operator()<ProbeEnum>();
+        case Opt::LA_PROBE2:                 return enumParser.template operator()<ProbeEnum>();
+        case Opt::LA_PROBE3:                 return enumParser.template operator()<ProbeEnum>();
 
-        case OPT_CART_TYPE:                 return enumParser.template operator()<CartTypeEnum>();
+        case Opt::CART_TYPE:                 return enumParser.template operator()<CartTypeEnum>();
 
-        case OPT_VID_WHITE_NOISE:           return boolParser();
+        case Opt::VID_WHITE_NOISE:           return boolParser();
             
-        case OPT_MON_PALETTE:               return enumParser.template operator()<PaletteEnum>();
-        case OPT_MON_BRIGHTNESS:            return numParser("%");
-        case OPT_MON_CONTRAST:              return numParser("%");
-        case OPT_MON_SATURATION:            return numParser("%");
-        case OPT_MON_HCENTER:               return numParser();
-        case OPT_MON_VCENTER:               return numParser();
-        case OPT_MON_HZOOM:                 return numParser();
-        case OPT_MON_VZOOM:                 return numParser();
-        case OPT_MON_UPSCALER:              return enumParser.template operator()<UpscalerEnum>();
-        case OPT_MON_BLUR:                  return boolParser();
-        case OPT_MON_BLUR_RADIUS:           return numParser();
-        case OPT_MON_BLOOM:                 return boolParser();
-        case OPT_MON_BLOOM_RADIUS:          return numParser();
-        case OPT_MON_BLOOM_BRIGHTNESS:      return numParser();
-        case OPT_MON_BLOOM_WEIGHT:          return numParser();
-        case OPT_MON_DOTMASK:               return enumParser.template operator()<DotmaskEnum>();
-        case OPT_MON_DOTMASK_BRIGHTNESS:    return numParser();
-        case OPT_MON_SCANLINES:             return enumParser.template operator()<ScanlinesEnum>();
-        case OPT_MON_SCANLINE_BRIGHTNESS:   return numParser();
-        case OPT_MON_SCANLINE_WEIGHT:       return numParser();
-        case OPT_MON_DISALIGNMENT:          return boolParser();
-        case OPT_MON_DISALIGNMENT_H:        return numParser();
-        case OPT_MON_DISALIGNMENT_V:        return numParser();
+        case Opt::MON_PALETTE:               return enumParser.template operator()<PaletteEnum>();
+        case Opt::MON_BRIGHTNESS:            return numParser("%");
+        case Opt::MON_CONTRAST:              return numParser("%");
+        case Opt::MON_SATURATION:            return numParser("%");
+        case Opt::MON_HCENTER:               return numParser();
+        case Opt::MON_VCENTER:               return numParser();
+        case Opt::MON_HZOOM:                 return numParser();
+        case Opt::MON_VZOOM:                 return numParser();
+        case Opt::MON_UPSCALER:              return enumParser.template operator()<UpscalerEnum>();
+        case Opt::MON_BLUR:                  return boolParser();
+        case Opt::MON_BLUR_RADIUS:           return numParser();
+        case Opt::MON_BLOOM:                 return boolParser();
+        case Opt::MON_BLOOM_RADIUS:          return numParser();
+        case Opt::MON_BLOOM_BRIGHTNESS:      return numParser();
+        case Opt::MON_BLOOM_WEIGHT:          return numParser();
+        case Opt::MON_DOTMASK:               return enumParser.template operator()<DotmaskEnum>();
+        case Opt::MON_DOTMASK_BRIGHTNESS:    return numParser();
+        case Opt::MON_SCANLINES:             return enumParser.template operator()<ScanlinesEnum>();
+        case Opt::MON_SCANLINE_BRIGHTNESS:   return numParser();
+        case Opt::MON_SCANLINE_WEIGHT:       return numParser();
+        case Opt::MON_DISALIGNMENT:          return boolParser();
+        case Opt::MON_DISALIGNMENT_H:        return numParser();
+        case Opt::MON_DISALIGNMENT_V:        return numParser();
 
-        case OPT_AUD_SAMPLING:              return enumParser.template operator()<SamplingMethodEnum>();
-        case OPT_AUD_VOL0:                  return numParser("%");
-        case OPT_AUD_VOL1:                  return numParser("%");
-        case OPT_AUD_PAN0:                  return numParser();
-        case OPT_AUD_PAN1:                  return numParser();
-        case OPT_AUD_VOL_L:                 return numParser("%");
-        case OPT_AUD_VOL_R:                 return numParser("%");
+        case Opt::AUD_SAMPLING:              return enumParser.template operator()<SamplingMethodEnum>();
+        case Opt::AUD_VOL0:                  return numParser("%");
+        case Opt::AUD_VOL1:                  return numParser("%");
+        case Opt::AUD_PAN0:                  return numParser();
+        case Opt::AUD_PAN1:                  return numParser();
+        case Opt::AUD_VOL_L:                 return numParser("%");
+        case Opt::AUD_VOL_R:                 return numParser("%");
 
-        case OPT_MEM_HEATMAP:               return boolParser();
+        case Opt::MEM_HEATMAP:               return boolParser();
 
-        case OPT_MOUSE_SHAKE_DETECT:        return boolParser();
+        case Opt::MOUSE_SHAKE_DETECT:        return boolParser();
 
-        case OPT_AUTOFIRE:                  return boolParser();
-        case OPT_AUTOFIRE_BURSTS:           return boolParser();
-        case OPT_AUTOFIRE_BULLETS:          return numParser(" bullets");
-        case OPT_AUTOFIRE_DELAY:            return numParser(" frames");
+        case Opt::AUTOFIRE:                  return boolParser();
+        case Opt::AUTOFIRE_BURSTS:           return boolParser();
+        case Opt::AUTOFIRE_BULLETS:          return numParser(" bullets");
+        case Opt::AUTOFIRE_DELAY:            return numParser(" frames");
 
-        case OPT_PADDLE_ORIENTATION:        return enumParser.template operator()<PaddleOrientationEnum>();
+        case Opt::PADDLE_ORIENTATION:        return enumParser.template operator()<PaddleOrientationEnum>();
 
-        case OPT_SRV_PORT:                  return numParser();
-        case OPT_SRV_PROTOCOL:              return enumParser.template operator()<ServerProtocolEnum>();
-        case OPT_SRV_AUTORUN:               return boolParser();
-        case OPT_SRV_VERBOSE:               return boolParser();
+        case Opt::SRV_PORT:                  return numParser();
+        case Opt::SRV_PROTOCOL:              return enumParser.template operator()<ServerProtocolEnum>();
+        case Opt::SRV_AUTORUN:               return boolParser();
+        case Opt::SRV_VERBOSE:               return boolParser();
 
 
         default:

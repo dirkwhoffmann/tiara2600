@@ -48,13 +48,13 @@ class Paddle final : public SubComponent, public Inspectable<PaddleInfo> {
 
     Descriptions descriptions = {
         {
-            .type           = PaddleClass,
+            .type           = Class::Paddle,
             .name           = "Paddle1",
             .description    = "Paddle in Port 1",
             .shell          = "paddle1"
         },
         {
-            .type           = PaddleClass,
+            .type           = Class::Paddle,
             .name           = "Paddle2",
             .description    = "Paddle in Port 2",
             .shell          = "paddle2"
@@ -63,8 +63,8 @@ class Paddle final : public SubComponent, public Inspectable<PaddleInfo> {
 
     Options options = {
 
-        OPT_PADDLE_ORIENTATION,
-        OPT_MOUSE_SHAKE_DETECT
+        Opt::PADDLE_ORIENTATION,
+        Opt::MOUSE_SHAKE_DETECT
     };
 
     // Reference to the control port this device belongs to

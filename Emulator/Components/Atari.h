@@ -68,13 +68,13 @@ class Atari final : public CoreComponent, public Inspectable<AtariInfo> {
 
     Descriptions descriptions = {
         {
-            .type           = AtariClass,
+            .type           = Class::Atari,
             .name           = "Atari",
             .description    = "Atari 2600",
             .shell          = "atari"
         },
         {
-            .type           = AtariClass,
+            .type           = Class::Atari,
             .name           = "Atari[run-ahead]",
             .description    = "Atari 2600",
             .shell          = ""
@@ -83,11 +83,11 @@ class Atari final : public CoreComponent, public Inspectable<AtariInfo> {
 
     Options options = {
 
-        OPT_ATARI_WARP_MODE,
-        OPT_ATARI_SPEED_BOOST,
-        OPT_ATARI_VSYNC,
-        OPT_ATARI_RUN_AHEAD,
-        OPT_ATARI_FAST_PATHS
+        Opt::ATARI_WARP_MODE,
+        Opt::ATARI_SPEED_BOOST,
+        Opt::ATARI_VSYNC,
+        Opt::ATARI_RUN_AHEAD,
+        Opt::ATARI_FAST_PATHS
     };
     
 private:

@@ -23,207 +23,207 @@ namespace tiara {
 // Enumerations
 //
 
-enum_long(DEBUG_FLAG)
+enum class DebugFlag : long
 {
     // General
-    FLAG_XFILES,            ///< Report paranormal activity
-    FLAG_CNF_DEBUG,         ///< Debug configuration code
-    FLAG_DEF_DEBUG,         ///< Debug the user defaults storage
+    XFILES,            ///< Report paranormal activity
+    CNF_DEBUG,         ///< Debug configuration code
+    DEF_DEBUG,         ///< Debug the user defaults storage
 
     // Emulator
-    FLAG_RUN_DEBUG,         ///< Debug the run loop and component states
-    FLAG_TIM_DEBUG,         ///< Debug thread synchronization
-    FLAG_WARP_DEBUG,        ///< Debug warp mode
-    FLAG_CMD_DEBUG,         ///< Debug the command queue
-    FLAG_MSG_DEBUG,         ///< Debug the message queue
-    FLAG_SNP_DEBUG,         ///< Debug snapshots
+    RUN_DEBUG,         ///< Debug the run loop and component states
+    TIM_DEBUG,         ///< Debug thread synchronization
+    WARP_DEBUG,        ///< Debug warp mode
+    CMD_DEBUG,         ///< Debug the command queue
+    MSG_DEBUG,         ///< Debug the message queue
+    SNP_DEBUG,         ///< Debug snapshots
 
     // Run ahead
-    FLAG_RUA_DEBUG,         ///< Inform about run-ahead activity
-    FLAG_RUA_CHECKSUM,      ///< Verify the integrity of the run-ahead instance
-    FLAG_RUA_ON_STEROIDS,   ///< Update the run-ahead instance in every frame
+    RUA_DEBUG,         ///< Inform about run-ahead activity
+    RUA_CHECKSUM,      ///< Verify the integrity of the run-ahead instance
+    RUA_ON_STEROIDS,   ///< Update the run-ahead instance in every frame
 
     // CPU
-    FLAG_CPU_DEBUG,         ///< Debug the CPU
-    FLAG_IRQ_DEBUG,         ///< Debug interrupts
+    CPU_DEBUG,         ///< Debug the CPU
+    IRQ_DEBUG,         ///< Debug interrupts
 
     // Memory
-    FLAG_MEM_DEBUG,         ///< Debug memory accesses
+    MEM_DEBUG,         ///< Debug memory accesses
 
     // TIA
-    FLAG_TIA_DEBUG,         ///< Debug the Television Interface Adapter
-    FLAG_TIA_REG_DEBUG,     ///< Debug TIA register accesses
-    FLAG_AUD_DEBUG,         ///< Debug the Sound Interface Device
-    FLAG_AUDREG_DEBUG,      ///< Debug TIA audio register accesses
-    FLAG_AUDBUF_DEBUG,      ///< Debug the audio buffers
-    FLAG_AUDVOL_DEBUG,      ///< Debug the audio volumes
+    TIA_DEBUG,         ///< Debug the Television Interface Adapter
+    TIA_REG_DEBUG,     ///< Debug TIA register accesses
+    AUD_DEBUG,         ///< Debug the Sound Interface Device
+    AUDREG_DEBUG,      ///< Debug TIA audio register accesses
+    AUDBUF_DEBUG,      ///< Debug the audio buffers
+    AUDVOL_DEBUG,      ///< Debug the audio volumes
 
     // PIA
-    FLAG_PIA_DEBUG,         ///< Debug the RAM Input/Output Timer
-    FLAG_PIA_REG_DEBUG,     ///< Debug the PIA register accesses
+    PIA_DEBUG,         ///< Debug the RAM Input/Output Timer
+    PIA_REG_DEBUG,     ///< Debug the PIA register accesses
 
     // Media
-    FLAG_CRT_DEBUG,         ///< Debug cartridges
-    FLAG_FILE_DEBUG,        ///< Debug the handling of media files
+    CRT_DEBUG,         ///< Debug cartridges
+    FILE_DEBUG,        ///< Debug the handling of media files
 
     // Peripherals
-    FLAG_JOY_DEBUG,         ///< Debug the joysticks
-    FLAG_DRV_DEBUG,         ///< Debug the floppy drives
-    FLAG_PRT_DEBUG,         ///< Debug the control port and connected devices
-    FLAG_EXP_DEBUG,         ///< Debug the expansion port
-    FLAG_USR_DEBUG,         ///< User port
+    JOY_DEBUG,         ///< Debug the joysticks
+    DRV_DEBUG,         ///< Debug the floppy drives
+    PRT_DEBUG,         ///< Debug the control port and connected devices
+    EXP_DEBUG,         ///< Debug the expansion port
+    USR_DEBUG,         ///< User port
 
     // Other components
-    FLAG_REU_DEBUG,         ///< Debug the REU memory expansion
-    FLAG_SCK_DEBUG,         ///< Debug the socket interface
-    FLAG_SRV_DEBUG,         ///< Debug the remote servers
+    REU_DEBUG,         ///< Debug the REU memory expansion
+    SCK_DEBUG,         ///< Debug the socket interface
+    SRV_DEBUG,         ///< Debug the remote servers
 
     //! Forced error condition
-    FLAG_FORCE_SNAP_TOO_OLD,
-    FLAG_FORCE_SNAP_TOO_NEW,
-    FLAG_FORCE_SNAP_IS_BETA,
-    FLAG_FORCE_SNAP_CORRUPTED,
-    FLAG_FORCE_CRT_UNKNOWN,
-    FLAG_FORCE_CRT_UNSUPPORTED,
+    FORCE_SNAP_TOO_OLD,
+    FORCE_SNAP_TOO_NEW,
+    FORCE_SNAP_IS_BETA,
+    FORCE_SNAP_CORRUPTED,
+    FORCE_CRT_UNKNOWN,
+    FORCE_CRT_UNSUPPORTED,
 };
-typedef DEBUG_FLAG DebugFlag;
 
 struct DebugFlagEnum : utl::Reflectable<DebugFlagEnum, DebugFlag>
 {
     static constexpr long minVal = 0;
-    static constexpr long maxVal = FLAG_FORCE_CRT_UNSUPPORTED;
+    static constexpr long maxVal = long(DebugFlag::FORCE_CRT_UNSUPPORTED);
 
     static const char *prefix() { return "FLAG"; }
-    static const char *_key(long value)
+    static const char *_key(DebugFlag value)
     {
         switch (value) {
 
-            case FLAG_XFILES:                   return "XFILES";
-            case FLAG_CNF_DEBUG:                return "CNF_DEBUG";
-            case FLAG_DEF_DEBUG:                return "DEF_DEBUG";
+            case DebugFlag::XFILES:                   return "XFILES";
+            case DebugFlag::CNF_DEBUG:                return "CNF_DEBUG";
+            case DebugFlag::DEF_DEBUG:                return "DEF_DEBUG";
 
                 // Emulator
-            case FLAG_RUN_DEBUG:                return "RUN_DEBUG";
-            case FLAG_TIM_DEBUG:                return "TIM_DEBUG";
-            case FLAG_WARP_DEBUG:               return "WARP_DEBUG";
-            case FLAG_CMD_DEBUG:                return "CMD_DEBUG";
-            case FLAG_MSG_DEBUG:                return "MSG_DEBUG";
-            case FLAG_SNP_DEBUG:                return "SNP_DEBUG";
+            case DebugFlag::RUN_DEBUG:                return "RUN_DEBUG";
+            case DebugFlag::TIM_DEBUG:                return "TIM_DEBUG";
+            case DebugFlag::WARP_DEBUG:               return "WARP_DEBUG";
+            case DebugFlag::CMD_DEBUG:                return "CMD_DEBUG";
+            case DebugFlag::MSG_DEBUG:                return "MSG_DEBUG";
+            case DebugFlag::SNP_DEBUG:                return "SNP_DEBUG";
 
                 // Run-ahead
-            case FLAG_RUA_DEBUG:                return "RUA_DEBUG";
-            case FLAG_RUA_CHECKSUM:             return "RUA_CHECKSUM";
-            case FLAG_RUA_ON_STEROIDS:          return "RUA_ON_STEROIDS";
+            case DebugFlag::RUA_DEBUG:                return "RUA_DEBUG";
+            case DebugFlag::RUA_CHECKSUM:             return "RUA_CHECKSUM";
+            case DebugFlag::RUA_ON_STEROIDS:          return "RUA_ON_STEROIDS";
 
                 // CPU
-            case FLAG_CPU_DEBUG:                return "CPU_DEBUG";
-            case FLAG_IRQ_DEBUG:                return "IRQ_DEBUG";
+            case DebugFlag::CPU_DEBUG:                return "CPU_DEBUG";
+            case DebugFlag::IRQ_DEBUG:                return "IRQ_DEBUG";
 
                 // Memory
-            case FLAG_MEM_DEBUG:                return "MEM_DEBUG";
+            case DebugFlag::MEM_DEBUG:                return "MEM_DEBUG";
 
                 // TIA
-            case FLAG_TIA_DEBUG:                return "TIA_DEBUG";
-            case FLAG_TIA_REG_DEBUG:            return "TIA_REG_DEBUG";
-            case FLAG_AUD_DEBUG:                return "AUD_DEBUG";
-            case FLAG_AUDREG_DEBUG:             return "AUDREG_DEBUG";
-            case FLAG_AUDBUF_DEBUG:             return "AUDBUF_DEBUG";
-            case FLAG_AUDVOL_DEBUG:             return "AUDVOL_DEBUG";
+            case DebugFlag::TIA_DEBUG:                return "TIA_DEBUG";
+            case DebugFlag::TIA_REG_DEBUG:            return "TIA_REG_DEBUG";
+            case DebugFlag::AUD_DEBUG:                return "AUD_DEBUG";
+            case DebugFlag::AUDREG_DEBUG:             return "AUDREG_DEBUG";
+            case DebugFlag::AUDBUF_DEBUG:             return "AUDBUF_DEBUG";
+            case DebugFlag::AUDVOL_DEBUG:             return "AUDVOL_DEBUG";
 
                 // PIA
-            case FLAG_PIA_DEBUG:               return "PIA_DEBUG";
-            case FLAG_PIA_REG_DEBUG:           return "PIA_REG_DEBUG";
+            case DebugFlag::PIA_DEBUG:               return "PIA_DEBUG";
+            case DebugFlag::PIA_REG_DEBUG:           return "PIA_REG_DEBUG";
 
                 // Media
-            case FLAG_CRT_DEBUG:                return "CRT_DEBUG";
-            case FLAG_FILE_DEBUG:               return "FILE_DEBUG";
+            case DebugFlag::CRT_DEBUG:                return "CRT_DEBUG";
+            case DebugFlag::FILE_DEBUG:               return "FILE_DEBUG";
 
                 // Peripherals
-            case FLAG_JOY_DEBUG:                return "JOY_DEBUG";
-            case FLAG_DRV_DEBUG:                return "DRV_DEBUG";
-            case FLAG_PRT_DEBUG:                return "PRT_DEBUG";
-            case FLAG_EXP_DEBUG:                return "EXP_DEBUG";
-            case FLAG_USR_DEBUG:                return "USR_DEBUG";
+            case DebugFlag::JOY_DEBUG:                return "JOY_DEBUG";
+            case DebugFlag::DRV_DEBUG:                return "DRV_DEBUG";
+            case DebugFlag::PRT_DEBUG:                return "PRT_DEBUG";
+            case DebugFlag::EXP_DEBUG:                return "EXP_DEBUG";
+            case DebugFlag::USR_DEBUG:                return "USR_DEBUG";
 
                 // Other components
-            case FLAG_REU_DEBUG:                return "REU_DEBUG";
-            case FLAG_SCK_DEBUG:                return "SCK_DEBUG";
-            case FLAG_SRV_DEBUG:                return "SRV_DEBUG";
+            case DebugFlag::REU_DEBUG:                return "REU_DEBUG";
+            case DebugFlag::SCK_DEBUG:                return "SCK_DEBUG";
+            case DebugFlag::SRV_DEBUG:                return "SRV_DEBUG";
 
                 // Forced error conditions
-            case FLAG_FORCE_SNAP_TOO_OLD:       return "FORCE_SNAP_TOO_OLD";
-            case FLAG_FORCE_SNAP_TOO_NEW:       return "FORCE_SNAP_TOO_NEW";
-            case FLAG_FORCE_SNAP_IS_BETA:       return "FORCE_SNAP_IS_BETA";
-            case FLAG_FORCE_SNAP_CORRUPTED:     return "FORCE_SNAP_CORRUPTE";
-            case FLAG_FORCE_CRT_UNKNOWN:        return "FORCE_CRT_UNKNOWN";
-            case FLAG_FORCE_CRT_UNSUPPORTED:    return "FORCE_CRT_UNSUPPORTED";
+            case DebugFlag::FORCE_SNAP_TOO_OLD:       return "FORCE_SNAP_TOO_OLD";
+            case DebugFlag::FORCE_SNAP_TOO_NEW:       return "FORCE_SNAP_TOO_NEW";
+            case DebugFlag::FORCE_SNAP_IS_BETA:       return "FORCE_SNAP_IS_BETA";
+            case DebugFlag::FORCE_SNAP_CORRUPTED:     return "FORCE_SNAP_CORRUPTE";
+            case DebugFlag::FORCE_CRT_UNKNOWN:        return "FORCE_CRT_UNKNOWN";
+            case DebugFlag::FORCE_CRT_UNSUPPORTED:    return "FORCE_CRT_UNSUPPORTED";
         }
         return "???";
     }
 
-    static const char *help(long value)
+    static const char *help(DebugFlag value)
     {
         switch (value) {
 
                 //General
-            case FLAG_XFILES:                   return "Report paranormal activity";
-            case FLAG_CNF_DEBUG:                return "Configuration";
-            case FLAG_DEF_DEBUG:                return "User defaults";
+            case DebugFlag::XFILES:                   return "Report paranormal activity";
+            case DebugFlag::CNF_DEBUG:                return "Configuration";
+            case DebugFlag::DEF_DEBUG:                return "User defaults";
 
                 // Emulator
-            case FLAG_RUN_DEBUG:                return "Run loop, component states";
-            case FLAG_TIM_DEBUG:                return "Thread synchronization";
-            case FLAG_WARP_DEBUG:               return "Warp mode";
-            case FLAG_CMD_DEBUG:                return "RSCommand queue";
-            case FLAG_MSG_DEBUG:                return "Message queue";
-            case FLAG_SNP_DEBUG:                return "Serializing (snapshots)";
+            case DebugFlag::RUN_DEBUG:                return "Run loop, component states";
+            case DebugFlag::TIM_DEBUG:                return "Thread synchronization";
+            case DebugFlag::WARP_DEBUG:               return "Warp mode";
+            case DebugFlag::CMD_DEBUG:                return "RSCommand queue";
+            case DebugFlag::MSG_DEBUG:                return "Message queue";
+            case DebugFlag::SNP_DEBUG:                return "Serializing (snapshots)";
 
                 // Run ahead
-            case FLAG_RUA_DEBUG:                return "Inform about run-ahead activity";
-            case FLAG_RUA_CHECKSUM:             return "Verify the integrity of the run-ahead instance";
-            case FLAG_RUA_ON_STEROIDS:          return "Update the run-ahead instance in every frame";
+            case DebugFlag::RUA_DEBUG:                return "Inform about run-ahead activity";
+            case DebugFlag::RUA_CHECKSUM:             return "Verify the integrity of the run-ahead instance";
+            case DebugFlag::RUA_ON_STEROIDS:          return "Update the run-ahead instance in every frame";
 
                 // CPU
-            case FLAG_CPU_DEBUG:                return "CPU";
-            case FLAG_IRQ_DEBUG:                return "Interrupts";
+            case DebugFlag::CPU_DEBUG:                return "CPU";
+            case DebugFlag::IRQ_DEBUG:                return "Interrupts";
 
                 // Memory
-            case FLAG_MEM_DEBUG:                return "RAM and ROM";
+            case DebugFlag::MEM_DEBUG:                return "RAM and ROM";
 
                 // PIA
-            case FLAG_PIA_DEBUG:                return "Peripheral Interface Adapter";
-            case FLAG_PIA_REG_DEBUG:            return "PIA registers";
+            case DebugFlag::PIA_DEBUG:                return "Peripheral Interface Adapter";
+            case DebugFlag::PIA_REG_DEBUG:            return "PIA registers";
 
                 // TIA
-            case FLAG_TIA_DEBUG:                return "Television Interface Adapter";
-            case FLAG_TIA_REG_DEBUG:            return "TIA registers";
-            case FLAG_AUD_DEBUG:                return "TIA sound";
-            case FLAG_AUDREG_DEBUG:             return "TIA sound (Registers)";
-            case FLAG_AUDBUF_DEBUG:             return "Audio buffers";
+            case DebugFlag::TIA_DEBUG:                return "Television Interface Adapter";
+            case DebugFlag::TIA_REG_DEBUG:            return "TIA registers";
+            case DebugFlag::AUD_DEBUG:                return "TIA sound";
+            case DebugFlag::AUDREG_DEBUG:             return "TIA sound (Registers)";
+            case DebugFlag::AUDVOL_DEBUG:             return "TIA sound (Volumes)";
+            case DebugFlag::AUDBUF_DEBUG:             return "Audio buffers";
 
                 // Media
-            case FLAG_CRT_DEBUG:                return "Cartridges";
-            case FLAG_FILE_DEBUG:               return "Media files (D64,T64,...)";
+            case DebugFlag::CRT_DEBUG:                return "Cartridges";
+            case DebugFlag::FILE_DEBUG:               return "Media files (D64,T64,...)";
 
                 // Peripherals
-            case FLAG_JOY_DEBUG:                return "Joystick";
-            case FLAG_DRV_DEBUG:                return "Floppy drives";
-            case FLAG_PRT_DEBUG:                return "Control ports and connected devices";
-            case FLAG_EXP_DEBUG:                return "Expansion port";
-            case FLAG_USR_DEBUG:                return "User port";
+            case DebugFlag::JOY_DEBUG:                return "Joystick";
+            case DebugFlag::DRV_DEBUG:                return "Floppy drives";
+            case DebugFlag::PRT_DEBUG:                return "Control ports and connected devices";
+            case DebugFlag::EXP_DEBUG:                return "Expansion port";
+            case DebugFlag::USR_DEBUG:                return "User port";
 
                 // Other components
-            case FLAG_REU_DEBUG:                return "REU memory expansion";
-            case FLAG_SCK_DEBUG:                return "Sockets";
-            case FLAG_SRV_DEBUG:                return "Remote servers";
+            case DebugFlag::REU_DEBUG:                return "REU memory expansion";
+            case DebugFlag::SCK_DEBUG:                return "Sockets";
+            case DebugFlag::SRV_DEBUG:                return "Remote servers";
 
                 // Forced error conditions
-            case FLAG_FORCE_SNAP_TOO_OLD:       return "";
-            case FLAG_FORCE_SNAP_TOO_NEW:       return "";
-            case FLAG_FORCE_SNAP_IS_BETA:       return "";
-            case FLAG_FORCE_SNAP_CORRUPTED:     return "";
-            case FLAG_FORCE_CRT_UNKNOWN:        return "";
-            case FLAG_FORCE_CRT_UNSUPPORTED:    return "";
+            case DebugFlag::FORCE_SNAP_TOO_OLD:       return "";
+            case DebugFlag::FORCE_SNAP_TOO_NEW:       return "";
+            case DebugFlag::FORCE_SNAP_IS_BETA:       return "";
+            case DebugFlag::FORCE_SNAP_CORRUPTED:     return "";
+            case DebugFlag::FORCE_CRT_UNKNOWN:        return "";
+            case DebugFlag::FORCE_CRT_UNSUPPORTED:    return "";
         }
         return "???";
     }

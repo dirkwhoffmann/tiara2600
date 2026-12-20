@@ -181,7 +181,7 @@ Atari::_didReset(bool hard)
     flags |= RL::SYNC_THREAD;
 
     // Inform the GUI
-    msgQueue.put(MSG_RESET);
+    msgQueue.put(Msg::RESET);
 }
 
 void
@@ -230,7 +230,7 @@ Atari::refreshRate() const
 {
     if (config.vsync) {
 
-        return double(host.getOption(OPT_HOST_REFRESH_RATE));
+        return double(host.getOption(Opt::HOST_REFRESH_RATE));
 
     } else {
 
@@ -257,7 +257,7 @@ bool
 Atari::getSlider(Slider s) const
 {
     assert_enum(Slider, s);
-    return slider[s];
+    return slider[isize(s)];
 }
 
 void
@@ -271,11 +271,11 @@ Atari::setSlider(Slider s, bool val, double delay)
 {
     assert_enum(Slider, s);
 
-    slider[s] = val;
+    slider[isize(s)] = val;
     pia.updatePB();
 
     if (delay != 0.0) {
-        scheduleRel<SLOT_SWI>(sec(delay), val ? SWI_OFF : SWI_ON, s);
+        scheduleRel<SLOT_SWI>(sec(delay), val ? SWI_OFF : SWI_ON, i64(s));
     }
 }
 
@@ -422,52 +422,52 @@ Atari::update(CmdQueue &queue)
 
         try { switch (cmd.type) {
 
-            case CMD_CONFIG:
+            case Cmd::CONFIG:
 
                 cmdConfig = true;
                 emulator.set(cmd.config.option, cmd.config.value, { cmd.config.id });
                 break;
 
-            case CMD_CONFIG_ALL:
+            case Cmd::CONFIG_ALL:
 
                 cmdConfig = true;
                 emulator.set(cmd.config.option, cmd.config.value, { });
                 break;
 
-            case CMD_NONE:
+            case Cmd::NONE:
 
                 // Does nothing (can be used as a barrier)
                 break;
 
-            case CMD_HARD_RESET:
-            case CMD_SOFT_RESET:
-            case CMD_POWER_ON:
-            case CMD_POWER_OFF:
-            case CMD_RUN:
-            case CMD_PAUSE:
-            case CMD_WARP_ON:
-            case CMD_WARP_OFF:
-            case CMD_TRACK_ON:
-            case CMD_TRACK_OFF:
-            case CMD_STEP_INTO:
-            case CMD_STEP_OVER:
-            case CMD_STEP_CYCLE:
-            case CMD_FINISH_LINE:
-            case CMD_FINISH_FRAME:
-            case CMD_SET_SLIDER:
-            case CMD_INSPECTION_TARGET:
+            case Cmd::HARD_RESET:
+            case Cmd::SOFT_RESET:
+            case Cmd::POWER_ON:
+            case Cmd::POWER_OFF:
+            case Cmd::RUN:
+            case Cmd::PAUSE:
+            case Cmd::WARP_ON:
+            case Cmd::WARP_OFF:
+            case Cmd::TRACK_ON:
+            case Cmd::TRACK_OFF:
+            case Cmd::STEP_INTO:
+            case Cmd::STEP_OVER:
+            case Cmd::STEP_CYCLE:
+            case Cmd::FINISH_LINE:
+            case Cmd::FINISH_FRAME:
+            case Cmd::SET_SLIDER:
+            case Cmd::INSPECTION_TARGET:
 
                 processCommand(cmd);
                 break;
 
-            case CMD_CPU_BRK:
-            case CMD_CPU_NMI:
+            case Cmd::CPU_BRK:
+            case Cmd::CPU_NMI:
              
                 cpu.processCommand(cmd);
                 break;
 
-            case CMD_MOUSE_MOVE_ABS:
-            case CMD_MOUSE_MOVE_REL:
+            case Cmd::MOUSE_MOVE_ABS:
+            case Cmd::MOUSE_MOVE_REL:
 
                 switch (cmd.coord.port) {
 
@@ -477,8 +477,8 @@ Atari::update(CmdQueue &queue)
                 }
                 break;
 
-            case CMD_MOUSE_EVENT:
-            case CMD_JOY_EVENT:
+            case Cmd::MOUSE_EVENT:
+            case Cmd::JOY_EVENT:
 
                 switch (cmd.action.port) {
 
@@ -488,18 +488,18 @@ Atari::update(CmdQueue &queue)
                 }
                 break;
 
-            case CMD_RSH_EXECUTE:
+            case Cmd::RSH_EXECUTE:
 
                 retroShell.exec();
                 break;
 
-            case CMD_CALL:
+            case Cmd::CALL:
 
                 // The sender keeps the function alive (see Emulator::call)
                 (*reinterpret_cast<const std::function<void()> *>(cmd.value2))();
                 break;
 
-            case CMD_FOCUS:
+            case Cmd::FOCUS:
 
                 cmd.value ? focus() : unfocus();
                 break;
@@ -518,10 +518,10 @@ Atari::update(CmdQueue &queue)
     }
 
     // Inform the GUI about a changed machine configuration
-    if (cmdConfig) { msgQueue.put(MSG_CONFIG); }
+    if (cmdConfig) { msgQueue.put(Msg::CONFIG); }
 
     // Inform the GUI about new RetroShell content
-    if (retroShell.isDirty) { retroShell.isDirty = false; msgQueue.put(MSG_RSH_UPDATE); }
+    if (retroShell.isDirty) { retroShell.isDirty = false; msgQueue.put(Msg::RSH_UPDATE); }
 }
 
 void
@@ -555,19 +555,19 @@ Atari::computeFrame()
 
             if (flags & RL::BREAKPOINT) {
 
-                msgQueue.put(MSG_BREAKPOINT_REACHED, CpuMsg {u16(cpu.breakpointPC)});
+                msgQueue.put(Msg::BREAKPOINT_REACHED, CpuMsg {u16(cpu.breakpointPC)});
                 pause = true;
             }
 
             if (flags & RL::WATCHPOINT) {
 
-                msgQueue.put(MSG_WATCHPOINT_REACHED, CpuMsg {u16(cpu.watchpointPC)});
+                msgQueue.put(Msg::WATCHPOINT_REACHED, CpuMsg {u16(cpu.watchpointPC)});
                 pause = true;
             }
 
             if (flags & RL::BEAMTRAP) {
 
-                msgQueue.put(MSG_BEAMTRAP_REACHED, 0);
+                msgQueue.put(Msg::BEAMTRAP_REACHED, 0);
                 pause = true;
             }
 
@@ -578,13 +578,13 @@ Atari::computeFrame()
 
             if (flags & RL::CPU_JAM) {
 
-                msgQueue.put(MSG_CPU_JAMMED);
+                msgQueue.put(Msg::CPU_JAMMED);
                 pause = true;
             }
 
             if (flags & RL::STEP_CYCLE) {
 
-                msgQueue.put(MSG_STEP);
+                msgQueue.put(Msg::STEP);
                 pause = true;
             }
 
@@ -595,7 +595,7 @@ Atari::computeFrame()
                     if (!stepTo.has_value() || stepTo == cpu.getPC0()) {
 
                         clearFlag(RL::STEP_INSTRUCTION);
-                        msgQueue.put(MSG_STEP);
+                        msgQueue.put(Msg::STEP);
                         pause = true;
                     }
                 }
@@ -606,7 +606,7 @@ Atari::computeFrame()
                 if (tia.getX() >= 226) {
 
                     clearFlag(RL::STEP_LINE);
-                    msgQueue.put(MSG_STEP);
+                    msgQueue.put(Msg::STEP);
                     pause = true;
                 }
             }
@@ -616,7 +616,7 @@ Atari::computeFrame()
                 if (flags & RL::STEP_FRAME) {
 
                     clearFlag(RL::STEP_FRAME);
-                    msgQueue.put(MSG_STEP);
+                    msgQueue.put(Msg::STEP);
                     pause = true;
                 }
             }
@@ -624,7 +624,7 @@ Atari::computeFrame()
             flags &= RL::STEP_INSTRUCTION | RL::STEP_LINE | RL::STEP_FRAME | RL::SYNC_THREAD;
 
             if (pause) {
-                throw StateChangeException(STATE_PAUSED);
+                throw StateChangeException(i64(ExecState::PAUSED));
             }
             if (flags & RL::SYNC_THREAD) break;
         }
@@ -691,84 +691,84 @@ Atari::processCommand(const Command &cmd)
 {
     switch (cmd.type) {
 
-        case CMD_SET_SLIDER:
+        case Cmd::SET_SLIDER:
 
             setSlider(cmd.slider.slider, cmd.slider.value, cmd.slider.delay);
             break;
 
-        case CMD_INSPECTION_TARGET:
+        case Cmd::INSPECTION_TARGET:
 
             setAutoInspectionMask(cmd.value);
             break;
 
-        case CMD_HARD_RESET:
+        case Cmd::HARD_RESET:
 
             emulator.hardReset();
             break;
 
-        case CMD_SOFT_RESET:
+        case Cmd::SOFT_RESET:
 
             emulator.softReset();
             break;
 
-        case CMD_POWER_ON:
+        case Cmd::POWER_ON:
 
             emulator.Thread::powerOn();
             break;
 
-        case CMD_POWER_OFF:
+        case Cmd::POWER_OFF:
 
             emulator.Thread::powerOff();
             break;
 
-        case CMD_RUN:
+        case Cmd::RUN:
 
             emulator.run();
             break;
 
-        case CMD_PAUSE:
+        case Cmd::PAUSE:
 
             emulator.pause();
             break;
 
-        case CMD_WARP_ON:
-        case CMD_WARP_OFF:
-        case CMD_TRACK_ON:
-        case CMD_TRACK_OFF:
+        case Cmd::WARP_ON:
+        case Cmd::WARP_OFF:
+        case Cmd::TRACK_ON:
+        case Cmd::TRACK_OFF:
 
             if (cmd.value < 0 || cmd.value > 6) {
                 throw Error(TIARA_ERROR_OPT_INV_ARG, "0...6");
             }
             switch (cmd.type) {
 
-                case CMD_WARP_ON:   emulator.warpOn(isize(cmd.value)); break;
-                case CMD_WARP_OFF:  emulator.warpOff(isize(cmd.value)); break;
-                case CMD_TRACK_ON:  emulator.trackOn(isize(cmd.value)); break;
+                case Cmd::WARP_ON:   emulator.warpOn(isize(cmd.value)); break;
+                case Cmd::WARP_OFF:  emulator.warpOff(isize(cmd.value)); break;
+                case Cmd::TRACK_ON:  emulator.trackOn(isize(cmd.value)); break;
                 default:            emulator.trackOff(isize(cmd.value)); break;
             }
             break;
 
-        case CMD_STEP_INTO:
+        case Cmd::STEP_INTO:
 
             emulator.stepInto();
             break;
 
-        case CMD_STEP_OVER:
+        case Cmd::STEP_OVER:
 
             emulator.stepOver();
             break;
 
-        case CMD_STEP_CYCLE:
+        case Cmd::STEP_CYCLE:
 
             emulator.stepCycle();
             break;
 
-        case CMD_FINISH_LINE:
+        case Cmd::FINISH_LINE:
 
             emulator.finishLine();
             break;
 
-        case CMD_FINISH_FRAME:
+        case Cmd::FINISH_FRAME:
 
             emulator.finishFrame();
             break;
@@ -846,11 +846,11 @@ Atari::processINSEvent()
     u64 mask = data[SLOT_INS];
 
     // Analyze bit mask
-    if (mask & 1LL << AtariClass)           { record(); }
-    if (mask & 1LL << CPUClass)             { cpu.record(); }
-    if (mask & 1LL << MemoryClass)          { mem.record(); }
-    if (mask & 1LL << PIAClass)             { pia.record(); }
-    if (mask & 1LL << TIAClass)             { tia.record(); }
+    if (mask & 1LL << long(Class::Atari))           { record(); }
+    if (mask & 1LL << long(Class::CPU))             { cpu.record(); }
+    if (mask & 1LL << long(Class::Memory))          { mem.record(); }
+    if (mask & 1LL << long(Class::PIA))             { pia.record(); }
+    if (mask & 1LL << long(Class::TIA))             { tia.record(); }
 
     // Reschedule the event
     rescheduleRel<SLOT_INS>(Cycle(inspectionInterval * PAL::CPU_CYCLES_PER_SEC));
@@ -921,7 +921,7 @@ Atari::loadSnapshot(const MediaFile &file)
 
         // Inform the GUI
         // msgQueue.put(vic.pal() ? MSG_PAL : MSG_NTSC);
-        msgQueue.put(MSG_SNAPSHOT_RESTORED);
+        msgQueue.put(Msg::SNAPSHOT_RESTORED);
 
     } catch (...) {
 

@@ -32,12 +32,12 @@ TIA::_initialize()
 {
     for (isize obj = 0; obj < 64; obj++) {
 
-        bool pf = obj & (1 << TIA_PF);
-        bool bl = obj & (1 << TIA_BL);
-        bool m0 = obj & (1 << TIA_M0);
-        bool m1 = obj & (1 << TIA_M1);
-        bool p0 = obj & (1 << TIA_P0);
-        bool p1 = obj & (1 << TIA_P1);
+        bool pf = obj & (1 << int(TIAObject::PF));
+        bool bl = obj & (1 << int(TIAObject::BL));
+        bool m0 = obj & (1 << int(TIAObject::M0));
+        bool m1 = obj & (1 << int(TIAObject::M1));
+        bool p0 = obj & (1 << int(TIAObject::P0));
+        bool p1 = obj & (1 << int(TIAObject::P1));
 
         u32 collision =
         (m0 && p0) << 0  | // CXM0P
@@ -74,10 +74,10 @@ TIA::_initialize()
                     bool col1 = !front && (p1 || m1 || (score && side && pf));
 
                     colorTable[pfp][score][side][obj] =
-                    col0 ? TIA_COLOR_P0 :
-                    col1 ? TIA_COLOR_P1 :
-                    pf || bl ? TIA_COLOR_PF :
-                    TIA_COLOR_BK;
+                    col0 ? TIAColor::P0 :
+                    col1 ? TIAColor::P1 :
+                    pf || bl ? TIAColor::PF :
+                    TIAColor::BK;
                 }
             }
         }
@@ -106,7 +106,7 @@ TIA::_didReset(bool hard)
         rdy = true;
 
         // Reset signals
-        strobe = TIA_VOID;
+        strobe = TIARegister::VOID;
 
         // Reset the screen buffers
         resetEmuTextures();
@@ -158,12 +158,12 @@ TIA::_dump(Category category, std::ostream& os) const
 
         std::vector<string> vec;
 
-        if (config.lockMask & (1LL << reg)) vec.push_back("locked");
-        if (config.watchMask & (1LL << reg)) vec.push_back("watched");
+        if (config.lockMask & (1LL << long(reg))) vec.push_back("locked");
+        if (config.watchMask & (1LL << long(reg))) vec.push_back("watched");
         auto attributes = utl::concat(vec, ", ");
 
         std::stringstream ss;
-        ss << TIARegisterEnum::key(reg) << " (0x" << std::hex << reg << ")";
+        ss << TIARegisterEnum::key(reg) << " (0x" << std::hex << long(reg) << ")";
         os << tab(ss.str());
 
         os << hex(spy(reg));
@@ -199,11 +199,11 @@ TIA::getOption(Opt opt) const
 {
     switch (opt) {
 
-        case OPT_TIA_REVISION:        return config.revision;
-        case OPT_TIA_AUTO_DETECT:     return config.autoDetect;
-        case OPT_TIA_COLLISIONS:      return config.collMask;
-        case OPT_TIA_REG_LOCK:        return config.lockMask;
-        case OPT_TIA_REG_WATCH:       return config.watchMask;
+        case Opt::TIA_REVISION:        return (i64)config.revision;
+        case Opt::TIA_AUTO_DETECT:     return config.autoDetect;
+        case Opt::TIA_COLLISIONS:      return config.collMask;
+        case Opt::TIA_REG_LOCK:        return config.lockMask;
+        case Opt::TIA_REG_WATCH:       return config.watchMask;
 
         default:
             fatalError;
@@ -215,26 +215,26 @@ TIA::checkOption(Opt opt, i64 value)
 {
     switch (opt) {
 
-        case OPT_TIA_REVISION:
+        case Opt::TIA_REVISION:
 
             if (!TIARevisionEnum::isValid(value)) {
                 throw Error(TIARA_ERROR_OPT_INV_ARG, TIARevisionEnum::keyList());
             }
             break;
 
-        case OPT_TIA_AUTO_DETECT:
+        case Opt::TIA_AUTO_DETECT:
 
             break;
 
-        case OPT_TIA_COLLISIONS:
+        case Opt::TIA_COLLISIONS:
 
             if (value < 0 || value > 0xFFFF) {
                 throw Error(TIARA_ERROR_OPT_INV_ARG, "0x0000...0xFFFF");
             }
             break;
 
-        case OPT_TIA_REG_LOCK:
-        case OPT_TIA_REG_WATCH:
+        case Opt::TIA_REG_LOCK:
+        case Opt::TIA_REG_WATCH:
 
             break;
 
@@ -250,32 +250,32 @@ TIA::setOption(Opt opt, i64 value)
 
     switch (opt) {
 
-        case OPT_TIA_REVISION:
+        case Opt::TIA_REVISION:
 
             if (config.revision != TIARevision(value)) {
 
                 config.revision = TIARevision(value);
                 monitor.updateColors();
-                msgQueue.put(MSG_TIA_REVISION, value);
+                msgQueue.put(Msg::TIA_REVISION, value);
             }
             break;
 
-        case OPT_TIA_AUTO_DETECT:
+        case Opt::TIA_AUTO_DETECT:
 
             config.autoDetect = bool(value);
             break;
 
-        case OPT_TIA_COLLISIONS:
+        case Opt::TIA_COLLISIONS:
 
             config.collMask = u16(value);
             break;
 
-        case OPT_TIA_REG_LOCK:
+        case Opt::TIA_REG_LOCK:
 
             config.lockMask = u64(value);
             break;
 
-        case OPT_TIA_REG_WATCH:
+        case Opt::TIA_REG_WATCH:
 
             config.watchMask = u64(value);
             break;

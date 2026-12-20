@@ -22,7 +22,7 @@ class VideoPort final : public SubComponent {
 
     Descriptions descriptions = {{
 
-        .type           = VideoPortClass,
+        .type           = Class::VideoPort,
         .name           = "Video",
         .description    = "Video Port",
         .shell          = "video"
@@ -30,7 +30,7 @@ class VideoPort final : public SubComponent {
 
     Options options = {
 
-        OPT_VID_WHITE_NOISE
+        Opt::VID_WHITE_NOISE
     };
 
     // Current configuration

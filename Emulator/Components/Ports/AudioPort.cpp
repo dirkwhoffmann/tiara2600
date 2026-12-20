@@ -54,7 +54,7 @@ AudioPort::synthesize(long count, double cyclesPerSample)
         muted = isMuted();
 
         // Send the MUTE message
-        msgQueue.put(MSG_MUTE, muted);
+        msgQueue.put(Msg::MUTE, muted);
     }
 
     stream.mutex.lock();
@@ -90,10 +90,10 @@ AudioPort::synthesize(long count, double cyclesPerSample)
 
     switch (config.sampling) {
 
-        case SMP_NONE:      synthesize <SMP_NONE>    (count, cyclesPerSample); break;
-        case SMP_NEAREST:   synthesize <SMP_NEAREST> (count, cyclesPerSample); break;
-        case SMP_LINEAR:    synthesize <SMP_LINEAR>  (count, cyclesPerSample); break;
-        case SMP_AVERAGE:   synthesize <SMP_AVERAGE> (count, cyclesPerSample); break;
+        case SamplingMethod::NONE:      synthesize <SamplingMethod::NONE>    (count, cyclesPerSample); break;
+        case SamplingMethod::NEAREST:   synthesize <SamplingMethod::NEAREST> (count, cyclesPerSample); break;
+        case SamplingMethod::LINEAR:    synthesize <SamplingMethod::LINEAR>  (count, cyclesPerSample); break;
+        case SamplingMethod::AVERAGE:   synthesize <SamplingMethod::AVERAGE> (count, cyclesPerSample); break;
 
         default:
             fatalError;

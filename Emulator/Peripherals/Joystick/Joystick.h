@@ -22,13 +22,13 @@ class Joystick final : public SubComponent, public Inspectable<JoystickInfo> {
 
     Descriptions descriptions = {
         {
-            .type           = JoystickClass,
+            .type           = Class::Joystick,
             .name           = "Joystick1",
             .description    = "Joystick in Port 1",
             .shell          = "joystick1"
         },
         {
-            .type           = JoystickClass,
+            .type           = Class::Joystick,
             .name           = "Joystick2",
             .description    = "Joystick in Port 2",
             .shell          = "joystick2"
@@ -37,10 +37,10 @@ class Joystick final : public SubComponent, public Inspectable<JoystickInfo> {
 
     Options options = {
 
-        OPT_AUTOFIRE,
-        OPT_AUTOFIRE_BURSTS,
-        OPT_AUTOFIRE_BULLETS,
-        OPT_AUTOFIRE_DELAY
+        Opt::AUTOFIRE,
+        Opt::AUTOFIRE_BURSTS,
+        Opt::AUTOFIRE_BULLETS,
+        Opt::AUTOFIRE_DELAY
     };
     
     // Reference to the control port this device belongs to

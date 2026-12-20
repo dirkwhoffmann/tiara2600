@@ -43,7 +43,7 @@ class AudioPort final : public SubComponent, public Inspectable<AudioPortInfo, A
 
     Descriptions descriptions = {{
 
-        .type           = AudioPortClass,
+        .type           = Class::AudioPort,
         .name           = "Audio",
         .description    = "Audio Port",
         .shell          = "audio"
@@ -51,13 +51,13 @@ class AudioPort final : public SubComponent, public Inspectable<AudioPortInfo, A
 
     Options options = {
 
-        OPT_AUD_SAMPLING,
-        OPT_AUD_VOL0,
-        OPT_AUD_VOL1,
-        OPT_AUD_PAN0,
-        OPT_AUD_PAN1,
-        OPT_AUD_VOL_L,
-        OPT_AUD_VOL_R
+        Opt::AUD_SAMPLING,
+        Opt::AUD_VOL0,
+        Opt::AUD_VOL1,
+        Opt::AUD_PAN0,
+        Opt::AUD_PAN1,
+        Opt::AUD_VOL_L,
+        Opt::AUD_VOL_R
     };
 
     // Current configuration
@@ -88,7 +88,7 @@ class AudioPort final : public SubComponent, public Inspectable<AudioPortInfo, A
     utl::Animated<float> volL;
     utl::Animated<float> volR;
 
-    // Used to determine if a MSG_MUTE should be send
+    // Used to determine if a Msg::MUTE should be send
     bool muted = false;
 
     // (sample rate prediction)

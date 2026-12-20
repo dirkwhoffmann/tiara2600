@@ -234,13 +234,13 @@ PIA::pbExternal() const
 {
     u8 result = 0xFF;
 
-    if (atari.slider[SLIDER_RESET]) CLR_BIT(result, 0);
-    if (atari.slider[SLIDER_SELECT]) CLR_BIT(result, 1);
+    if (atari.slider[isize(Slider::RESET)]) CLR_BIT(result, 0);
+    if (atari.slider[isize(Slider::SELECT)]) CLR_BIT(result, 1);
     // In SECAM consoles, this line is hard-wired to the position for black and white
-    auto secam = tia.getTraits().palette == TIA_PALETTE_SECAM;
-    if (atari.slider[SLIDER_COLOR] || secam) CLR_BIT(result, 3);
-    if (atari.slider[SLIDER_DIFFA]) CLR_BIT(result, 6);
-    if (atari.slider[SLIDER_DIFFB]) CLR_BIT(result, 7);
+    auto secam = tia.getTraits().palette == TIAPalette::SECAM;
+    if (atari.slider[isize(Slider::COLOR)] || secam) CLR_BIT(result, 3);
+    if (atari.slider[isize(Slider::DIFFA)]) CLR_BIT(result, 6);
+    if (atari.slider[isize(Slider::DIFFB)]) CLR_BIT(result, 7);
 
     return result;
 }

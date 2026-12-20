@@ -21,30 +21,29 @@ namespace tiara {
 // Enumerations
 //
 
-enum_long(SMP_METHOD)
+enum class SamplingMethod : long
 {
-    SMP_NONE,
-    SMP_NEAREST,
-    SMP_LINEAR,
-    SMP_AVERAGE
+    NONE,
+    NEAREST,
+    LINEAR,
+    AVERAGE
 };
-typedef SMP_METHOD SamplingMethod;
 
 #ifdef __cplusplus
 struct SamplingMethodEnum : utl::Reflectable<SamplingMethodEnum, SamplingMethod>
 {
     static constexpr long minVal = 0;
-    static constexpr long maxVal = SMP_AVERAGE;
+    static constexpr long maxVal = long(SamplingMethod::AVERAGE);
 
     static const char *prefix() { return "SMP"; }
-    static const char *_key(long value)
+    static const char *_key(SamplingMethod value)
     {
         switch (value) {
 
-            case SMP_NONE:     return "NONE";
-            case SMP_NEAREST:  return "NEAREST";
-            case SMP_LINEAR:   return "LINEAR";
-            case SMP_AVERAGE:  return "AVERAGE";
+            case SamplingMethod::NONE:     return "NONE";
+            case SamplingMethod::NEAREST:  return "NEAREST";
+            case SamplingMethod::LINEAR:   return "LINEAR";
+            case SamplingMethod::AVERAGE:  return "AVERAGE";
         }
         return "???";
     }

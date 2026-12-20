@@ -30,35 +30,35 @@ XRay::getOption(Opt opt) const
 {
     switch (opt) {
 
-        case OPT_XRAY_MODE:            return (i64)config.mode;
-        case OPT_XRAY_OVERLAY:         return (i64)config.overlay;
-        case OPT_XRAY_OVERLAY_STYLE:   return (i64)config.displayMode;
-        case OPT_XRAY_OVERLAY_OPACITY: return (i64)config.opacity;
-        case OPT_XRAY_CUT_LAYERS:      return (i64)config.cutLayers;
+        case Opt::XRAY_MODE:            return (i64)config.mode;
+        case Opt::XRAY_OVERLAY:         return (i64)config.overlay;
+        case Opt::XRAY_OVERLAY_STYLE:   return (i64)config.displayMode;
+        case Opt::XRAY_OVERLAY_OPACITY: return (i64)config.opacity;
+        case Opt::XRAY_CUT_LAYERS:      return (i64)config.cutLayers;
 
-        case OPT_XRAY_CHANNEL0:
-        case OPT_XRAY_CHANNEL1:
-        case OPT_XRAY_CHANNEL2:
-        case OPT_XRAY_CHANNEL3:
-        case OPT_XRAY_CHANNEL4:
-        case OPT_XRAY_CHANNEL5:
-        case OPT_XRAY_CHANNEL6:
-        case OPT_XRAY_CHANNEL7:
-        case OPT_XRAY_CHANNEL8:
+        case Opt::XRAY_CHANNEL0:
+        case Opt::XRAY_CHANNEL1:
+        case Opt::XRAY_CHANNEL2:
+        case Opt::XRAY_CHANNEL3:
+        case Opt::XRAY_CHANNEL4:
+        case Opt::XRAY_CHANNEL5:
+        case Opt::XRAY_CHANNEL6:
+        case Opt::XRAY_CHANNEL7:
+        case Opt::XRAY_CHANNEL8:
 
-            return (i64)config.channel[opt - OPT_XRAY_CHANNEL0];
+            return (i64)config.channel[long(opt) - long(Opt::XRAY_CHANNEL0)];
 
-        case OPT_XRAY_COLOR0:
-        case OPT_XRAY_COLOR1:
-        case OPT_XRAY_COLOR2:
-        case OPT_XRAY_COLOR3:
-        case OPT_XRAY_COLOR4:
-        case OPT_XRAY_COLOR5:
-        case OPT_XRAY_COLOR6:
-        case OPT_XRAY_COLOR7:
-        case OPT_XRAY_COLOR8:
+        case Opt::XRAY_COLOR0:
+        case Opt::XRAY_COLOR1:
+        case Opt::XRAY_COLOR2:
+        case Opt::XRAY_COLOR3:
+        case Opt::XRAY_COLOR4:
+        case Opt::XRAY_COLOR5:
+        case Opt::XRAY_COLOR6:
+        case Opt::XRAY_COLOR7:
+        case Opt::XRAY_COLOR8:
 
-            return (i64)config.color[opt - OPT_XRAY_COLOR0];
+            return (i64)config.color[long(opt) - long(Opt::XRAY_COLOR0)];
 
         default:
             fatalError;
@@ -70,53 +70,53 @@ XRay::checkOption(Opt opt, i64 value)
 {
     switch (opt) {
 
-        case OPT_XRAY_MODE:
+        case Opt::XRAY_MODE:
 
             if (!XRayModeEnum::isValid(value)) {
                 throw Error(TIARA_ERROR_OPT_INV_ARG, XRayModeEnum::keyList());
             }
             return;
 
-        case OPT_XRAY_OVERLAY_STYLE:
+        case Opt::XRAY_OVERLAY_STYLE:
 
             if (!XRayDisplayModeEnum::isValid(value)) {
                 throw Error(TIARA_ERROR_OPT_INV_ARG, XRayDisplayModeEnum::keyList());
             }
             return;
 
-        case OPT_XRAY_OVERLAY_OPACITY:
+        case Opt::XRAY_OVERLAY_OPACITY:
 
             if (value < 0 || value > 255) {
                 throw Error(TIARA_ERROR_OPT_INV_ARG, "0...255");
             }
             return;
 
-        case OPT_XRAY_CUT_LAYERS:
+        case Opt::XRAY_CUT_LAYERS:
 
             if (value < 0 || value >= 1 << XRAY_LAYER_COUNT) {
                 throw Error(TIARA_ERROR_OPT_INV_ARG, "0x00...0x7F");
             }
             return;
 
-        case OPT_XRAY_OVERLAY:
-        case OPT_XRAY_CHANNEL0:
-        case OPT_XRAY_CHANNEL1:
-        case OPT_XRAY_CHANNEL2:
-        case OPT_XRAY_CHANNEL3:
-        case OPT_XRAY_CHANNEL4:
-        case OPT_XRAY_CHANNEL5:
-        case OPT_XRAY_CHANNEL6:
-        case OPT_XRAY_CHANNEL7:
-        case OPT_XRAY_CHANNEL8:
-        case OPT_XRAY_COLOR0:
-        case OPT_XRAY_COLOR1:
-        case OPT_XRAY_COLOR2:
-        case OPT_XRAY_COLOR3:
-        case OPT_XRAY_COLOR4:
-        case OPT_XRAY_COLOR5:
-        case OPT_XRAY_COLOR6:
-        case OPT_XRAY_COLOR7:
-        case OPT_XRAY_COLOR8:
+        case Opt::XRAY_OVERLAY:
+        case Opt::XRAY_CHANNEL0:
+        case Opt::XRAY_CHANNEL1:
+        case Opt::XRAY_CHANNEL2:
+        case Opt::XRAY_CHANNEL3:
+        case Opt::XRAY_CHANNEL4:
+        case Opt::XRAY_CHANNEL5:
+        case Opt::XRAY_CHANNEL6:
+        case Opt::XRAY_CHANNEL7:
+        case Opt::XRAY_CHANNEL8:
+        case Opt::XRAY_COLOR0:
+        case Opt::XRAY_COLOR1:
+        case Opt::XRAY_COLOR2:
+        case Opt::XRAY_COLOR3:
+        case Opt::XRAY_COLOR4:
+        case Opt::XRAY_COLOR5:
+        case Opt::XRAY_COLOR6:
+        case Opt::XRAY_COLOR7:
+        case Opt::XRAY_COLOR8:
 
             return;
 
@@ -132,7 +132,7 @@ XRay::setOption(Opt opt, i64 value)
 
     switch (opt) {
 
-        case OPT_XRAY_MODE:
+        case Opt::XRAY_MODE:
         {
             auto wasActive = isActive();
             config.mode = (XRayMode)value;
@@ -141,35 +141,35 @@ XRay::setOption(Opt opt, i64 value)
             if (wasActive && !isActive()) { clear(); tia.resetDmaTextures(); }
             break;
         }
-        case OPT_XRAY_OVERLAY:         config.overlay = bool(value); return;
-        case OPT_XRAY_OVERLAY_STYLE:   config.displayMode = (XRayDisplayMode)value; return;
-        case OPT_XRAY_OVERLAY_OPACITY: config.opacity = u8(value); return;
-        case OPT_XRAY_CUT_LAYERS:      config.cutLayers = u8(value); break;
+        case Opt::XRAY_OVERLAY:         config.overlay = bool(value); return;
+        case Opt::XRAY_OVERLAY_STYLE:   config.displayMode = (XRayDisplayMode)value; return;
+        case Opt::XRAY_OVERLAY_OPACITY: config.opacity = u8(value); return;
+        case Opt::XRAY_CUT_LAYERS:      config.cutLayers = u8(value); break;
 
-        case OPT_XRAY_CHANNEL0:
-        case OPT_XRAY_CHANNEL1:
-        case OPT_XRAY_CHANNEL2:
-        case OPT_XRAY_CHANNEL3:
-        case OPT_XRAY_CHANNEL4:
-        case OPT_XRAY_CHANNEL5:
-        case OPT_XRAY_CHANNEL6:
-        case OPT_XRAY_CHANNEL7:
-        case OPT_XRAY_CHANNEL8:
+        case Opt::XRAY_CHANNEL0:
+        case Opt::XRAY_CHANNEL1:
+        case Opt::XRAY_CHANNEL2:
+        case Opt::XRAY_CHANNEL3:
+        case Opt::XRAY_CHANNEL4:
+        case Opt::XRAY_CHANNEL5:
+        case Opt::XRAY_CHANNEL6:
+        case Opt::XRAY_CHANNEL7:
+        case Opt::XRAY_CHANNEL8:
 
-            config.channel[opt - OPT_XRAY_CHANNEL0] = bool(value);
+            config.channel[long(opt) - long(Opt::XRAY_CHANNEL0)] = bool(value);
             break;
 
-        case OPT_XRAY_COLOR0:
-        case OPT_XRAY_COLOR1:
-        case OPT_XRAY_COLOR2:
-        case OPT_XRAY_COLOR3:
-        case OPT_XRAY_COLOR4:
-        case OPT_XRAY_COLOR5:
-        case OPT_XRAY_COLOR6:
-        case OPT_XRAY_COLOR7:
-        case OPT_XRAY_COLOR8:
+        case Opt::XRAY_COLOR0:
+        case Opt::XRAY_COLOR1:
+        case Opt::XRAY_COLOR2:
+        case Opt::XRAY_COLOR3:
+        case Opt::XRAY_COLOR4:
+        case Opt::XRAY_COLOR5:
+        case Opt::XRAY_COLOR6:
+        case Opt::XRAY_COLOR7:
+        case Opt::XRAY_COLOR8:
 
-            config.color[opt - OPT_XRAY_COLOR0] = u32(value);
+            config.color[long(opt) - long(Opt::XRAY_COLOR0)] = u32(value);
             break;
 
         default:

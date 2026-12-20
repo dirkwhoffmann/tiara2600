@@ -23,7 +23,7 @@ class CartPort final : public SubComponent {
 
     Descriptions descriptions = {{
 
-        .type           = CartPortClass,
+        .type           = Class::CartPort,
         .name           = "CartPort",
         .description    = "Cartridge Port",
         .shell          = "cart"
@@ -31,7 +31,7 @@ class CartPort final : public SubComponent {
 
     Options options = {
 
-        OPT_CART_TYPE
+        Opt::CART_TYPE
     };
 
     // Current configuration
@@ -48,7 +48,7 @@ public:
     // Describes the attached cartridge
     CartTraits traits = {
 
-        .cartType       = CART_NONE,
+        .cartType       = CartType::NONE,
         .sha1           = "",
         .name           = "",
         .manufacturer   = "",
@@ -57,7 +57,7 @@ public:
     };
 
     // The predicted type (as provided by the CartFile)
-    CartType predictedCartType = CART_NONE;
+    CartType predictedCartType = CartType::NONE;
 
     // Video standard and controller (as provided by the CartFile)
     CartVideo video = CartVideo::UNKNOWN;

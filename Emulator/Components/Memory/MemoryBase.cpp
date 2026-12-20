@@ -44,7 +44,7 @@ Memory::getOption(Opt option) const
 {
     switch (option) {
 
-        case OPT_MEM_HEATMAP:       return config.heatmap;
+        case Opt::MEM_HEATMAP:       return config.heatmap;
 
         default:
             fatalError;
@@ -56,7 +56,7 @@ Memory::checkOption(Opt opt, i64 value)
 {
     switch (opt) {
 
-        case OPT_MEM_HEATMAP:
+        case Opt::MEM_HEATMAP:
 
             return;
 
@@ -72,7 +72,7 @@ Memory::setOption(Opt opt, i64 value)
     
     switch (opt) {
 
-        case OPT_MEM_HEATMAP:
+        case Opt::MEM_HEATMAP:
 
             config.heatmap = (bool)value;
             return;

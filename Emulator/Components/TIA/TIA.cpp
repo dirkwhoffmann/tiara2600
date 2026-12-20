@@ -107,66 +107,66 @@ TIA::spy(TIARegister reg) const
 
     switch (reg) {
 
-        case TIA_VSYNC:     return vs;
-        case TIA_VBLANK:    return vblank;
-        case TIA_WSYNC:     return strobe == reg ? 1 : 0;
-        case TIA_RSYNC:     return strobe == reg ? 1 : 0;
-        case TIA_NUSIZ0:    return (u8)p0.getNUSIZ();
-        case TIA_NUSIZ1:    return (u8)p1.getNUSIZ();
-        case TIA_COLUP0:    return colup0;
-        case TIA_COLUP1:    return colup1;
-        case TIA_COLUPF:    return colupf;
-        case TIA_COLUBK:    return colubk;
-        case TIA_CTRLPF:    return ctrlpf;
-        case TIA_REFP0:     return p0.getREFP();
-        case TIA_REFP1:     return p1.getREFP();
-        case TIA_PF0:       return pf.spyPF0();
-        case TIA_PF1:       return pf.spyPF1();
-        case TIA_PF2:       return pf.spyPF2();
-        case TIA_RESP0:     return strobe == reg ? 1 : 0;
-        case TIA_RESP1:     return strobe == reg ? 1 : 0;
-        case TIA_RESM0:     return strobe == reg ? 1 : 0;
-        case TIA_RESM1:     return strobe == reg ? 1 : 0;
-        case TIA_RESBL:     return strobe == reg ? 1 : 0;
-        case TIA_AUDC0:     return audio[0].getAUDC();
-        case TIA_AUDC1:     return audio[1].getAUDC();
-        case TIA_AUDF0:     return audio[0].getAUDF();
-        case TIA_AUDF1:     return audio[1].getAUDF();
-        case TIA_AUDV0:     return audio[0].getAUDV();
-        case TIA_AUDV1:     return audio[1].getAUDV();
-        case TIA_GRP0:      return p0.getGRP();
-        case TIA_GRP1:      return p1.getGRP();
-        case TIA_ENAM0:     return m0.spyENAM();
-        case TIA_ENAM1:     return m1.spyENAM();
-        case TIA_ENABL:     return bl.spyENABL();
-        case TIA_HMP0:      return p0ec.spyHM();
-        case TIA_HMP1:      return p1ec.spyHM();
-        case TIA_HMM0:      return m0ec.spyHM();
-        case TIA_HMM1:      return m1ec.spyHM();
-        case TIA_HMBL:      return blec.spyHM();
-        case TIA_VDELP0:    return p0.getVDELP();
-        case TIA_VDELP1:    return p1.getVDELP();
-        case TIA_VDELBL:    return bl.spyVDELBL();
-        case TIA_RESMP0:    return m0.spyRESMP();
-        case TIA_RESMP1:    return m1.spyRESMP();
-        case TIA_HMOVE:     return strobe == reg ? 1 : 0;
-        case TIA_HMCLR:     return strobe == reg ? 1 : 0;
-        case TIA_CXCLR:     return strobe == reg ? 1 : 0;
+        case TIARegister::VSYNC:     return vs;
+        case TIARegister::VBLANK:    return vblank;
+        case TIARegister::WSYNC:     return strobe == reg ? 1 : 0;
+        case TIARegister::RSYNC:     return strobe == reg ? 1 : 0;
+        case TIARegister::NUSIZ0:    return (u8)p0.getNUSIZ();
+        case TIARegister::NUSIZ1:    return (u8)p1.getNUSIZ();
+        case TIARegister::COLUP0:    return colup0;
+        case TIARegister::COLUP1:    return colup1;
+        case TIARegister::COLUPF:    return colupf;
+        case TIARegister::COLUBK:    return colubk;
+        case TIARegister::CTRLPF:    return ctrlpf;
+        case TIARegister::REFP0:     return p0.getREFP();
+        case TIARegister::REFP1:     return p1.getREFP();
+        case TIARegister::PF0:       return pf.spyPF0();
+        case TIARegister::PF1:       return pf.spyPF1();
+        case TIARegister::PF2:       return pf.spyPF2();
+        case TIARegister::RESP0:     return strobe == reg ? 1 : 0;
+        case TIARegister::RESP1:     return strobe == reg ? 1 : 0;
+        case TIARegister::RESM0:     return strobe == reg ? 1 : 0;
+        case TIARegister::RESM1:     return strobe == reg ? 1 : 0;
+        case TIARegister::RESBL:     return strobe == reg ? 1 : 0;
+        case TIARegister::AUDC0:     return audio[0].getAUDC();
+        case TIARegister::AUDC1:     return audio[1].getAUDC();
+        case TIARegister::AUDF0:     return audio[0].getAUDF();
+        case TIARegister::AUDF1:     return audio[1].getAUDF();
+        case TIARegister::AUDV0:     return audio[0].getAUDV();
+        case TIARegister::AUDV1:     return audio[1].getAUDV();
+        case TIARegister::GRP0:      return p0.getGRP();
+        case TIARegister::GRP1:      return p1.getGRP();
+        case TIARegister::ENAM0:     return m0.spyENAM();
+        case TIARegister::ENAM1:     return m1.spyENAM();
+        case TIARegister::ENABL:     return bl.spyENABL();
+        case TIARegister::HMP0:      return p0ec.spyHM();
+        case TIARegister::HMP1:      return p1ec.spyHM();
+        case TIARegister::HMM0:      return m0ec.spyHM();
+        case TIARegister::HMM1:      return m1ec.spyHM();
+        case TIARegister::HMBL:      return blec.spyHM();
+        case TIARegister::VDELP0:    return p0.getVDELP();
+        case TIARegister::VDELP1:    return p1.getVDELP();
+        case TIARegister::VDELBL:    return bl.spyVDELBL();
+        case TIARegister::RESMP0:    return m0.spyRESMP();
+        case TIARegister::RESMP1:    return m1.spyRESMP();
+        case TIARegister::HMOVE:     return strobe == reg ? 1 : 0;
+        case TIARegister::HMCLR:     return strobe == reg ? 1 : 0;
+        case TIARegister::CXCLR:     return strobe == reg ? 1 : 0;
 
-        case TIA_CXM0P:     return setCX(u8(mask() << 6));
-        case TIA_CXM1P:     return setCX(u8(mask() << 4));
-        case TIA_CXP0FB:    return setCX(u8(mask() << 2));
-        case TIA_CXP1FB:    return setCX(u8(mask() << 0));
-        case TIA_CXM0FB:    return setCX(u8(mask() >> 2));
-        case TIA_CXM1FB:    return setCX(u8(mask() >> 4));
-        case TIA_CXBLPF:    return setCX(u8(mask() >> 6));
-        case TIA_CXPPMM:    return setCX(u8(mask() >> 8));
-        case TIA_INPT0:     return inpt[0] | (atari.dataBus & 0x3F);
-        case TIA_INPT1:     return inpt[1] | (atari.dataBus & 0x3F);
-        case TIA_INPT2:     return inpt[2] | (atari.dataBus & 0x3F);
-        case TIA_INPT3:     return inpt[3] | (atari.dataBus & 0x3F);
-        case TIA_INPT4:     return inpt[4] | (atari.dataBus & 0x3F);
-        case TIA_INPT5:     return inpt[5] | (atari.dataBus & 0x3F);
+        case TIARegister::CXM0P:     return setCX(u8(mask() << 6));
+        case TIARegister::CXM1P:     return setCX(u8(mask() << 4));
+        case TIARegister::CXP0FB:    return setCX(u8(mask() << 2));
+        case TIARegister::CXP1FB:    return setCX(u8(mask() << 0));
+        case TIARegister::CXM0FB:    return setCX(u8(mask() >> 2));
+        case TIARegister::CXM1FB:    return setCX(u8(mask() >> 4));
+        case TIARegister::CXBLPF:    return setCX(u8(mask() >> 6));
+        case TIARegister::CXPPMM:    return setCX(u8(mask() >> 8));
+        case TIARegister::INPT0:     return inpt[0] | (atari.dataBus & 0x3F);
+        case TIARegister::INPT1:     return inpt[1] | (atari.dataBus & 0x3F);
+        case TIARegister::INPT2:     return inpt[2] | (atari.dataBus & 0x3F);
+        case TIARegister::INPT3:     return inpt[3] | (atari.dataBus & 0x3F);
+        case TIARegister::INPT4:     return inpt[4] | (atari.dataBus & 0x3F);
+        case TIARegister::INPT5:     return inpt[5] | (atari.dataBus & 0x3F);
 
         default:
 
@@ -181,13 +181,13 @@ TIA::spy(TIARegister reg) const
 void
 TIA::poke(TIARegister reg, u8 val)
 {
-    if (config.lockMask & (1LL << reg)) {
+    if (config.lockMask & (1LL << long(reg))) {
 
         debug(TIA_REG_DEBUG, "Blocking write to %s\n", TIARegisterEnum::key(reg));
         return;
     }
 
-    if (config.watchMask & (1LL << reg)) {
+    if (config.watchMask & (1LL << long(reg))) {
 
         atari.signalWatchpoint();
         debug(TIA_REG_DEBUG, "Interrupting write to %s\n", TIARegisterEnum::key(reg));
@@ -201,43 +201,43 @@ TIA::poke(TIARegister reg, u8 val)
 
     switch(reg) {
 
-        case TIA_VSYNC:
+        case TIARegister::VSYNC:
 
             vsedge = RISING_EDGE(vs, val & 0x02);
             vs = val & 0x02;
             break;
 
-        case TIA_VBLANK:    strobe = reg; break;
-        case TIA_WSYNC:     strobe = reg; break;
-        case TIA_RSYNC:     strobe = reg; break;
-        case TIA_NUSIZ0:    strobe = reg; break;
-        case TIA_NUSIZ1:    strobe = reg; break;
+        case TIARegister::VBLANK:    strobe = reg; break;
+        case TIARegister::WSYNC:     strobe = reg; break;
+        case TIARegister::RSYNC:     strobe = reg; break;
+        case TIARegister::NUSIZ0:    strobe = reg; break;
+        case TIARegister::NUSIZ1:    strobe = reg; break;
 
-        case TIA_COLUP0:
+        case TIARegister::COLUP0:
 
             colup0 = val & 0b11111110;
-            rgba[TIA_COLOR_P0] = monitor.getColor(colup0 >> 1);
+            rgba[isize(TIAColor::P0)] = monitor.getColor(colup0 >> 1);
             break;
 
-        case TIA_COLUP1:
+        case TIARegister::COLUP1:
 
             colup1 = val & 0b11111110;
-            rgba[TIA_COLOR_P1] = monitor.getColor(colup1 >> 1);
+            rgba[isize(TIAColor::P1)] = monitor.getColor(colup1 >> 1);
             break;
 
-        case TIA_COLUPF:
+        case TIARegister::COLUPF:
 
             colupf = val & 0b11111110;
-            rgba[TIA_COLOR_PF] = monitor.getColor(colupf >> 1);
+            rgba[isize(TIAColor::PF)] = monitor.getColor(colupf >> 1);
             break;
 
-        case TIA_COLUBK:
+        case TIARegister::COLUBK:
 
             colubk = val & 0b11111110;
-            rgba[TIA_COLOR_BK] = monitor.getColor(colubk >> 1);
+            rgba[isize(TIAColor::BK)] = monitor.getColor(colubk >> 1);
             break;
 
-        case TIA_CTRLPF:
+        case TIARegister::CTRLPF:
 
             ctrlpf = val & 0b00110111;
             score = !!GET_BIT(val, 1);
@@ -246,42 +246,42 @@ TIA::poke(TIARegister reg, u8 val)
             bl.pokeCTLRPF(val);
             break;
 
-        case TIA_REFP0:     p0.pokeREFP(val); break;
-        case TIA_REFP1:     p1.pokeREFP(val); break;
-        case TIA_PF0:       pf.setPF0(val); break;
-        case TIA_PF1:       pf.setPF1(val); break;
-        case TIA_PF2:       pf.setPF2(val); break;
-        case TIA_RESP0:     strobe = reg; break;
-        case TIA_RESP1:     strobe = reg; break;
-        case TIA_RESM0:     strobe = reg; break;
-        case TIA_RESM1:     strobe = reg; break;
-        case TIA_RESBL:     strobe = reg; break;
+        case TIARegister::REFP0:     p0.pokeREFP(val); break;
+        case TIARegister::REFP1:     p1.pokeREFP(val); break;
+        case TIARegister::PF0:       pf.setPF0(val); break;
+        case TIARegister::PF1:       pf.setPF1(val); break;
+        case TIARegister::PF2:       pf.setPF2(val); break;
+        case TIARegister::RESP0:     strobe = reg; break;
+        case TIARegister::RESP1:     strobe = reg; break;
+        case TIARegister::RESM0:     strobe = reg; break;
+        case TIARegister::RESM1:     strobe = reg; break;
+        case TIARegister::RESBL:     strobe = reg; break;
 
-        case TIA_AUDC0:     audio[0].pokeAUDC(val); break;
-        case TIA_AUDC1:     audio[1].pokeAUDC(val); break;
-        case TIA_AUDF0:     audio[0].pokeAUDF(val); break;
-        case TIA_AUDF1:     audio[1].pokeAUDF(val); break;
-        case TIA_AUDV0:     audio[0].pokeAUDV(val); break;
-        case TIA_AUDV1:     audio[1].pokeAUDV(val); break;
+        case TIARegister::AUDC0:     audio[0].pokeAUDC(val); break;
+        case TIARegister::AUDC1:     audio[1].pokeAUDC(val); break;
+        case TIARegister::AUDF0:     audio[0].pokeAUDF(val); break;
+        case TIARegister::AUDF1:     audio[1].pokeAUDF(val); break;
+        case TIARegister::AUDV0:     audio[0].pokeAUDV(val); break;
+        case TIARegister::AUDV1:     audio[1].pokeAUDV(val); break;
 
-        case TIA_GRP0:      strobe = reg; break;
-        case TIA_GRP1:      strobe = reg; break;
-        case TIA_ENAM0:     m0.pokeENAM(val); break;
-        case TIA_ENAM1:     m1.pokeENAM(val); break;
-        case TIA_ENABL:     bl.pokeENABL(val); break;
-        case TIA_HMP0:      strobe = reg; break;
-        case TIA_HMP1:      strobe = reg; break;
-        case TIA_HMM0:      strobe = reg; break;
-        case TIA_HMM1:      strobe = reg; break;
-        case TIA_HMBL:      strobe = reg; break;
-        case TIA_VDELP0:    p0.pokeVDELP(val); break;
-        case TIA_VDELP1:    p1.pokeVDELP(val); break;
-        case TIA_VDELBL:    bl.pokeVDELBL(val); break;
-        case TIA_RESMP0:    m0.pokeRESMP(val); break;
-        case TIA_RESMP1:    m1.pokeRESMP(val); break;
-        case TIA_HMOVE:     strobe = reg; break;
+        case TIARegister::GRP0:      strobe = reg; break;
+        case TIARegister::GRP1:      strobe = reg; break;
+        case TIARegister::ENAM0:     m0.pokeENAM(val); break;
+        case TIARegister::ENAM1:     m1.pokeENAM(val); break;
+        case TIARegister::ENABL:     bl.pokeENABL(val); break;
+        case TIARegister::HMP0:      strobe = reg; break;
+        case TIARegister::HMP1:      strobe = reg; break;
+        case TIARegister::HMM0:      strobe = reg; break;
+        case TIARegister::HMM1:      strobe = reg; break;
+        case TIARegister::HMBL:      strobe = reg; break;
+        case TIARegister::VDELP0:    p0.pokeVDELP(val); break;
+        case TIARegister::VDELP1:    p1.pokeVDELP(val); break;
+        case TIARegister::VDELBL:    bl.pokeVDELBL(val); break;
+        case TIARegister::RESMP0:    m0.pokeRESMP(val); break;
+        case TIARegister::RESMP1:    m1.pokeRESMP(val); break;
+        case TIARegister::HMOVE:     strobe = reg; break;
 
-        case TIA_HMCLR:
+        case TIARegister::HMCLR:
 
             blec.setHM(0);
             p0ec.setHM(0);
@@ -290,25 +290,25 @@ TIA::poke(TIARegister reg, u8 val)
             m1ec.setHM(0);
             break;
 
-        case TIA_CXCLR:
+        case TIARegister::CXCLR:
 
             cx = 0;
             break;
 
-        case TIA_CXM0P:
-        case TIA_CXM1P:
-        case TIA_CXP0FB:
-        case TIA_CXP1FB:
-        case TIA_CXM0FB:
-        case TIA_CXM1FB:
-        case TIA_CXBLPF:
-        case TIA_CXPPMM:
-        case TIA_INPT0:
-        case TIA_INPT1:
-        case TIA_INPT2:
-        case TIA_INPT3:
-        case TIA_INPT4:
-        case TIA_INPT5:
+        case TIARegister::CXM0P:
+        case TIARegister::CXM1P:
+        case TIARegister::CXP0FB:
+        case TIARegister::CXP1FB:
+        case TIARegister::CXM0FB:
+        case TIARegister::CXM1FB:
+        case TIARegister::CXBLPF:
+        case TIARegister::CXPPMM:
+        case TIARegister::INPT0:
+        case TIARegister::INPT1:
+        case TIARegister::INPT2:
+        case TIARegister::INPT3:
+        case TIARegister::INPT4:
+        case TIARegister::INPT5:
 
             xfiles("Write to read-only TIA register %s\n", TIARegisterEnum::key(reg));
             break;
@@ -354,23 +354,23 @@ TIA::execute()
     if (!rdy) haltCycles++;
 
     // Cycle 0
-    hc.execute(true, strobe == TIA_RSYNC);
+    hc.execute(true, strobe == TIARegister::RSYNC);
     hc.phi1() ? execute <fastPath, 1, 0> (0) :
     hc.phi2() ? execute <fastPath, 0, 1> (0) : execute <fastPath, 0, 0> (0);
 
     // Cycle 1
-    hc.execute(true, strobe == TIA_RSYNC);
+    hc.execute(true, strobe == TIARegister::RSYNC);
     hc.phi1() ? execute <fastPath, 1, 0> (1) :
     hc.phi2() ? execute <fastPath, 0, 1> (1) : execute <fastPath, 0, 0> (1);
 
-    strobe = TIA_VOID;
+    strobe = TIARegister::VOID;
 
     // Cycle 2
-    hc.execute(true, strobe == TIA_RSYNC);
+    hc.execute(true, strobe == TIARegister::RSYNC);
     hc.phi1() ? execute <fastPath, 1, 0> (2) :
     hc.phi2() ? execute <fastPath, 0, 1> (2) : execute <fastPath, 0, 0> (2);
 
-    xray.reg = TIA_VOID;
+    xray.reg = TIARegister::VOID;
 
     // VSYNC logic
     if (vsedge) { atari.eofHandler(); }
@@ -428,7 +428,7 @@ TIA::execute(isize cycle)
     // Extra-clocking logic
     //
 
-    sec.execute <fastPath, phi1, phi2> (strobe == TIA_HMOVE);
+    sec.execute <fastPath, phi1, phi2> (strobe == TIARegister::HMOVE);
 
     if (sec.get()) {
 
@@ -469,7 +469,7 @@ TIA::execute(isize cycle)
     //
 
     // The start of a new line has priority over WSYNC
-    if (bool value = shb || (rdy && strobe != TIA_WSYNC); value != rdy) {
+    if (bool value = shb || (rdy && strobe != TIARegister::WSYNC); value != rdy) {
 
         rdy = value;
         rdy ? cpu.releaseRdyLine(1) : cpu.pullDownRdyLine(1);
@@ -509,11 +509,11 @@ TIA::execute(isize cycle)
     auto p0ecEnabled = phi1 && p0ec.enabled();
     auto p1ecEnabled = phi1 && p1ec.enabled();
 
-    if (blecEnabled) bl.execute(true, strobe == TIA_RESBL);
-    if (m0ecEnabled) m0.execute(true, strobe == TIA_RESM0, p0);
-    if (m1ecEnabled) m1.execute(true, strobe == TIA_RESM1, p1);
-    if (p0ecEnabled) p0.execute(true, strobe == TIA_RESP0);
-    if (p1ecEnabled) p1.execute(true, strobe == TIA_RESP1);
+    if (blecEnabled) bl.execute(true, strobe == TIARegister::RESBL);
+    if (m0ecEnabled) m0.execute(true, strobe == TIARegister::RESM0, p0);
+    if (m1ecEnabled) m1.execute(true, strobe == TIARegister::RESM1, p1);
+    if (p0ecEnabled) p0.execute(true, strobe == TIARegister::RESP0);
+    if (p1ecEnabled) p1.execute(true, strobe == TIARegister::RESP1);
 
 
     //
@@ -524,26 +524,26 @@ TIA::execute(isize cycle)
 
     u32 texel = 0xFF000000;
     isize index = 0;
-    TIAColor color = TIA_COLOR_BK;
+    TIAColor color = TIAColor::BK;
 
     if (!vb) {
 
         index =
-        (pf.get() ? (1 << TIA_PF) : 0) |
-        (bl.get() ? (1 << TIA_BL) : 0) |
-        (m0.get() ? (1 << TIA_M0) : 0) |
-        (m1.get() ? (1 << TIA_M1) : 0) |
-        (p0.get() ? (1 << TIA_P0) : 0) |
-        (p1.get() ? (1 << TIA_P1) : 0) ;
+        (pf.get() ? (1 << int(TIAObject::PF)) : 0) |
+        (bl.get() ? (1 << int(TIAObject::BL)) : 0) |
+        (m0.get() ? (1 << int(TIAObject::M0)) : 0) |
+        (m1.get() ? (1 << int(TIAObject::M1)) : 0) |
+        (p0.get() ? (1 << int(TIAObject::P0)) : 0) |
+        (p1.get() ? (1 << int(TIAObject::P1)) : 0) ;
 
         cx |= collisonTable[index];
 
         if (hb.get()) {
 
             color = colorTable[pfp][score][x >= 148][index];
-            assert(color >= 0 && color < 4);
+            assert(isize(color) >= 0 && isize(color) < 4);
 
-            texel = rgba[color];
+            texel = rgba[isize(color)];
         }
     }
 
@@ -565,11 +565,11 @@ TIA::execute(isize cycle)
     p0ecEnabled = phi1 && p0ec.enabled();
     p1ecEnabled = phi1 && p1ec.enabled();
 
-    bl.execute(motck && !blecEnabled, strobe == TIA_RESBL);
-    m0.execute(motck && !m0ecEnabled, strobe == TIA_RESM0, p0);
-    m1.execute(motck && !m1ecEnabled, strobe == TIA_RESM1, p1);
-    p0.execute(motck && !p0ecEnabled, strobe == TIA_RESP0);
-    p1.execute(motck && !p1ecEnabled, strobe == TIA_RESP1);
+    bl.execute(motck && !blecEnabled, strobe == TIARegister::RESBL);
+    m0.execute(motck && !m0ecEnabled, strobe == TIARegister::RESM0, p0);
+    m1.execute(motck && !m1ecEnabled, strobe == TIARegister::RESM1, p1);
+    p0.execute(motck && !p0ecEnabled, strobe == TIARegister::RESP0);
+    p1.execute(motck && !p1ecEnabled, strobe == TIARegister::RESP1);
 
 
     //
@@ -580,7 +580,7 @@ TIA::execute(isize cycle)
 
         switch (strobe) {
 
-            case TIA_VBLANK:
+            case TIARegister::VBLANK:
 
                 vblank = atari.dataBus & 0b11000010;
 
@@ -589,15 +589,15 @@ TIA::execute(isize cycle)
                 updateInpt();
                 break;
 
-            case TIA_NUSIZ0:    p0.pokeNUSIZ(dataBus); m0.pokeNUSIZ(dataBus); break;
-            case TIA_NUSIZ1:    p1.pokeNUSIZ(dataBus); m1.pokeNUSIZ(dataBus); break;
-            case TIA_GRP0:      p0.pokeGRP(dataBus); p1.vshift(); break;
-            case TIA_GRP1:      p1.pokeGRP(dataBus); p0.vshift(); bl.vshift(); break;
-            case TIA_HMP0:      p0ec.setHM(dataBus); break;
-            case TIA_HMP1:      p1ec.setHM(dataBus); break;
-            case TIA_HMM0:      m0ec.setHM(dataBus); break;
-            case TIA_HMM1:      m1ec.setHM(dataBus); break;
-            case TIA_HMBL:      blec.setHM(dataBus); break;
+            case TIARegister::NUSIZ0:    p0.pokeNUSIZ(dataBus); m0.pokeNUSIZ(dataBus); break;
+            case TIARegister::NUSIZ1:    p1.pokeNUSIZ(dataBus); m1.pokeNUSIZ(dataBus); break;
+            case TIARegister::GRP0:      p0.pokeGRP(dataBus); p1.vshift(); break;
+            case TIARegister::GRP1:      p1.pokeGRP(dataBus); p0.vshift(); bl.vshift(); break;
+            case TIARegister::HMP0:      p0ec.setHM(dataBus); break;
+            case TIARegister::HMP1:      p1ec.setHM(dataBus); break;
+            case TIARegister::HMM0:      m0ec.setHM(dataBus); break;
+            case TIARegister::HMM1:      m1ec.setHM(dataBus); break;
+            case TIARegister::HMBL:      blec.setHM(dataBus); break;
 
             default:
 
@@ -638,7 +638,7 @@ TIA::eofHandler()
     if (config.autoDetect && config.revision != videoPort.predict()) {
 
         trace(true, "Switching to %s\n", TIARevisionEnum::key(videoPort.predict()));
-        setOption(OPT_TIA_REVISION, videoPort.predict());
+        setOption(Opt::TIA_REVISION, i64(videoPort.predict()));
     }
 
     // Finish the X-Ray texture
