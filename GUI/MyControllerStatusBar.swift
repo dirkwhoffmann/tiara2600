@@ -117,7 +117,9 @@ extension MyController {
 
             let state = emu.cpu.info
             // print("cycle = \(state.cycle)")
-            speedometer.updateWith(cycle: state.cycle, gpuFrame: renderer.frames)
+            speedometer.updateWith(cycle: state.cycle,
+                                   emuFrame: Int64(emu.atari.info.frame),
+                                   gpuFrame: renderer.frames)
 
             switch activityType.selectedTag() {
 
@@ -143,7 +145,7 @@ extension MyController {
                 setColor(color: [.systemGreen, .systemGreen, .systemGreen, .systemYellow, .systemRed])
 
             case 3:
-                let fps = speedometer.gpsFps
+                let fps = speedometer.gpuFps
                 activityBar.maxValue = 120
                 activityBar.doubleValue = fps
                 activityInfo.stringValue = String(format: "%d FPS", Int(fps))

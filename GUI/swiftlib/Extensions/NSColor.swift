@@ -1,5 +1,5 @@
 // -----------------------------------------------------------------------------
-// This file is part of Tiara2600
+// This file is part of swiftlib (Swift Helper Library)
 //
 // Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
 // Licensed under the GNU General Public License v3
@@ -28,10 +28,6 @@ extension NSColor {
     
     static var warningColor: NSColor {
         return NSColor(named: NSColor.Name("warningColor"))!
-    }
-    
-    static var recordingColor: NSColor {
-        return NSColor(named: NSColor.Name("recordingColor"))!
     }
 
     convenience init(r: Int, g: Int, b: Int, a: Int = 255) {
@@ -92,15 +88,6 @@ extension NSColor {
         
         return (r, g, b, 255)
     }
-    
-    var gpuColor: Int {
-        
-        let r = Int(redComponent * 255)
-        let g = Int(greenComponent * 255)
-        let b = Int(blueComponent * 255)
-
-        return (0xFF << 24) | (b << 16) | (g << 8) | r
-    }
 
     func adjust(brightness: CGFloat, saturation: CGFloat) -> NSColor {
 
@@ -117,5 +104,13 @@ extension NSColor {
 
         return NSColor(hue: h, saturation: s, brightness: b, alpha: a)
     }
+    
+    var gpuColor: Int {
+        
+        let r = Int(redComponent * 255)
+        let g = Int(greenComponent * 255)
+        let b = Int(blueComponent * 255)
 
+        return (0xFF << 24) | (b << 16) | (g << 8) | r
+    }
 }

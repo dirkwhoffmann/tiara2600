@@ -71,22 +71,8 @@ extension Renderer {
         }
     }
 
-    /* Applies all machine-specific shader options. Tiara's settings scale
-     * the shader parameters differently than the shared renderer does (see
-     * Configuration), so the values are reapplied with Tiara's scaling.
-     */
-    func updateMachineShaderOptions() {
-
-        shaderOptions.blurRadius = Float(config.blurRadius) / 1000.0
-        shaderOptions.bloomRadius = Float(config.bloomRadius) / 1000.0
-        shaderOptions.bloomBrightness = Float(config.bloomBrightness) / 1000.0
-        shaderOptions.bloomWeight = Float(config.bloomWeight) / 1000.0
-        shaderOptions.dotMaskBrightness = Float(config.dotMaskBrightness) / 1000.0
-        shaderOptions.scanlineBrightness = Float(config.scanlineBrightness) / 1000.0
-        shaderOptions.scanlineWeight = Float(config.scanlineWeight) / 1000.0
-        shaderOptions.disalignmentH = Float(config.disalignmentH) / 1000000.0
-        shaderOptions.disalignmentV = Float(config.disalignmentV) / 1000000.0
-    }
+    // Applies all machine-specific shader options
+    func updateMachineShaderOptions() { }
 
     // Applies a shader option the shared renderer doesn't know about
     func updateMachineShaderOption(_ option: Opt, value: Int64) { }

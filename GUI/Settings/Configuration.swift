@@ -247,7 +247,7 @@ class Configuration {
         get { return emu?.get(.MON_BLUR) ?? 0 }
         set {
             emu?.setAsync(.MON_BLUR, value: newValue)
-            renderer.shaderOptions.blur = Int32(newValue)
+            renderer.updateShaderOption(.MON_BLUR, value: Int64(newValue))
         }
     }
 
@@ -255,7 +255,7 @@ class Configuration {
         get { return emu?.get(.MON_BLUR_RADIUS) ?? 0 }
         set {
             emu?.setAsync(.MON_BLUR_RADIUS, value: newValue)
-            renderer.shaderOptions.blurRadius = Float(newValue) / 1000.0
+            renderer.updateShaderOption(.MON_BLUR_RADIUS, value: Int64(newValue))
         }
     }
 
@@ -264,7 +264,7 @@ class Configuration {
         set {
             if ressourceManager.selectBloomFilter(newValue) {
                 emu?.setAsync(.MON_BLOOM, value: newValue)
-                renderer.shaderOptions.bloom = Int32(bloom)
+                renderer.updateShaderOption(.MON_BLOOM, value: Int64(newValue))
             }
         }
     }
@@ -273,7 +273,7 @@ class Configuration {
         get { return emu?.get(.MON_BLOOM_RADIUS) ?? 0 }
         set {
             emu?.setAsync(.MON_BLOOM_RADIUS, value: newValue)
-            renderer.shaderOptions.bloomRadius = Float(newValue) / 1000.0
+            renderer.updateShaderOption(.MON_BLOOM_RADIUS, value: Int64(newValue))
         }
     }
 
@@ -281,7 +281,7 @@ class Configuration {
         get { return emu?.get(.MON_BLOOM_BRIGHTNESS) ?? 0 }
         set {
             emu?.setAsync(.MON_BLOOM_BRIGHTNESS, value: newValue)
-            renderer.shaderOptions.bloomBrightness = Float(newValue) / 1000.0
+            renderer.updateShaderOption(.MON_BLOOM_BRIGHTNESS, value: Int64(newValue))
         }
     }
 
@@ -289,15 +289,14 @@ class Configuration {
         get { return emu?.get(.MON_BLOOM_WEIGHT) ?? 0 }
         set {
             emu?.setAsync(.MON_BLOOM_WEIGHT, value: newValue)
-            renderer.shaderOptions.bloomWeight = Float(newValue) / 1000.0
+            renderer.updateShaderOption(.MON_BLOOM_WEIGHT, value: Int64(newValue))
         }
     }
 
     var dotMask: Int {
         get { return emu?.get(.MON_DOTMASK) ?? 0 }
         set {
-            renderer.shaderOptions.dotMask = Int32(newValue)
-            ressourceManager.buildDotMasks()
+            renderer.updateShaderOption(.MON_DOTMASK, value: Int64(newValue))
             if ressourceManager.selectDotMask(newValue) {
                 emu?.setAsync(.MON_DOTMASK, value: newValue)
             }
@@ -308,16 +307,14 @@ class Configuration {
         get { return emu?.get(.MON_DOTMASK_BRIGHTNESS) ?? 0 }
         set {
             emu?.setAsync(.MON_DOTMASK_BRIGHTNESS, value: newValue)
-            renderer.shaderOptions.dotMaskBrightness = Float(newValue) / 1000.0
-            ressourceManager.buildDotMasks()
-            ressourceManager.selectDotMask(dotMask)
+            renderer.updateShaderOption(.MON_DOTMASK_BRIGHTNESS, value: Int64(newValue))
         }
     }
 
     var scanlines: Int {
         get { return emu?.get(.MON_SCANLINES) ?? 0 }
         set {
-            renderer.shaderOptions.scanlines = Int32(newValue)
+            renderer.updateShaderOption(.MON_SCANLINES, value: Int64(newValue))
             if ressourceManager.selectScanlineFilter(newValue) {
                 emu?.setAsync(.MON_SCANLINES, value: newValue)
             }
@@ -328,7 +325,7 @@ class Configuration {
         get { return emu?.get(.MON_SCANLINE_BRIGHTNESS) ?? 0 }
         set {
             emu?.setAsync(.MON_SCANLINE_BRIGHTNESS, value: newValue)
-            renderer.shaderOptions.scanlineBrightness = Float(newValue) / 1000.0
+            renderer.updateShaderOption(.MON_SCANLINE_BRIGHTNESS, value: Int64(newValue))
         }
     }
 
@@ -336,7 +333,7 @@ class Configuration {
         get { return emu?.get(.MON_SCANLINE_WEIGHT) ?? 0 }
         set {
             emu?.setAsync(.MON_SCANLINE_WEIGHT, value: newValue)
-            renderer.shaderOptions.scanlineWeight = Float(newValue) / 1000.0
+            renderer.updateShaderOption(.MON_SCANLINE_WEIGHT, value: Int64(newValue))
         }
     }
 
@@ -344,7 +341,7 @@ class Configuration {
         get { return emu?.get(.MON_DISALIGNMENT) ?? 0 }
         set {
             emu?.setAsync(.MON_DISALIGNMENT, value: newValue)
-            renderer.shaderOptions.disalignment = Int32(newValue)
+            renderer.updateShaderOption(.MON_DISALIGNMENT, value: Int64(newValue))
         }
     }
 
@@ -352,7 +349,7 @@ class Configuration {
         get { return emu?.get(.MON_DISALIGNMENT_H) ?? 0 }
         set {
             emu?.setAsync(.MON_DISALIGNMENT_H, value: newValue)
-            renderer.shaderOptions.disalignmentH = Float(newValue) / 1000000.0
+            renderer.updateShaderOption(.MON_DISALIGNMENT_H, value: Int64(newValue))
         }
     }
     
@@ -360,7 +357,7 @@ class Configuration {
         get { return emu?.get(.MON_DISALIGNMENT_V) ?? 0 }
         set {
             emu?.setAsync(.MON_DISALIGNMENT_V, value: newValue)
-            renderer.shaderOptions.disalignmentV = Float(newValue) / 1000000.0
+            renderer.updateShaderOption(.MON_DISALIGNMENT_V, value: Int64(newValue))
         }
     }
     init(with controller: MyController) { parent = controller }

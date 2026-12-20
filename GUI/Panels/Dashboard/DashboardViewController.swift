@@ -189,7 +189,7 @@ class DashboardViewController: NSViewController {
         // Host
         let stats = emu.stats
         hostLoadPanel.model.add(stats.cpuLoad)
-        hostFpsPanel.model.add(myController.speedometer.gpsFps)
+        hostFpsPanel.model.add(myController.speedometer.gpuFps)
 
         // Emulator
         emuFpsPanel.model.add(stats.fps)
