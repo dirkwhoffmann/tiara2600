@@ -89,7 +89,7 @@ class InspectorToolbar: NSToolbar, NSToolbarDelegate {
                                      image: nil,
                                      action: nil,
                                      target: self,
-                                     size: CGSize(width: 128, height: 24),
+                                     size: CGSize(width: 128, height: 26),
                                      label: "Progress")
             progress.button.toolTip = "Frame : Line : Cycle"
             return progress
