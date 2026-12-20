@@ -37,6 +37,7 @@
 #include "RetroShellTypes.h"
 #include "ThreadTypes.h"
 #include "TIATypes.h"
+#include "VideoPortTypes.h"
 #include "XRayTypes.h"
 
 #include "Constants.h"

@@ -45,7 +45,7 @@ class CartridgeSettingsViewController: SettingsViewController {
 
         if let emu = emu {
 
-            let traits = emu.atari.romTraits
+            let traits = emu.cartridgeTraits
 
             let type = traits.cartType
             let hasCart = type != ._NONE

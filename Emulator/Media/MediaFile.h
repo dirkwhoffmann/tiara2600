@@ -13,6 +13,7 @@
 #pragma once
 
 #include "MediaFileTypes.h"
+#include "utl/abilities/Compressible.h"
 #include <sstream>
 #include <fstream>
 #include <filesystem>
@@ -74,8 +75,9 @@ public:
     virtual const u32 *previewImageData() const { return nullptr; }
 
     // Handels data compression (only implemented by snapshot files)
-    virtual bool isCompressed() const { return false; }
-    virtual void compress() { }
+    virtual utl::Compressor compressor() const { return utl::Compressor::NONE; }
+    virtual bool isCompressed() const { return compressor() != utl::Compressor::NONE; }
+    virtual void compress(utl::Compressor method) { }
     virtual void uncompress() { }
 
     //

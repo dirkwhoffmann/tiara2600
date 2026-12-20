@@ -172,7 +172,6 @@ Atari::getOption(Opt opt) const
         case OPT_ATARI_VSYNC:           return config.vsync;
         case OPT_ATARI_RUN_AHEAD:       return config.runAhead;
         case OPT_ATARI_FAST_PATHS:      return config.fastPaths;
-        case OPT_ATARI_SNAP_COMPRESS:   return config.compressSnapshots;
 
         default:
             fatalError;
@@ -213,9 +212,6 @@ Atari::checkOption(Opt opt, i64 value)
 
             return;
 
-        case OPT_ATARI_SNAP_COMPRESS:
-
-            return;
 
         default:
             throw Error(TIARA_ERROR_OPT_UNSUPPORTED);
@@ -255,10 +251,6 @@ Atari::setOption(Opt opt, i64 value)
             config.fastPaths = bool(value);
             return;
 
-        case OPT_ATARI_SNAP_COMPRESS:
-
-            config.compressSnapshots = bool(value);
-            return;
 
         default:
             fatalError;

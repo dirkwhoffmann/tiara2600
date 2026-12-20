@@ -32,7 +32,7 @@ namespace tiara { using namespace utl; }
 // Snapshot version number
 #define SNP_MAJOR 0
 #define SNP_MINOR 0
-#define SNP_SUBMINOR 5
+#define SNP_SUBMINOR 6
 #define SNP_BETA 3
 
 // Uncomment these settings in a release build

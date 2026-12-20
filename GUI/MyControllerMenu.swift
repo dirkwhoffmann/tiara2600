@@ -250,7 +250,7 @@ extension MyController: NSMenuItemValidation {
     
     @IBAction func takeSnapshotAction(_ sender: Any!) {
 
-        if let snapshot = emu?.atari.takeSnapshot() {
+        if let snapshot = emu?.atari.takeSnapshot(.RLE2) {
 
             mydocument.snapshots.append(snapshot, size: snapshot.size)
             renderer.flash()

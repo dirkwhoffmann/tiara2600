@@ -31,7 +31,6 @@ Defaults::Defaults()
     setFallback(OPT_ATARI_RUN_AHEAD,            0);
     setFallback(OPT_ATARI_FAST_PATHS,           1);
 
-    setFallback(OPT_ATARI_SNAP_COMPRESS,        true);
 
     setFallback(OPT_TIA_REVISION,               TIA_NTSC);
     setFallback(OPT_TIA_AUTO_DETECT,            true);

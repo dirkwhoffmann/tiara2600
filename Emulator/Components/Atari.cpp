@@ -763,16 +763,16 @@ Atari::clearFlag(u32 flag)
     flags &= ~flag;
 }
 
-MediaFile *
-Atari::takeSnapshot()
+std::unique_ptr<Snapshot>
+Atari::takeSnapshot(utl::Compressor compressor)
 {
-    Snapshot *result;
+    std::unique_ptr<Snapshot> result;
 
     // Take the snapshot
-    { SUSPENDED result = new Snapshot(*this); }
+    { SUSPENDED result = std::make_unique<Snapshot>(*this); }
 
     // Compress the snapshot if requested
-    if (config.compressSnapshots) result->compress();
+    result->compress(compressor);
 
     return result;
 }
@@ -917,27 +917,6 @@ void
 Atari::loadRom(const MediaFile &file)
 {
 
-}
-
-void
-Atari::flash(const MediaFile &file)
-{
-    {   SUSPENDED
-        
-        switch (file.type()) {
-                
-            case FILETYPE_CART:
-                break;
-                
-            case FILETYPE_SNAPSHOT:
-                loadSnapshot(dynamic_cast<const Snapshot &>(file));
-                break;
-                
-
-            default:
-                fatalError;
-        }
-    }
 }
 
 u32

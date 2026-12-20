@@ -86,7 +86,8 @@ Snapshot::Snapshot(isize capacity)
     header->minor = SNP_MINOR;
     header->subminor = SNP_SUBMINOR;
     header->beta = SNP_BETA;
-    header->compressed = false;
+    header->rawSize = i32(data.size);
+    header->compressor = u8(utl::Compressor::NONE);
 }
 
 Snapshot::Snapshot(Atari &c64) : Snapshot(c64.size())
@@ -180,14 +181,14 @@ Snapshot::takeScreenshot(Atari &c64)
 }
 
 void 
-Snapshot::compress()
+Snapshot::compress(utl::Compressor method)
 {
-    if (!isCompressed()) {
+    if (!isCompressed() && method != utl::Compressor::NONE) {
 
         debug(SNP_DEBUG, "Compressing %ld bytes (hash: 0x%x)...\n", data.size, data.fnv32());
 
-        data.compress(Compressor::RLE2, sizeof(SnapshotHeader));
-        getHeader()->compressed = true;
+        data.compress(method, sizeof(SnapshotHeader));
+        getHeader()->compressor = u8(method);
 
         debug(SNP_DEBUG, "Compressed size: %ld bytes\n", data.size);
     }
@@ -197,10 +198,14 @@ Snapshot::uncompress()
 {
     if (isCompressed()) {
 
+        isize expectedSize = getHeader()->rawSize;
+
         debug(SNP_DEBUG, "Uncompressing %ld bytes...\n", data.size);
 
-        data.uncompress(Compressor::RLE2, sizeof(SnapshotHeader));
-        getHeader()->compressed = false;
+        data.uncompress(compressor(), sizeof(SnapshotHeader), expectedSize);
+        getHeader()->compressor = u8(utl::Compressor::NONE);
+
+        if (data.size != expectedSize) throw Error(TIARA_ERROR_SNAP_CORRUPTED);
 
         debug(SNP_DEBUG, "Uncompressed size: %ld bytes (hash: 0x%x)\n", data.size, data.fnv32());
     }

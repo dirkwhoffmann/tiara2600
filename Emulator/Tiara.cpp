@@ -13,6 +13,7 @@
 #include "config.h"
 #include "Tiara.h"
 #include "Emulator.h"
+#include "utl/abilities/Dumpable.h"
 
 namespace tiara {
 
@@ -63,9 +64,13 @@ Tiara::Tiara() {
 
     mem.emu = emu;
     mem.mem = &emu->main.mem;
+    mem.debugger.emu = emu;
+    mem.debugger.mem = &emu->main.mem;
 
     cpu.emu = emu;
     cpu.cpu = &emu->main.cpu;
+    cpu.debugger.emu = emu;
+    cpu.debugger.cpu = &emu->main.cpu;
     cpu.breakpoints.emu = emu;
     cpu.breakpoints.guards = &emu->main.cpu.breakpoints;
     cpu.watchpoints.emu = emu;
@@ -82,6 +87,9 @@ Tiara::Tiara() {
 
     videoPort.emu = emu;
     videoPort.videoPort = &emu->main.videoPort;
+
+    xray.emu = emu;
+    xray.xray = &emu->main.tia.xray;
 
     logicAnalyzer.emu = emu;
     logicAnalyzer.logicAnalyzer = &emu->main.logicAnalyzer;
@@ -102,8 +110,8 @@ Tiara::Tiara() {
     controlPort2.paddle.emu = emu;
     controlPort2.paddle.paddle = &emu->main.port2.paddle;
 
-    cartridge.emu = emu;
-    // cartridge.cartridge = &emu->main.expansionport;
+    cartPort.emu = emu;
+    cartPort.cartPort = &emu->main.cartPort;
 
     remoteManager.emu = emu;
     remoteManager.remoteManager = &emu->main.remoteManager;
@@ -402,64 +410,74 @@ AtariAPI::getCachedInfo() const
     return atari->getCachedInfo();
 }
 
-CartTraits
-AtariAPI::getCartTraits() const
+std::unique_ptr<Snapshot>
+AtariAPI::takeSnapshot(utl::Compressor compressor)
 {
-    return atari->cartPort.traits;
-}
-
-MediaFile *
-AtariAPI::takeSnapshot()
-{
-    return atari->takeSnapshot();
+    return atari->takeSnapshot(compressor);
 }
 
 void
-AtariAPI::loadSnapshot(const MediaFile &snapshot)
+AtariAPI::loadSnapshot(const Snapshot &snapshot)
 {
     atari->loadSnapshot(snapshot);
     emu->markAsDirty();
 }
 
 void
-AtariAPI::attachCart(const std::filesystem::path &path, bool reset)
+AtariAPI::loadSnapshot(const std::filesystem::path &path)
 {
-    atari->cartPort.attachCartridge(path, reset);
+    loadSnapshot(Snapshot(path));
+}
+
+void
+AtariAPI::saveSnapshot(const std::filesystem::path &path, utl::Compressor compressor) const
+{
+    atari->takeSnapshot(compressor)->writeToFile(path);
+}
+
+
+//
+// Components (Cartridge port)
+//
+
+CartTraits
+CartPortAPI::getCartridgeTraits() const
+{
+    return cartPort->traits;
+}
+
+void
+CartPortAPI::attachCartridge(const std::filesystem::path &path, bool reset)
+{
+    cartPort->attachCartridge(path, reset);
     emu->markAsDirty();
 }
 
 void
-AtariAPI::attachCart(const MediaFile &c, bool reset)
+CartPortAPI::attachCartridge(const MediaFile &file, bool reset)
 {
-    atari->cartPort.attachCartridge(c, reset);
+    cartPort->attachCartridge(file, reset);
     emu->markAsDirty();
 }
 
 void
-AtariAPI::attachTestCart(bool reset)
+CartPortAPI::attachTestCartridge(bool reset)
 {
-    atari->cartPort.attachTestCartridge(reset);
+    cartPort->attachTestCartridge(reset);
     emu->markAsDirty();
 }
 
 void
-AtariAPI::detachCart()
+CartPortAPI::detachCartridge()
 {
-    atari->cartPort.detachCartridge();
+    cartPort->detachCartridge();
     emu->markAsDirty();
 }
 
 void
-AtariAPI::revertCartType()
+CartPortAPI::revertCartType()
 {
-    atari->cartPort.revertCartType();
-    emu->markAsDirty();
-}
-
-void
-AtariAPI::flash(const MediaFile &file)
-{
-    atari->flash(file);
+    cartPort->revertCartType();
     emu->markAsDirty();
 }
 
@@ -475,7 +493,7 @@ GuardsAPI::elements() const
 }
 
 std::optional<GuardInfo>
-GuardsAPI::guardNr(long nr) const
+GuardsAPI::guardNr(isize nr) const
 {
     return guards->guardNr(nr);
 }
@@ -575,20 +593,50 @@ CPUAPI::getCachedInfo() const
     return cpu->getCachedInfo();
 }
 
+
+
+//
+// CPU debugger
+//
+
+namespace {
+
+void
+checkDisassemblyFormat(const string &fmt)
+{
+    for (usize i = 0; i < fmt.size(); i++) {
+
+        if (fmt[i] != '%') continue;
+
+        while (++i < fmt.size() && isdigit(fmt[i])) { }
+
+        if (i >= fmt.size()) throw Error(TIARA_ERROR_OPT_INV_ARG, "A directive after %");
+        if (!strchr("lpaxysbif", fmt[i])) throw Error(TIARA_ERROR_OPT_INV_ARG, "l, p, a, x, y, s, b, i, or f after %");
+    }
+}
+
+}
+
 isize
-CPUAPI::loggedInstructions() const
+CPUDebuggerAPI::loggedInstructions() const
 {
     return cpu->debugger.loggedInstructions();
 }
 
 void
-CPUAPI::clearLog()
+CPUDebuggerAPI::clearLog()
 {
-    return cpu->debugger.clearLog();
+    cpu->debugger.clearLog();
+}
+
+RecordedInstruction
+CPUDebuggerAPI::logEntry(isize nr) const
+{
+    return cpu->debugger.logEntryAbs(nr);
 }
 
 void
-CPUAPI::setNumberFormat(DasmNumberFormat instrFormat, DasmNumberFormat dataFormat)
+CPUDebuggerAPI::setNumberFormat(DasmNumberFormat instrFormat, DasmNumberFormat dataFormat)
 {
     auto style = cpu->getDasmStyle();
     style.instr = instrFormat;
@@ -596,46 +644,131 @@ CPUAPI::setNumberFormat(DasmNumberFormat instrFormat, DasmNumberFormat dataForma
     cpu->setDasmStyle(style);
 }
 
-isize
-CPUAPI::disassemble(char *dst, const char *fmt, u16 addr) const
+string
+CPUDebuggerAPI::disassemble(u16 addr, const string &fmt, isize *len) const
 {
-    int len = 0;
-    std::strcpy(dst, cpu->disassemble(fmt, addr, &len).c_str());
-    return len;
+    checkDisassemblyFormat(fmt);
+
+    int length = 0;
+    auto result = cpu->disassemble(fmt, addr, &length);
+    if (len) *len = length;
+
+    return result;
 }
 
-isize
-CPUAPI::disassembleRecorded(char *dst, const char *fmt, isize nr) const
+string
+CPUDebuggerAPI::disassemble(u16 addr, const string &fmt, const DasmStyle &style, isize *len) const
 {
-    int len = 0;
-    std::strcpy(dst, cpu->debugger.disassembleRecorded(fmt, nr, &len).c_str());
-    return len;
+    checkDisassemblyFormat(fmt);
+
+    int length = 0;
+    auto result = cpu->disassemble(fmt, addr, style, &length);
+    if (len) *len = length;
+
+    return result;
 }
 
-Guard *
-CPUAPI::breakpointNr(long nr) const
+string
+CPUDebuggerAPI::disassembleRecorded(isize nr, const string &fmt, isize *len) const
 {
-    return cpu->debugger.breakpoints.guardNr(nr);
+    checkDisassemblyFormat(fmt);
+
+    int length = 0;
+    auto result = cpu->debugger.disassembleRecorded(fmt, nr, &length);
+    if (len) *len = length;
+
+    return result;
 }
 
-Guard *
-CPUAPI::breakpointAt(u32 addr) const
+string
+CPUDebuggerAPI::disassembleRecorded(isize nr, const string &fmt, const DasmStyle &style, isize *len) const
 {
-    return cpu->debugger.breakpoints.guardAt(addr);
+    checkDisassemblyFormat(fmt);
+
+    int length = 0;
+    auto result = cpu->debugger.disassembleRecorded(fmt, nr, style, &length);
+    if (len) *len = length;
+
+    return result;
 }
 
-Guard *
-CPUAPI::watchpointNr(long nr) const
+
+//
+// Memory debugger
+//
+
+namespace {
+
+utl::Dumpable::DataProvider
+provider(const Memory &mem, u16 addr, isize bytes, MemType src)
 {
-    return cpu->debugger.watchpoints.guardNr(nr);
+    return [&mem, addr, bytes, src](isize offset, isize n) -> std::optional<isize> {
+
+        isize value = 0;
+
+        while (n-- > 0) {
+
+            if (offset >= bytes) return {};
+            value = value << 8 | mem.spy(u16(addr + offset++), src);
+        }
+        return value;
+    };
 }
 
-Guard *
-CPUAPI::watchpointAt(u32 addr) const
+string
+numberDump(const Memory &mem, MemType src, u16 addr, isize bytes, isize sz, isize base)
 {
-    return cpu->debugger.watchpoints.guardAt(addr);
+    isize group = (sz == 2 || sz == 4) ? sz : 1;
+    string unit = group == 4 ? "%l " : group == 2 ? "%w " : "%b ";
+
+    // Unmapped memory is shown as '--', no matter which number system is used
+    if (src == M_NONE) unit = string(2 * group, '-') + " ";
+
+    string fmt;
+    for (isize i = 0; i < bytes / group; i++) fmt += unit;
+    if (src == M_NONE) return fmt;
+
+    std::stringstream ss;
+    utl::Dumpable::dump(ss, { .base = base, .uppercase = true, .pad = '0' }, fmt, provider(mem, addr, bytes, src));
+    return ss.str();
 }
 
+}
+
+string
+MemoryDebuggerAPI::ascDump(MemType src, u16 addr, isize bytes) const
+{
+    // Unmapped memory has no text representation
+    if (src == M_NONE) return "";
+
+    string fmt;
+    for (isize i = 0; i < bytes; i++) fmt += "%c";
+
+    // Only a part of the character set is shown as it is
+    auto printable = [](int c) { return (c >= 32 && c <= 57) || (c >= 65 && c <= 90); };
+
+    std::stringstream ss;
+    utl::Dumpable::dump(ss, { .base = 16, .printable = printable }, fmt, provider(*mem, addr, bytes, src));
+    return ss.str();
+}
+
+string
+MemoryDebuggerAPI::hexDump(MemType src, u16 addr, isize bytes, isize sz) const
+{
+    return numberDump(*mem, src, addr, bytes, sz, 16);
+}
+
+string
+MemoryDebuggerAPI::decDump(MemType src, u16 addr, isize bytes, isize sz) const
+{
+    return numberDump(*mem, src, addr, bytes, sz, 10);
+}
+
+string
+MemoryDebuggerAPI::memDump(MemType src, u16 addr, isize bytes, isize sz) const
+{
+    return hexDump(src, addr, bytes, sz) + "  " + ascDump(src, addr, bytes);
+}
 
 //
 // Memory
@@ -671,18 +804,6 @@ MemoryAPI::poke(u16 addr, u8 val)
     mem->poke(addr, val);
 }
 
-string
-MemoryAPI::memdump(u16 addr, isize num, bool hex, isize pads, MemType src) const
-{
-    return mem->memdump(addr, num, hex, pads, src);
-}
-
-string
-MemoryAPI::txtdump(u16 addr, isize num, MemType src) const
-{
-    return mem->txtdump(addr, num, src);
-}
-
 void
 MemoryAPI::drawHeatmap(u32 *buffer, isize width, isize height) const
 {
@@ -712,10 +833,16 @@ PIAAPI::getCachedInfo() const
     return pia->getCachedInfo();
 }
 
-PIAMetrics
+const PIAMetrics &
 PIAAPI::getMetrics() const
 {
     return pia->getMetrics();
+}
+
+const PIAMetrics &
+PIAAPI::getCachedMetrics() const
+{
+    return pia->getCachedMetrics();
 }
 
 
@@ -747,10 +874,16 @@ TIAAPI::getCachedInfo() const
     return tia->getCachedInfo();
 }
 
-TIAMetrics
+const TIAMetrics &
 TIAAPI::getMetrics() const
 {
     return tia->getMetrics();
+}
+
+const TIAMetrics &
+TIAAPI::getCachedMetrics() const
+{
+    return tia->getCachedMetrics();
 }
 
 u32
@@ -813,10 +946,34 @@ TIAAPI::toggleRegWatch(TIARegister reg)
 // Audio port
 //
 
-AudioPortMetrics
+const AudioPortConfig &
+AudioPortAPI::getConfig() const
+{
+    return audioPort->getConfig();
+}
+
+const AudioPortInfo &
+AudioPortAPI::getInfo() const
+{
+    return audioPort->getInfo();
+}
+
+const AudioPortInfo &
+AudioPortAPI::getCachedInfo() const
+{
+    return audioPort->getCachedInfo();
+}
+
+const AudioPortMetrics &
 AudioPortAPI::getMetrics() const
 {
     return audioPort->getMetrics();
+}
+
+const AudioPortMetrics &
+AudioPortAPI::getCachedMetrics() const
+{
+    return audioPort->getCachedMetrics();
 }
 
 isize
@@ -853,16 +1010,33 @@ AudioPortAPI::draw(u32 *buffer, isize width, isize height,
 // Video port
 //
 
-u32 *
+const VideoPortConfig &
+VideoPortAPI::getConfig() const
+{
+    return videoPort->getConfig();
+}
+
+const u32 *
 VideoPortAPI::getTexture() const
 {
     return emu->getTexture();
 }
 
-u32 *
-VideoPortAPI::getDmaTexture() const
+const u32 *
+VideoPortAPI::getXrayTexture() const
 {
     return emu->getDmaTexture();
+}
+
+
+//
+// X-Ray
+//
+
+const XRayConfig &
+XRayAPI::getConfig() const
+{
+    return xray->getConfig();
 }
 
 
@@ -891,6 +1065,18 @@ const JoystickInfo &
 JoystickAPI::getCachedInfo() const
 {
     return joystick->getCachedInfo();
+}
+
+const JoystickConfig &
+JoystickAPI::getConfig() const
+{
+    return joystick->getConfig();
+}
+
+void
+JoystickAPI::trigger(GamePadAction event)
+{
+    emu->put(Command(CMD_JOY_EVENT, GamePadCmd { .port = joystick->objid, .action = event }));
 }
 
 
@@ -944,8 +1130,8 @@ RemoteManagerAPI::getCachedInfo() const
 // RetroShell
 //
 
-const char *
-RetroShellAPI::text()
+string
+RetroShellAPI::text() const
 {
     return retroShell->text();
 }

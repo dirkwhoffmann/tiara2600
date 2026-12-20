@@ -40,7 +40,6 @@ OptionParser::create(Opt opt, i64 arg)
         case OPT_ATARI_RUN_AHEAD:           return numParser(" frames");
         case OPT_ATARI_FAST_PATHS:          return boolParser();
 
-        case OPT_ATARI_SNAP_COMPRESS:       return boolParser();
 
         case OPT_TIA_REVISION:              return enumParser.template operator()<TIARevisionEnum>();
         case OPT_TIA_AUTO_DETECT:           return boolParser();

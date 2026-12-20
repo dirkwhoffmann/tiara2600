@@ -226,9 +226,6 @@ typedef struct
 
     //! Enable emulation optimizations and experimental speed-ups
     isize fastPaths;
-
-    //! Indicates whether snapshots should be stored in compressed form
-    bool compressSnapshots;
 }
 AtariConfig;
 

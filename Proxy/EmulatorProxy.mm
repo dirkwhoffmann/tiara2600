@@ -300,12 +300,12 @@ using namespace tiara;
 
 - (NSInteger)loggedInstructions
 {
-    return [self cpu]->loggedInstructions();
+    return [self cpu]->debugger.loggedInstructions();
 }
 
 - (void)clearLog
 {
-    [self cpu]->clearLog();
+    [self cpu]->debugger.clearLog();
 }
 
 - (void)setHex
@@ -328,7 +328,7 @@ using namespace tiara;
         .plainZero = false
     };
 
-    [self cpu]->setNumberFormat(instrFormat, dataFormat);
+    [self cpu]->debugger.setNumberFormat(instrFormat, dataFormat);
 }
 
 - (void)setDec
@@ -351,25 +351,23 @@ using namespace tiara;
         .plainZero = false
     };
 
-    [self cpu]->setNumberFormat(instrFormat, dataFormat);
+    [self cpu]->debugger.setNumberFormat(instrFormat, dataFormat);
 }
 
 - (NSString *)disassemble:(NSInteger)addr format:(NSString *)fmt length:(NSInteger *)len
 {
-    char result[128];
-
-    auto length = [self cpu]->disassemble(result, [fmt UTF8String], u16(addr));
+    isize length = 0;
+    auto result = [self cpu]->debugger.disassemble(u16(addr), [fmt UTF8String], &length);
     *len = (NSInteger)length;
-    return @(result);
+    return @(result.c_str());
 }
 
 - (NSString *)disassembleRecorded:(NSInteger)addr format:(NSString *)fmt length:(NSInteger *)len
 {
-    char result[128];
-
-    auto length = [self cpu]->disassembleRecorded(result, [fmt UTF8String], u16(addr));
+    isize length = 0;
+    auto result = [self cpu]->debugger.disassembleRecorded(isize(addr), [fmt UTF8String], &length);
     *len = (NSInteger)length;
-    return @(result);
+    return @(result.c_str());
 }
 
 - (GuardInfo) guardInfo:(Guard *)guard
@@ -425,12 +423,20 @@ using namespace tiara;
 
 - (NSString *)memdump:(NSInteger)addr num:(NSInteger)num hex:(BOOL)hex src:(MemType)src
 {
-    return @([self mem]->memdump((u16)addr, num, hex, hex ? 2 : 1, src).c_str());
+    auto &debugger = [self mem]->debugger;
+    auto dump = hex ? debugger.hexDump(src, (u16)addr, num) : debugger.decDump(src, (u16)addr, num);
+
+    // Put the padding in front of each number (the layout of the memory panel)
+    string result, pad(hex ? 2 : 1, ' ');
+    std::istringstream ss(dump);
+    for (string item; ss >> item;) result += pad + item;
+
+    return @(result.c_str());
 }
 
 - (NSString *)txtdump:(NSInteger)addr num:(NSInteger)num src:(MemType)src
 {
-    return @([self mem]->txtdump((u16)addr, num, src).c_str());
+    return @([self mem]->debugger.ascDump(src, (u16)addr, num).c_str());
 }
 
 - (void)drawHeatmap:(u32 *)buffer w:(NSInteger)w h:(NSInteger)h
@@ -651,14 +657,14 @@ using namespace tiara;
     return (VideoPortAPI *)obj;
 }
 
-- (u32 *)texture
+- (const u32 *)texture
 {
     return [self port]->getTexture();
 }
 
-- (u32 *)xrayTexture
+- (const u32 *)xrayTexture
 {
-    return [self port]->getDmaTexture();
+    return [self port]->getXrayTexture();
 }
 
 @end
@@ -782,8 +788,7 @@ using namespace tiara;
 
 -(NSString *)getText
 {
-	const char *str = [self shell]->text();
-	return str ? @(str) : nullptr;
+	return @([self shell]->text().c_str());
 }
 
 - (void)pressKey:(char)c
@@ -861,7 +866,7 @@ using namespace tiara;
 + (instancetype)makeWithTiara:(EmulatorProxy *)proxy
 {
     auto tiara = (Tiara *)proxy->obj;
-    return [self make:tiara->atari.takeSnapshot()];
+    return [self make:tiara->atari.takeSnapshot(utl::Compressor::RLE2).release()];
 }
 
 - (FileType)type
@@ -978,15 +983,9 @@ using namespace tiara;
     return [self c64]->getCachedInfo().slotInfo[slot];
 }
 
-- (CartTraits)romTraits
+- (MediaFileProxy *)takeSnapshot:(Compressor)compressor
 {
-    return [self c64]->getCartTraits();
-}
-
-- (MediaFileProxy *)takeSnapshot
-{
-    MediaFile *snapshot = [self c64]->takeSnapshot();
-    return [MediaFileProxy make:snapshot];
+    return [MediaFileProxy make:[self c64]->takeSnapshot(compressor).release()];
 }
 
 @end
@@ -1366,33 +1365,45 @@ static void forwardMessage(const void *context, Message msg, std::exception_ptr 
 
 - (void) attachCart:(NSURL *)url reset:(BOOL)reset exception:(ExceptionWrapper *)e
 {
-    try { [self emu]->atari.attachCart(string([url fileSystemRepresentation]), reset); }
+    try { [self emu]->cartPort.attachCartridge(string([url fileSystemRepresentation]), reset); }
     catch (tiara::Error &error) { [e save:error]; }
 }
 
 - (void) attachCart:(MediaFileProxy *)proxy reset:(BOOL)reset
 {
-    [self emu]->atari.attachCart(*(MediaFile *)proxy->obj, reset);
+    [self emu]->cartPort.attachCartridge(*(MediaFile *)proxy->obj, reset);
 }
 
 - (void)attachTestCart
 {
-    [self emu]->atari.attachTestCart();
+    [self emu]->cartPort.attachTestCartridge();
 }
 
 - (void)detachCart
 {
-    [self emu]->atari.detachCart();
+    [self emu]->cartPort.detachCartridge();
 }
 
 - (void)revertCartType
 {
-    [self emu]->atari.revertCartType();
+    [self emu]->cartPort.revertCartType();
+}
+
+- (CartTraits)cartridgeTraits
+{
+    return [self emu]->cartPort.getCartridgeTraits();
 }
 
 - (void)flash:(MediaFileProxy *)proxy exception:(ExceptionWrapper *)ex
 {
-    try { [self emu]->atari.flash(*(MediaFile *)proxy->obj); }
+    try {
+
+        // Snapshots are the only files that can be flashed
+        auto &file = *(MediaFile *)proxy->obj;
+        if (file.type() == FILETYPE_SNAPSHOT) {
+            [self emu]->atari.loadSnapshot(dynamic_cast<const Snapshot &>(file));
+        }
+    }
     catch (tiara::Error &error) { [ex save:error]; }
 }
 

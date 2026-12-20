@@ -36,9 +36,6 @@ enum_long(OPT)
     OPT_ATARI_SPEED_BOOST,      ///< Speed adjustment in percent
     OPT_ATARI_RUN_AHEAD,        ///< Number of run-ahead frames
     OPT_ATARI_FAST_PATHS,       ///< Enable emulation optimizations
-    ///<
-    // Snapshots
-    OPT_ATARI_SNAP_COMPRESS,    ///< Compress snapshot data
 
     // TIA
     OPT_TIA_REVISION,           ///< Chip revision
@@ -168,7 +165,6 @@ struct OptEnum : utl::Reflectable<OptEnum, Opt> {
             case OPT_ATARI_RUN_AHEAD:       return "ATARI.RUN_AHEAD";
             case OPT_ATARI_FAST_PATHS:      return "ATARI.FAST_PATHS";
 
-            case OPT_ATARI_SNAP_COMPRESS:   return "C64.SNAP_COMPRESS";
 
             case OPT_TIA_REVISION:          return "TIA.REVISION";
             case OPT_TIA_AUTO_DETECT:       return "TIA.AUTO_DETECT";
@@ -280,7 +276,6 @@ struct OptEnum : utl::Reflectable<OptEnum, Opt> {
             case OPT_ATARI_RUN_AHEAD:       return "Run-ahead frames";
             case OPT_ATARI_FAST_PATHS:      return "Enable emulation optimizations";
 
-            case OPT_ATARI_SNAP_COMPRESS:   return "Compress snapshot data";
 
             case OPT_TIA_REVISION:          return "Video standard";
             case OPT_TIA_AUTO_DETECT:       return "Derive the video standard automatically";

@@ -59,8 +59,6 @@ static const char *smokeTestScript[] = {
     "c64 set VSYNC yes",
     "c64 set VSYNC no",
     "c64 set RUN_AHEAD 2",
-    "c64 set SNAP_COMPRESS yes",
-    "c64 set SNAP_COMPRESS no",
     "c64 defaults",
     "c64 reset",
     "c64 init PAL",

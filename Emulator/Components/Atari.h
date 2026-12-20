@@ -87,8 +87,7 @@ class Atari final : public CoreComponent, public Inspectable<AtariInfo> {
         OPT_ATARI_SPEED_BOOST,
         OPT_ATARI_VSYNC,
         OPT_ATARI_RUN_AHEAD,
-        OPT_ATARI_FAST_PATHS,
-        OPT_ATARI_SNAP_COMPRESS
+        OPT_ATARI_FAST_PATHS
     };
     
 private:
@@ -628,7 +627,7 @@ private:
 public:
 
     // Takes a snapshot
-    MediaFile *takeSnapshot();
+    std::unique_ptr<Snapshot> takeSnapshot(utl::Compressor compressor);
 
     // Loads the current state from a snapshot file
     void loadSnapshot(const MediaFile &snapshot);
@@ -680,13 +679,6 @@ public:
     // Erases an installed Rom or all Roms
     [[deprecated]] void deleteRoms();
 
-    
-    //
-    // Flashing files
-    //
-
-    // Flashes a single file into memory
-    void flash(const MediaFile &file);
 
 
     //

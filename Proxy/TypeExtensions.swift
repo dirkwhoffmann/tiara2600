@@ -8,6 +8,7 @@
 // -----------------------------------------------------------------------------
 
 typealias CartType = tiara.CartType
+typealias Compressor = utl.Compressor
 typealias Cmd = tiara.Cmd
 typealias ControlPortDevice = tiara.ControlPortDevice
 typealias CoordCmd = tiara.CoordCmd

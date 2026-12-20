@@ -9,10 +9,12 @@
 
 #import "config.h"
 #import "TiaraTypes.h"
+#import "utl/abilities/Compressible.h"
 #import <Cocoa/Cocoa.h>
 #import <MetalKit/MetalKit.h>
 
 using namespace tiara;
+using utl::Compressor;
 
 @class AudioPortProxy;
 @class EmulatorProxy;
@@ -192,6 +194,7 @@ typedef void MessageCallback(const void *, Message);
 - (void)attachTestCart;
 - (void)detachCart;
 - (void)revertCartType;
+@property (readonly) CartTraits cartridgeTraits;
 
 - (void)flash:(MediaFileProxy *)container exception:(ExceptionWrapper *)ex;
 
@@ -236,10 +239,9 @@ typedef void MessageCallback(const void *, Message);
 @property (readonly) AtariInfo cachedInfo;
 - (EventSlotInfo)cachedSlotInfo:(NSInteger)slot;
 @property NSInteger autoInspectionMask;
-@property (readonly) CartTraits romTraits;
 
 
-- (MediaFileProxy *) takeSnapshot;
+- (MediaFileProxy *)takeSnapshot:(Compressor)compressor;
 
 @end
 
@@ -397,8 +399,8 @@ typedef void MessageCallback(const void *, Message);
 
 @interface VideoPortProxy : Proxy { }
 
-@property (readonly) u32 *texture;
-@property (readonly) u32 *xrayTexture;
+@property (readonly) const u32 *texture;
+@property (readonly) const u32 *xrayTexture;
 
 @end
 

@@ -16,6 +16,7 @@
 #include "TiaraTypes.h"
 #include "Error.h"
 #include "MediaFile.h"
+#include "Snapshot.h"
 #include "Suspendable.h"
 #include "PeddleDebuggerTypes.h"
 #include <filesystem>
@@ -25,6 +26,7 @@ namespace tiara {
 using peddle::Guard;
 using peddle::DasmStyle;
 using peddle::DasmNumberFormat;
+using peddle::RecordedInstruction;
 
 //
 // Base class for all APIs
@@ -55,11 +57,48 @@ protected:
     bool isUserThread() const;
 };
 
+/** Memory Debugger API
+ */
+struct MemoryDebuggerAPI : API {
+
+    class Memory *mem = nullptr;
+
+    /** @brief  Returns a string of characters for a portion of memory.
+     *
+     *  Unmapped memory (M_NONE) is shown as nothing.
+     *
+     *  @param  src     The memory type the bytes are read from.
+     *  @param  addr    First address to dump.
+     *  @param  bytes   Number of bytes to dump.
+     */
+    string ascDump(MemType src, u16 addr, isize bytes) const;
+
+    /** @brief  Returns a string of numbers for a portion of memory.
+     *
+     *  hexDump() shows the bytes as hexadecimal numbers, decDump() as decimal
+     *  numbers, and memDump() as hexadecimal numbers followed by characters.
+     *  Each group of 'sz' bytes forms one number and is followed by a space.
+     *  Unmapped memory (M_NONE) is shown as '--'.
+     *
+     *  @param  src     The memory type the bytes are read from.
+     *  @param  addr    First address to dump.
+     *  @param  bytes   Number of bytes to dump.
+     *  @param  sz      Group size in bytes (1, 2, or 4).
+     */
+    string hexDump(MemType src, u16 addr, isize bytes, isize sz = 1) const;
+    string decDump(MemType src, u16 addr, isize bytes, isize sz = 1) const;
+    string memDump(MemType src, u16 addr, isize bytes, isize sz = 1) const;
+};
+
 /** Memory API
  */
 struct MemoryAPI : API {
 
     class Memory *mem = nullptr;
+
+    /** @brief  Memory debugger
+     */
+    MemoryDebuggerAPI debugger;
 
     /** @brief  Returns the component's current configuration.
      */
@@ -78,10 +117,6 @@ struct MemoryAPI : API {
      */
     void poke(u16 addr, u8 val);
 
-    /** @brief  Returns a string representations for a portion of memory.
-     */
-    string memdump(u16 addr, isize num, bool hex, isize pads, MemType src) const;
-    string txtdump(u16 addr, isize num, MemType src) const;
 
     /** @brief Experimental
      */
@@ -102,7 +137,7 @@ struct GuardsAPI : public API {
     /** @brief  Returns information about a guard.
      *  @param  nr      Number of the guard in the guard list
      */
-    std::optional<GuardInfo> guardNr(long nr) const;
+    std::optional<GuardInfo> guardNr(isize nr) const;
 
     /** @brief  Returns information about a guard.
      *  @param  target  The target of the guard to query
@@ -170,21 +205,14 @@ struct GuardsAPI : public API {
 
 };
 
-/** CPU API
+/** CPU Debugger API
  */
-struct CPUAPI : API {
+struct CPUDebuggerAPI : API {
 
     class CPU *cpu = nullptr;
 
-    GuardsAPI breakpoints;
-    GuardsAPI watchpoints;
-    
-    /** @brief  Returns the component's current state.
-     */
-    const CPUInfo &getInfo() const;
-    const CPUInfo &getCachedInfo() const;
-
     /** @brief  Returns the number of instructions in the record buffer.
+     *
      *  @note   The record buffer is only filled in track mode. To save
      *          computation time, the GUI enables track mode when the CPU
      *          inspector is opened and disables track mode when it is
@@ -196,51 +224,71 @@ struct CPUAPI : API {
      */
     void clearLog();
 
-    /** Determines how the disassembler displays numbers.
+    /** @brief  Returns an entry from the record buffer.
+     *
+     *  @param  nr      Index of the instruction in the record buffer
+     */
+    RecordedInstruction logEntry(isize nr) const;
+
+    /** @brief  Determines how the disassembler displays numbers.
+     *
      *  @param  instrFormat Format for numbers inside instructions
      *  @param  dataFormat  Format for printed data values
      */
     void setNumberFormat(DasmNumberFormat instrFormat, DasmNumberFormat dataFormat);
 
-    /** Disassembles an instruction.
-     *  @param  dst     Destination buffer
-     *  @param  fmt     String definining the output format
+    /** @brief  Disassembles an instruction.
+     *
      *  @param  addr    Address of the instruction to disassemble
-     *  @return Length of the disassembled instruction in bytes.
+     *  @param  fmt     String defining the output format. The directives are
+     *                  %p (address), %b (instruction bytes), %i (instruction),
+     *                  and %f (flags, recorded instructions only).
+     *  @param  len     If given, receives the length of the instruction in bytes.
+     *  @return The disassembled text.
+     *
+     *  @throw  Error (TIARA_ERROR_OPT_INV_ARG) if the format is invalid.
      */
-    isize disassemble(char *dst, const char *fmt, u16 addr) const;
+    string disassemble(u16 addr, const string &fmt, isize *len = nullptr) const;
 
-    /** Disassembles an instruction from the record buffer.
-     *  @param  dst     Destination buffer
-     *  @param  fmt     String definining the output format
+    /** @brief  Disassembles an instruction using a specific output style.
+     */
+    string disassemble(u16 addr, const string &fmt, const DasmStyle &style, isize *len = nullptr) const;
+
+    /** @brief  Disassembles an instruction from the record buffer.
+     *
      *  @param  nr      Index of the instruction in the record buffer
-     *  @return Length of the disassembled instruction in bytes.
+     *  @param  fmt     String defining the output format (see disassemble())
+     *  @param  len     If given, receives the length of the instruction in bytes.
      */
-    isize disassembleRecorded(char *dst, const char *fmt, isize nr) const;
+    string disassembleRecorded(isize nr, const string &fmt, isize *len = nullptr) const;
 
-    /** @brief  Returns a breakpoint from the breakpoint list.
-     *  @param  nr      Number of the breakpoint.
-     *  @return A pointer to the breakpoint or nullptr if it does not exist.
+    /** @brief  Disassembles a recorded instruction using a specific output style.
      */
-    Guard *breakpointNr(long nr) const;
+    string disassembleRecorded(isize nr, const string &fmt, const DasmStyle &style, isize *len = nullptr) const;
+};
 
-    /** @brief  Returns the breakpoint set on a specific address.
-     *  @param  addr    Memory address.
-     *  @return A pointer to the breakpoint or nullptr if it is not guarded.
-     */
-    Guard *breakpointAt(u32 addr) const;
+/** CPU API
+ */
+struct CPUAPI : API {
 
-    /** @brief  Returns a breakpoint from the breakpoint list.
-     *  @param  nr      Number of the breakpoint.
-     *  @return A pointer to the breakpoint or nullptr if it does not exist.
-     */
-    Guard *watchpointNr(long nr) const;
+    class CPU *cpu = nullptr;
 
-    /** @brief  Returns the breakpoint set on a specific address.
-     *  @param  addr    Memory address.
-     *  @return A pointer to the breakpoint or nullptr if it is not guarded.
+    /** @brief  CPU debugger
      */
-    Guard *watchpointAt(u32 addr) const;
+    CPUDebuggerAPI debugger;
+
+    /** @brief  Breakpoints
+     */
+    GuardsAPI breakpoints;
+
+    /** @brief  Watchpoints
+     */
+    GuardsAPI watchpoints;
+
+    /** @brief  Returns the component's current state.
+     */
+    const CPUInfo &getInfo() const;
+    const CPUInfo &getCachedInfo() const;
 };
 
 
@@ -261,7 +309,8 @@ struct PIAAPI : API {
 
     /** @brief  Returns statistical information about the components.
      */
-    PIAMetrics getMetrics() const;
+    const PIAMetrics &getMetrics() const;
+    const PIAMetrics &getCachedMetrics() const;
 };
 
 
@@ -286,7 +335,8 @@ struct TIAAPI : API {
 
     /** @brief  Returns statistical information about the components.
      */
-    TIAMetrics getMetrics() const;
+    const TIAMetrics &getMetrics() const;
+    const TIAMetrics &getCachedMetrics() const;
 
     /** @brief  Returns the RGBA value of a color
      */
@@ -328,9 +378,19 @@ struct AudioPortAPI : API {
 
     class AudioPort *audioPort = nullptr;
 
-    /** @brief  Returns statistical information about the components.
+    /** @brief  Returns the component's current configuration.
      */
-    AudioPortMetrics getMetrics() const;
+    const AudioPortConfig &getConfig() const;
+
+    /** @brief  Returns the component's current state.
+     */
+    const AudioPortInfo &getInfo() const;
+    const AudioPortInfo &getCachedInfo() const;
+
+    /** @brief  Returns statistical information about the component.
+     */
+    const AudioPortMetrics &getMetrics() const;
+    const AudioPortMetrics &getCachedMetrics() const;
 
 
     /// @}
@@ -386,7 +446,10 @@ struct VideoPortAPI : API {
 
     class VideoPort *videoPort = nullptr;
 
-    /// @}
+    /** @brief  Returns the component's current configuration.
+     */
+    const VideoPortConfig &getConfig() const;
+
     /// @name Retrieving video data
     /// @{
 
@@ -396,15 +459,29 @@ struct VideoPortAPI : API {
      * and tiara::Texture::height texels. Each texel is represented by a
      * 32 bit color value.
      */
-    u32 *getTexture() const;
+    const u32 *getTexture() const;
 
     /** @brief  Returns a pointer to the most recent stable X-Ray texture
      *
      * The texture has the same format as the emulator texture. Black texels
      * are not affected by X-Ray.
      */
-    u32 *getDmaTexture() const;
+    const u32 *getXrayTexture() const;
 
+    /// @}
+
+};
+
+
+/** X-Ray Public API
+ */
+struct XRayAPI : API {
+
+    class XRay *xray = nullptr;
+
+    /** @brief  Returns the component's current configuration.
+     */
+    const XRayConfig &getConfig() const;
 };
 
 
@@ -428,10 +505,21 @@ struct JoystickAPI : API {
 
     class Joystick *joystick = nullptr;
 
+    /** @brief  Returns the component's current configuration.
+     */
+    const JoystickConfig &getConfig() const;
+
     /** @brief  Returns the component's current state.
      */
     const JoystickInfo &getInfo() const;
     const JoystickInfo &getCachedInfo() const;
+
+    /** @brief  Triggers a gamepad event.
+     *
+     *  The event is put into the command queue and processed by the emulator
+     *  thread.
+     */
+    void trigger(GamePadAction event);
 };
 
 
@@ -488,23 +576,47 @@ struct ControlPortAPI : API {
 };
 
 
-/** Cartridge Public API
+/** Cartridge Port Public API
  */
-struct CartridgeAPI : API {
+struct CartPortAPI : API {
 
-    class Cartridge *cartridge = nullptr;
+    class CartPort *cartPort = nullptr;
 
+    /// @name Analyzing cartridges
     /// @{
-    /// @name Analyzing cartridges.
 
-    /** @brief  Returns the traits of the current cartridge.
+    /** @brief  Returns the traits of the attached cartridge.
      */
-    // CartridgeTraits getCartridgeTraits() const;
+    CartTraits getCartridgeTraits() const;
 
-    /** @brief  Returns the state of the current cartridge.
+    /// @}
+    /// @name Attaching and detaching cartridges
+    /// @{
+
+    /** @brief  Attaches a cartridge.
+     *
+     *  @param  path    Path to the cartridge image.
+     *  @param  reset   Indicates whether the console should be reset.
      */
-    // const CartridgeInfo &getInfo() const;
-    // const CartridgeInfo &getCachedInfo() const;
+    void attachCartridge(const std::filesystem::path &path, bool reset = true);
+
+    /** @brief  Attaches a cartridge, provided by a MediaFile object.
+     */
+    void attachCartridge(const MediaFile &file, bool reset = true);
+
+    /** @brief  Attaches the built-in test cartridge.
+     */
+    void attachTestCartridge(bool reset = true);
+
+    /** @brief  Removes the attached cartridge.
+     */
+    void detachCartridge();
+
+    /** @brief  Reverts the cartridge type to the detected one.
+     */
+    void revertCartType();
+
+    /// @}
 };
 
 /** RemoteManager Public API
@@ -539,7 +651,7 @@ struct RetroShellAPI : API {
      *  will be expanded when new output is generated. When the buffer
      *  grows too large, old contents is cropped.
      */
-    const char *text();
+    string text() const;
 
     /** @brief  Returns the relative cursor position.
      *  The returned value is relative to the end of the input line. A value
@@ -838,10 +950,6 @@ struct AtariAPI : public API {
     const AtariInfo &getInfo() const;
     const AtariInfo &getCachedInfo() const;
 
-    /** @brief  Returns information about the plugged in cartridge
-     */
-    CartTraits getCartTraits() const;
-
     /// @}
     /// @name Auto-inspecting components
     /// @{
@@ -873,75 +981,27 @@ struct AtariAPI : public API {
 
     /** @brief  Takes a snapshot
      *
-     *  @return A pointer to the created Snapshot object.
-     *
-     *  @note   The function transfers the ownership to the caller. It is
-     *          his responsibility of the caller to free the object.
+     *  @param  compressor  The compression method to apply.
      */
-    MediaFile *takeSnapshot();
+    std::unique_ptr<Snapshot> takeSnapshot(utl::Compressor compressor);
 
     /** @brief  Loads a snapshot into the emulator.
      *
-     *  @param  snapshot    Reference to a snapshot.
+     *  @throw  Error if the snapshot cannot be loaded.
      */
-    void loadSnapshot(const MediaFile &snapshot);
+    void loadSnapshot(const Snapshot &snapshot);
 
-
-    /// @}
-    /// @name Attaching and detaching cartridges
-    /// @{
-
-    /** @brief  Attaches a cartridge to the expansion port.
-     */
-    void attachCart(const std::filesystem::path &path, bool reset = true);
-
-    /** @brief  Attaches a cartridge to the expansion port.
-     */
-    void attachCart(const MediaFile &file, bool reset = true);
-
-    /** @brief  Attaches the built-in test cartridge
-     */
-    void attachTestCart(bool reset = true);
-
-    /** @brief  Removes the current cartridge
-     */
-    void detachCart();
-
-    /** @brief  Reverts the type to the one originally provided by the CartFile
-     */
-    void revertCartType();
-
-
-    /// @}
-    ///
-    ///
-
-    /// @}
-    /// @name Handling ROMs
-    /// @{
-
-    /** @brief  Loads a ROM from a file
-     *          The ROM type is determined automatically.
+    /** @brief  Loads a snapshot from a file.
      *
-     *  @throw  VC64Error (TIARA_ERROR_ROM_BASIC_MISSING)
-     *          VC64Error (TIARA_ERROR_FILE_TYPE_MISMATCH)
+     *  @throw  Error if the file cannot be read or loaded.
      */
-    // void loadRom(const fs::path &path);
+    void loadSnapshot(const std::filesystem::path &path);
 
-    /** @brief  Loads a ROM, provided by a CartFile object
+    /** @brief  Takes a snapshot and saves it to a file.
+     *
+     *  @throw  Error if the file cannot be written.
      */
-    // void loadRom(const MediaFile &file);
-
-
-    /// @}
-    /// @name Handling media files
-    /// @{
-
-    /** @brief  Flashes a file into memory
-     */
-    void flash(const MediaFile &file);
-
-
+    void saveSnapshot(const std::filesystem::path &path, utl::Compressor compressor) const;
 
     /// @}
 };
@@ -1301,9 +1361,10 @@ public:
     TIAAPI tia;
     AudioPortAPI audioPort;
     VideoPortAPI videoPort;
+    XRayAPI xray;
     LogicAnalyzerAPI logicAnalyzer;
     ControlPortAPI controlPort1, controlPort2;
-    CartridgeAPI cartridge;
+    CartPortAPI cartPort;
     RemoteManagerAPI remoteManager;
     RetroShellAPI retroShell;
 
