@@ -218,7 +218,7 @@ TIA::checkOption(Opt opt, i64 value)
         case Opt::TIA_REVISION:
 
             if (!TIARevisionEnum::isValid(value)) {
-                throw Error(TIARA_ERROR_OPT_INV_ARG, TIARevisionEnum::keyList());
+                throw CoreError(CoreError::OPT_INV_ARG, TIARevisionEnum::keyList());
             }
             break;
 
@@ -229,7 +229,7 @@ TIA::checkOption(Opt opt, i64 value)
         case Opt::TIA_COLLISIONS:
 
             if (value < 0 || value > 0xFFFF) {
-                throw Error(TIARA_ERROR_OPT_INV_ARG, "0x0000...0xFFFF");
+                throw CoreError(CoreError::OPT_INV_ARG, "0x0000...0xFFFF");
             }
             break;
 
@@ -239,7 +239,7 @@ TIA::checkOption(Opt opt, i64 value)
             break;
 
         default:
-            throw Error(TIARA_ERROR_OPT_UNSUPPORTED);
+            throw CoreError(CoreError::OPT_UNSUPPORTED);
     }
 }
 

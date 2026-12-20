@@ -12,7 +12,6 @@ typealias Compressor = utl.Compressor
 typealias Cmd = tiara.Cmd
 typealias ControlPortDevice = tiara.ControlPortDevice
 typealias CoordCmd = tiara.CoordCmd
-typealias ErrorCode = tiara.ErrorCode
 typealias EventSlot = tiara.EventSlot
 typealias EventSlotInfo = tiara.EventSlotInfo
 typealias FileType = tiara.FileType
@@ -273,26 +272,5 @@ extension FileType {
 
     static var draggable: [FileType] {
         return [ .SNAPSHOT, .SCRIPT, .CART ]
-    }
-}
-
-extension ErrorCode {
-
-    func description(expected exp: Int = 0) -> String {
-        
-        switch self {
-        
-        case .OK:
-            return ""
-        case .FS_EXPECTED_VAL:
-            return String(format: "Expected $%02X", exp)
-        case .FS_EXPECTED_MIN:
-            return String(format: "Expected a value greater or equal %d", exp)
-        case .FS_EXPECTED_MAX:
-            return String(format: "Expected a value less or equal %d", exp)
-
-        default:
-            fatalError("\(self)")
-        }
     }
 }

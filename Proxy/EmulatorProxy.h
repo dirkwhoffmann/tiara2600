@@ -43,14 +43,11 @@ using utl::Compressor;
 // Exception wrapper
 //
 
-@interface ExceptionWrapper : NSObject {
-    
-    ErrorCode errorCode;
-    NSString *what;
-}
+@interface ExceptionWrapper : NSObject
 
-@property ErrorCode errorCode;
-@property NSString *what;
+@property (nonatomic, strong) NSNumber *fault;
+@property (nonatomic, copy) NSString *key;
+@property (nonatomic, copy) NSString *what;
 
 @end
 

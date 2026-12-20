@@ -14,6 +14,7 @@
 #include "Snapshot.h"
 #include "Atari.h"
 #include "utl/io.h"
+#include "MediaError.h"
 
 namespace tiara {
 
@@ -101,13 +102,13 @@ Snapshot::Snapshot(Atari &c64) : Snapshot(c64.size())
 void
 Snapshot::finalizeRead()
 {
-    if (FORCE_SNAP_TOO_OLD) throw Error(TIARA_ERROR_SNAP_TOO_OLD);
-    if (FORCE_SNAP_TOO_NEW) throw Error(TIARA_ERROR_SNAP_TOO_NEW);
-    if (FORCE_SNAP_IS_BETA) throw Error(TIARA_ERROR_SNAP_IS_BETA);
+    if (FORCE_SNAP_TOO_OLD) throw MediaError(MediaError::SNAP_TOO_OLD);
+    if (FORCE_SNAP_TOO_NEW) throw MediaError(MediaError::SNAP_TOO_NEW);
+    if (FORCE_SNAP_IS_BETA) throw MediaError(MediaError::SNAP_IS_BETA);
 
-    if (isTooOld()) throw Error(TIARA_ERROR_SNAP_TOO_OLD);
-    if (isTooNew()) throw Error(TIARA_ERROR_SNAP_TOO_NEW);
-    if (isBeta() && !betaRelease) throw Error(TIARA_ERROR_SNAP_IS_BETA);
+    if (isTooOld()) throw MediaError(MediaError::SNAP_TOO_OLD);
+    if (isTooNew()) throw MediaError(MediaError::SNAP_TOO_NEW);
+    if (isBeta() && !betaRelease) throw MediaError(MediaError::SNAP_IS_BETA);
 }
 
 std::pair <isize,isize> 
@@ -205,7 +206,7 @@ Snapshot::uncompress()
         data.uncompress(compressor(), sizeof(SnapshotHeader), expectedSize);
         getHeader()->compressor = u8(utl::Compressor::NONE);
 
-        if (data.size != expectedSize) throw Error(TIARA_ERROR_SNAP_CORRUPTED);
+        if (data.size != expectedSize) throw MediaError(MediaError::SNAP_CORRUPTED);
 
         debug(SNP_DEBUG, "Uncompressed size: %ld bytes (hash: 0x%x)\n", data.size, data.fnv32());
     }

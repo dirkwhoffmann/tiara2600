@@ -142,16 +142,16 @@ class MediaManager {
                     fatalError()
                 }
 
-            } catch let error as VC64Error {
-                if error.errorCode != .FILE_TYPE_MISMATCH {
+            } catch let error as AppError {
+                if error.key != "FILE_TYPE_MISMATCH" {
                     throw error
                 }
             }
         }
 
         // None of the allowed types matched the file
-        throw VC64Error(.FILE_TYPE_MISMATCH,
-                        "The type of this file is not known to the emulator.")
+        throw AppError(key: "FILE_TYPE_MISMATCH",
+                       what: "The type of this file is not known to the emulator.")
     }
 
     //

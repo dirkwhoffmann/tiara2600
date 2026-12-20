@@ -86,7 +86,7 @@ Paddle::checkOption(Opt opt, i64 value)
         case Opt::PADDLE_ORIENTATION:
 
             if (!PaddleOrientationEnum::isValid(value)) {
-                throw Error(TIARA_ERROR_OPT_INV_ARG, PaddleOrientationEnum::keyList());
+                throw CoreError(CoreError::OPT_INV_ARG, PaddleOrientationEnum::keyList());
             }
             return;
 
@@ -95,7 +95,7 @@ Paddle::checkOption(Opt opt, i64 value)
             return;
             
         default:
-            throw Error(TIARA_ERROR_OPT_UNSUPPORTED);
+            throw CoreError(CoreError::OPT_UNSUPPORTED);
     }
 }
 

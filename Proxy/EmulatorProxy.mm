@@ -19,23 +19,35 @@ using namespace tiara;
 
 @implementation ExceptionWrapper
 
-@synthesize errorCode;
+@synthesize fault;
+@synthesize key;
 @synthesize what;
 
 - (instancetype)init {
 
     if (self = [super init]) {
-        
-        errorCode = TIARA_ERROR_OK;
-        what = @"";
+
+        self.fault = NULL;
+        self.key   = @"";
+        self.what  = @"";
     }
     return self;
 }
 
-- (void)save:(const tiara::Error &)exception
+- (void)save:(const std::exception &)exception
 {
-    errorCode = ErrorCode(exception.payload);
-    what = @(exception.what());
+    if (const auto *error = dynamic_cast<const Error *>(&exception)) {
+
+        self.fault = @(error->payload);
+        self.key   = @(error->errstr());
+        self.what  = @(error->what());
+
+    } else {
+
+        self.fault = @(0);
+        self.key   = @("");
+        self.what  = @(exception.what());
+    }
 }
 
 @end

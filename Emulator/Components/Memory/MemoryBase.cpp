@@ -61,7 +61,7 @@ Memory::checkOption(Opt opt, i64 value)
             return;
 
         default:
-            throw Error(TIARA_ERROR_OPT_UNSUPPORTED);
+            throw CoreError(CoreError::OPT_UNSUPPORTED);
     }
 }
 

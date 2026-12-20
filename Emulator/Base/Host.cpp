@@ -14,6 +14,7 @@
 #include "Host.h"
 #include "Emulator.h"
 #include "utl/io.h"
+#include "utl/io/IOError.h"
 
 namespace tiara {
 
@@ -44,7 +45,7 @@ Host::checkOption(Opt opt, i64 value)
             return;
 
         default:
-            throw Error(TIARA_ERROR_OPT_UNSUPPORTED);
+            throw CoreError(CoreError::OPT_UNSUPPORTED);
     }
 }
 
@@ -110,7 +111,7 @@ Host::tmp() const
 
             if (!logfile.is_open()) {
 
-                throw Error(TIARA_ERROR_DIR_NOT_FOUND);
+                throw IOError(IOError::DIR_NOT_FOUND, base);
             }
         }
 

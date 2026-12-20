@@ -42,30 +42,33 @@ public func warn(_ msg: String = "",
 // Errors
 //
 
-class VC64Error: Error {
-    
-    var errorCode: ErrorCode
-    var what: String
-    
+final class AppError: Error {
+
+    let errorCode: Int
+    let key: String
+    let what: String
+
     init(_ exception: ExceptionWrapper) {
 
-        self.errorCode = exception.errorCode
+        self.errorCode = exception.fault?.intValue ?? 0
+        self.key = exception.key
         self.what = exception.what
     }
-    
-    init(_ errorCode: ErrorCode, _ what: String = "") {
-        
+
+    init(_ errorCode: Int = 0, key: String = "", what: String = "") {
+
         self.errorCode = errorCode
+        self.key = key
         self.what = what
     }
 }
 
 extension NSError {
 
-    convenience init(error: VC64Error) {
+    convenience init(error: AppError) {
 
         self.init(domain: "Tiara",
-                  code: error.errorCode.rawValue,
+                  code: error.errorCode,
                   userInfo: [NSLocalizedRecoverySuggestionErrorKey: error.what])
     }
 }
@@ -217,7 +220,7 @@ extension MyDocument {
     func showAlert(_ failure: Failure, error: Error,
                    async: Bool = false, window: NSWindow? = nil) {
 
-        if let error = error as? VC64Error {
+        if let error = error as? AppError {
             showAlert(failure, what: error.what, async:
                         async, window: window)
         } else {

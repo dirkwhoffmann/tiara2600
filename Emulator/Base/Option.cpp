@@ -13,7 +13,7 @@
 #include "config.h"
 #include "Option.h"
 #include "TiaraTypes.h"
-#include "Error.h"
+#include "CoreError.h"
 #include "utl/io.h"
 #include "utl/support/Bits.h"
 

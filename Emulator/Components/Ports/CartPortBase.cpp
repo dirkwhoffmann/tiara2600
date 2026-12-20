@@ -12,6 +12,7 @@
 
 #include "config.h"
 #include "CartPort.h"
+#include "MediaError.h"
 
 namespace tiara {
 
@@ -41,7 +42,7 @@ CartPort::_dump(Category category, std::ostream& os) const
 void
 CartPort::_isReady() const
 {
-    if (traits.cartType == CartType::NONE) throw Error(TIARA_ERROR_CART_MISSING);
+    if (traits.cartType == CartType::NONE) throw MediaError(MediaError::CRT_NO_CARTRIDGE);
 }
 
 i64
@@ -64,12 +65,12 @@ CartPort::checkOption(Opt opt, i64 value)
         case Opt::CART_TYPE:
 
             if (!CartTypeEnum::isValid(value)) {
-                throw Error(TIARA_ERROR_OPT_INV_ARG, CartTypeEnum::keyList());
+                throw CoreError(CoreError::OPT_INV_ARG, CartTypeEnum::keyList());
             }
             return;
 
         default:
-            throw Error(TIARA_ERROR_OPT_UNSUPPORTED);
+            throw CoreError(CoreError::OPT_UNSUPPORTED);
     }
 }
 

@@ -15,6 +15,7 @@
 #include "Emulator.h"
 #include <istream>
 #include <sstream>
+#include "utl/io/IOError.h"
 
 namespace tiara {
 
@@ -808,7 +809,7 @@ Console::initCommands(RSCommand &root)
              [this](Arguments& argv, long value) {
 
         auto stream = std::ifstream(argv.front());
-        if (!stream.is_open()) throw Error(TIARA_ERROR_FILE_NOT_FOUND, argv.front());
+        if (!stream.is_open()) throw IOError(IOError::FILE_NOT_FOUND, argv.front());
         retroShell.asyncExecScript(stream);
     });
 

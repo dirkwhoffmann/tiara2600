@@ -163,7 +163,7 @@ AudioPort::checkOption(Opt opt, i64 value)
         case Opt::AUD_SAMPLING:
 
             if (!SamplingMethodEnum::isValid(value)) {
-                throw Error(TIARA_ERROR_OPT_INV_ARG, SamplingMethodEnum::keyList());
+                throw CoreError(CoreError::OPT_INV_ARG, SamplingMethodEnum::keyList());
             }
             return;
 
@@ -183,7 +183,7 @@ AudioPort::checkOption(Opt opt, i64 value)
             return;
 
         default:
-            throw Error(TIARA_ERROR_OPT_UNSUPPORTED);
+            throw CoreError(CoreError::OPT_UNSUPPORTED);
     }
 }
 

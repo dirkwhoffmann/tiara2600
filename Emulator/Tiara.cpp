@@ -288,7 +288,7 @@ Tiara::softResetAsync()
 void
 Tiara::warpOn(isize source)
 {
-    if (source < 0 || source > 6) throw Error(TIARA_ERROR_OPT_INV_ARG, "0...6");
+    if (source < 0 || source > 6) throw CoreError(CoreError::OPT_INV_ARG, "0...6");
     emu->sendAndWait(Command(Cmd::WARP_ON, source));
 }
 
@@ -301,7 +301,7 @@ Tiara::warpOnAsync(isize source)
 void
 Tiara::warpOff(isize source)
 {
-    if (source < 0 || source > 6) throw Error(TIARA_ERROR_OPT_INV_ARG, "0...6");
+    if (source < 0 || source > 6) throw CoreError(CoreError::OPT_INV_ARG, "0...6");
     emu->sendAndWait(Command(Cmd::WARP_OFF, source));
 }
 
@@ -314,7 +314,7 @@ Tiara::warpOffAsync(isize source)
 void
 Tiara::trackOn(isize source)
 {
-    if (source < 0 || source > 6) throw Error(TIARA_ERROR_OPT_INV_ARG, "0...6");
+    if (source < 0 || source > 6) throw CoreError(CoreError::OPT_INV_ARG, "0...6");
     emu->sendAndWait(Command(Cmd::TRACK_ON, source));
 }
 
@@ -327,7 +327,7 @@ Tiara::trackOnAsync(isize source)
 void
 Tiara::trackOff(isize source)
 {
-    if (source < 0 || source > 6) throw Error(TIARA_ERROR_OPT_INV_ARG, "0...6");
+    if (source < 0 || source > 6) throw CoreError(CoreError::OPT_INV_ARG, "0...6");
     emu->sendAndWait(Command(Cmd::TRACK_OFF, source));
 }
 
@@ -812,8 +812,8 @@ checkDisassemblyFormat(const string &fmt)
 
         while (++i < fmt.size() && isdigit(fmt[i])) { }
 
-        if (i >= fmt.size()) throw Error(TIARA_ERROR_OPT_INV_ARG, "A directive after %");
-        if (!strchr("lpaxysbif", fmt[i])) throw Error(TIARA_ERROR_OPT_INV_ARG, "l, p, a, x, y, s, b, i, or f after %");
+        if (i >= fmt.size()) throw CoreError(CoreError::OPT_INV_ARG, "A directive after %");
+        if (!strchr("lpaxysbif", fmt[i])) throw CoreError(CoreError::OPT_INV_ARG, "l, p, a, x, y, s, b, i, or f after %");
     }
 }
 
@@ -1652,7 +1652,7 @@ Tiara::getControlPort(isize nr)
         case PORT_2: return emu->main.port2;
 
         default:
-            throw Error(TIARA_ERROR_OPT_INV_ARG, "0, 1");
+            throw CoreError(CoreError::OPT_INV_ARG, "0, 1");
     }
 }
 

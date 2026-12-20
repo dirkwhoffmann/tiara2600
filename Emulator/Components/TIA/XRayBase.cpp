@@ -73,28 +73,28 @@ XRay::checkOption(Opt opt, i64 value)
         case Opt::XRAY_MODE:
 
             if (!XRayModeEnum::isValid(value)) {
-                throw Error(TIARA_ERROR_OPT_INV_ARG, XRayModeEnum::keyList());
+                throw CoreError(CoreError::OPT_INV_ARG, XRayModeEnum::keyList());
             }
             return;
 
         case Opt::XRAY_OVERLAY_STYLE:
 
             if (!XRayDisplayModeEnum::isValid(value)) {
-                throw Error(TIARA_ERROR_OPT_INV_ARG, XRayDisplayModeEnum::keyList());
+                throw CoreError(CoreError::OPT_INV_ARG, XRayDisplayModeEnum::keyList());
             }
             return;
 
         case Opt::XRAY_OVERLAY_OPACITY:
 
             if (value < 0 || value > 255) {
-                throw Error(TIARA_ERROR_OPT_INV_ARG, "0...255");
+                throw CoreError(CoreError::OPT_INV_ARG, "0...255");
             }
             return;
 
         case Opt::XRAY_CUT_LAYERS:
 
             if (value < 0 || value >= 1 << XRAY_LAYER_COUNT) {
-                throw Error(TIARA_ERROR_OPT_INV_ARG, "0x00...0x7F");
+                throw CoreError(CoreError::OPT_INV_ARG, "0x00...0x7F");
             }
             return;
 
@@ -121,7 +121,7 @@ XRay::checkOption(Opt opt, i64 value)
             return;
 
         default:
-            throw Error(TIARA_ERROR_OPT_UNSUPPORTED);
+            throw CoreError(CoreError::OPT_UNSUPPORTED);
     }
 }
 

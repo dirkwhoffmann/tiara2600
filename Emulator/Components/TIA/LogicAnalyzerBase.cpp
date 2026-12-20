@@ -78,12 +78,12 @@ LogicAnalyzer::checkOption(Opt opt, i64 value)
         case Opt::LA_PROBE3:
 
             if (!ProbeEnum::isValid(value)) {
-                throw Error(TIARA_ERROR_OPT_INV_ARG, ProbeEnum::keyList());
+                throw CoreError(CoreError::OPT_INV_ARG, ProbeEnum::keyList());
             }
             return;
 
         default:
-            throw Error(TIARA_ERROR_OPT_UNSUPPORTED);
+            throw CoreError(CoreError::OPT_UNSUPPORTED);
     }
 }
 

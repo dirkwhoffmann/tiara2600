@@ -186,14 +186,14 @@ Atari::checkOption(Opt opt, i64 value)
         case Opt::ATARI_WARP_MODE:
 
             if (!WarpModeEnum::isValid(value)) {
-                throw Error(TIARA_ERROR_OPT_INV_ARG, WarpModeEnum::keyList());
+                throw CoreError(CoreError::OPT_INV_ARG, WarpModeEnum::keyList());
             }
             return;
 
         case Opt::ATARI_SPEED_BOOST:
 
             if (value < 50 || value > 200) {
-                throw Error(TIARA_ERROR_OPT_INV_ARG, "50...200");
+                throw CoreError(CoreError::OPT_INV_ARG, "50...200");
             }
             return;
 
@@ -204,7 +204,7 @@ Atari::checkOption(Opt opt, i64 value)
         case Opt::ATARI_RUN_AHEAD:
 
             if (value < 0 || value > 12) {
-                throw Error(TIARA_ERROR_OPT_INV_ARG, "0...12");
+                throw CoreError(CoreError::OPT_INV_ARG, "0...12");
             }
             return;
 
@@ -214,7 +214,7 @@ Atari::checkOption(Opt opt, i64 value)
 
 
         default:
-            throw Error(TIARA_ERROR_OPT_UNSUPPORTED);
+            throw CoreError(CoreError::OPT_UNSUPPORTED);
     }
 }
 

@@ -59,7 +59,7 @@ void
 Emulator::initialize()
 {
     // Make sure this function is only called once
-    if (isInitialized()) throw Error(TIARA_ERROR_LAUNCH, "The emulator is already initialized.");
+    if (isInitialized()) throw CoreError(CoreError::NOT_LAUNCHED, "The emulator is already initialized.");
 
     // Initialize all components
     main.initialize();
@@ -216,17 +216,17 @@ Emulator::sendAndWait(const Command &cmd)
 {
     // Refuse to wait if the command would never be carried out
     if (isEmulatorThread()) {
-        throw Error(TIARA_ERROR_LAUNCH, "The emulator thread cannot wait for itself.");
+        throw CoreError(CoreError::NOT_LAUNCHED, "The emulator thread cannot wait for itself.");
     }
     if (!isLaunched()) {
-        throw Error(TIARA_ERROR_LAUNCH, "The emulator thread has not been launched.");
+        throw CoreError(CoreError::NOT_LAUNCHED, "The emulator thread has not been launched.");
     }
     if (isHalted()) {
-        throw Error(TIARA_ERROR_LAUNCH, "The emulator thread has been halted.");
+        throw CoreError(CoreError::NOT_LAUNCHED, "The emulator thread has been halted.");
     }
     // The command would never be carried out while this thread keeps the emulator suspended
     if (isSuspendedByCurrentThread()) {
-        throw Error(TIARA_ERROR_LAUNCH, "The emulator thread is suspended by the calling thread.");
+        throw CoreError(CoreError::NOT_LAUNCHED, "The emulator thread is suspended by the calling thread.");
     }
 
     auto future = send(cmd);
@@ -237,7 +237,7 @@ Emulator::sendAndWait(const Command &cmd)
     // Wait, but keep an eye on the thread, which might halt in the meantime
     while (future.wait_for(std::chrono::milliseconds(50)) != std::future_status::ready) {
 
-        if (isHalted()) throw Error(TIARA_ERROR_LAUNCH, "The emulator thread has been halted.");
+        if (isHalted()) throw CoreError(CoreError::NOT_LAUNCHED, "The emulator thread has been halted.");
     }
 
     // Rethrows the exception of a failed command
@@ -419,7 +419,7 @@ Emulator::getDebugVariable(DebugFlag flag)
 {
 #ifdef RELEASEBUILD
 
-    throw Error(TIARA_ERROR_OPT_UNSUPPORTED, "Debug variables are only accessible in debug builds.");
+    throw CoreError(CoreError::OPT_UNSUPPORTED, "Debug variables are only accessible in debug builds.");
 
 #else
 
@@ -476,7 +476,7 @@ Emulator::getDebugVariable(DebugFlag flag)
         case DebugFlag::FORCE_CRT_UNSUPPORTED:    return FORCE_CRT_UNSUPPORTED;
 
         default:
-            throw Error(TIARA_ERROR_OPT_UNSUPPORTED,
+            throw CoreError(CoreError::OPT_UNSUPPORTED,
                         "Unhandled debug variable: " + string(DebugFlagEnum::key(flag)));
     }
 
@@ -488,7 +488,7 @@ Emulator::setDebugVariable(DebugFlag flag, bool val)
 {
 #ifdef RELEASEBUILD
 
-    throw Error(TIARA_ERROR_OPT_UNSUPPORTED, "Debug variables are only accessible in debug builds.");
+    throw CoreError(CoreError::OPT_UNSUPPORTED, "Debug variables are only accessible in debug builds.");
 
 #else
 
@@ -545,7 +545,7 @@ Emulator::setDebugVariable(DebugFlag flag, bool val)
         case DebugFlag::FORCE_CRT_UNSUPPORTED:    FORCE_CRT_UNSUPPORTED = val; break;
 
         default:
-            throw Error(TIARA_ERROR_OPT_UNSUPPORTED,
+            throw CoreError(CoreError::OPT_UNSUPPORTED,
                         "Unhandled debug variable: " + string(DebugFlagEnum::key(flag)));
     }
 #endif

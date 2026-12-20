@@ -12,7 +12,7 @@
 
 #pragma once
 
-#include "Error.h"
+#include "CoreError.h"
 #include "Dumpable.h"
 
 namespace tiara {

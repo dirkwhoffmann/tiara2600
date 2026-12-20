@@ -15,6 +15,7 @@
 #include "Atari.h"
 #include "utl/support/Strings.h"
 #include "utl/io.h"
+#include "utl/io/IOError.h"
 
 namespace tiara {
 
@@ -149,7 +150,7 @@ Defaults::load(const fs::path &path)
     auto fs = std::ifstream(path, std::ifstream::binary);
 
     if (!fs.is_open()) {
-        throw Error(TIARA_ERROR_FILE_NOT_FOUND);
+        throw IOError(IOError::FILE_NOT_FOUND, path);
     }
 
     debug(DEF_DEBUG, "Loading user defaults from %s...\n", path.string().c_str());
@@ -227,7 +228,7 @@ Defaults::load(std::stringstream &stream)
                 continue;
             }
 
-            throw Error(TIARA_ERROR_SYNTAX, line);
+            throw CoreError(CoreError::SYNTAX, line);
         }
 
         if (accepted || skipped) {
@@ -242,7 +243,7 @@ Defaults::save(const fs::path &path)
     auto fs = std::ofstream(path, std::ofstream::binary);
 
     if (!fs.is_open()) {
-        throw Error(TIARA_ERROR_FILE_CANT_WRITE);
+        throw IOError(IOError::FILE_CANT_WRITE, path);
     }
 
     save(fs);
@@ -311,7 +312,7 @@ Defaults::getRaw(const string &key) const
     if (values.contains(key)) return values.at(key);
     if (fallbacks.contains(key)) return fallbacks.at(key);
 
-    throw Error(TIARA_ERROR_INVALID_KEY, key);
+    throw CoreError(CoreError::INVALID_KEY, key);
 }
 
 i64
@@ -348,7 +349,7 @@ Defaults::getFallbackRaw(const string &key) const
 {
     if (fallbacks.contains(key)) return fallbacks.at(key);
 
-    throw Error(TIARA_ERROR_INVALID_KEY, key);
+    throw CoreError(CoreError::INVALID_KEY, key);
 }
 
 i64
@@ -391,7 +392,7 @@ Defaults::set(const string &key, const string &value)
 
             warn("Invalid key: %s\n", key.c_str());
             assert(false);
-            throw Error(TIARA_ERROR_INVALID_KEY, key);
+            throw CoreError(CoreError::INVALID_KEY, key);
         }
 
         values[key] = value;
@@ -479,7 +480,7 @@ Defaults::remove(const string &key)
 
             warn("Invalid key: %s\n", key.c_str());
             assert(false);
-            throw Error(TIARA_ERROR_INVALID_KEY, key);
+            throw CoreError(CoreError::INVALID_KEY, key);
         }
         if (values.contains(key)) {
             values.erase(key);

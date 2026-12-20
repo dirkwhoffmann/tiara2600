@@ -16,6 +16,7 @@
 #include "utl/io.h"
 #include <algorithm>
 #include <queue>
+#include "utl/io/IOError.h"
 
 namespace tiara {
 
@@ -285,7 +286,7 @@ Atari::exportConfig(const fs::path &path, bool diff) const
     auto fs = std::ofstream(path, std::ofstream::binary);
 
     if (!fs.is_open()) {
-        throw Error(TIARA_ERROR_FILE_CANT_WRITE);
+        throw IOError(IOError::FILE_CANT_WRITE, path);
     }
 
     exportConfig(fs, diff);
@@ -308,7 +309,7 @@ Atari::get(Opt opt, isize objid) const
     debug(CNF_DEBUG, "get(%s, %ld)\n", OptEnum::key(opt), objid);
 
     auto target = routeOption(opt, objid);
-    if (target == nullptr) throw Error(TIARA_ERROR_OPT_INV_ID);
+    if (target == nullptr) throw CoreError(CoreError::OPT_INV_ID);
     return target->getOption(opt);
 }
 
@@ -333,7 +334,7 @@ Atari::check(Opt opt, i64 value, const std::vector<isize> objids)
         debug(CNF_DEBUG, "check(%s, %lld, %ld)\n", OptEnum::key(opt), value, objid);
 
         auto target = routeOption(opt, objid);
-        if (target == nullptr) throw Error(TIARA_ERROR_OPT_INV_ID);
+        if (target == nullptr) throw CoreError(CoreError::OPT_INV_ID);
 
         target->checkOption(opt, value);
     }
@@ -362,7 +363,7 @@ Atari::set(Opt opt, i64 value, const std::vector<isize> objids)
         debug(CNF_DEBUG, "set(%s, %lld, %ld)\n", OptEnum::key(opt), value, objid);
 
         auto target = routeOption(opt, objid);
-        if (target == nullptr) throw Error(TIARA_ERROR_OPT_INV_ID);
+        if (target == nullptr) throw CoreError(CoreError::OPT_INV_ID);
 
         target->setOption(opt, value);
     }
@@ -737,7 +738,7 @@ Atari::processCommand(const Command &cmd)
         case Cmd::TRACK_OFF:
 
             if (cmd.value < 0 || cmd.value > 6) {
-                throw Error(TIARA_ERROR_OPT_INV_ARG, "0...6");
+                throw CoreError(CoreError::OPT_INV_ARG, "0...6");
             }
             switch (cmd.type) {
 
@@ -925,7 +926,7 @@ Atari::loadSnapshot(const MediaFile &file)
 
     } catch (...) {
 
-        throw Error(TIARA_ERROR_FILE_TYPE_MISMATCH);
+        throw IOError(IOError::FILE_TYPE_MISMATCH);
     }
 }
 
@@ -967,7 +968,7 @@ Atari::attachCartridge(const MediaFile &file, bool reset)
 
     } catch (...) {
 
-        throw Error(TIARA_ERROR_FILE_TYPE_MISMATCH);
+        throw IOError(IOError::FILE_TYPE_MISMATCH);
     }
 }
 

@@ -170,12 +170,12 @@ PIA::checkOption(Opt opt, i64 value)
         case Opt::RAM_INIT_PATTERN:
 
             if (!RamPatternEnum::isValid(value)) {
-                throw Error(TIARA_ERROR_OPT_INV_ARG, RamPatternEnum::keyList());
+                throw CoreError(CoreError::OPT_INV_ARG, RamPatternEnum::keyList());
             }
             return;
 
         default:
-            throw Error(TIARA_ERROR_OPT_UNSUPPORTED);
+            throw CoreError(CoreError::OPT_UNSUPPORTED);
     }
 }
 

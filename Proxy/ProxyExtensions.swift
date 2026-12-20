@@ -17,7 +17,7 @@ extension MediaFileProxy {
 
         let exc = ExceptionWrapper()
         let obj = make(withBuffer: buffer, length: length, type: type, exception: exc)
-        if exc.errorCode != .OK { throw VC64Error(exc) }
+        if exc.fault != nil { throw AppError(exc) }
         return obj!
     }
 
@@ -25,7 +25,7 @@ extension MediaFileProxy {
 
         let exc = ExceptionWrapper()
         let obj = make(with: data, type: type, exception: exc)
-        if exc.errorCode != .OK { throw VC64Error(exc) }
+        if exc.fault != nil { throw AppError(exc) }
         return obj!
     }
 
@@ -41,7 +41,7 @@ extension MediaFileProxy {
 
         let exc = ExceptionWrapper()
         let obj = make(withFile: url.path, exception: exc)
-        if exc.errorCode != .OK { throw VC64Error(exc) }
+        if exc.fault != nil { throw AppError(exc) }
         return obj!
     }
 
@@ -49,7 +49,7 @@ extension MediaFileProxy {
 
         let exc = ExceptionWrapper()
         let obj = make(withFile: url.path, type: type, exception: exc)
-        if exc.errorCode != .OK { throw VC64Error(exc) }
+        if exc.fault != nil { throw AppError(exc) }
         return obj!
     }
 }
@@ -64,35 +64,35 @@ extension EmulatorProxy {
         
         let exception = ExceptionWrapper()
         checkReady(exception)
-        if exception.errorCode != .OK { throw VC64Error(exception) }
+        if exception.fault != nil { throw AppError(exception) }
     }
 
     func powerOnAsync() throws {
         
         let exception = ExceptionWrapper()
         power(onAsync: exception)
-        if exception.errorCode != .OK { throw VC64Error(exception) }
+        if exception.fault != nil { throw AppError(exception) }
     }
 
     func runAsync() throws {
         
         let exception = ExceptionWrapper()
         runAsync(exception)
-        if exception.errorCode != .OK { throw VC64Error(exception) }
+        if exception.fault != nil { throw AppError(exception) }
     }
 
     func exportConfig(url: URL) throws {
 
         let exception = ExceptionWrapper()
         exportConfig(url, exception: exception)
-        if exception.errorCode != .OK { throw VC64Error(exception) }
+        if exception.fault != nil { throw AppError(exception) }
     }
      
     func flash(_ proxy: MediaFileProxy) throws {
 
         let exception = ExceptionWrapper()
         flash(proxy, exception: exception)
-        if exception.errorCode != .OK { throw VC64Error(exception) }
+        if exception.fault != nil { throw AppError(exception) }
     }
 }
 
@@ -102,56 +102,56 @@ extension GuardsProxy {
 
         let exception = ExceptionWrapper()
         setAt(addr, exception: exception)
-        if exception.errorCode != .OK { throw VC64Error(exception) }
+        if exception.fault != nil { throw AppError(exception) }
     }
 
     func remove(nr: Int) throws {
 
         let exception = ExceptionWrapper()
         remove(nr, exception: exception)
-        if exception.errorCode != .OK { throw VC64Error(exception) }
+        if exception.fault != nil { throw AppError(exception) }
     }
 
     func remove(at addr: Int) throws {
 
         let exception = ExceptionWrapper()
         remove(at: addr, exception: exception)
-        if exception.errorCode != .OK { throw VC64Error(exception) }
+        if exception.fault != nil { throw AppError(exception) }
     }
 
     func replace(nr: Int, addr: Int) throws {
 
         let exception = ExceptionWrapper()
         replace(nr, addr: addr, exception: exception)
-        if exception.errorCode != .OK { throw VC64Error(exception) }
+        if exception.fault != nil { throw AppError(exception) }
     }
 
     func enable(nr: Int) throws {
 
         let exception = ExceptionWrapper()
         enable(nr, exception: exception)
-        if exception.errorCode != .OK { throw VC64Error(exception) }
+        if exception.fault != nil { throw AppError(exception) }
     }
 
     func enable(at addr: Int) throws {
 
         let exception = ExceptionWrapper()
         enable(at: addr, exception: exception)
-        if exception.errorCode != .OK { throw VC64Error(exception) }
+        if exception.fault != nil { throw AppError(exception) }
     }
 
     func disable(nr: Int) throws {
 
         let exception = ExceptionWrapper()
         disable(nr, exception: exception)
-        if exception.errorCode != .OK { throw VC64Error(exception) }
+        if exception.fault != nil { throw AppError(exception) }
     }
 
     func disable(at addr: Int) throws {
 
         let exception = ExceptionWrapper()
         disable(at: addr, exception: exception)
-        if exception.errorCode != .OK { throw VC64Error(exception) }
+        if exception.fault != nil { throw AppError(exception) }
     }
 }
 
@@ -161,7 +161,7 @@ extension MediaFileProxy {
         
         let exception = ExceptionWrapper()
         write(toFile: url.path, exception: exception)
-        if exception.errorCode != .OK { throw VC64Error(exception) }
+        if exception.fault != nil { throw AppError(exception) }
     }
 }
 

@@ -16,6 +16,7 @@
 #include "utl/io/Parser.h"
 #include <istream>
 #include <sstream>
+#include "utl/io/IOError.h"
 
 namespace tiara {
 
@@ -127,7 +128,7 @@ RetroShell::asyncExecScript(const MediaFile &file)
 
         default:
 
-            throw Error(TIARA_ERROR_FILE_TYPE_MISMATCH);
+            throw IOError(IOError::FILE_TYPE_MISMATCH);
     }
 }
 

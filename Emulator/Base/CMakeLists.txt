@@ -9,7 +9,7 @@ CoreObject.cpp
 CoreComponent.cpp
 Defaults.cpp
 Dumpable.cpp
-Error.cpp
+CoreError.cpp
 GuardList.cpp
 Host.cpp
 Inspectable.cpp
