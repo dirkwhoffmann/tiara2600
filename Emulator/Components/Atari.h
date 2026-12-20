@@ -225,6 +225,9 @@ public:
     // Returns a build number string for this release
     static string build();
 
+    // Returns a version string for the snapshot format
+    static string snapshotVersion();
+
     // Returns a textual description for an event
     static const char *eventName(EventSlot slot, EventID id);
 
@@ -385,8 +388,8 @@ public:
     void setOption(Opt opt, i64 value) override;
     
     // Exports the current configuration to a script file
-    void exportConfig(const fs::path &path) const;
-    void exportConfig(std::ostream& stream) const;
+    void exportConfig(const fs::path &path, bool diff = false) const;
+    void exportConfig(std::ostream& stream, bool diff = false) const;
 
 
     //

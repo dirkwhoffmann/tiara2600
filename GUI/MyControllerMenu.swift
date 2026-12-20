@@ -348,7 +348,7 @@ extension MyController: NSMenuItemValidation {
         if let emu = emu {
 
             renderer.rotateLeft()
-            emu.atari.hardReset()
+            emu.hardReset()
             try? emu.run()
         }
     }
@@ -356,7 +356,7 @@ extension MyController: NSMenuItemValidation {
     @IBAction func softResetAction(_ sender: Any!) {
 
         if let emu = emu {
-            emu.atari.softReset()
+            emu.softReset()
         }
     }
 

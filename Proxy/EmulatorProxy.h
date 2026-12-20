@@ -144,6 +144,8 @@ typedef void MessageCallback(const void *, Message);
 - (void)run:(ExceptionWrapper *)ex;
 - (void)pause;
 - (void)halt;
+- (void)hardReset;
+- (void)softReset;
 - (void)suspend;
 - (void)resume;
 - (void)warpOn;
@@ -236,8 +238,6 @@ typedef void MessageCallback(const void *, Message);
 @property NSInteger autoInspectionMask;
 @property (readonly) CartTraits romTraits;
 
-- (void)hardReset;
-- (void)softReset;
 
 - (MediaFileProxy *) takeSnapshot;
 

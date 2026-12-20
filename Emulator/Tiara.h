@@ -39,7 +39,15 @@ public:
     API() { }
     API(Emulator *emu) : emu(emu) { }
 
+    /** @brief  Suspends the emulator thread
+     *
+     *  See the \ref tiara::Suspendable "Suspendable" class for a detailed
+     *  description of the suspend-resume mechanism.
+     */
     void suspend() override;
+
+    /** @brief  Resumes the emulator thread after a call to suspend()
+     */
     void resume() override;
 
 protected:
@@ -835,25 +843,6 @@ struct AtariAPI : public API {
     CartTraits getCartTraits() const;
 
     /// @}
-    /// @name Resetting the Atari
-    /// @{
-
-    /** @brief  Performs a hard reset
-     *
-     *  A hard reset affects all components. The effect is similar to
-     *  switching power off and on.
-     */
-    void hardReset();
-
-    /** @brief  Performs a hard reset
-     *
-     *  A soft reset emulates a real reset of the C64 which can be initiated
-     *  via the reset line on the expansion port.
-     */
-    void softReset();
-
-
-    /// @}
     /// @name Auto-inspecting components
     /// @{
 
@@ -967,7 +956,7 @@ struct AtariAPI : public API {
  * TIA API provides additional functions that interact directly with the
  * TIA chip.
  */
-class Tiara : API {
+class Tiara : public API {
 
     //
     // Static methods
@@ -982,6 +971,10 @@ public:
     /** @brief  eturns a build-number string for this release.
      */
     static string build();
+
+    /** @brief  Returns a version string for the snapshot format.
+     */
+    static string snapshotVersion();
 
 
     //
@@ -1097,19 +1090,18 @@ public:
      */
     void halt();
 
-    /** @brief   Suspends the emulator thread
+    /** @brief  Performs a hard reset
      *
-     *  See the \ref tiara::Suspendable "Suspendable" class for a detailes
-     *  description of the suspend-resume machanism.
+     *  A hard reset affects all components. The effect is similar to
+     *  switching power off and on.
      */
-    void suspend();
+    void hardReset();
 
-    /** @brief   Suspends the emulator thread
+    /** @brief  Performs a soft reset
      *
-     *  See the \ref tiara::Suspendable "Suspendable" class for a detailes
-     *  description of the suspend-resume machanism.
+     *  A soft reset emulates pressing the reset switch of the console.
      */
-    void resume();
+    void softReset();
 
     /** @brief  Enables warp mode.
      */
@@ -1203,6 +1195,13 @@ public:
      */
     void launch(const void *listener, Callback *func);
 
+    /** @brief  Unregisters the listener and its callback function.
+     *
+     *  Messages that arrive afterwards are kept in the message queue until a
+     *  new listener is registered.
+     */
+    void removeListener();
+
     /** @brief  Returns true if the emulator has been launched.
      */
     bool isLaunched() const;
@@ -1229,7 +1228,7 @@ public:
      *  @note This function must only be called for those options that require
      *  an additional parameter to uniquely determine the configured component.
      */
-    i64 get(Opt option, long id) const;
+    i64 get(Opt option, isize id) const;
 
     /** @brief  Configures a component.
      *
@@ -1254,15 +1253,25 @@ public:
      *  @note This function must only be called for those options that require
      *  an additional parameter to uniquely determine the configured component.
      */
-    void set(Opt opt, i64 value, long id);
+    void set(Opt opt, i64 value, isize id);
+
+    /** @brief  Checks an option value without applying it.
+     *
+     *  @throw  Error if the value is invalid for the option.
+     */
+    void check(Opt opt, i64 value);
+    void check(Opt opt, i64 value, isize id);
 
     /** @brief  Exports the current configuration.
      *
      *  The current configuration is exported in form of a RetroShell script.
      *  Reading in the script at a later point will restore the configuration.
+     *
+     *  @param diff     If true, only options that differ from their default
+     *                  values are exported.
      */
-    void exportConfig(const std::filesystem::path &path) const;
-    void exportConfig(std::ostream& stream) const;
+    void exportConfig(const std::filesystem::path &path, bool diff = false) const;
+    void exportConfig(std::ostream &stream, bool diff = false) const;
 
 
     /// @}
@@ -1297,6 +1306,40 @@ public:
     CartridgeAPI cartridge;
     RemoteManagerAPI remoteManager;
     RetroShellAPI retroShell;
+
+
+    /// @name Danger zone
+    /// @{
+
+    /** @brief  Gives access to the internal components
+     *
+     *  @warning These are advanced interfaces. They return the internal objects
+     *  the APIs operate on, bypassing all synchronization the dedicated API
+     *  functions provide. Use them only while the emulator is suspended. To
+     *  make use of the objects, include the corresponding internal headers.
+     *  What they offer is not covered by any compatibility promise.
+     *
+     *  The getters that take a number throw an Error (TIARA_ERROR_OPT_INV_ARG)
+     *  if the number is out of range.
+     */
+    class Emulator &getEmulator();
+    class Atari &getAtari();
+    class Memory &getMemory();
+    class CPU &getCPU();
+    class PIA &getPIA();
+    class TIA &getTIA();
+    class AudioPort &getAudioPort();
+    class VideoPort &getVideoPort();
+    class XRay &getXRay();
+    class LogicAnalyzer &getLogicAnalyzer();
+    class ControlPort &getControlPort(isize nr);
+    class Joystick &getJoystick(isize port);
+    class Paddle &getPaddle(isize port);
+    class CartPort &getCartPort();
+    class RemoteManager &getRemoteManager();
+    class RetroShell &getRetroShell();
+    class Defaults &getDefaults();
+    /// @}
 };
 
 }

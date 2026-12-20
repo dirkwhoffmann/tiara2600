@@ -32,6 +32,18 @@ Atari::version()
 }
 
 string
+Atari::snapshotVersion()
+{
+    string result;
+
+    result = std::to_string(SNP_MAJOR) + "." + std::to_string(SNP_MINOR);
+    if constexpr (SNP_SUBMINOR > 0) result += "." + std::to_string(SNP_SUBMINOR);
+    if constexpr (SNP_BETA > 0) result += 'b' + std::to_string(SNP_BETA);
+
+    return result;
+}
+
+string
 Atari::build()
 {
     string db = debugBuild ? " [DEBUG BUILD]" : "";
@@ -268,7 +280,7 @@ Atari::setSlider(Slider s, bool val, double delay)
 }
 
 void
-Atari::exportConfig(const fs::path &path) const
+Atari::exportConfig(const fs::path &path, bool diff) const
 {
     auto fs = std::ofstream(path, std::ofstream::binary);
 
@@ -276,17 +288,17 @@ Atari::exportConfig(const fs::path &path) const
         throw Error(TIARA_ERROR_FILE_CANT_WRITE);
     }
 
-    exportConfig(fs);
+    exportConfig(fs, diff);
 }
 
 void
-Atari::exportConfig(std::ostream &stream) const
+Atari::exportConfig(std::ostream &stream, bool diff) const
 {
     stream << "# Tiara " << Atari::build() << "\n";
     stream << "\n";
     stream << "c64 power off\n";
     stream << "\n";
-    CoreComponent::exportConfig(stream);
+    CoreComponent::exportConfig(stream, diff);
     stream << "c64 power on\n";
 }
 

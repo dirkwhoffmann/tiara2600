@@ -111,7 +111,7 @@ public extension MetalView {
                 
                 try parent.mm.addMedia(url: url, allowedTypes: [type])
                 parent.emu?.pause()
-                parent.emu?.atari.hardReset()
+                parent.emu?.hardReset()
                 try? parent.emu?.run()
                 
             case .SNAPSHOT:

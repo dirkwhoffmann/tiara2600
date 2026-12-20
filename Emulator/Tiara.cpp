@@ -48,6 +48,12 @@ Tiara::build()
     return Atari::build();
 }
 
+string
+Tiara::snapshotVersion()
+{
+    return Atari::snapshotVersion();
+}
+
 Tiara::Tiara() {
 
     emu = new Emulator();
@@ -217,16 +223,18 @@ Tiara::halt()
     emu->halt();
 }
 
-void 
-Tiara::suspend() 
+void
+Tiara::hardReset()
 {
-    emu->suspend();
+    emu->hardReset();
+    emu->markAsDirty();
 }
 
-void 
-Tiara::resume() 
+void
+Tiara::softReset()
 {
-    emu->resume();
+    emu->softReset();
+    emu->markAsDirty();
 }
 
 void 
@@ -295,6 +303,12 @@ Tiara::launch(const void *listener, Callback *func)
     emu->launch(listener, func);
 }
 
+void
+Tiara::removeListener()
+{
+    emu->main.msgQueue.setListener(nullptr, nullptr);
+}
+
 bool
 Tiara::isLaunched() const
 {
@@ -308,7 +322,7 @@ Tiara::get(Opt option) const
 }
 
 i64
-Tiara::get(Opt option, long id) const
+Tiara::get(Opt option, isize id) const
 {
     return emu->get(option, id);
 }
@@ -322,7 +336,7 @@ Tiara::set(Opt opt, i64 value)
 }
 
 void
-Tiara::set(Opt opt, i64 value, long id)
+Tiara::set(Opt opt, i64 value, isize id)
 {
     emu->check(opt, value, { id });
     put(CMD_CONFIG, ConfigCmd { .option = opt, .value = value, .id = id });
@@ -330,15 +344,27 @@ Tiara::set(Opt opt, i64 value, long id)
 }
 
 void
-Tiara::exportConfig(const fs::path &path) const
+Tiara::check(Opt opt, i64 value)
 {
-    emu->main.exportConfig(path);
+    emu->check(opt, value);
 }
 
 void
-Tiara::exportConfig(std::ostream& stream) const
+Tiara::check(Opt opt, i64 value, isize id)
 {
-    emu->main.exportConfig(stream);
+    emu->check(opt, value, { id });
+}
+
+void
+Tiara::exportConfig(const fs::path &path, bool diff) const
+{
+    emu->main.exportConfig(path, diff);
+}
+
+void
+Tiara::exportConfig(std::ostream &stream, bool diff) const
+{
+    emu->main.exportConfig(stream, diff);
 }
 
 void
@@ -351,20 +377,6 @@ Tiara::put(const Command &cmd)
 //
 // C64
 //
-
-void
-AtariAPI::hardReset()
-{
-    emu->hardReset();
-    emu->markAsDirty();
-}
-
-void
-AtariAPI::softReset()
-{
-    emu->softReset();
-    emu->markAsDirty();
-}
 
 u64
 AtariAPI::getAutoInspectionMask() const
@@ -1176,6 +1188,120 @@ void
 DefaultsAPI::remove(Opt option, std::vector <isize> objids)
 {
     defaults->remove(option, objids);
+}
+
+
+//
+// Danger zone: raw access to the components
+//
+
+Emulator &
+Tiara::getEmulator()
+{
+    return *emu;
+}
+
+Atari &
+Tiara::getAtari()
+{
+    return emu->main;
+}
+
+Memory &
+Tiara::getMemory()
+{
+    return emu->main.mem;
+}
+
+CPU &
+Tiara::getCPU()
+{
+    return emu->main.cpu;
+}
+
+PIA &
+Tiara::getPIA()
+{
+    return emu->main.pia;
+}
+
+TIA &
+Tiara::getTIA()
+{
+    return emu->main.tia;
+}
+
+AudioPort &
+Tiara::getAudioPort()
+{
+    return emu->main.audioPort;
+}
+
+VideoPort &
+Tiara::getVideoPort()
+{
+    return emu->main.videoPort;
+}
+
+XRay &
+Tiara::getXRay()
+{
+    return emu->main.tia.xray;
+}
+
+LogicAnalyzer &
+Tiara::getLogicAnalyzer()
+{
+    return emu->main.logicAnalyzer;
+}
+
+ControlPort &
+Tiara::getControlPort(isize nr)
+{
+    switch (nr) {
+
+        case PORT_1: return emu->main.port1;
+        case PORT_2: return emu->main.port2;
+
+        default:
+            throw Error(TIARA_ERROR_OPT_INV_ARG, "0, 1");
+    }
+}
+
+Joystick &
+Tiara::getJoystick(isize port)
+{
+    return getControlPort(port).joystick;
+}
+
+Paddle &
+Tiara::getPaddle(isize port)
+{
+    return getControlPort(port).paddle;
+}
+
+CartPort &
+Tiara::getCartPort()
+{
+    return emu->main.cartPort;
+}
+
+RemoteManager &
+Tiara::getRemoteManager()
+{
+    return emu->main.remoteManager;
+}
+
+RetroShell &
+Tiara::getRetroShell()
+{
+    return emu->main.retroShell;
+}
+
+Defaults &
+Tiara::getDefaults()
+{
+    return emu->defaults;
 }
 
 }

@@ -24,8 +24,8 @@ MsgQueue::setListener(const void *listener, Callback *callback)
         this->callback = callback;
     }
 
-    // Send all pending messages
-    while (1) {
+    // Send all pending messages (if there is somewhere to send them)
+    while (callback) {
 
         Message msg;
 

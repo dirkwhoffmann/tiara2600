@@ -983,16 +983,6 @@ using namespace tiara;
     return [self c64]->getCartTraits();
 }
 
-- (void)hardReset
-{
-    [self c64]->hardReset();
-}
-
-- (void)softReset
-{
-    [self c64]->softReset();
-}
-
 - (MediaFileProxy *)takeSnapshot
 {
     MediaFile *snapshot = [self c64]->takeSnapshot();
@@ -1195,6 +1185,16 @@ static void forwardMessage(const void *context, Message msg, std::exception_ptr 
 - (void)halt
 {
     [self emu]->halt();
+}
+
+- (void)hardReset
+{
+    [self emu]->hardReset();
+}
+
+- (void)softReset
+{
+    [self emu]->softReset();
 }
 
 - (void)suspend
