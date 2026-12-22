@@ -17,18 +17,17 @@ class LogicAnalyzer: DialogController, InspectorToolbarHost {
     @IBOutlet weak var laProbe2: NSPopUpButton!
     @IBOutlet weak var laProbe3: NSPopUpButton!
 
-    @IBOutlet weak var laColor0: NSColorWell!
-    @IBOutlet weak var laColor1: NSColorWell!
-    @IBOutlet weak var laColor2: NSColorWell!
-    @IBOutlet weak var laColor3: NSColorWell!
+    @IBOutlet weak var laAddr0: NSTextField!
+    @IBOutlet weak var laAddr1: NSTextField!
+    @IBOutlet weak var laAddr2: NSTextField!
+    @IBOutlet weak var laAddr3: NSTextField!
 
     @IBOutlet weak var laScrollView: NSScrollView!
     @IBOutlet weak var laLogicView: LogicView!
-    @IBOutlet weak var laRecordBox: NSBox!
-    @IBOutlet weak var laSpinIcon: NSProgressIndicator!
+    @IBOutlet weak var laZoomSlider: NSSlider!
 
+    @IBOutlet weak var laEnable: NSButton!
     @IBOutlet weak var laSymButtom: NSButton!
-    @IBOutlet weak var laHexButtom: NSButton!
 
     @IBOutlet weak var laBeamTrap: NSButton!
     @IBOutlet weak var laInfo: NSTextField!
@@ -47,72 +46,97 @@ class LogicAnalyzer: DialogController, InspectorToolbarHost {
     // Indicates if the panel needs to be updated
     var isDirty = false
 
-    // Indicates if the emulator is currently running or paused
-    var running = 0
+    // The trace always ends at the same beam position while the machine runs.
+    // Moving the diagram by up to three samples shows that it is alive.
+    private let jitter: CGFloat = 3
+
+    // The signals that can be selected in a probe channel (nil = separator)
+    private static let presets: [(name: String, probe: Probe, addr: Int)?] = [
+
+        ("None", .NONE, -1),
+        ("Memory", .MEMORY, -1),
+        nil,
+        ("PHI1", .PHI1, -1),
+        ("PHI2", .PHI2, -1),
+        ("RDY", .RDY, -1),
+        ("SEC", .SEC, -1),
+        ("SEC latch", .SECL, -1),
+        ("HMC", .HMC, -1),
+        ("HBLANK", .HBLANK, -1),
+        ("VBLANK", .VBLANK, -1),
+        ("VSYNC", .VSYNC, -1),
+        nil,
+        ("Playfield", .PF, -1),
+        ("Ball", .BL, -1),
+        ("Missile 0", .M0, -1),
+        ("Missile 1", .M1, -1),
+        ("Player 0", .P0, -1),
+        ("Player 1", .P1, -1),
+        nil,
+        ("CXM0P", .MEMORY, 0x00),
+        ("CXM1P", .MEMORY, 0x01),
+        ("CXP0FB", .MEMORY, 0x02),
+        ("CXP1FB", .MEMORY, 0x03),
+        ("CXM0FB", .MEMORY, 0x04),
+        ("CXM1FB", .MEMORY, 0x05),
+        ("CXBLPF", .MEMORY, 0x06),
+        ("CXPPMM", .MEMORY, 0x07),
+        ("INPT0", .MEMORY, 0x08),
+        ("INPT1", .MEMORY, 0x09),
+        ("INPT2", .MEMORY, 0x0A),
+        ("INPT3", .MEMORY, 0x0B),
+        ("INPT4", .MEMORY, 0x0C),
+        ("INPT5", .MEMORY, 0x0D),
+        nil,
+        ("SWCHA", .MEMORY, 0x280),
+        ("SWCHB", .MEMORY, 0x282),
+        ("INTIM", .MEMORY, 0x284),
+        ("INSTAT", .MEMORY, 0x285)
+    ]
+
+    private var popups: [NSPopUpButton] { return [ laProbe0, laProbe1, laProbe2, laProbe3 ] }
+    private var addressFields: [NSTextField] { return [ laAddr0, laAddr1, laAddr2, laAddr3 ] }
 
     // Zoom level
     var zoom = 1.0 {
         didSet {
-            let w = laScrollView.frame.size.width * CGFloat(zoom)
-            let h = laScrollView.frame.size.height
-            laLogicView.setFrameSize(NSSize(width: w, height: h))
+            zoom = min(max(zoom, laZoomSlider.minValue), laZoomSlider.maxValue)
+            laZoomSlider.doubleValue = zoom
+
+            // Keep the center of the visible section in place
+            let visible = laScrollView.contentSize
+            let origin = laScrollView.contentView.bounds.origin
+            let center = (origin.x + visible.width / 2) / max(laLogicView.frame.width, 1)
+
+            laLogicView.setFrameSize(NSSize(width: visible.width * CGFloat(zoom), height: visible.height))
+            scroll(to: center * laLogicView.frame.width - visible.width / 2)
         }
     }
 
     override func awakeFromNib() {
 
-        func initPopup(button: NSPopUpButton) {
-
-            func add(_ title: String, _ probe: LogicProbe) {
-
-                button.addItem(withTitle: title)
-                button.lastItem!.tag = probe.tag
-            }
-
-            button.removeAllItems()
-            add("None", .core(.NONE))
-            add("Address Bus", .addrBus)
-            add("Data Bus", .dataBus)
-            add("PHI1", .core(.PHI1))
-            add("PHI2", .core(.PHI2))
-            add("RDY", .core(.RDY))
-            add("SEC", .core(.SEC))
-            add("SECL", .core(.SECL))
-            add("HMC", .core(.HMC))
-            add("VSYNC", .core(.VSYNC))
-            add("VBLANK", .core(.VBLANK))
-            add("HBLANK", .core(.HBLANK))
-            add("INTIM", .intim)
-            add("PF", .core(.PF))
-            add("BL", .core(.BL))
-            add("M0", .core(.M0))
-            add("M1", .core(.M1))
-            add("P0", .core(.P0))
-            add("P1", .core(.P1))
-        }
-
         super.awakeFromNib()
+
+        // The scroller is always visible and does not cover the diagram
+        laScrollView.scrollerStyle = .legacy
+        laScrollView.autohidesScrollers = false
 
         zoom = 15
 
-        // Initialize colors
-        let palette: [NSColor] = [
+        // Initialize the probe selectors
+        for popup in popups {
 
-            NSColor.blue,
-            NSColor.red,
-            NSColor.green,
-            NSColor.yellow
-        ]
-        laColor0.color = palette[0]; laLogicView.signalColor[0] = palette[0]
-        laColor1.color = palette[1]; laLogicView.signalColor[1] = palette[1]
-        laColor2.color = palette[2]; laLogicView.signalColor[2] = palette[2]
-        laColor3.color = palette[3]; laLogicView.signalColor[3] = palette[3]
+            popup.removeAllItems()
+            for (nr, preset) in LogicAnalyzer.presets.enumerated() {
 
-        // Initialize PopUpButtons
-        initPopup(button: laProbe0)
-        initPopup(button: laProbe1)
-        initPopup(button: laProbe2)
-        initPopup(button: laProbe3)
+                if let preset = preset {
+                    popup.menu?.addItem(withTitle: preset.name, action: nil, keyEquivalent: "")
+                    popup.lastItem!.tag = nr
+                } else {
+                    popup.menu?.addItem(.separator())
+                }
+            }
+        }
 
         // Assign styles
         laInfo.font = NSFont.monospacedSystemFont(ofSize: 12, weight: .regular)
@@ -132,7 +156,6 @@ class LogicAnalyzer: DialogController, InspectorToolbarHost {
 
         // Record samples while the panel is open
         emu?.setAsync(.LA_CONNECT, enable: true)
-        for c in 0...3 { setCoreProbe(channel: c) }
 
         fullRefresh()
         scrollToLatest()
@@ -144,19 +167,56 @@ class LogicAnalyzer: DialogController, InspectorToolbarHost {
         emu?.setAsync(.LA_CONNECT, enable: false)
     }
 
+    //
+    // Probes
+    //
+
+    // Returns the signal recorded in a channel
+    func probe(_ c: Int) -> Probe {
+
+        return Probe(rawValue: emu?.get(Opt(rawValue: Opt.LA_PROBE0.rawValue + c)!) ?? 0) ?? .NONE
+    }
+
+    // Returns the probed memory address of a channel
+    private func address(_ c: Int) -> Int {
+
+        return emu?.get(Opt(rawValue: Opt.LA_ADDR0.rawValue + c)!) ?? 0
+    }
+
     // Tells the core which signal to record in a channel
-    func setCoreProbe(channel c: Int) {
+    private func connect(channel c: Int, probe: Probe, addr: Int = -1) {
 
-        let probe = laLogicView.probe[c].coreProbe.rawValue
+        if addr >= 0 { emu?.setAsync(Opt(rawValue: Opt.LA_ADDR0.rawValue + c)!, value: addr) }
+        emu?.setAsync(Opt(rawValue: Opt.LA_PROBE0.rawValue + c)!, value: probe.rawValue)
+    }
 
-        switch c {
-        case 0:  emu?.setAsync(.LA_PROBE0, value: probe)
-        case 1:  emu?.setAsync(.LA_PROBE1, value: probe)
-        case 2:  emu?.setAsync(.LA_PROBE2, value: probe)
-        case 3:  emu?.setAsync(.LA_PROBE3, value: probe)
-        default: break
+    // Updates the selectors of all probe channels
+    private func refreshProbes() {
+
+        let presets = LogicAnalyzer.presets
+
+        for c in 0...3 {
+
+            let probe = probe(c)
+            var index = presets.firstIndex { $0?.probe == probe && $0?.addr == address(c) }
+
+            // Fall back to the entry for arbitrary addresses
+            if probe != .MEMORY || index == nil {
+                index = presets.firstIndex { $0?.probe == probe && $0?.addr == -1 }
+            }
+            popups[c].selectItem(withTag: index ?? 0)
+
+            let field = addressFields[c]
+            field.isHidden = probe != .NONE && probe != .MEMORY
+            if field.currentEditor() == nil {
+                field.stringValue = probe == .MEMORY ? String(format: "%04X", address(c)) : ""
+            }
         }
     }
+
+    //
+    // Refreshing
+    //
 
     func fullRefresh() {
 
@@ -174,70 +234,58 @@ class LogicAnalyzer: DialogController, InspectorToolbarHost {
         if window?.isVisible == false { return }
         guard let emu = emu else { return }
 
-        if emu.running { running += 1 } else { running = 0 }
-
-        // Probes
-        laProbe0.selectItem(withTag: laLogicView.probe[0].tag)
-        laProbe1.selectItem(withTag: laLogicView.probe[1].tag)
-        laProbe2.selectItem(withTag: laLogicView.probe[2].tag)
-        laProbe3.selectItem(withTag: laLogicView.probe[3].tag)
+        refreshProbes()
 
         // Bottom bar
+        laEnable.state = emu.get(.LA_CONNECT) != 0 ? .on : .off
         laX.isEnabled = laBeamTrap.state == .on
         laY.isEnabled = laBeamTrap.state == .on
-        laSymButtom.state = laLogicView.formatter.symbolic ? .on : .off
-        laHexButtom.state = laLogicView.formatter.hex ? .on : .off
+        laSymButtom.state = laLogicView.symbolic ? .on : .off
 
-        // Trace view
-        if running > 1 {
+        // Show the latest samples. A paused machine can be browsed, so the
+        // diagram only moves if something has been added
+        if laLogicView.update() {
 
-            laLogicView.visible = false
-            laRecordBox.isHidden = false
-            laSpinIcon.startAnimation(self)
+            let column = laLogicView.bounds.width / CGFloat(LogicView.columns)
+            let distance = emu.running ? CGFloat.random(in: 0...jitter) * column : 0
+            scroll(to: laLogicView.bounds.width - laScrollView.contentSize.width - distance)
         }
 
-        if running == 0 {
-
-            laLogicView.visible = true
-            laRecordBox.isHidden = true
-            laSpinIcon.stopAnimation(self)
-        }
-
-        laLogicView.update()
         toolbar?.updateToolbar(full: full)
         updateInfo()
 
         isDirty = false
     }
 
-    // Shows the sample below the mouse pointer in the bottom row
-    func updateInfo() {
+    // Scrolls to a horizontal position
+    private func scroll(to x: CGFloat) {
 
-        guard laLogicView.visible,
-              let sample = laLogicView.hoveredSample,
-              let stamp = laLogicView.stamps[sample.column] else { laInfo.stringValue = ""; return }
+        let limit = max(laLogicView.frame.width - laScrollView.contentSize.width, 0)
 
-        let fmt = hex ? "%X:%03X:%03X" : "%d:%03d:%03d"
-        var result = String(format: fmt, stamp.frame, stamp.vpos, stamp.hpos)
-
-        if let channel = sample.channel, laLogicView.probe[channel] != .core(.NONE),
-           let value = laLogicView.getData(x: sample.column, channel: channel) {
-
-            let text = laLogicView.formatter.string(from: value, bitWidth: laLogicView.bitWidth[channel])
-            result += "   Value: " + text
-        }
-        if laInfo.stringValue != result { laInfo.stringValue = result }
+        laScrollView.contentView.setBoundsOrigin(NSPoint(x: min(max(x, 0), limit), y: 0))
+        laScrollView.reflectScrolledClipView(laScrollView.contentView)
     }
 
     // Scrolls to the newest sample
     func scrollToLatest() {
 
-        let x = max(laLogicView.bounds.width - laScrollView.contentView.bounds.width, 0)
+        scroll(to: laLogicView.frame.width)
+    }
 
-        NSAnimationContext.runAnimationGroup({ context in
-            context.duration = 0.5
-            laScrollView.contentView.animator().setBoundsOrigin(NSPoint(x: x, y: 0))
-        }, completionHandler: nil)
+    // Shows the sample below the mouse pointer in the bottom row
+    func updateInfo() {
+
+        guard let hovered = laLogicView.hoveredSample,
+              let sample = laLogicView.sample(hovered.column) else { laInfo.stringValue = ""; return }
+
+        let fmt = hex ? "%X:%03X:%03X" : "%d:%03d:%03d"
+        var result = String(format: fmt, sample.frame, sample.vpos, sample.hpos)
+
+        let row = hovered.row
+        if row > 0, laLogicView.bits[row] > 0, laLogicView.value(row: row, column: hovered.column) >= 0 {
+            result += "   Value: " + laLogicView.string(row: row, column: hovered.column)
+        }
+        if laInfo.stringValue != result { laInfo.stringValue = result }
     }
 
     //
@@ -289,32 +337,55 @@ class LogicAnalyzer: DialogController, InspectorToolbarHost {
 
     @IBAction func probeAction(_ sender: NSPopUpButton!) {
 
-        let channel = sender.tag
-        guard (0...3).contains(channel) else { return }
+        let c = sender.tag
+        guard (0...3).contains(c), let preset = LogicAnalyzer.presets[sender.selectedTag()] else { return }
 
-        laLogicView.probe[channel] = LogicProbe(tag: sender.selectedTag())
-        setCoreProbe(channel: channel)
+        connect(channel: c, probe: preset.probe, addr: preset.addr)
+    }
+
+    @IBAction func addressAction(_ sender: NSTextField!) {
+
+        let c = sender.tag
+        guard (0...3).contains(c) else { return }
+
+        // Leaving the field without a change must not connect a probe
+        let current = probe(c) == .MEMORY ? String(format: "%04X", address(c)) : ""
+        if sender.stringValue.uppercased() != current,
+           let addr = UInt16(sender.stringValue, radix: 16) {
+
+            connect(channel: c, probe: .MEMORY, addr: Int(addr))
+        }
         refresh()
     }
 
-    @IBAction func colorAction(_ sender: NSColorWell!) {
+    @IBAction func laEnableAction(_ sender: NSButton!) {
 
-        laLogicView.signalColor[sender.tag] = sender.color
+        emu?.setAsync(.LA_CONNECT, enable: sender.state == .on)
     }
 
     @IBAction func zoomInAction(_ sender: NSButton!) {
 
-        if zoom < 21 { zoom += 1 }
+        zoom *= 1.5
     }
 
     @IBAction func zoomOutAction(_ sender: NSButton!) {
 
-        if zoom > 1 { zoom -= 1 }
+        zoom /= 1.5
     }
 
     @IBAction func zoomSliderAction(_ sender: NSSlider!) {
 
         zoom = sender.doubleValue
+    }
+
+    @IBAction func scrollLeftAction(_ sender: NSButton!) {
+
+        scroll(to: 0)
+    }
+
+    @IBAction func scrollRightAction(_ sender: NSButton!) {
+
+        scrollToLatest()
     }
 
     @IBAction func beamtrapAction(_ sender: NSButton!) {
@@ -354,13 +425,7 @@ class LogicAnalyzer: DialogController, InspectorToolbarHost {
 
     @IBAction func symAction(_ sender: NSButton!) {
 
-        laLogicView.formatter.symbolic = sender.state == .on
-        fullRefresh()
-    }
-
-    @IBAction func hexAction(_ sender: NSButton!) {
-
-        laLogicView.formatter.hex = sender.state == .on
+        laLogicView.symbolic = sender.state == .on
         fullRefresh()
     }
 }

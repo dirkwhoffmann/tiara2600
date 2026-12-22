@@ -7,58 +7,28 @@
 // See https://www.gnu.org for license information
 // -----------------------------------------------------------------------------
 
-// A signal shown in a channel of the logic analyzer
-enum LogicProbe: Equatable {
-
-    // A signal probed by the core's logic analyzer
-    case core(Probe)
-
-    // Signals taken from the recorded machine state
-    case addrBus, dataBus, intim
-
-    init(tag: Int) {
-
-        switch tag {
-        case LogicProbe.addrBusTag: self = .addrBus
-        case LogicProbe.dataBusTag: self = .dataBus
-        case LogicProbe.intimTag: self = .intim
-        default: self = .core(Probe(rawValue: tag) ?? .NONE)
-        }
-    }
-
-    static let addrBusTag = 100
-    static let dataBusTag = 101
-    static let intimTag = 102
-
-    var tag: Int {
-
-        switch self {
-        case .core(let probe): return probe.rawValue
-        case .addrBus: return LogicProbe.addrBusTag
-        case .dataBus: return LogicProbe.dataBusTag
-        case .intim: return LogicProbe.intimTag
-        }
-    }
-
-    // The probe the core needs to record for this signal
-    var coreProbe: Probe {
-
-        if case .core(let probe) = self { return probe }
-        return .NONE
-    }
-
-    var bitWidth: Int {
-
-        switch self {
-        case .addrBus: return 16
-        case .dataBus, .intim, .core(.MEMORY): return 8
-        case .core(.HMC): return 4
-        default: return 1
-        }
-    }
-}
-
+/* The timing diagram of the logic analyzer. It shows the most recent samples of
+ * the trace, one per column, with the newest one at the right end. A sample
+ * belongs to a color clock cycle. Three of them make up a CPU cycle.
+ *
+ * The rows show the color clock (with the action of the CPU), the address bus,
+ * the data bus, and four probes that can be selected by the user.
+ */
 class LogicView: NSView {
+
+    // A recorded color clock cycle
+    struct Sample {
+
+        let frame: Int
+        let vpos: Int
+        let hpos: Int
+        let cycle: Int
+        let read: Bool
+        let rdy: Bool
+        let reg: Int            // Written TIA register (-1 = none)
+        let channel: Int        // X-Ray channel of that write (-1 = none)
+        let values: [Int]       // Address bus, data bus, and the probes (-1 = none)
+    }
 
     // Reference to the logic analyzer this view is embedded in
     @IBOutlet weak var analyzer: LogicAnalyzer!
@@ -66,52 +36,40 @@ class LogicView: NSView {
     // Reference to the emulator
     var emu: EmulatorProxy? { return analyzer.emu }
 
-    // Indicates if anything should be drawn
-    var visible = false
+    // Number of columns (a bit more than a line)
+    static let columns = 256
 
-    // Number of displayed samples (one column per color clock)
-    let columns = 256
+    // Number of rows: the header, address bus, data bus, and the probes
+    static let rows = 7
 
-    // The probed signals
-    var probe: [LogicProbe] = [ .addrBus, .dataBus, .core(.PHI1), .core(.PHI2) ]
+    // The samples to show. If there are too few of them, the first columns
+    // stay empty.
+    var samples: [Sample] = []
 
-    // Bit-width of the probed signals (e.g., 8 for data bus, 1 for RDY)
-    var bitWidth: [Int] { return probe.map { $0.bitWidth } }
+    // Number of bits in each row (0 = nothing to show, the header is unused)
+    var bits = [Int](repeating: 0, count: LogicView.rows)
 
-    // The displayed data (nil if no sample has been recorded)
-    lazy var data = Array(repeating: [Int?](repeating: nil, count: columns), count: 4)
+    // Colors of the register writes
+    var xrayColors: [NSColor] = []
 
-    // Where and when each column has been recorded
-    lazy var stamps = [(frame: Int, vpos: Int, hpos: Int)?](repeating: nil, count: columns)
-
-    // Number formatter
+    // Display options
     let formatter = LogicViewFormatter()
+    var symbolic = false
 
-    // The graphics context used for drawing
-    var context: CGContext!
-    var gradient: [CGGradient?] = [nil, nil, nil, nil]
+    // Background colors of the probe rows
+    let signalColor = [ NSColor.blue, NSColor.red, NSColor.green, NSColor.yellow ]
 
-    // Fonts and colors
-    let box = NSBox()
-    var signalColor = [ NSColor.white, NSColor.white, NSColor.white, NSColor.white ] {
-        didSet {
-
-            bgColor[0] = signalColor[0].adjust(brightness: 1.0, saturation: 0.2)
-            bgColor[1] = signalColor[1].adjust(brightness: 1.0, saturation: 0.2)
-            bgColor[2] = signalColor[2].adjust(brightness: 1.0, saturation: 0.2)
-            bgColor[3] = signalColor[3].adjust(brightness: 1.0, saturation: 0.2)
-
-            needsDisplay = true
-        }
-    }
-    var bgColor = [ NSColor.white, NSColor.white, NSColor.white, NSColor.white ]
-
-    let mono = NSFont.monospacedSystemFont(ofSize: 10, weight: .regular)
-    let system = NSFont.systemFont(ofSize: 12)
+    let font = NSFont.monospacedSystemFont(ofSize: 10, weight: .regular)
+    let headerFont = NSFont.systemFont(ofSize: 12)
 
     // The sample below the mouse pointer (nil if the pointer is outside)
-    var hoveredSample: (column: Int, channel: Int?)?
+    var hoveredSample: (column: Int, row: Int)?
     private var trackingArea: NSTrackingArea?
+
+    private var columnWidth: CGFloat { return bounds.width / CGFloat(LogicView.columns) }
+    private var rowHeight: CGFloat { return bounds.height / CGFloat(LogicView.rows) }
+
+    override var isFlipped: Bool { return true }
 
     //
     // Tracking the mouse
@@ -131,7 +89,14 @@ class LogicView: NSView {
 
     override func mouseMoved(with event: NSEvent) {
 
-        hoveredSample = sample(at: convert(event.locationInWindow, from: nil))
+        let point = convert(event.locationInWindow, from: nil)
+
+        if bounds.contains(point) {
+            hoveredSample = (min(Int(point.x / columnWidth), LogicView.columns - 1),
+                             min(Int(point.y / rowHeight), LogicView.rows - 1))
+        } else {
+            hoveredSample = nil
+        }
         analyzer.updateInfo()
     }
 
@@ -141,297 +106,324 @@ class LogicView: NSView {
         analyzer.updateInfo()
     }
 
-    // Returns the column and the channel at a point in the view
-    func sample(at point: NSPoint) -> (column: Int, channel: Int?)? {
-
-        if !visible || !bounds.contains(point) { return nil }
-
-        let column = min(Int(point.x / (bounds.width / CGFloat(columns))), columns - 1)
-
-        // Each channel occupies a 36 pixel high row below the marker row
-        let row = Int((bounds.maxY - 6 - point.y) / 36) - 1
-        return (column, (0...3).contains(row) ? row : nil)
-    }
-
-    func update() {
-
-        updateData()
-        needsDisplay = true
-    }
-
     //
     // Managing the data source
     //
 
-    func updateData() {
+    // Reads the trace. Returns true if there are new samples
+    @discardableResult
+    func update() -> Bool {
 
-        guard let la = emu?.logicAnalyzer else { return }
-
-        for c in 0...3 { for i in 0..<columns { data[c][i] = nil } }
-        for i in 0..<columns { stamps[i] = nil }
+        guard let emu = emu, let la = emu.logicAnalyzer else { return false }
+        let latest = samples.last?.cycle ?? -1
 
         // Fetch the recorded samples (one per color clock, oldest first)
         let count = la.fetchTrace()
 
-        // Show the most recent ones, with the newest one in the rightmost column
-        for nr in max(0, count - columns)..<count {
+        samples = (max(0, count - LogicView.columns)..<count).map { nr -> Sample in
 
-            let column = columns - count + nr
-            stamps[column] = (la.frame(nr), la.vpos(nr), la.hpos(nr))
+            var values = [ la.addrBus(nr), la.dataBus(nr) ]
+            for c in 0..<4 { values.append(la.value(nr, channel: c)) }
 
-            for c in 0...3 {
+            return Sample(frame: la.frame(nr),
+                   vpos: la.vpos(nr),
+                   hpos: la.hpos(nr),
+                   cycle: la.cycle(nr),
+                   read: la.read(nr),
+                   rdy: la.rdy(nr),
+                   reg: la.reg(nr),
+                   channel: la.xrayChannel(nr),
+                   values: values)
+        }
 
-                var value: Int
-
-                switch probe[c] {
-                case .addrBus: value = la.addrBus(nr)
-                case .dataBus: value = la.dataBus(nr)
-                case .intim: value = la.intim(nr)
-                case .core(.NONE): value = -1
-                case .core: value = la.value(nr, channel: c)
-                }
-                data[c][column] = value >= 0 ? value : nil
+        // The CPU has 13 address lines
+        bits[1] = 13
+        bits[2] = 8
+        for c in 0..<4 {
+            switch analyzer.probe(c) {
+            case .NONE: bits[3 + c] = 0
+            case .MEMORY: bits[3 + c] = 8
+            case .HMC: bits[3 + c] = 4
+            default: bits[3 + c] = 1
             }
         }
+
+        xrayColors = (0..<9).map { nr in
+
+            // The core provides ABGR
+            let abgr = emu.get(Opt(rawValue: Opt.XRAY_COLOR0.rawValue + nr)!)
+            return NSColor(red: CGFloat(abgr & 0xFF) / 255,
+                           green: CGFloat((abgr >> 8) & 0xFF) / 255,
+                           blue: CGFloat((abgr >> 16) & 0xFF) / 255,
+                           alpha: 1.0)
+        }
+
+        needsDisplay = true
+        return !samples.isEmpty && samples.last!.cycle != latest
     }
 
-    func getData(x pos: Int, channel: Int) -> Int? {
+    // Returns the sample of a column (nil if there is none)
+    func sample(_ column: Int) -> Sample? {
 
-        return pos >= 0 && pos < columns ? data[channel][pos] : nil
+        let index = column - (LogicView.columns - samples.count)
+        return index >= 0 && index < samples.count ? samples[index] : nil
+    }
+
+    // Returns the value of a row in a certain column (-1 if there is none)
+    func value(row: Int, column: Int) -> Int {
+
+        return sample(column)?.values[row - 1] ?? -1
+    }
+
+    // Returns the formatted value of a row in a certain column
+    func string(row: Int, column: Int) -> String {
+
+        let value = value(row: row, column: column)
+
+        if row == 1, symbolic, let s = sample(column), let la = emu?.logicAnalyzer {
+            return la.symbolize(value, read: s.read)
+        }
+        return formatter.string(from: value, bitWidth: bits[row])
+    }
+
+    // Checks if two columns belong to the same CPU cycle
+    private func sameCycle(_ column1: Int, _ column2: Int) -> Bool {
+
+        guard let s1 = sample(column1), let s2 = sample(column2) else { return false }
+        return s1.cycle == s2.cycle
+    }
+
+    // Checks if the CPU waited in the cycle that starts in a certain column
+    private func isWaiting(_ column: Int) -> Bool {
+
+        /* The CPU runs first in a cycle, so it is the previous sample that tells
+         * what it has seen on the RDY line. A register write is always carried
+         * out, because the 6507 only stops in read cycles.
+         */
+        let previous = column > 0 && sample(column - 1) != nil ? column - 1 : column
+        guard let s = sample(previous) else { return false }
+        return !s.rdy && sample(column)?.reg == -1
+    }
+
+    // Returns the first column behind a range of columns that form a unit
+    private func end(of column: Int, while belongs: (Int) -> Bool) -> Int {
+
+        var result = column + 1
+        while result < LogicView.columns && belongs(result) { result += 1 }
+        return result
     }
 
     //
     // Drawing
     //
 
-    func clear() {
-
-        box.fillColor.setFill()
-        bounds.fill()
-    }
-
-    func drawMarkers(in rect: NSRect) {
-
-        let path = CGMutablePath()
-        let dx = bounds.width / CGFloat(columns)
-
-        for i in 0...3 {
-
-            let rect = NSRect(x: bounds.minX,
-                              y: bounds.maxY - CGFloat(i + 2) * 36 - 6,
-                              width: bounds.width,
-                              height: 36)
-
-            bgColor[i].setFill()
-            rect.fill()
-        }
-
-        for i in 1..<columns {
-
-            path.move(to: CGPoint(x: CGFloat(i) * dx, y: bounds.minY))
-            path.addLine(to: CGPoint(x: CGFloat(i) * dx, y: bounds.maxY))
-        }
-        context.setLineWidth(0.5)
-        context.setStrokeColor(NSColor.secondaryLabelColor.cgColor)
-
-        context.addPath(path)
-        context.drawPath(using: .stroke)
-
-        // Label each column with its horizontal position
-        for i in 0..<columns {
-
-            guard let hpos = stamps[i]?.hpos else { continue }
-
-            drawText(text: "\(hpos)",
-                     in: NSRect(x: CGFloat(i) * dx, y: rect.minY, width: dx, height: rect.height),
-                     font: system,
-                     color: NSColor.labelColor)
-        }
-    }
-
-    func drawMarkers() {
-
-        drawMarkers(in: bounds)
-    }
-
     override func draw(_ dirtyRect: NSRect) {
 
-        super.draw(dirtyRect)
+        NSColor.textBackgroundColor.setFill()
+        dirtyRect.fill()
 
-        context = NSGraphicsContext.current?.cgContext
-        let dy = CGFloat(36)
+        let dx = columnWidth
+        if dx <= 0 { return }
 
-        clear()
+        // Determine the columns to draw
+        var first = max(0, min(Int(dirtyRect.minX / dx), LogicView.columns - 1))
+        let last = max(0, min(Int(dirtyRect.maxX / dx), LogicView.columns - 1))
 
-        if !visible { return }
+        // Don't start inside a CPU cycle
+        while first > 0 && sameCycle(first - 1, first) { first -= 1 }
 
-        drawMarkers(in: NSRect(x: bounds.minX,
-                               y: bounds.maxY - dy,
-                               width: bounds.width,
-                               height: 24))
+        drawBackground(dirtyRect)
+        drawGrid(first, last)
+        drawHeader(first, last)
 
-        for i in 0...3 {
+        for row in 1..<LogicView.rows {
 
-            let rect = NSRect(x: bounds.minX,
-                              y: bounds.maxY - CGFloat(i + 2) * dy,
-                              width: bounds.width,
-                              height: 24)
-
-            if probe[i] != .core(.NONE) { drawSignalTrace(in: rect, channel: i) }
+            if bits[row] == 1 { drawSignal(row, first, last) }
+            if bits[row] > 1 { drawBus(row, first, last) }
         }
     }
 
-    func drawSignalTrace(in rect: NSRect, channel: Int) {
+    private func drawBackground(_ rect: NSRect) {
 
-        let w = rect.size.width / CGFloat(columns)
+        for c in 0..<4 where bits[3 + c] > 0 {
 
-        var prev: Int?
-        var curr: Int? = getData(x: 0, channel: channel)
-        var next: Int? = getData(x: 1, channel: channel)
+            signalColor[c].withAlphaComponent(0.15).setFill()
+            NSRect(x: rect.minX, y: CGFloat(3 + c) * rowHeight,
+                   width: rect.width, height: rowHeight).fill(using: .sourceOver)
+        }
+    }
 
-        for i in 0..<columns {
+    private func drawGrid(_ first: Int, _ last: Int) {
 
-            if curr == nil {
+        let dx = columnWidth
+        let path = NSBezierPath()
 
-                prev = curr
-                curr = next
-                next = getData(x: i+2, channel: channel)
-                continue
+        for i in max(first, 1)...max(last, 1) {
+
+            // Only separate the CPU cycles if there is little space
+            if dx < 8 && sameCycle(i - 1, i) { continue }
+            path.move(to: NSPoint(x: CGFloat(i) * dx, y: 0))
+            path.line(to: NSPoint(x: CGFloat(i) * dx, y: bounds.height))
+        }
+        NSColor.tertiaryLabelColor.setStroke()
+        path.lineWidth = 0.5
+        path.stroke()
+    }
+
+    // Draws the header in the style of the DMA cycle row of vAmiga: the position
+    // on top, a colored bar in the middle, and the CPU activity below
+    private func drawHeader(_ first: Int, _ last: Int) {
+
+        let dx = columnWidth
+        let dy = rowHeight
+
+        // Only number the CPU cycles if there is no space for three digits
+        let narrow = dx < ("000" as NSString).size(withAttributes: [.font: headerFont]).width
+
+        var i = first
+        while i <= last {
+
+            let next = end(of: i) { narrow && sameCycle(i, $0) }
+
+            if let s = sample(i) {
+                drawText(formatter.string(from: s.hpos, bitWidth: 8),
+                         in: NSRect(x: CGFloat(i) * dx, y: 0, width: CGFloat(next - i) * dx, height: dy / 2 - 2),
+                         font: headerFont)
             }
+            i = next
+        }
 
-            let r = CGRect(x: CGFloat(i) * w,
-                           y: rect.minY,
-                           width: w,
-                           height: rect.height)
+        i = first
+        while i <= last {
 
-            if bitWidth[channel] == 1 {
-                drawLineSegment(in: r, v: [prev, curr, next], color: .black)
+            let next = end(of: i) { sameCycle(i, $0) }
+
+            if let s = sample(i) {
+
+                // Show what the CPU does. Register writes appear in the X-Ray colors
+                var text = s.read ? "READ" : "WRITE"
+                var color = NSColor.systemGray
+
+                if s.reg >= 0 {
+
+                    text = EnumNames.tiaRegister(TIARegister(rawValue: s.reg))
+                    if s.channel >= 0 && s.channel < xrayColors.count { color = xrayColors[s.channel] }
+
+                } else if isWaiting(i) {
+
+                    let wait = Int(tiara.XRayChannel.WAIT.rawValue)
+                    text = "WAIT"
+                    if wait < xrayColors.count { color = xrayColors[wait] }
+                }
+
+                let x = CGFloat(i) * dx
+                let width = CGFloat(next - i) * dx
+
+                color.setFill()
+                NSRect(x: x, y: dy / 2 - 2, width: width, height: 4).fill()
+                drawText(text, in: NSRect(x: x, y: dy / 2 + 2, width: width, height: dy / 2 - 2),
+                         font: headerFont)
+            }
+            i = next
+        }
+    }
+
+    private func drawBus(_ row: Int, _ first: Int, _ last: Int) {
+
+        let dx = columnWidth
+        let dy = rowHeight
+        let margin = max(0, (dy - 24) / 2)
+
+        var i = first
+        while i <= last {
+
+            let curr = value(row: row, column: i)
+
+            // Draw equal values once per CPU cycle
+            let next = end(of: i) { sameCycle(i, $0) && value(row: row, column: $0) == curr }
+
+            let r = NSRect(x: CGFloat(i) * dx, y: CGFloat(row) * dy + margin,
+                           width: CGFloat(next - i) * dx, height: dy - 2 * margin)
+            let path = NSBezierPath()
+            path.lineWidth = 1.5
+
+            if curr < 0 {
+
+                path.move(to: NSPoint(x: r.minX, y: r.midY))
+                path.line(to: NSPoint(x: r.maxX, y: r.midY))
+
             } else {
-                drawDataSegment(in: r, v: [prev, curr, next], color: .black)
+
+                // Draw an open hexagon. Cells with the same value are joined
+                let joinL = i > 0 && value(row: row, column: i - 1) == curr
+                let joinR = next < LogicView.columns && value(row: row, column: next) == curr
+                let notch = min(4, 0.2 * r.width)
+
+                for edge in [r.minY, r.maxY] {
+
+                    path.move(to: NSPoint(x: r.minX, y: joinL ? edge : r.midY))
+                    path.line(to: NSPoint(x: r.minX + notch, y: edge))
+                    path.line(to: NSPoint(x: r.maxX - notch, y: edge))
+                    path.line(to: NSPoint(x: r.maxX, y: joinR ? edge : r.midY))
+                }
             }
-            drawText(text: formatter.string(from: curr!, bitWidth: bitWidth[channel]),
-                     in: r,
-                     font: mono,
-                     color: NSColor.labelColor)
 
-            prev = curr
-            curr = next
-            next = getData(x: i+2, channel: channel)
+            NSColor.labelColor.setStroke()
+            path.stroke()
+
+            if curr >= 0 { drawText(string(row: row, column: i), in: r) }
+            i = next
         }
     }
 
-    func drawText(text: String, in rect: NSRect, font: NSFont, color: NSColor) {
+    private func drawSignal(_ row: Int, _ first: Int, _ last: Int) {
 
-        // Save the current graphics state
-        context?.saveGState()
+        let dx = columnWidth
+        let dy = rowHeight
+        let margin = max(2, (dy - 16) / 2)
+        let top = CGFloat(row) * dy + margin
+        let bottom = CGFloat(row + 1) * dy - margin
 
-        // Set up the attributes
-        let attributes: [NSAttributedString.Key: Any] = [ .font: font, .foregroundColor: color ]
+        func level(_ v: Int) -> CGFloat { return v < 0 ? (top + bottom) / 2 : v > 0 ? top : bottom }
 
-        // Create the attributed string
-        let attributedString = NSAttributedString(string: text, attributes: attributes)
-        let size = attributedString.size()
+        let path = NSBezierPath()
+        path.lineWidth = 1.5
 
-        // Check if the string fits into the drawing area
-        if size.width <= rect.width && size.height <= rect.height {
+        var i = first
+        while i <= last {
 
-            // Draw the string
-            let p = CGPoint(x: rect.midX - size.width / 2, y: rect.midY - size.height / 2)
-            attributedString.draw(at: p)
+            let curr = value(row: row, column: i)
+            let next = end(of: i) { value(row: row, column: $0) == curr }
+            let y = level(curr)
+
+            path.move(to: NSPoint(x: CGFloat(i) * dx, y: y))
+            path.line(to: NSPoint(x: CGFloat(next) * dx, y: y))
+            if next < LogicView.columns {
+                path.line(to: NSPoint(x: CGFloat(next) * dx, y: level(value(row: row, column: next))))
+            }
+            i = next
         }
 
-        // Restore the graphics state
-        context?.restoreGState()
+        NSColor.labelColor.setStroke()
+        path.stroke()
     }
 
-    var rectangle: CGRect {
+    // Draws a centered string. Text that does not fit is cut off
+    private func drawText(_ text: String, in rect: NSRect, font: NSFont? = nil) {
 
-        let margin = CGFloat(10)
-        let width = bounds.size.width - 2 * margin
-        let height = bounds.size.height - 2 * margin
-        let rect = CGRect(x: margin, y: margin, width: width, height: height)
-        return rect
+        if rect.width < 16 { return }
+
+        let style = NSMutableParagraphStyle()
+        style.alignment = .center
+        style.lineBreakMode = .byTruncatingTail
+
+        let attributes: [NSAttributedString.Key: Any] = [
+            .font: font ?? self.font, .foregroundColor: NSColor.labelColor, .paragraphStyle: style
+        ]
+        let height = (text as NSString).size(withAttributes: attributes).height
+
+        (text as NSString).draw(in: NSRect(x: rect.minX + 2, y: rect.midY - height / 2,
+                                           width: rect.width - 4, height: height),
+                                withAttributes: attributes)
     }
-
-    func drawLineSegment(in rect: CGRect, v: [Int?], color: NSColor) {
-
-        if v[1] == nil { return }
-
-        let path = CGMutablePath()
-
-        let x1 = rect.minX
-        let y1 = rect.minY
-        let x2 = rect.maxX
-        let y2 = rect.maxY
-
-        /*          p2                  p3
-         *          .-------------------.
-         *          |                   |
-         *          |                   |
-         *          p1                  p4
-         */
-
-        let p2 = CGPoint(x: x1, y: v[1] == 1 ? y2 : y1)
-        let p1 = v[0] != nil ? CGPoint(x: x1, y: v[0] == 1 ? y2 : y1) : p2
-        let p3 = CGPoint(x: x2, y: v[1] == 1 ? y2 : y1)
-        let p4 = v[2] != nil ? CGPoint(x: x2, y: v[2] == 1 ? y2 : y1) : p3
-
-        path.move(to: p1)
-        path.addLine(to: p2)
-        path.addLine(to: p3)
-        path.addLine(to: p4)
-
-        context.setLineWidth(1.5)
-        context.setStrokeColor(color.cgColor)
-
-        context.addPath(path)
-        context.drawPath(using: .stroke)
-    }
-
-    func drawDataSegment(in rect: CGRect, v: [Int?], color: NSColor) {
-
-        if v[1] == nil { return }
-
-        let path = CGMutablePath()
-
-        let x1 = rect.minX
-        let y1 = rect.minY
-        let x2 = rect.maxX
-        let y2 = rect.maxY
-
-        /*           p2               p3
-         *           /-----------------\
-         *          /                   \
-         *   p1/p8 .                     . p4/p5
-         *          \                   /
-         *           \-----------------/
-         *           p7               p6
-         */
-
-        let m = 0.1 * rect.width
-        let p1 = CGPoint(x: x1, y: (v[0] == nil || v[0] == v[1]) ? y1 : rect.midY)
-        let p2 = CGPoint(x: x1 + m, y: y1)
-        let p3 = CGPoint(x: x2 - m, y: y1)
-        let p4 = CGPoint(x: x2, y: (v[2] == nil || v[1] == v[2]) ? y1 : rect.midY)
-        let p5 = CGPoint(x: x2, y: (v[2] == nil || v[1] == v[2]) ? y2 : rect.midY)
-        let p6 = CGPoint(x: x2 - m, y: y2)
-        let p7 = CGPoint(x: x1 + m, y: y2)
-        let p8 = CGPoint(x: x1, y: (v[0] == nil || v[0] == v[1]) ? y2 : rect.midY)
-
-        path.move(to: p1)
-        path.addLine(to: p2)
-        path.addLine(to: p3)
-        path.addLine(to: p4)
-        path.move(to: p5)
-        path.addLine(to: p6)
-        path.addLine(to: p7)
-        path.addLine(to: p8)
-
-        context.setLineWidth(1.5)
-        context.setStrokeColor(color.cgColor)
-
-        context.addPath(path)
-        context.drawPath(using: .stroke)
-    }
-
 }

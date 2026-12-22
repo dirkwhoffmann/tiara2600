@@ -256,7 +256,7 @@ extension MyController {
             for dashboard in dashboards { dashboard.continuousRefresh() }
         }
 
-        if frames % 8 == 0 {
+        if frames % 4 == 0 {
 
             // Animate the logic analyzer
             if analyzer?.window?.isVisible == true { analyzer!.continuousRefresh() }

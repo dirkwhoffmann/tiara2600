@@ -12,25 +12,9 @@
 class LogicViewFormatter {
 
     var hex = false
-    var symbolic = false
 
     func string(from value: Int, bitWidth: Int) -> String {
 
-        if symbolic, bitWidth == 16 {
-
-            if TIARegister.isTIAAddr(addr: value) {
-                return TIARegister(rawValue: value).description
-            }
-            if PIARegister.isPIAAddr(addr: value) {
-                return PIARegister(rawValue: value).description
-            }
-        }
-
-        switch bitWidth {
-
-        case 8 where hex:   return String(format: "%02X", value)
-        case 16 where hex:  return String(format: "%04X", value)
-        default:            return String(value)
-        }
+        return hex ? String(format: "%0*X", (bitWidth + 3) / 4, value) : String(value)
     }
 }

@@ -1449,11 +1449,34 @@ static NSString *padded(const string &dump, isize pad)
     return nr >= 0 && nr < (NSInteger)trace.size() ? trace[nr].hpos : 0;
 }
 
-- (NSInteger)value:(NSInteger)nr channel:(NSInteger)channel
+- (NSInteger)cycle:(NSInteger)nr
+{
+    return nr >= 0 && nr < (NSInteger)trace.size() ? trace[nr].cycle : -1;
+}
+
+- (BOOL)read:(NSInteger)nr
+{
+    return nr >= 0 && nr < (NSInteger)trace.size() ? trace[nr].read : YES;
+}
+
+- (BOOL)rdy:(NSInteger)nr
+{
+    return nr >= 0 && nr < (NSInteger)trace.size() ? trace[nr].state.is(XRAY_RDY) : YES;
+}
+
+- (NSInteger)reg:(NSInteger)nr
 {
     if (nr < 0 || nr >= (NSInteger)trace.size()) return -1;
-    if (channel < 0 || channel >= LA_CHANNEL_COUNT) return -1;
-    return trace[nr].values[channel];
+    return trace[nr].state.reg == TIA_VOID ? -1 : (NSInteger)trace[nr].state.reg;
+}
+
+- (NSInteger)xrayChannel:(NSInteger)nr
+{
+    NSInteger reg = [self reg:nr];
+    if (reg < 0) return -1;
+
+    auto channel = Tiara::getXRayChannel(TIARegister(reg));
+    return channel ? (NSInteger)*channel : -1;
 }
 
 - (NSInteger)addrBus:(NSInteger)nr
@@ -1466,9 +1489,16 @@ static NSString *padded(const string &dump, isize pad)
     return nr >= 0 && nr < (NSInteger)trace.size() ? trace[nr].state.dataBus : -1;
 }
 
-- (NSInteger)intim:(NSInteger)nr
+- (NSInteger)value:(NSInteger)nr channel:(NSInteger)channel
 {
-    return nr >= 0 && nr < (NSInteger)trace.size() ? trace[nr].state.intim : -1;
+    if (nr < 0 || nr >= (NSInteger)trace.size()) return -1;
+    if (channel < 0 || channel >= LA_CHANNEL_COUNT) return -1;
+    return trace[nr].values[channel];
+}
+
+- (NSString *)symbolize:(NSInteger)addr read:(BOOL)read
+{
+    return @(Tiara::symbolize(u16(addr), read).c_str());
 }
 
 @end

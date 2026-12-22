@@ -521,11 +521,17 @@ NS_SWIFT_UI_ACTOR
 - (NSInteger)frame:(NSInteger)nr;
 - (NSInteger)vpos:(NSInteger)nr;
 - (NSInteger)hpos:(NSInteger)nr;
-- (NSInteger)value:(NSInteger)nr channel:(NSInteger)channel;
+- (NSInteger)cycle:(NSInteger)nr;       // CPU cycle
+- (BOOL)read:(NSInteger)nr;             // Direction of the latest bus access
+- (BOOL)rdy:(NSInteger)nr;              // Indicates if the CPU was running
+- (NSInteger)reg:(NSInteger)nr;         // Written TIA register (-1 = none)
+- (NSInteger)xrayChannel:(NSInteger)nr; // X-Ray channel of that write (-1 = none)
 - (NSInteger)addrBus:(NSInteger)nr;
 - (NSInteger)dataBus:(NSInteger)nr;
-- (NSInteger)intim:(NSInteger)nr;
+- (NSInteger)value:(NSInteger)nr channel:(NSInteger)channel;
 
+// Returns the symbolic name of an address
+- (NSString *)symbolize:(NSInteger)addr read:(BOOL)read;
 
 @end
 
