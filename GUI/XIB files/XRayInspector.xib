@@ -257,7 +257,7 @@
                             <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                             <subviews>
                                 <button verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="JuJ-aA-nJ3">
-                                    <rect key="frame" x="19" y="83" width="193" height="18"/>
+                                    <rect key="frame" x="20" y="84" width="193" height="18"/>
                                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                     <buttonCell key="cell" type="check" title="2D Overlay" bezelStyle="regularSquare" imagePosition="left" state="on" inset="2" id="2Tw-6D-0n2">
                                         <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
@@ -305,7 +305,7 @@
                                     </connections>
                                 </button>
                                 <button verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="XrZ-oo-mOu">
-                                    <rect key="frame" x="19" y="108" width="87" height="18"/>
+                                    <rect key="frame" x="20" y="108" width="87" height="18"/>
                                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                     <buttonCell key="cell" type="check" title="Zoom out" bezelStyle="regularSquare" imagePosition="left" inset="2" id="XrZ-oo-cel">
                                         <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
@@ -318,12 +318,12 @@
                                 <popUpButton verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="0o2-iD-HOV">
                                     <rect key="frame" x="20" y="136" width="257" height="18"/>
                                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                    <popUpButtonCell key="cell" type="roundRect" title="X-Ray off" bezelStyle="roundedRect" alignment="left" lineBreakMode="truncatingTail" state="on" borderStyle="border" imageScaling="proportionallyDown" inset="2" selectedItem="DMz-35-2Mz" id="3U9-aV-lZL">
+                                    <popUpButtonCell key="cell" type="roundRect" title="Off" bezelStyle="roundedRect" alignment="left" lineBreakMode="truncatingTail" state="on" borderStyle="border" imageScaling="proportionallyDown" inset="2" selectedItem="DMz-35-2Mz" id="3U9-aV-lZL">
                                         <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
                                         <font key="font" metaFont="cellTitle"/>
                                         <menu key="menu" id="nCz-Gb-1MQ">
                                             <items>
-                                                <menuItem title="X-Ray off" state="on" id="DMz-35-2Mz"/>
+                                                <menuItem title="Off" state="on" id="DMz-35-2Mz"/>
                                                 <menuItem title="Signal inspector" tag="1" id="Hny-kT-OFG"/>
                                                 <menuItem title="Layer inspector" tag="2" id="mZZ-ub-sxF"/>
                                                 <menuItem title="Crosshairs" tag="3" id="GoJ-dT-yI3"/>
