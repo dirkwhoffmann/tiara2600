@@ -245,8 +245,22 @@ extension MyController: NSMenuItemValidation {
     
     @IBAction func takeSnapshotAction(_ sender: Any!) {
 
-        if let snapshot = emu?.atari.takeSnapshot(.RLE2) {
+        // A full storage loses its oldest snapshot, if the preferences allow it
+        let full = mydocument.snapshots.count >= MyDocument.maxSnapshots
 
+        if full && !pref.snapshotAutoDelete {
+
+            showAlert(.cantSaveSnapshot, what: "The snapshot storage is full. " +
+                      "Delete snapshots in the snapshot browser or enable " +
+                      "auto-deletion in the settings.")
+            return
+        }
+
+        if let snapshot = emu?.atari.takeSnapshot(pref.snapshotCompressor) {
+
+            while mydocument.snapshots.count >= MyDocument.maxSnapshots {
+                mydocument.snapshots.remove(at: 0)
+            }
             mydocument.snapshots.append(snapshot, size: snapshot.size)
             renderer.flash()
         }
@@ -271,18 +285,18 @@ extension MyController: NSMenuItemValidation {
     
     @IBAction func takeScreenshotAction(_ sender: Any!) {
 
-        // Determine screenshot format
-        let format = ScreenshotSource(rawValue: pref.screenshotSource)!
-        
         // Take screenshot
-        guard let screen = renderer.canvas.screenshot(source: format) else {
+        guard let screen = renderer.canvas.screenshot(source: pref.screenshotSource,
+                                                      cutout: pref.screenshotCutout,
+                                                      width: pref.screenshotWidth,
+                                                      height: pref.screenshotHeight) else {
 
             warn("Failed to create screenshot")
             return
         }
 
         // Convert to Screenshot object
-        let screenshot = Screenshot(screen: screen, format: pref.screenshotTarget)
+        let screenshot = Screenshot(screen: screen, format: pref.screenshotFormat)
 
         // Save to disk
         try? screenshot.save()

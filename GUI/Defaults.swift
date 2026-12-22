@@ -223,6 +223,7 @@ extension DefaultsProxy {
         loginfo(.defaults, "Registering user defaults")
 
         registerGeneralUserDefaults()
+        registerCapturesUserDefaults()
         registerControlsUserDefaults()
         registerDevicesUserDefaults()
 
@@ -241,6 +242,7 @@ extension Preferences {
         loginfo(.defaults, "Applying user defaults")
 
         applyGeneralUserDefaults()
+        applyCapturesUserDefaults()
         applyControlsUserDefaults()
         applyDevicesUserDefaults()
     }
@@ -257,6 +259,7 @@ extension Configuration {
         applyPerformanceUserDefaults()
         applyAudioUserDefaults()
         applyVideoUserDefaults()
+        applyServerUserDefaults()
     }
 }
 
@@ -268,10 +271,6 @@ struct Keys {
     
     struct Gen {
                 
-        // Screenshots
-        static let screenshotSource       = "General.ScreenshotSource"
-        static let screenshotTarget       = "General.ScreenshotTarget"
-
         // Fullscreen
         static let keepAspectRatio        = "General.FullscreenKeepAspectRatio"
         static let exitOnEsc              = "General.FullscreenExitOnEsc"
@@ -289,10 +288,6 @@ extension DefaultsProxy {
 
         loginfo(.defaults)
 
-        // Screenshots
-        register(Keys.Gen.screenshotSource, 0)
-        register(Keys.Gen.screenshotTarget, NSBitmapImageRep.FileType.png.rawValue)
-
         // Fullscreen
         register(Keys.Gen.keepAspectRatio, false)
         register(Keys.Gen.exitOnEsc, true)
@@ -307,10 +302,7 @@ extension DefaultsProxy {
 
         loginfo(.defaults)
 
-        let keys = [ Keys.Gen.screenshotSource,
-                     Keys.Gen.screenshotTarget,
-
-                     Keys.Gen.keepAspectRatio,
+        let keys = [ Keys.Gen.keepAspectRatio,
                      Keys.Gen.exitOnEsc,
 
                      Keys.Gen.ejectWithoutAsking,
@@ -329,9 +321,6 @@ extension Preferences {
         loginfo(.defaults)
         let defaults = EmulatorProxy.defaults!
 
-        defaults.set(Keys.Gen.screenshotSource, screenshotSource)
-        defaults.set(Keys.Gen.screenshotTarget, screenshotTargetIntValue)
-
         defaults.set(Keys.Gen.keepAspectRatio, keepAspectRatio)
         defaults.set(Keys.Gen.exitOnEsc, exitOnEsc)
 
@@ -346,9 +335,6 @@ extension Preferences {
 
         loginfo(.defaults)
         let defaults = EmulatorProxy.defaults!
-
-        screenshotSource = defaults.int(Keys.Gen.screenshotSource)
-        screenshotTargetIntValue = defaults.int(Keys.Gen.screenshotTarget)
 
         keepAspectRatio = defaults.bool(Keys.Gen.keepAspectRatio)
         exitOnEsc = defaults.bool(Keys.Gen.exitOnEsc)
@@ -1029,5 +1015,165 @@ extension Configuration {
 
             emu.resume()
         }
+    }
+}
+
+//
+// User defaults (Servers)
+//
+
+@MainActor
+extension DefaultsProxy {
+
+    func removeServerUserDefaults() {
+
+        loginfo(.defaults)
+
+        remove(.SRV_ENABLE, [0, 1, 2, 3])
+        remove(.SRV_TRANSPORT, [0, 1, 2, 3])
+        remove(.SRV_PORT, [0, 1, 2, 3])
+    }
+}
+
+@MainActor
+extension Configuration {
+
+    private var servers: [ServerType] { [.RSH, .RPC, .PROM, .MCP] }
+
+    func saveServerUserDefaults() {
+
+        loginfo(.defaults)
+
+        if let emu = emu {
+
+            emu.suspend()
+
+            let defaults = EmulatorProxy.defaults!
+
+            for server in servers {
+
+                defaults.set(.SRV_ENABLE, server.rawValue, serverEnable(server))
+                defaults.set(.SRV_TRANSPORT, server.rawValue, serverTransport(server))
+                defaults.set(.SRV_PORT, server.rawValue, serverPort(server))
+            }
+
+            defaults.save()
+
+            emu.resume()
+        }
+    }
+
+    func applyServerUserDefaults() {
+
+        loginfo(.defaults)
+
+        if let emu = emu {
+
+            emu.suspend()
+
+            let defaults = EmulatorProxy.defaults!
+
+            for server in servers {
+
+                // Set up transport and port first, as enabling starts the server
+                setServerTransport(server, defaults.get(.SRV_TRANSPORT, server.rawValue))
+                setServerPort(server, defaults.get(.SRV_PORT, server.rawValue))
+                setServerEnable(server, defaults.get(.SRV_ENABLE, server.rawValue) != 0)
+            }
+
+            emu.resume()
+        }
+    }
+}
+
+//
+// User defaults (Captures)
+//
+
+extension Keys {
+    
+    struct Cap {
+        
+        // Snapshots
+        static let snapshotCompressor     = "Cap.SnapshotCompressor"
+        static let snapshotAutoDelete     = "Cap.SnapshotAutoDelete"
+        
+        // Screenshots
+        static let screenshotFormat       = "Cap.ScreenshotFormat"
+        static let screenshotSource       = "Cap.ScreenshotSource"
+        static let screenshotCutout       = "Cap.ScreenshotCutout"
+        static let screenshotWidth        = "Cap.ScreenshotWidth"
+        static let screenshotHeight       = "Cap.ScreenshotHeight"
+    }
+}
+
+extension DefaultsProxy {
+    
+    func registerCapturesUserDefaults() {
+        
+        loginfo(.defaults)
+        
+        // Snapshots
+        register(Keys.Cap.snapshotCompressor, Compressor.LZ4.rawValue)
+        register(Keys.Cap.snapshotAutoDelete, true)
+        
+        // Screenshots
+        register(Keys.Cap.screenshotFormat, NSBitmapImageRep.FileType.png.rawValue)
+        register(Keys.Cap.screenshotSource, 0)
+        register(Keys.Cap.screenshotCutout, 0)
+        register(Keys.Cap.screenshotWidth, 192)
+        register(Keys.Cap.screenshotHeight, 228)
+    }
+    
+    func removeCapturesUserDefaults() {
+        
+        loginfo(.defaults)
+        
+        let keys = [ Keys.Cap.snapshotCompressor,
+                     Keys.Cap.snapshotAutoDelete,
+                     
+                     Keys.Cap.screenshotFormat,
+                     Keys.Cap.screenshotSource,
+                     Keys.Cap.screenshotCutout,
+                     Keys.Cap.screenshotWidth,
+                     Keys.Cap.screenshotHeight
+        ]
+        
+        for key in keys { removeKey(key) }
+    }
+}
+
+extension Preferences {
+    
+    func saveCapturesUserDefaults() {
+        
+        loginfo(.defaults)
+        let defaults = EmulatorProxy.defaults!
+        
+        defaults.set(Keys.Cap.snapshotCompressor, snapshotCompressorIntValue)
+        defaults.set(Keys.Cap.snapshotAutoDelete, snapshotAutoDelete)
+        
+        defaults.set(Keys.Cap.screenshotFormat, screenshotFormatIntValue)
+        defaults.set(Keys.Cap.screenshotSource, screenshotSourceIntValue)
+        defaults.set(Keys.Cap.screenshotCutout, screenshotCutoutIntValue)
+        defaults.set(Keys.Cap.screenshotWidth, screenshotWidth)
+        defaults.set(Keys.Cap.screenshotHeight, screenshotHeight)
+        
+        defaults.save()
+    }
+    
+    func applyCapturesUserDefaults() {
+        
+        loginfo(.defaults)
+        let defaults = EmulatorProxy.defaults!
+        
+        snapshotCompressorIntValue = defaults.int(Keys.Cap.snapshotCompressor)
+        snapshotAutoDelete = defaults.bool(Keys.Cap.snapshotAutoDelete)
+        
+        screenshotFormatIntValue = defaults.int(Keys.Cap.screenshotFormat)
+        screenshotSourceIntValue = defaults.int(Keys.Cap.screenshotSource)
+        screenshotCutoutIntValue = defaults.int(Keys.Cap.screenshotCutout)
+        screenshotWidth = defaults.int(Keys.Cap.screenshotWidth)
+        screenshotHeight = defaults.int(Keys.Cap.screenshotHeight)
     }
 }

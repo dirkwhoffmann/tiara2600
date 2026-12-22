@@ -408,6 +408,8 @@
 		5E7700000000000000000011 /* PeripheralsSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E7700000000000000000010 /* PeripheralsSettings.swift */; };
 		5E7700000000000000000013 /* RomDropView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E7700000000000000000012 /* RomDropView.swift */; };
 		5E7700000000000000000015 /* SettingsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E7700000000000000000014 /* SettingsViewController.swift */; };
+		5A1E5B000000000000000004 /* ServerSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1E5B000000000000000003 /* ServerSettings.swift */; };
+		5A1E5B000000000000000006 /* CapturesSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1E5B000000000000000005 /* CapturesSettings.swift */; };
 		5E7700000000000000000017 /* VideoSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E7700000000000000000016 /* VideoSettings.swift */; };
 		5E770000000000000000001A /* Configuration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E7700000000000000000019 /* Configuration.swift */; };
 		5E770000000000000000001C /* Preferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E770000000000000000001B /* Preferences.swift */; };
@@ -1108,6 +1110,8 @@
 		5E7700000000000000000010 /* PeripheralsSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeripheralsSettings.swift; sourceTree = "<group>"; };
 		5E7700000000000000000012 /* RomDropView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RomDropView.swift; sourceTree = "<group>"; };
 		5E7700000000000000000014 /* SettingsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsViewController.swift; sourceTree = "<group>"; };
+		5A1E5B000000000000000003 /* ServerSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerSettings.swift; sourceTree = "<group>"; };
+		5A1E5B000000000000000005 /* CapturesSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CapturesSettings.swift; sourceTree = "<group>"; };
 		5E7700000000000000000016 /* VideoSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoSettings.swift; sourceTree = "<group>"; };
 		5E7700000000000000000019 /* Configuration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Configuration.swift; sourceTree = "<group>"; };
 		5E770000000000000000001B /* Preferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Preferences.swift; sourceTree = "<group>"; };
@@ -2332,6 +2336,8 @@
 				5E7700000000000000000010 /* PeripheralsSettings.swift */,
 				5E7700000000000000000012 /* RomDropView.swift */,
 				5E7700000000000000000014 /* SettingsViewController.swift */,
+				5A1E5B000000000000000003 /* ServerSettings.swift */,
+				5A1E5B000000000000000005 /* CapturesSettings.swift */,
 				5E7700000000000000000016 /* VideoSettings.swift */,
 			);
 			path = ViewControllers;
@@ -3320,6 +3326,8 @@
 				5E7700000000000000000011 /* PeripheralsSettings.swift in Sources */,
 				5E7700000000000000000013 /* RomDropView.swift in Sources */,
 				5E7700000000000000000015 /* SettingsViewController.swift in Sources */,
+				5A1E5B000000000000000004 /* ServerSettings.swift in Sources */,
+				5A1E5B000000000000000006 /* CapturesSettings.swift in Sources */,
 				5E7700000000000000000017 /* VideoSettings.swift in Sources */,
 				5E770000000000000000001A /* Configuration.swift in Sources */,
 				5E770000000000000000001C /* Preferences.swift in Sources */,

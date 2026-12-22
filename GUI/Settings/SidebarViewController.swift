@@ -35,6 +35,7 @@ class SidebarViewController: NSViewController {
         SidebarItem(title: "Emulator", icon: "house", children: [
 
             SidebarItem(title: "General",       icon: "gear"),
+            SidebarItem(title: "Captures",      icon: "binoculars.fill"),
             SidebarItem(title: "Controls",      icon: "arrowkeys"),
             SidebarItem(title: "Devices",       icon: "gamecontroller")
         ]),
@@ -45,7 +46,8 @@ class SidebarViewController: NSViewController {
             SidebarItem(title: "Peripherals",   icon: "externaldrive"),
             SidebarItem(title: "Performance",   icon: "hare"),
             SidebarItem(title: "Audio",         icon: "waveform"),
-            SidebarItem(title: "Video",         icon: "eye")
+            SidebarItem(title: "Video",         icon: "eye"),
+            SidebarItem(title: "Servers",       icon: "network")
         ])
     ]
 

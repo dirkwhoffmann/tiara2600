@@ -12,7 +12,7 @@ extension Canvas {
     var texW: CGFloat { return CGFloat(TextureSize.original.width) }
     var texH: CGFloat { return CGFloat(TextureSize.original.height) }
 
-    fileprivate func normalize(_ rect: CGRect) -> CGRect {
+    func normalize(_ rect: CGRect) -> CGRect {
         
         return CGRect(x: rect.origin.x / texW,
                       y: rect.origin.y / texH,

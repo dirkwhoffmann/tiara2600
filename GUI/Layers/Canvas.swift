@@ -144,52 +144,6 @@ class Canvas: Layer {
     }
     
     //
-    //  Taking screenshots
-    //
-    
-    func screenshot(source: ScreenshotSource) -> NSImage? {
-
-        switch source {
-            
-        case .entire:
-            return screenshot(texture: emulatorTexture, rect: largestVisibleNormalized)
-        case .entireUpscaled:
-            return screenshot(texture: upscaledTexture, rect: largestVisibleNormalized)
-        case .visible:
-            return screenshot(texture: emulatorTexture, rect: textureRect)
-        case .visibleUpscaled:
-            return screenshot(texture: upscaledTexture, rect: textureRect)
-        }
-    }
-
-    func screenshot(texture: MTLTexture, rect: CGRect) -> NSImage? {
-
-        blitTexture(texture: texture)
-        /*
-        let queue = texture.device.makeCommandQueue()!
-        let commandBuffer = queue.makeCommandBuffer()!
-        let blitEncoder = commandBuffer.makeBlitCommandEncoder()!
-        blitEncoder.synchronize(texture: texture, slice: 0, level: 0)
-        blitEncoder.endEncoding()
-        commandBuffer.commit()
-        commandBuffer.waitUntilCompleted()
-        */
-        return NSImage.make(texture: texture, rect: rect)
-    }
-
-    func blitTexture(texture: MTLTexture) {
-
-        // Use the blitter to copy the texture data back from the GPU
-        let queue = texture.device.makeCommandQueue()!
-        let commandBuffer = queue.makeCommandBuffer()!
-        let blitEncoder = commandBuffer.makeBlitCommandEncoder()!
-        blitEncoder.synchronize(texture: texture, slice: 0, level: 0)
-        blitEncoder.endEncoding()
-        commandBuffer.commit()
-        commandBuffer.waitUntilCompleted()
-    }
-
-    //
     // Updating
     //
         
@@ -376,5 +330,108 @@ class Canvas: Layer {
 
         // Draw rectangle
         quad2D!.drawPrimitives(encoder)
+    }
+}
+
+//
+// Screenshots
+//
+
+extension Canvas {
+
+    func screenshot(source: ScreenshotSource, cutout: ScreenshotCutout,
+                    width: Int, height: Int) -> NSImage? {
+
+        switch source {
+
+        case .framebuffer: return framebuffer
+        case .emulator: return screenshot(texture: emulatorTexture, cutout: cutout, width: width, height: height)
+        case .upscaler: return screenshot(texture: upscaledTexture, cutout: cutout, width: width, height: height)
+        }
+    }
+
+    // Returns the area showing the picture (no horizontal or vertical blank)
+    private var pictureNormalized: CGRect {
+
+        return normalize(CGRect(x: Constants.firstVisiblePixel - Canvas.texOffset,
+                                y: emu?.tia.traits.firstVisibleLine ?? 0,
+                                width: Constants.visiblePixels,
+                                height: emu?.tia.traits.visibleHeight ?? 0))
+    }
+
+    private func screenshot(texture: MTLTexture, cutout: ScreenshotCutout,
+                            width: Int, height: Int) -> NSImage? {
+
+        // Translates a normalized rectangle into texture coordinates
+        func region(_ rect: CGRect) -> MTLRegion {
+
+            let w = CGFloat(texture.width)
+            let h = CGFloat(texture.height)
+
+            let origin = MTLOrigin(x: Int(rect.minX * w), y: Int(rect.minY * h), z: 0)
+            let size = MTLSize(width: Int(rect.width * w), height: Int(rect.height * h), depth: 1)
+            return MTLRegion(origin: origin, size: size)
+        }
+
+        // A region of the requested size around the center of the picture
+        func customRegion() -> MTLRegion {
+
+            let picture = region(pictureNormalized)
+            let w = min(max(width, 1), texture.width)
+            let h = min(max(height, 1), texture.height)
+            let x = picture.origin.x + (picture.size.width - w) / 2
+            let y = picture.origin.y + (picture.size.height - h) / 2
+
+            let origin = MTLOrigin(x: min(max(x, 0), texture.width - w),
+                                   y: min(max(y, 0), texture.height - h), z: 0)
+            return MTLRegion(origin: origin, size: MTLSize(width: w, height: h, depth: 1))
+        }
+
+        let area: MTLRegion
+
+        switch cutout {
+
+        case .visible:   area = region(visibleNormalized)
+        case .entire:    area = region(largestVisibleNormalized)
+        case .automatic: area = region(pictureNormalized)
+        case .custom:    area = customRegion()
+        }
+
+        texture.blit()
+        return NSImage.make(texture: texture, region: area)
+    }
+
+    private var framebuffer: NSImage? {
+        
+        guard let drawable = renderer.metalLayer.nextDrawable() else { return nil }
+        
+        // Create target texture
+        let texture = device.makeTexture(size: drawable.texture.size, usage: [.shaderRead, .shaderWrite])!
+        
+        // Use the blitter to copy the framebuffer back from the GPU
+        let queue = renderer.device.makeCommandQueue()!
+        let commandBuffer = queue.makeCommandBuffer()!
+        let blitEncoder = commandBuffer.makeBlitCommandEncoder()!
+        blitEncoder.copy(from: drawable.texture,
+                         sourceSlice: 0,
+                         sourceLevel: 0,
+                         sourceOrigin: MTLOrigin(x: 0, y: 0, z: 0),
+                         sourceSize: MTLSize(width: texture.width,
+                                             height: texture.height,
+                                             depth: 1),
+                         to: texture,
+                         destinationSlice: 0,
+                         destinationLevel: 0,
+                         destinationOrigin: MTLOrigin(x: 0, y: 0, z: 0))
+        blitEncoder.endEncoding()
+        commandBuffer.commit()
+        commandBuffer.waitUntilCompleted()
+        
+        // Convert the texture into an NSImage
+        let alpha = CGImageAlphaInfo.premultipliedFirst.rawValue
+        let leEn32 = CGBitmapInfo.byteOrder32Little.rawValue
+        let bitmapInfo =  CGBitmapInfo(rawValue: alpha | leEn32)
+        
+        return NSImage.make(texture: texture, bitmapInfo: bitmapInfo)
     }
 }

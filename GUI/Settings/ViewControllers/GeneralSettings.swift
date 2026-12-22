@@ -9,10 +9,6 @@
 
 class GeneralSettingsViewController: SettingsViewController {
 
-    // Screenshots
-    @IBOutlet weak var genScreenshotSourcePopup: NSPopUpButton!
-    @IBOutlet weak var genScreenshotTargetPopup: NSPopUpButton!
-        
     // Fullscreen
     @IBOutlet weak var genAspectRatioButton: NSButton!
     @IBOutlet weak var genExitOnEscButton: NSButton!
@@ -22,14 +18,9 @@ class GeneralSettingsViewController: SettingsViewController {
     @IBOutlet weak var genPauseInBackground: NSButton!
     @IBOutlet weak var genCloseWithoutAskingButton: NSButton!
 
-    
     override func refresh() {
 
         guard isViewLoaded, controller != nil else { return }
-
-        // Screenshots
-        genScreenshotSourcePopup.selectItem(withTag: pref.screenshotSource)
-        genScreenshotTargetPopup.selectItem(withTag: pref.screenshotTargetIntValue)
 
         // Fullscreen
         genAspectRatioButton.state = pref.keepAspectRatio ? .on : .off
@@ -41,22 +32,6 @@ class GeneralSettingsViewController: SettingsViewController {
         genPauseInBackground.state = pref.pauseInBackground ? .on : .off
     }
     
-    //
-    // Action methods (Screenshots)
-    //
-
-    @IBAction func genScreenshotSourceAction(_ sender: NSPopUpButton!) {
-        
-        pref.screenshotSource = sender.selectedTag()
-        refresh()
-    }
-    
-    @IBAction func genScreenshotTargetAction(_ sender: NSPopUpButton!) {
-        
-        pref.screenshotTargetIntValue = sender.selectedTag()
-        refresh()
-    }
-        
     //
     // Action methods (Fullscreen)
     //

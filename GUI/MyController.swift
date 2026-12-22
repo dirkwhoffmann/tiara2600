@@ -400,13 +400,26 @@ extension MyController {
 
         case .SRV_STATE:
             refreshStatusBar()
+            myAppDelegate.settingsController?.refresh()
+
+        case .PORT_DEVICE, .WORKSPACE_LOADED:
+            refreshStatusBar()
+            myAppDelegate.settingsController?.refresh()
+
+        case .QUEUE_FULL:
+            warn("The command queue is full. Commands are dropped.")
+
+        // Messages the GUI does not need to react to
+        case .NONE, .EOL_REACHED, .EOF_REACHED, .RSH_SWITCH, .RSH_DONE, .MON_SETTING,
+                .SNAPSHOT_SAVED, .HIBERNATED, .RVM_CHANGED, .RVM_UPDATED:
+            break
 
         case .SRV_RECEIVE, .SRV_SEND:
             break
             
         default:
             warn("Unknown message: \(msg)")
-            fatalError()
+            // fatalError()
         }
     }
 

@@ -20,12 +20,39 @@ class Preferences {
     // General
     //
 
+    //
+    // Captures
+    //
+
+    // Snapshots
+    var snapshotCompressor = Compressor.LZ4
+    var snapshotCompressorIntValue: Int {
+        get { return Int(snapshotCompressor.rawValue) }
+        set { snapshotCompressor = Compressor(rawValue: newValue) ?? snapshotCompressor }
+    }
+    var snapshotAutoDelete = true
+
     // Screenshots
-    var screenshotSource = 0
-    var screenshotTarget = NSBitmapImageRep.FileType.png
-    var screenshotTargetIntValue: Int {
-        get { return Int(screenshotTarget.rawValue) }
-        set { screenshotTarget = NSBitmapImageRep.FileType(rawValue: UInt(newValue))! }
+    var screenshotFormat = NSBitmapImageRep.FileType.png
+    var screenshotFormatIntValue: Int {
+        get { return Int(screenshotFormat.rawValue) }
+        set { screenshotFormat = NSBitmapImageRep.FileType(rawValue: UInt(newValue)) ?? screenshotFormat }
+    }
+    var screenshotSource = ScreenshotSource.emulator
+    var screenshotSourceIntValue: Int {
+        get { return screenshotSource.rawValue }
+        set { screenshotSource = ScreenshotSource(rawValue: newValue) ?? screenshotSource }
+    }
+    var screenshotCutout = ScreenshotCutout.visible
+    var screenshotCutoutIntValue: Int {
+        get { return screenshotCutout.rawValue }
+        set { screenshotCutout = ScreenshotCutout(rawValue: newValue) ?? screenshotCutout }
+    }
+    var screenshotWidth = 192 {
+        didSet { screenshotWidth = min(max(screenshotWidth, 1), TextureSize.upscaled.width) }
+    }
+    var screenshotHeight = 228 {
+        didSet { screenshotHeight = min(max(screenshotHeight, 1), TextureSize.upscaled.height) }
     }
 
     // Fullscreen

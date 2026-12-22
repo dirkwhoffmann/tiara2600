@@ -41,6 +41,9 @@ class MyDocument: NSDocument {
     // Snapshot storage
     private(set) var snapshots = ManagedArray<MediaFileProxy>(maxSize: 512 * 1024 * 1024)
 
+    // Number of snapshots the user can take before the storage is full
+    static let maxSnapshots = 16
+
     //
     // Initializing
     //

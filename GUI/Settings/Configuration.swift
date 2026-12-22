@@ -409,4 +409,32 @@ class Configuration {
         }
         */
     }
+
+    //
+    // Servers
+    //
+
+    func serverEnable(_ server: ServerType) -> Bool {
+        return (emu?.get(.SRV_ENABLE, id: server.rawValue) ?? 0) != 0
+    }
+
+    func setServerEnable(_ server: ServerType, _ value: Bool) {
+        emu?.setAsync(.SRV_ENABLE, id: server.rawValue, enable: value)
+    }
+
+    func serverTransport(_ server: ServerType) -> Int {
+        return emu?.get(.SRV_TRANSPORT, id: server.rawValue) ?? 0
+    }
+
+    func setServerTransport(_ server: ServerType, _ value: Int) {
+        emu?.setAsync(.SRV_TRANSPORT, id: server.rawValue, value: value)
+    }
+
+    func serverPort(_ server: ServerType) -> Int {
+        return emu?.get(.SRV_PORT, id: server.rawValue) ?? 0
+    }
+
+    func setServerPort(_ server: ServerType, _ value: Int) {
+        emu?.setAsync(.SRV_PORT, id: server.rawValue, value: value)
+    }
 }
