@@ -103,7 +103,9 @@
 		3F465569DD5EE44E70F7F022 /* Paddle.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5738B44E9B51227CD2214490 /* Paddle.cpp */; };
 		9657E6F8D832BEA59F14BCF7 /* Paddle.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5738B44E9B51227CD2214490 /* Paddle.cpp */; };
 		42D703882CA54622A236E374 /* AudioPort.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 7A03CDDC30E13A9C905F95CD /* AudioPort.cpp */; };
+		5A1E5B00000000000000B002 /* AudioPortBase.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A1E5B00000000000000B001 /* AudioPortBase.cpp */; };
 		8CE4FD5D9DC2EC815815E944 /* AudioPort.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 7A03CDDC30E13A9C905F95CD /* AudioPort.cpp */; };
+		5A1E5B00000000000000B003 /* AudioPortBase.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A1E5B00000000000000B001 /* AudioPortBase.cpp */; };
 		88E1909681835D0D1B7404BB /* AudioStream.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A7F6CF858EE851635318BFA8 /* AudioStream.cpp */; };
 		E2A7E9BB35F7DD52FA343F34 /* AudioStream.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A7F6CF858EE851635318BFA8 /* AudioStream.cpp */; };
 		0C02AAB02D64F6266150D76C /* CartPort.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C6E186E2C6ABC03213D8EB3A /* CartPort.cpp */; };
@@ -725,6 +727,7 @@
 		ACDFED7ABA431CC7441759CB /* Paddle.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Paddle.h; sourceTree = "<group>"; };
 		C7CB3D55DD8875AA44BEED20 /* PaddleTypes.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PaddleTypes.h; sourceTree = "<group>"; };
 		7A03CDDC30E13A9C905F95CD /* AudioPort.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = AudioPort.cpp; sourceTree = "<group>"; };
+		5A1E5B00000000000000B001 /* AudioPortBase.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = AudioPortBase.cpp; sourceTree = "<group>"; };
 		31A50FD905DE400910A45C31 /* AudioPort.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = AudioPort.h; sourceTree = "<group>"; };
 		1608AB7B8AC2E7DDEDA3559B /* AudioPortTypes.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = AudioPortTypes.h; sourceTree = "<group>"; };
 		A7F6CF858EE851635318BFA8 /* AudioStream.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = AudioStream.cpp; sourceTree = "<group>"; };
@@ -1602,6 +1605,7 @@
 			isa = PBXGroup;
 			children = (
 				7A03CDDC30E13A9C905F95CD /* AudioPort.cpp */,
+				5A1E5B00000000000000B001 /* AudioPortBase.cpp */,
 				31A50FD905DE400910A45C31 /* AudioPort.h */,
 				1608AB7B8AC2E7DDEDA3559B /* AudioPortTypes.h */,
 				A7F6CF858EE851635318BFA8 /* AudioStream.cpp */,
@@ -2992,6 +2996,7 @@
 				E73E759DFC6883460818D8A9 /* MonitorBase.cpp in Sources */,
 				9657E6F8D832BEA59F14BCF7 /* Paddle.cpp in Sources */,
 				8CE4FD5D9DC2EC815815E944 /* AudioPort.cpp in Sources */,
+				5A1E5B00000000000000B003 /* AudioPortBase.cpp in Sources */,
 				E2A7E9BB35F7DD52FA343F34 /* AudioStream.cpp in Sources */,
 				B0FF154EF85B7B25C09A032B /* CartPort.cpp in Sources */,
 				B095B61AD198A44D90DABB9D /* ControlPort.cpp in Sources */,
@@ -3180,6 +3185,7 @@
 				FA25C9A1F274DAF8BD00961A /* MonitorBase.cpp in Sources */,
 				3F465569DD5EE44E70F7F022 /* Paddle.cpp in Sources */,
 				42D703882CA54622A236E374 /* AudioPort.cpp in Sources */,
+				5A1E5B00000000000000B002 /* AudioPortBase.cpp in Sources */,
 				88E1909681835D0D1B7404BB /* AudioStream.cpp in Sources */,
 				0C02AAB02D64F6266150D76C /* CartPort.cpp in Sources */,
 				CF7A52368779C24FB226BF41 /* ControlPort.cpp in Sources */,
