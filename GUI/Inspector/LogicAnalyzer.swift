@@ -149,9 +149,7 @@ class LogicAnalyzer: DialogController, InspectorToolbarHost {
 
         if window?.toolbar == nil {
 
-            window?.toolbar = InspectorToolbar(host: self)
-            window?.toolbarStyle = .unifiedCompact
-            window?.titleVisibility = .hidden
+            window?.addInspectorToolbar(InspectorToolbar(host: self))
         }
 
         // Record samples while the panel is open
