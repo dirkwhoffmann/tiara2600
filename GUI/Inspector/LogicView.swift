@@ -69,8 +69,8 @@ class LogicView: NSView {
     // Indicates if anything should be drawn
     var visible = false
 
-    // The visualized rasterline
-    var line: Int { return analyzer.line }
+    // Number of displayed samples (one column per color clock)
+    let columns = 256
 
     // The probed signals
     var probe: [LogicProbe] = [ .addrBus, .dataBus, .core(.PHI1), .core(.PHI2) ]
@@ -78,11 +78,11 @@ class LogicView: NSView {
     // Bit-width of the probed signals (e.g., 8 for data bus, 1 for RDY)
     var bitWidth: [Int] { return probe.map { $0.bitWidth } }
 
-    // The recorded data (nil if no sample has been recorded)
-    var data = Array(repeating: [Int?](repeating: nil, count: 228), count: 4)
+    // The displayed data (nil if no sample has been recorded)
+    lazy var data = Array(repeating: [Int?](repeating: nil, count: columns), count: 4)
 
-    // The frame the displayed data belongs to
-    var traceFrame: Int?
+    // Where and when each column has been recorded
+    lazy var stamps = [(frame: Int, vpos: Int, hpos: Int)?](repeating: nil, count: columns)
 
     // Number formatter
     let formatter = LogicViewFormatter()
@@ -110,7 +110,7 @@ class LogicView: NSView {
     let system = NSFont.systemFont(ofSize: 12)
 
     // The sample below the mouse pointer (nil if the pointer is outside)
-    var hoveredSample: (hpos: Int, channel: Int?)?
+    var hoveredSample: (column: Int, channel: Int?)?
     private var trackingArea: NSTrackingArea?
 
     //
@@ -141,16 +141,16 @@ class LogicView: NSView {
         analyzer.updateInfo()
     }
 
-    // Returns the horizontal position and the channel at a point in the view
-    func sample(at point: NSPoint) -> (hpos: Int, channel: Int?)? {
+    // Returns the column and the channel at a point in the view
+    func sample(at point: NSPoint) -> (column: Int, channel: Int?)? {
 
         if !visible || !bounds.contains(point) { return nil }
 
-        let hpos = min(Int(point.x / (bounds.width / 228)), 227)
+        let column = min(Int(point.x / (bounds.width / CGFloat(columns))), columns - 1)
 
         // Each channel occupies a 36 pixel high row below the marker row
         let row = Int((bounds.maxY - 6 - point.y) / 36) - 1
-        return (hpos, (0...3).contains(row) ? row : nil)
+        return (column, (0...3).contains(row) ? row : nil)
     }
 
     func update() {
@@ -167,23 +167,17 @@ class LogicView: NSView {
 
         guard let la = emu?.logicAnalyzer else { return }
 
-        for c in 0...3 { for i in 0..<228 { data[c][i] = nil } }
-        traceFrame = nil
+        for c in 0...3 { for i in 0..<columns { data[c][i] = nil } }
+        for i in 0..<columns { stamps[i] = nil }
 
-        // Fetch the recorded samples (one per color clock)
+        // Fetch the recorded samples (one per color clock, oldest first)
         let count = la.fetchTrace()
 
-        // Find the latest frame in which the displayed line has been recorded
-        for nr in stride(from: count - 1, through: 0, by: -1) where la.vpos(nr) == line {
-            traceFrame = la.frame(nr)
-            break
-        }
-        guard let frame = traceFrame else { return }
+        // Show the most recent ones, with the newest one in the rightmost column
+        for nr in max(0, count - columns)..<count {
 
-        for nr in 0..<count where la.vpos(nr) == line && la.frame(nr) == frame {
-
-            let hpos = la.hpos(nr)
-            if hpos < 0 || hpos >= 228 { continue }
+            let column = columns - count + nr
+            stamps[column] = (la.frame(nr), la.vpos(nr), la.hpos(nr))
 
             for c in 0...3 {
 
@@ -196,14 +190,14 @@ class LogicView: NSView {
                 case .core(.NONE): value = -1
                 case .core: value = la.value(nr, channel: c)
                 }
-                data[c][hpos] = value >= 0 ? value : nil
+                data[c][column] = value >= 0 ? value : nil
             }
         }
     }
 
     func getData(x pos: Int, channel: Int) -> Int? {
 
-        return pos >= 0 && pos < 228 ? data[channel][pos] : nil
+        return pos >= 0 && pos < columns ? data[channel][pos] : nil
     }
 
     //
@@ -219,7 +213,7 @@ class LogicView: NSView {
     func drawMarkers(in rect: NSRect) {
 
         let path = CGMutablePath()
-        let dx = bounds.width / 228
+        let dx = bounds.width / CGFloat(columns)
 
         for i in 0...3 {
 
@@ -232,7 +226,7 @@ class LogicView: NSView {
             rect.fill()
         }
 
-        for i in 1...227 {
+        for i in 1..<columns {
 
             path.move(to: CGPoint(x: CGFloat(i) * dx, y: bounds.minY))
             path.addLine(to: CGPoint(x: CGFloat(i) * dx, y: bounds.maxY))
@@ -243,9 +237,12 @@ class LogicView: NSView {
         context.addPath(path)
         context.drawPath(using: .stroke)
 
-        for i in 0..<228 {
+        // Label each column with its horizontal position
+        for i in 0..<columns {
 
-            drawText(text: "\(i)",
+            guard let hpos = stamps[i]?.hpos else { continue }
+
+            drawText(text: "\(hpos)",
                      in: NSRect(x: CGFloat(i) * dx, y: rect.minY, width: dx, height: rect.height),
                      font: system,
                      color: NSColor.labelColor)
@@ -286,13 +283,13 @@ class LogicView: NSView {
 
     func drawSignalTrace(in rect: NSRect, channel: Int) {
 
-        let w = rect.size.width / 228
+        let w = rect.size.width / CGFloat(columns)
 
         var prev: Int?
         var curr: Int? = getData(x: 0, channel: channel)
         var next: Int? = getData(x: 1, channel: channel)
 
-        for i in 0..<228 {
+        for i in 0..<columns {
 
             if curr == nil {
 

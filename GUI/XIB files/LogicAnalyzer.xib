@@ -15,9 +15,6 @@
                 <outlet property="laColor2" destination="rhh-2z-4fm" id="YiT-9a-UM5"/>
                 <outlet property="laColor3" destination="oKZ-2a-bGE" id="Mb5-1M-J32"/>
                 <outlet property="laHexButtom" destination="XFi-zN-Q9w" id="6oe-Pa-K78"/>
-                <outlet property="laLineField" destination="H7b-QO-4Oo" id="IP1-8U-xm5"/>
-                <outlet property="laLineStepper" destination="9O5-RR-WK8" id="gh8-mP-wg9"/>
-                <outlet property="laLinkButton" destination="sb2-a1-lm9" id="G4C-BQ-Snn"/>
                 <outlet property="laLogicView" destination="eYh-oE-JEi" id="ulM-KX-NDU"/>
                 <outlet property="laProbe0" destination="sia-jN-LH7" id="Cfl-cl-4ti"/>
                 <outlet property="laProbe1" destination="a6a-Do-vAv" id="KvN-lJ-akA"/>
@@ -225,35 +222,6 @@
                                         <action selector="probeAction:" target="-2" id="rUD-C3-LyO"/>
                                     </connections>
                                 </popUpButton>
-                                <textField focusRingType="none" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="H7b-QO-4Oo">
-                                    <rect key="frame" x="82" y="200" width="30" height="21"/>
-                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                    <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" borderStyle="bezel" title="0" drawsBackground="YES" id="gms-XS-Glo">
-                                        <font key="font" metaFont="system"/>
-                                        <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
-                                        <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
-                                    </textFieldCell>
-                                    <connections>
-                                        <action selector="lineAction:" target="-2" id="yqw-L6-ySu"/>
-                                    </connections>
-                                </textField>
-                                <stepper horizontalHuggingPriority="750" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="9O5-RR-WK8">
-                                    <rect key="frame" x="110" y="195" width="21" height="30"/>
-                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                    <stepperCell key="cell" continuous="YES" alignment="left" maxValue="311" valueWraps="YES" id="AAj-nk-4Dw"/>
-                                    <connections>
-                                        <action selector="lineStepperAction:" target="-2" id="vkl-9f-A4c"/>
-                                    </connections>
-                                </stepper>
-                                <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="9Dw-r4-UW6">
-                                    <rect key="frame" x="20" y="203" width="56" height="16"/>
-                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                    <textFieldCell key="cell" lineBreakMode="clipping" title="Scanline" id="7Bh-Ck-bhf">
-                                        <font key="font" metaFont="system"/>
-                                        <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
-                                        <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
-                                    </textFieldCell>
-                                </textField>
                                 <slider verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="D3U-t8-1ry">
                                     <rect key="frame" x="244" y="6" width="96" height="24"/>
                                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
@@ -262,17 +230,6 @@
                                         <action selector="zoomSliderAction:" target="-2" id="AVq-K7-OPQ"/>
                                     </connections>
                                 </slider>
-                                <button toolTip="Run / Pause" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="sb2-a1-lm9">
-                                    <rect key="frame" x="145" y="197" width="28" height="28"/>
-                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
-                                    <buttonCell key="cell" type="squareTextured" bezelStyle="texturedSquare" image="link" catalog="system" imagePosition="only" alignment="center" state="on" borderStyle="border" imageScaling="proportionallyUpOrDown" inset="2" id="jxG-2U-tvd">
-                                        <behavior key="behavior" pushIn="YES" changeContents="YES" lightByContents="YES"/>
-                                        <font key="font" metaFont="system"/>
-                                    </buttonCell>
-                                    <connections>
-                                        <action selector="autoLineAction:" target="-2" id="Wtt-8k-xFO"/>
-                                    </connections>
-                                </button>
                                 <imageView horizontalHuggingPriority="251" verticalHuggingPriority="251" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="l8k-et-afl">
                                     <rect key="frame" x="341" y="8.5" width="11.5" height="20"/>
                                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>

@@ -12,10 +12,6 @@ class LogicAnalyzer: DialogController, InspectorToolbarHost {
     var config: Configuration { return parent.config }
 
     // Logic Analyzer
-    @IBOutlet weak var laLineField: NSTextField!
-    @IBOutlet weak var laLinkButton: NSButton!
-    @IBOutlet weak var laLineStepper: NSStepper!
-
     @IBOutlet weak var laProbe0: NSPopUpButton!
     @IBOutlet weak var laProbe1: NSPopUpButton!
     @IBOutlet weak var laProbe2: NSPopUpButton!
@@ -51,19 +47,8 @@ class LogicAnalyzer: DialogController, InspectorToolbarHost {
     // Indicates if the panel needs to be updated
     var isDirty = false
 
-    // The displayed scanline
-    var line = 0 {
-        didSet {
-            laLineField.integerValue = line
-            laLineStepper.integerValue = line
-        }
-    }
-
     // Indicates if the emulator is currently running or paused
     var running = 0
-
-    // Indicates if the displayed scanline is always the current line
-    var linked: Bool { return laLinkButton.state == .on }
 
     // Zoom level
     var zoom = 1.0 {
@@ -150,6 +135,7 @@ class LogicAnalyzer: DialogController, InspectorToolbarHost {
         for c in 0...3 { setCoreProbe(channel: c) }
 
         fullRefresh()
+        scrollToLatest()
     }
 
     override func unregister() {
@@ -188,15 +174,9 @@ class LogicAnalyzer: DialogController, InspectorToolbarHost {
         if window?.isVisible == false { return }
         guard let emu = emu else { return }
 
-        let info = emu.tia.info
         if emu.running { running += 1 } else { running = 0 }
 
         // Probes
-        if linked { line = info.posy }
-        laLineField.integerValue = line
-        laLineField.isEnabled = !linked
-        laLineStepper.isEnabled = !linked
-
         laProbe0.selectItem(withTag: laLogicView.probe[0].tag)
         laProbe1.selectItem(withTag: laLogicView.probe[1].tag)
         laProbe2.selectItem(withTag: laLogicView.probe[2].tag)
@@ -223,16 +203,6 @@ class LogicAnalyzer: DialogController, InspectorToolbarHost {
             laSpinIcon.stopAnimation(self)
         }
 
-        if linked && running == 0 {
-
-            let pos = (laLogicView.bounds.width / CGFloat(228)) * CGFloat(info.posx + 1)
-            let newx = pos - (laScrollView.bounds.width / 2)
-            NSAnimationContext.runAnimationGroup({ context in
-                context.duration = 0.5
-                laScrollView.contentView.animator().setBoundsOrigin(NSPoint(x: newx, y: 0))
-            }, completionHandler: nil)
-        }
-
         laLogicView.update()
         toolbar?.updateToolbar(full: full)
         updateInfo()
@@ -243,20 +213,31 @@ class LogicAnalyzer: DialogController, InspectorToolbarHost {
     // Shows the sample below the mouse pointer in the bottom row
     func updateInfo() {
 
-        guard let emu = emu, laLogicView.visible,
-              let sample = laLogicView.hoveredSample else { laInfo.stringValue = ""; return }
+        guard laLogicView.visible,
+              let sample = laLogicView.hoveredSample,
+              let stamp = laLogicView.stamps[sample.column] else { laInfo.stringValue = ""; return }
 
-        let frame = laLogicView.traceFrame ?? Int(emu.atari.info.frame)
         let fmt = hex ? "%X:%03X:%03X" : "%d:%03d:%03d"
-        var result = String(format: fmt, frame, line, sample.hpos)
+        var result = String(format: fmt, stamp.frame, stamp.vpos, stamp.hpos)
 
         if let channel = sample.channel, laLogicView.probe[channel] != .core(.NONE),
-           let value = laLogicView.getData(x: sample.hpos, channel: channel) {
+           let value = laLogicView.getData(x: sample.column, channel: channel) {
 
             let text = laLogicView.formatter.string(from: value, bitWidth: laLogicView.bitWidth[channel])
             result += "   Value: " + text
         }
         if laInfo.stringValue != result { laInfo.stringValue = result }
+    }
+
+    // Scrolls to the newest sample
+    func scrollToLatest() {
+
+        let x = max(laLogicView.bounds.width - laScrollView.contentView.bounds.width, 0)
+
+        NSAnimationContext.runAnimationGroup({ context in
+            context.duration = 0.5
+            laScrollView.contentView.animator().setBoundsOrigin(NSPoint(x: x, y: 0))
+        }, completionHandler: nil)
     }
 
     //
@@ -282,12 +263,14 @@ class LogicAnalyzer: DialogController, InspectorToolbarHost {
     func pause() {
 
         fullRefresh()
+        scrollToLatest()
     }
 
     func step() {
 
         toolbar?.progressColor = nil
         fullRefresh()
+        scrollToLatest()
     }
 
     func reset() {
@@ -303,24 +286,6 @@ class LogicAnalyzer: DialogController, InspectorToolbarHost {
     //
     // Action methods
     //
-
-    @IBAction func lineAction(_ sender: NSTextField!) {
-
-        line = sender.integerValue
-        refresh()
-    }
-
-    @IBAction func lineStepperAction(_ sender: NSStepper!) {
-
-        line = sender.integerValue
-        refresh()
-    }
-
-    @IBAction func autoLineAction(_ sender: NSButton!) {
-
-        line = Int(emu?.tia.info.posy ?? 0)
-        refresh()
-    }
 
     @IBAction func probeAction(_ sender: NSPopUpButton!) {
 
