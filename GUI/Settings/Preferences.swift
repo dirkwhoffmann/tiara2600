@@ -79,7 +79,7 @@ class Preferences {
     // Assigns the hotkey to the menu item
     func applyMouseHotkey() {
 
-        let action = #selector(MyController.captureMouseAction(_:))
+        let action = #selector(MyController.grabMouseAction(_:))
 
         for menu in NSApp.mainMenu?.items.compactMap({ $0.submenu }) ?? [] {
             for item in menu.items where item.action == action {

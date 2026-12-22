@@ -298,7 +298,7 @@
                                 </textFieldCell>
                             </textField>
                             <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="TiH-lb-000">
-                                <rect key="frame" x="24" y="200" width="52" height="17"/>
+                                <rect key="frame" x="26" y="200" width="52" height="17"/>
                                 <autoresizingMask key="autoresizingMask"/>
                                 <textFieldCell key="cell" lineBreakMode="clipping" alignment="right" title="Hotkey:" id="TiH-lb-001">
                                     <font key="font" metaFont="system"/>

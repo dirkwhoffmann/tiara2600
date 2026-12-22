@@ -39,7 +39,7 @@ extension MyController: NSMenuItemValidation {
             switch item.action {
 
                 // Edit menu
-            case #selector(MyController.captureMouseAction(_:)):
+            case #selector(MyController.grabMouseAction(_:)):
                 // A disabled item ignores its hotkey
                 item.keyEquivalent = pref.mouseHotkeyCharacter
                 item.title = metal.gotMouse ? "Release Mouse" : "Capture Mouse"
@@ -337,7 +337,7 @@ extension MyController: NSMenuItemValidation {
         }
     }
 
-    @IBAction func captureMouseAction(_ sender: Any!) {
+    @IBAction func grabMouseAction(_ sender: Any!) {
 
         metal.gotMouse ? metal.releaseMouse() : metal.retainMouse()
     }

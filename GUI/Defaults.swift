@@ -280,13 +280,13 @@ struct Keys {
         static let closeWithoutAsking     = "General.CloseWithoutAsking"
         static let pauseInBackground      = "General.PauseInBackground"
 
-        // Mouse (the key names date from the time these were Controls settings)
+        // Mouse
         static let mouseHotkey              = "General.MouseHotkey"
-        static let retainMouseByPressing    = "Controls.RetainMouseWithKeys"
-        static let retainMouseByClick       = "Controls.RetainMouseByClick"
+        static let retainMouseByPressing    = "General.RetainMouseByPressing"
+        static let retainMouseByClick       = "General.RetainMouseByClick"
         static let retainMouseByDoubleClick = "General.RetainMouseByDoubleClick"
-        static let releaseMouseByPressing   = "Controls.ReleaseMouseWithKeys"
-        static let releaseMouseByShaking    = "Controls.ReleaseMouseByShaking"
+        static let releaseMouseByPressing   = "General.ReleaseMouseByPressing"
+        static let releaseMouseByShaking    = "General.ReleaseMouseByShaking"
     }
 }
 

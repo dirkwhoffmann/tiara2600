@@ -322,7 +322,7 @@ CQ
                             <menuItem isSeparatorItem="YES" id="TiM-se-p01"/>
                             <menuItem title="Capture Mouse" keyEquivalent="g" id="TiM-ca-p02">
                                 <connections>
-                                    <action selector="captureMouseAction:" target="-1" id="TiM-ac-p03"/>
+                                    <action selector="grabMouseAction:" target="-1" id="TiM-ac-p03"/>
                                 </connections>
                             </menuItem>
                         </items>
