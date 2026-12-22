@@ -210,43 +210,30 @@ public extension EmulatorProxy {
     }
 }
 
+@MainActor
 extension RemoteManagerProxy {
 
-    var icon: NSImage? {
-
-        var numConnected = 0, numListening = 0, numLaunching = 0, numErroneous = 0
-
-        func count(_ info: RemoteServerInfo) {
-
-            switch info.state {
-            case .CONNECTED: numConnected += 1
-            case .LISTENING: numListening += 1
-            case .WAITING, .STARTING: numLaunching += 1
-            case .INVALID: numErroneous += 1
-            default: break
-            }
-        }
+    // A Wi-Fi symbol which reflects the server in the most notable state:
+    // failed before pending, pending before connected, connected before off
+    var icon: NSImage {
 
         let info = info
-        count(info.rshInfo)
-        count(info.rpcInfo)
-        count(info.promInfo)
-        count(info.mcpInfo)
+        let states = [ info.rshInfo, info.rpcInfo, info.promInfo,
+                       info.mcpInfo ].map { $0.state }
 
-        if numConnected > 0 {
-            return NSImage(named: "srvConnectTemplate")!
+        if states.contains(where: { $0 == .STOPPING || $0 == .INVALID }) {
+            return Symbol.get(.serverFailed)
         }
-        if numListening > 0 {
-            return NSImage(named: "srvListenTemplate")!
-        }
-        if numLaunching > 0 {
-            return NSImage(named: "srvLaunchTemplate")!
-        }
-        if numErroneous > 0 {
-            return NSImage(named: "srvErrorTemplate")!
-        }
+        if states.contains(where: { $0 == .STARTING || $0 == .LISTENING }) {
 
-        return nil
+            // Show a partially filled symbol
+            return NSImage(systemSymbolName: "wifi", variableValue: 0.5,
+                           accessibilityDescription: "Server listening")!
+        }
+        if states.contains(.CONNECTED) {
+            return Symbol.get(.serverConnected)
+        }
+        return Symbol.get(.serverOff)
     }
 }
 

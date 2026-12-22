@@ -59,6 +59,7 @@ extension MyController {
         if let emu = emu {
 
             serverIcon.image = emu.remoteManager.icon
+            serverIcon.toolTip = "Servers"
         }
     }
 
@@ -192,6 +193,89 @@ extension MyController {
         if value > 200 { value = 200 }
 
         emu?.setAsync(.ATARI_SPEED_BOOST, value: value)
+    }
+
+    // Opens a menu above the server icon which lists all servers
+    @IBAction func serverIconAction(_ sender: NSButton!) {
+
+        guard let emu = emu else { return }
+        let info = emu.remoteManager.info
+
+        let servers: [(String, RemoteServerInfo)] = [
+            ("Remote Shell", info.rshInfo),
+            ("RPC Server", info.rpcInfo),
+            ("Prometheus Server", info.promInfo),
+            ("MCP Server", info.mcpInfo)
+        ]
+
+        let style = NSMutableParagraphStyle()
+        style.tabStops = [ NSTextTab(textAlignment: .right, location: 200) ]
+
+        let menu = NSMenu()
+        for (tag, server) in servers.enumerated() {
+
+            let (name, state) = describe(server.1.state, name: server.0)
+            let title = NSMutableAttributedString(string: "\(name)\t\(state.0)",
+                                                  attributes: [ .font: NSFont.menuFont(ofSize: 0),
+                                                                .paragraphStyle: style ])
+            title.addAttribute(.foregroundColor, value: NSColor.secondaryLabelColor,
+                               range: NSRange(location: title.length - state.0.utf16.count,
+                                              length: state.0.utf16.count))
+
+            let item = NSMenuItem(title: name, action: #selector(toggleServerAction(_:)), keyEquivalent: "")
+            item.attributedTitle = title
+            item.image = led(color: state.1)
+            item.target = self
+            item.tag = tag
+            menu.addItem(item)
+        }
+
+        // Place the menu above the button, aligned with its right edge
+        let y = sender.isFlipped ? -menu.size.height : sender.bounds.height + menu.size.height
+        menu.popUp(positioning: nil,
+                   at: NSPoint(x: sender.bounds.width - menu.size.width, y: y),
+                   in: sender)
+    }
+
+    // Returns the name of a server together with the name and color of its state
+    private func describe(_ state: SrvState, name: String) -> (String, (String, NSColor)) {
+
+        switch state {
+        case .WAITING:   return (name, ("Waiting", .systemGray))
+        case .STARTING:  return (name, ("Starting", .systemYellow))
+        case .LISTENING: return (name, ("Listening", .systemYellow))
+        case .CONNECTED: return (name, ("Connected", .systemGreen))
+        case .STOPPING:  return (name, ("Stopping", .systemRed))
+        case .INVALID:   return (name, ("Halted", .systemRed))
+        default:         return (name, ("Off", .systemGray))
+        }
+    }
+
+    private func led(color: NSColor) -> NSImage {
+
+        return NSImage(size: NSSize(width: 10, height: 10), flipped: false) { rect in
+
+            color.setFill()
+            NSBezierPath(ovalIn: rect.insetBy(dx: 0.5, dy: 0.5)).fill()
+            return true
+        }
+    }
+
+    // Switches a server on or off (the tag is the position in the menu)
+    @objc func toggleServerAction(_ sender: NSMenuItem) {
+
+        switch sender.tag {
+        case 0: toggle(.RSH)
+        case 1: toggle(.RPC)
+        case 2: toggle(.PROM)
+        case 3: toggle(.MCP)
+        default: fatalError()
+        }
+    }
+
+    private func toggle(_ server: ServerType) {
+
+        config.setServerEnable(server, !config.serverEnable(server))
     }
 
     @IBAction func speedResetAction(_ sender: Any!) {

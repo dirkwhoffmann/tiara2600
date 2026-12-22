@@ -45,6 +45,12 @@ enum Symbol {
     case waveform
     case xray
 
+    // Status
+    case serverOff
+    case serverListening
+    case serverConnected
+    case serverFailed
+
     // Devices
     case console
     case devNone
@@ -91,6 +97,12 @@ enum Symbol {
         case .switches:         return [ "slider.vertical.3" ]
         case .waveform:         return [ "waveform.path.ecg" ]
         case .xray:             return [ "waveform.path.ecg.magnifyingglass", "waveform.path.ecg" ]
+
+            // Status
+        case .serverOff:        return [ "wifi.slash" ]
+        case .serverListening:  return [ "wifi" ]
+        case .serverConnected:  return [ "wifi" ]
+        case .serverFailed:     return [ "wifi.exclamationmark" ]
 
             // Devices
         case .console:          return [ "fossil.shell", "text.justify.left", "text.alignleft" ]
