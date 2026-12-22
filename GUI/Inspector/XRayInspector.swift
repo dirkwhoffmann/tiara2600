@@ -36,6 +36,7 @@ class XRayInspector: Inspector {
     @IBOutlet weak var xrayDisplayMode: NSPopUpButton!
     @IBOutlet weak var xrayOpacity: NSSlider!
     @IBOutlet weak var xrayGPU: NSButton!
+    @IBOutlet weak var xrayZoomOut: NSButton!
 
     @IBOutlet weak var xrayDmaView: DmaView!
 
@@ -99,6 +100,7 @@ class XRayInspector: Inspector {
             xrayOpacity.isEnabled = xrayDisplayMode.isEnabled
             xrayGPU.state = emu.get(.XRAY_COMPOSITOR) == tiara.XRayCompositor.GPU.rawValue ? .on : .off
             xrayGPU.isEnabled = xrayDisplayMode.isEnabled
+            xrayZoomOut.state = parent.renderer.canvas.zoomedOut ? .on : .off
         }
 
         if full || count % 2 == 0 { xrayDmaView.update() }
@@ -141,13 +143,6 @@ class XRayInspector: Inspector {
     @IBAction func overlayAction(_ sender: NSButton!) {
 
         emu?.setAsync(.XRAY_OVERLAY, enable: sender.state == .on)
-
-        // Show the blank areas, too
-        if sender.state == .on {
-            parent.renderer.zoomTextureOut()
-        } else {
-            parent.renderer.zoomTextureIn()
-        }
         fullRefresh()
     }
 
@@ -166,5 +161,18 @@ class XRayInspector: Inspector {
 
         let compositor = sender.state == .on ? tiara.XRayCompositor.GPU : tiara.XRayCompositor.CPU
         emu?.setAsync(.XRAY_COMPOSITOR, value: compositor.rawValue)
+    }
+
+    // Shows the entire texture, including the blank areas
+    @IBAction func zoomOutAction(_ sender: NSButton!) {
+
+        let zoomedOut = sender.state == .on
+        parent.renderer.canvas.zoomedOut = zoomedOut
+
+        if zoomedOut {
+            parent.renderer.zoomTextureOut()
+        } else {
+            parent.renderer.zoomTextureIn()
+        }
     }
 }

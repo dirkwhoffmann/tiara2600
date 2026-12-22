@@ -66,6 +66,9 @@ class Canvas: Layer {
      */
     var scanlineTexture: MTLTexture! = nil
     
+    // Indicates if the entire texture is shown, including the blank areas
+    var zoomedOut = false
+
     // Part of the texture that is currently visible
     var textureRect = CGRect.zero { didSet { buildVertexBuffers() } }
 

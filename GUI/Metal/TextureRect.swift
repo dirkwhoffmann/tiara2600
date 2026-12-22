@@ -106,6 +106,6 @@ extension Canvas {
 
     func updateTextureRect() {
         
-        textureRect = visibleNormalized
+        textureRect = zoomedOut ? entireNormalized : visibleNormalized
     }
 }
