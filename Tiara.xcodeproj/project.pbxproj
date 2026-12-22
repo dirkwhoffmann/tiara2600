@@ -87,9 +87,13 @@
 		FD6471E4EC88F787BEA64899 /* Snapshot.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 1093E075F7A42A5B837CE3AD /* Snapshot.cpp */; };
 		F75E545BF2B32790BAC4D323 /* Snapshot.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 1093E075F7A42A5B837CE3AD /* Snapshot.cpp */; };
 		FCC2DAFE8C8B9CAEA11AC1ED /* LogicAnalyzer.cpp in Sources */ = {isa = PBXBuildFile; fileRef = E0B2A97311603D9D4A031799 /* LogicAnalyzer.cpp */; };
+		F490224A5422C1DD0863734D /* RegressionTester.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 17C3D4D5260B53E88D442575 /* RegressionTester.cpp */; };
 		760C76318B8D13EC7739ADF2 /* LogicAnalyzer.cpp in Sources */ = {isa = PBXBuildFile; fileRef = E0B2A97311603D9D4A031799 /* LogicAnalyzer.cpp */; };
+		424DA356A72BE04112F11C30 /* RegressionTester.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 17C3D4D5260B53E88D442575 /* RegressionTester.cpp */; };
 		D3B5B720014FB4A823FAE8DA /* LogicAnalyzerBase.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AB5B093F370BB90F5D463835 /* LogicAnalyzerBase.cpp */; };
+		D40984BFEF9AD9701BAA02BF /* RegressionTesterBase.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 549FE24CD8656D79F07E4D2F /* RegressionTesterBase.cpp */; };
 		DF8DB69E3C06FFB25414467D /* LogicAnalyzerBase.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AB5B093F370BB90F5D463835 /* LogicAnalyzerBase.cpp */; };
+		92D7190E868ADC39E59CB663 /* RegressionTesterBase.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 549FE24CD8656D79F07E4D2F /* RegressionTesterBase.cpp */; };
 		AF483F3AD991346CC6E6B3FF /* Joystick.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 9F77092BDB25618B0A9B7BD0 /* Joystick.cpp */; };
 		E8DCC240E317715303C87785 /* Joystick.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 9F77092BDB25618B0A9B7BD0 /* Joystick.cpp */; };
 		56CA343F476DCE4C3D893566 /* JoystickBase.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5FF60D5D068787F891242546 /* JoystickBase.cpp */; };
@@ -706,6 +710,11 @@
 		E0B2A97311603D9D4A031799 /* LogicAnalyzer.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = LogicAnalyzer.cpp; sourceTree = "<group>"; };
 		DCF8C833194FC5949E2C2EDD /* LogicAnalyzer.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = LogicAnalyzer.h; sourceTree = "<group>"; };
 		AB5B093F370BB90F5D463835 /* LogicAnalyzerBase.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = LogicAnalyzerBase.cpp; sourceTree = "<group>"; };
+		0C7A47B3FCBC73906AA5FF73 /* CMakeLists.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = CMakeLists.txt; sourceTree = "<group>"; };
+		17C3D4D5260B53E88D442575 /* RegressionTester.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = RegressionTester.cpp; sourceTree = "<group>"; };
+		65D583D668C2109AB0928315 /* RegressionTester.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = RegressionTester.h; sourceTree = "<group>"; };
+		549FE24CD8656D79F07E4D2F /* RegressionTesterBase.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = RegressionTesterBase.cpp; sourceTree = "<group>"; };
+		DE23FC380FD85B1E62EA0336 /* RegressionTesterTypes.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = RegressionTesterTypes.h; sourceTree = "<group>"; };
 		41972C3B03F54F8FB5F0F74E /* LogicAnalyzerTypes.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = LogicAnalyzerTypes.h; sourceTree = "<group>"; };
 		9B94E4D5FDF64C9D5CE34CCB /* CMakeLists.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = CMakeLists.txt; sourceTree = "<group>"; };
 		9786E0629F3F7334483AFD94 /* CMakeLists.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = CMakeLists.txt; sourceTree = "<group>"; };
@@ -1534,11 +1543,24 @@
 			path = LogicAnalyzer;
 			sourceTree = "<group>";
 		};
+		47B14153F59D5765E286D7A8 /* RegressionTester */ = {
+			isa = PBXGroup;
+			children = (
+				0C7A47B3FCBC73906AA5FF73 /* CMakeLists.txt */,
+				17C3D4D5260B53E88D442575 /* RegressionTester.cpp */,
+				65D583D668C2109AB0928315 /* RegressionTester.h */,
+				549FE24CD8656D79F07E4D2F /* RegressionTesterBase.cpp */,
+				DE23FC380FD85B1E62EA0336 /* RegressionTesterTypes.h */,
+			);
+			path = RegressionTester;
+			sourceTree = "<group>";
+		};
 		073F2A5846FC7502EB704DD7 /* Misc */ = {
 			isa = PBXGroup;
 			children = (
 				18711B915F89827299C1C323 /* CMakeLists.txt */,
 				9345B7E22663092B74873AFE /* LogicAnalyzer */,
+				47B14153F59D5765E286D7A8 /* RegressionTester */,
 			);
 			path = Misc;
 			sourceTree = "<group>";
@@ -2421,28 +2443,16 @@
 			name = Frameworks;
 			sourceTree = "<group>";
 		};
-		5002FA7921C264C100DA4BBC /* Panels */ = {
+		5002FA7921C264C100DA4BBC /* Dialogs */ = {
 			isa = PBXGroup;
 			children = (
-				50763276202989D300575110 /* DialogController.swift */,
 				5098C57E2658E1F400E05EFC /* DragImageView.swift */,
-				50CD36992817BA6600E40BFC /* LogicAnalyzer */,
-				F2D41257B980890E83FA1E55 /* Dashboard */,
-				50157EF92825B0EC000E9DDD /* Inspector */,
-				50157EF22825AD49000E9DDD /* Captures */,
-			);
-			path = Panels;
-			sourceTree = "<group>";
-		};
-		50157EF22825AD49000E9DDD /* Captures */ = {
-			isa = PBXGroup;
-			children = (
 				507E7A9F24FB881500AB433C /* ScreenshotViewer.swift */,
 				503C1DD224FCD1BF00D91141 /* SnapshotViewer.swift */,
 				50B485FE24FA1D4100844133 /* iCarousel.h */,
 				50B485FC24FA1D3200844133 /* iCarousel.m */,
 			);
-			path = Captures;
+			path = Dialogs;
 			sourceTree = "<group>";
 		};
 		50157EF62825B01D000E9DDD /* System */ = {
@@ -2466,7 +2476,7 @@
 			path = Extensions;
 			sourceTree = "<group>";
 		};
-		50157EF82825B08B000E9DDD /* Peripherals */ = {
+		50157EF82825B08B000E9DDD /* Input */ = {
 			isa = PBXGroup;
 			children = (
 				50B1A61E25A2386F00201A2C /* HIDExtensions.swift */,
@@ -2478,7 +2488,7 @@
 				50FE5B352039B3B7006CE7C7 /* MacKey.swift */,
 				5A1E5B000000000000000001 /* ShakeDetector.swift */,
 			);
-			path = Peripherals;
+			path = Input;
 			sourceTree = "<group>";
 		};
 		50157EF92825B0EC000E9DDD /* Inspector */ = {
@@ -2503,6 +2513,9 @@
 				50BD64212C077610007CD347 /* HeatmapView.swift */,
 				50726F30295C27470031F2F5 /* EventTableView.swift */,
 				506D4D0C20B331A00093C5C6 /* MyFormatter.swift */,
+				50D3092724C71B0A00B92563 /* LogicAnalyzer.swift */,
+				50E83D502CB0579E00308A1C /* LogicView.swift */,
+				50E046A92CB3B7A70035BE47 /* LogicViewFormatter.swift */,
 			);
 			path = Inspector;
 			sourceTree = "<group>";
@@ -2529,8 +2542,11 @@
 				E21C01E85CE81D387A3A5E09 /* swiftlib */,
 				50A22A1E261871EC00C9FB1E /* Layers */,
 				5E7700000000000000000018 /* Settings */,
-				5002FA7921C264C100DA4BBC /* Panels */,
-				50157EF82825B08B000E9DDD /* Peripherals */,
+				5002FA7921C264C100DA4BBC /* Dialogs */,
+				F2D41257B980890E83FA1E55 /* Dashboard */,
+				50157EF92825B0EC000E9DDD /* Inspector */,
+				50763276202989D300575110 /* DialogController.swift */,
+				50157EF82825B08B000E9DDD /* Input */,
 				50C4F055202D8B37004C5F21 /* XIB files */,
 			);
 			path = GUI;
@@ -2765,16 +2781,6 @@
 			path = "XIB files";
 			sourceTree = "<group>";
 		};
-		50CD36992817BA6600E40BFC /* LogicAnalyzer */ = {
-			isa = PBXGroup;
-			children = (
-				50D3092724C71B0A00B92563 /* LogicAnalyzer.swift */,
-				50E83D502CB0579E00308A1C /* LogicView.swift */,
-				50E046A92CB3B7A70035BE47 /* LogicViewFormatter.swift */,
-			);
-			path = LogicAnalyzer;
-			sourceTree = "<group>";
-		};
 		F2D41257B980890E83FA1E55 /* Dashboard */ = {
 			isa = PBXGroup;
 			children = (
@@ -2988,7 +2994,9 @@
 				03A00A4E9BCD291D08091E62 /* MediaError.cpp in Sources */,
 				F75E545BF2B32790BAC4D323 /* Snapshot.cpp in Sources */,
 				760C76318B8D13EC7739ADF2 /* LogicAnalyzer.cpp in Sources */,
+				424DA356A72BE04112F11C30 /* RegressionTester.cpp in Sources */,
 				DF8DB69E3C06FFB25414467D /* LogicAnalyzerBase.cpp in Sources */,
+				92D7190E868ADC39E59CB663 /* RegressionTesterBase.cpp in Sources */,
 				E8DCC240E317715303C87785 /* Joystick.cpp in Sources */,
 				652A6CC13CB9100A95E27F3E /* JoystickBase.cpp in Sources */,
 				BE3C405BA86F7AF0ED1AF1B5 /* Keypad.cpp in Sources */,
@@ -3177,7 +3185,9 @@
 				F9C396905E72E9AE10106130 /* MediaError.cpp in Sources */,
 				FD6471E4EC88F787BEA64899 /* Snapshot.cpp in Sources */,
 				FCC2DAFE8C8B9CAEA11AC1ED /* LogicAnalyzer.cpp in Sources */,
+				F490224A5422C1DD0863734D /* RegressionTester.cpp in Sources */,
 				D3B5B720014FB4A823FAE8DA /* LogicAnalyzerBase.cpp in Sources */,
+				D40984BFEF9AD9701BAA02BF /* RegressionTesterBase.cpp in Sources */,
 				AF483F3AD991346CC6E6B3FF /* Joystick.cpp in Sources */,
 				56CA343F476DCE4C3D893566 /* JoystickBase.cpp in Sources */,
 				F1791D6A9531C7B4CCFA75D2 /* Keypad.cpp in Sources */,
@@ -3483,7 +3493,7 @@
 			buildSettings = {
 				HEADER_SEARCH_PATHS = (
 					"$(inherited)",
-					GUI/Peripherals/rilib,
+					GUI/Input/rilib,
 				);
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_CXX_LANGUAGE_STANDARD = "c++20";
@@ -3534,7 +3544,7 @@
 			buildSettings = {
 				HEADER_SEARCH_PATHS = (
 					"$(inherited)",
-					GUI/Peripherals/rilib,
+					GUI/Input/rilib,
 				);
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_CXX_LANGUAGE_STANDARD = "c++20";
