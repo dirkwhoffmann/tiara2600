@@ -316,6 +316,7 @@ extension MyController {
 
             toolbar.updateToolbar()
             myAppDelegate.settingsController?.refresh()
+            myAppDelegate.updateSleepPrevention()
 
         case .RUN:
             needsSaving = true
@@ -324,12 +325,14 @@ extension MyController {
             for inspector in inspectors { inspector.run() }
             analyzer?.run()
             refreshStatusBar()
+            myAppDelegate.updateSleepPrevention()
 
         case .PAUSE:
             toolbar.updateToolbar()
             for inspector in inspectors { inspector.pause() }
             analyzer?.pause()
             refreshStatusBar()
+            myAppDelegate.updateSleepPrevention()
 
         case .STEP:
             needsSaving = true

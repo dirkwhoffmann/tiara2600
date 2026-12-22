@@ -279,6 +279,7 @@ struct Keys {
         static let ejectWithoutAsking     = "General.EjectWithoutAsking"
         static let closeWithoutAsking     = "General.CloseWithoutAsking"
         static let pauseInBackground      = "General.PauseInBackground"
+        static let preventSleepWhileRunning = "General.PreventSleepWhileRunning"
 
         // Mouse
         static let mouseHotkey              = "General.MouseHotkey"
@@ -304,6 +305,7 @@ extension DefaultsProxy {
         register(Keys.Gen.ejectWithoutAsking, false)
         register(Keys.Gen.closeWithoutAsking, false)
         register(Keys.Gen.pauseInBackground, false)
+        register(Keys.Gen.preventSleepWhileRunning, true)
 
         // Mouse
         register(Keys.Gen.mouseHotkey, 0)
@@ -324,6 +326,7 @@ extension DefaultsProxy {
                      Keys.Gen.ejectWithoutAsking,
                      Keys.Gen.closeWithoutAsking,
                      Keys.Gen.pauseInBackground,
+                     Keys.Gen.preventSleepWhileRunning,
 
                      Keys.Gen.mouseHotkey,
                      Keys.Gen.retainMouseByPressing,
@@ -350,6 +353,7 @@ extension Preferences {
         defaults.set(Keys.Gen.ejectWithoutAsking, ejectWithoutAsking)
         defaults.set(Keys.Gen.closeWithoutAsking, closeWithoutAsking)
         defaults.set(Keys.Gen.pauseInBackground, pauseInBackground)
+        defaults.set(Keys.Gen.preventSleepWhileRunning, preventSleepWhileRunning)
 
         defaults.set(Keys.Gen.mouseHotkey, mouseHotkey)
         defaults.set(Keys.Gen.retainMouseByPressing, retainMouseByPressing)
@@ -372,6 +376,7 @@ extension Preferences {
         ejectWithoutAsking = defaults.bool(Keys.Gen.ejectWithoutAsking)
         closeWithoutAsking = defaults.bool(Keys.Gen.closeWithoutAsking)
         pauseInBackground = defaults.bool(Keys.Gen.pauseInBackground)
+        preventSleepWhileRunning = defaults.bool(Keys.Gen.preventSleepWhileRunning)
 
         mouseHotkey = defaults.int(Keys.Gen.mouseHotkey)
         retainMouseByPressing = defaults.bool(Keys.Gen.retainMouseByPressing)

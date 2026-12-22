@@ -43,6 +43,9 @@ class MyApplication: NSApplication {
     // User activity token obtained in applicationDidFinishLaunching()
     var token: NSObjectProtocol!
 
+    // Activity token held while the Mac is kept from sleeping
+    var sleepToken: NSObjectProtocol?
+
     override init() {
         
         super.init()
@@ -53,7 +56,7 @@ class MyApplication: NSApplication {
         
         loginfo(.lifetime)
 
-        token = ProcessInfo.processInfo.beginActivity(options: [ .userInitiated ],
+        token = ProcessInfo.processInfo.beginActivity(options: [ .userInitiatedAllowingIdleSystemSleep ],
                                                       reason: "Running Tiara")
 
         argv = Array(CommandLine.arguments.dropFirst())
@@ -111,8 +114,29 @@ extension MyAppDelegate {
         }
     }
     
+    // Keeps the Mac awake while an emulator is running, if the user wants that
+    func updateSleepPrevention(closing: MyController? = nil) {
+
+        let awake = pref.preventSleepWhileRunning && controllers.contains {
+            $0 !== closing && $0.emu?.running == true
+        }
+
+        if awake && sleepToken == nil {
+
+            sleepToken = ProcessInfo.processInfo.beginActivity(options: [ .idleSystemSleepDisabled ],
+                                                               reason: "Running an emulator")
+
+        } else if !awake, let token = sleepToken {
+
+            ProcessInfo.processInfo.endActivity(token)
+            sleepToken = nil
+        }
+    }
+
     // Called before an emulator window is closed
     func willClose(_ controller: MyController) {
+
+        updateSleepPrevention(closing: controller)
 
         if currentController === controller {
             currentController = controllers.first { $0 !== controller }
