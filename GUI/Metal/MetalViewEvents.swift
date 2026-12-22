@@ -25,9 +25,6 @@ extension MetalView {
     
     override func flagsChanged(with event: NSEvent) {
         
-        // Check for a mouse controlling key combination
-        if parent.metal.checkForMouseKeys(with: event) { return }
-        
         // Save modifier flags (needed by the TouchBar)
         parent.modifierFlags = event.modifierFlags
         
@@ -66,17 +63,6 @@ extension MetalView {
     override func mouseEntered(with event: NSEvent) {
         
         insideTrackingArea = true
-        
-        // Check if we need to retain the mouse
-        if prefs.retainMouseByEntering {
-   
-            // Only retain if the user didn't shake the mouse recently
-            if DispatchTime.diffMilliSec(lastShake) > UInt64(500) {
-                retainMouse()
-            } else {
-                loginfo(.events, "Last shake too recent")
-            }
-        }
     }
     
     override func mouseExited(with event: NSEvent) {
@@ -88,7 +74,14 @@ extension MetalView {
     override func mouseDown(with event: NSEvent) {
 
         if !gotMouse {
-            if prefs.retainMouseByClick && insideTrackingArea && !renderer.dropZone.isVisible { retainMouse() }
+
+            let clicked = prefs.retainMouseByClick
+            let doubleClicked = prefs.retainMouseByDoubleClick && event.clickCount == 2
+            let running = parent.emu?.running ?? false
+
+            if (clicked || doubleClicked) && running && insideTrackingArea && !renderer.dropZone.isVisible {
+                retainMouse()
+            }
             return
         }
 
@@ -154,36 +147,5 @@ extension MetalView {
     override func rightMouseDragged(with event: NSEvent) {
         
         mouseMoved(with: event)
-    }
-
-    func checkForMouseKeys(with event: NSEvent) -> Bool {
-                
-        if !gotMouse && prefs.retainMouseWithKeys {
-            
-            switch prefs.retainMouseKeyComb {
-              
-            case 0 where event.modifierFlags.contains([.option, .command]),
-                 1 where event.modifierFlags.contains([.option, .control]):
-                
-                retainMouse()
-                return true
-                
-            default: break
-            }
-
-        } else if gotMouse && prefs.releaseMouseWithKeys {
-            
-            switch prefs.releaseMouseKeyComb {
-                
-            case 0 where event.modifierFlags.contains([.option, .command]),
-                 1 where event.modifierFlags.contains([.option, .control]):
-                
-                releaseMouse()
-                return true
-                
-            default: break
-            }
-        }
-        return false
     }
 }

@@ -39,6 +39,12 @@ extension MyController: NSMenuItemValidation {
             switch item.action {
 
                 // Edit menu
+            case #selector(MyController.captureMouseAction(_:)):
+                // A disabled item ignores its hotkey
+                item.keyEquivalent = pref.mouseHotkeyCharacter
+                item.title = metal.gotMouse ? "Release Mouse" : "Capture Mouse"
+                return metal.gotMouse ? pref.releaseMouseByPressing : pref.retainMouseByPressing
+
             case #selector(MyController.stopAndGoAction(_:)):
                 item.title = running ? "Pause" : "Continue"
                 return true
@@ -329,6 +335,11 @@ extension MyController: NSMenuItemValidation {
         if let emu = emu {
             if emu.paused { try? emu.runAsync() }
         }
+    }
+
+    @IBAction func captureMouseAction(_ sender: Any!) {
+
+        metal.gotMouse ? metal.releaseMouse() : metal.retainMouse()
     }
 
     @IBAction func stopAndGoAction(_ sender: Any!) {

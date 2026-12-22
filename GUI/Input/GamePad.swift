@@ -370,7 +370,6 @@ class GamePad {
         if shakeDetector.isShaking(dx: delta.x) {
 
             let metal = manager.parent.metal!
-            metal.lastShake = DispatchTime(uptimeNanoseconds: 0)
             if prefs.releaseMouseByShaking { metal.releaseMouse() }
         }
 

@@ -1,0 +1,112 @@
+# Headless App {#guide_headless}
+
+
+The headless app is a small command-line program that performs smoke tests at the end of an automated build chain. It creates an emulator instance, launches the emulator thread, and runs RetroShell scripts through the scripting interface. The program is a good starting point to learn how to embed the emulator core into your project: it shows how to launch the emulator, how to configure it, how to hand it work, and how to process messages in a registered callback.
+
+The interesting part is the function that runs a script. It does the following:
+
+1. Creates the emulator and launches the emulator thread, registering `tiara::process` as message callback.
+2. Starts the script with [execScriptAsync()](@ref tiara::Tiara::execScriptAsync), which returns immediately with the job identifier of the script.
+3. Waits until the callback reports that this job has finished, or that the script has asked to quit.
+
+The callback runs on the emulator thread. It only records the outcome of each finished job (`RSH_ERROR` or `RSH_DONE`, with the job identifier in `value2`) and wakes up the waiting main thread. The outcome is recorded rather than compared with the identifier right away, because the message may arrive before `execScriptAsync()` has returned.
+
+```cpp
+void
+Headless::runScript(const fs::path &path)
+{
+    // Create an emulator instance
+    Tiara atari;
+
+    // Launch the emulator thread
+    atari.launch(this, tiara::process);
+
+    // Redirect shell output to the console in verbose mode
+    if (keys.find("verbose") != keys.end()) atari.setShellStream(std::cout);
+
+    // Execute script
+    auto job = atari.execScriptAsync(path);
+
+    // Wait until the script has finished
+    const auto deadline = utl::Time::now() + utl::Time::seconds(500.0);
+    while (true) {
+
+        {   std::lock_guard<std::mutex> lock(jobLock);
+
+            if (aborted) break;
+
+            if (jammed) {
+
+                std::cout << "Error: The CPU has jammed" << std::endl;
+                returnCode = 1;
+                break;
+            }
+
+            if (auto it = finishedJobs.find(job); it != finishedJobs.end()) {
+
+                if (it->second) returnCode = 1;
+                break;
+            }
+        }
+
+        if (utl::Time::now() >= deadline) {
+
+            std::cout << "Timeout: The script has not finished" << std::endl;
+            returnCode = 1;
+            break;
+        }
+        waitForWakeUp(utl::Time::seconds(1.0));
+    }
+}
+```
+
+The message callback consists of a plain function that forwards to a member function of the application object, which was passed as the `listener` argument to [launch()](@ref tiara::Tiara::launch):
+
+```cpp
+void
+process(const void *listener, Message msg, std::exception_ptr)
+{
+    ((Headless *)listener)->process(msg);
+}
+
+void
+Headless::process(Message msg)
+{
+    static bool messages = keys.find("messages") != keys.end();
+
+    if (messages) {
+
+        std::cout << MsgEnum::key(msg.type);
+        std::cout << "(" << msg.value << ")";
+        std::cout << std::endl;
+    }
+
+    switch (msg.type) {
+
+        case Msg::RSH_ERROR:
+        case Msg::RSH_DONE:
+
+            // The script runs in the main shell (id 0). value2 is the job.
+            if (msg.value == 0) {
+
+                {   std::lock_guard<std::mutex> lock(jobLock);
+                    finishedJobs[isize(msg.value2)] = msg.type == Msg::RSH_ERROR;
+                }
+                wakeUp();
+            }
+            break;
+
+        case Msg::ABORT:
+
+            {   std::lock_guard<std::mutex> lock(jobLock);
+                aborted = true;
+                returnCode = int(msg.value);
+            }
+            wakeUp();
+            break;
+
+        default:
+            break;
+    }
+}
+```

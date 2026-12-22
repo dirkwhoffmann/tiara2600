@@ -44,14 +44,6 @@ class ControlsSettingsViewController: SettingsViewController {
 
     @IBOutlet weak var conDisconnectKeys: NSButton!
     
-    // Mouse
-    @IBOutlet weak var conRetainMouseKeyComb: NSPopUpButton!
-    @IBOutlet weak var conRetainMouseWithKeys: NSButton!
-    @IBOutlet weak var conRetainMouseByClick: NSButton!
-    @IBOutlet weak var conRetainMouseByEntering: NSButton!
-    @IBOutlet weak var conReleaseMouseKeyComb: NSPopUpButton!
-    @IBOutlet weak var conReleaseMouseWithKeys: NSButton!
-    @IBOutlet weak var conReleaseMouseByShaking: NSButton!
 
     
     override func refresh() {
@@ -100,17 +92,6 @@ class ControlsSettingsViewController: SettingsViewController {
         refreshKey(map: 2, dir: .PRESS_FIRE, button: conFire2button, txt: conFire2)
         
         conDisconnectKeys.state = pref.disconnectJoyKeys ? .on : .off
-        
-        // Mouse
-        conRetainMouseKeyComb.selectItem(withTag: pref.retainMouseKeyComb)
-        conRetainMouseKeyComb.isEnabled = pref.retainMouseWithKeys
-        conRetainMouseWithKeys.state = pref.retainMouseWithKeys ? .on : .off
-        conRetainMouseByClick.state = pref.retainMouseByClick ? .on : .off
-        conRetainMouseByEntering.state = pref.retainMouseByEntering ? .on : .off
-        conReleaseMouseKeyComb.selectItem(withTag: pref.releaseMouseKeyComb)
-        conReleaseMouseKeyComb.isEnabled = pref.releaseMouseWithKeys
-        conReleaseMouseWithKeys.state = pref.releaseMouseWithKeys ? .on : .off
-        conReleaseMouseByShaking.state = pref.releaseMouseByShaking ? .on : .off
     }
     
     // Translates a button tag back to the related slot and gamepad action
@@ -200,44 +181,7 @@ class ControlsSettingsViewController: SettingsViewController {
         pref.keyMaps[sender.tag] = [:]
         refresh()
     }
-            
-    @IBAction func conRetainMouseKeyCombAction(_ sender: NSPopUpButton!) {
-        
-        pref.retainMouseKeyComb = sender.selectedTag()
-        refresh()
-    }
-    
-    @IBAction func conRetainMouseAction(_ sender: NSButton!) {
-        
-        switch sender.tag {
-            
-        case 0: pref.retainMouseWithKeys   = (sender.state == .on)
-        case 1: pref.retainMouseByClick    = (sender.state == .on)
-        case 2: pref.retainMouseByEntering = (sender.state == .on)
-        default: fatalError()
-        }
 
-        refresh()
-    }
-    
-    @IBAction func conReleaseMouseKeyCombAction(_ sender: NSPopUpButton!) {
-        
-        pref.releaseMouseKeyComb = sender.selectedTag()
-        refresh()
-    }
-    
-    @IBAction func conReleaseMouseAction(_ sender: NSButton!) {
-        
-        switch sender.tag {
-            
-        case 0: pref.releaseMouseWithKeys  = (sender.state == .on)
-        case 1: pref.releaseMouseByShaking = (sender.state == .on)
-        default: fatalError()
-        }
-        
-        refresh()
-    }
-    
     //
     // Action methods (Misc)
     //

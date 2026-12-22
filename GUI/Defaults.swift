@@ -279,6 +279,14 @@ struct Keys {
         static let ejectWithoutAsking     = "General.EjectWithoutAsking"
         static let closeWithoutAsking     = "General.CloseWithoutAsking"
         static let pauseInBackground      = "General.PauseInBackground"
+
+        // Mouse (the key names date from the time these were Controls settings)
+        static let mouseHotkey              = "General.MouseHotkey"
+        static let retainMouseByPressing    = "Controls.RetainMouseWithKeys"
+        static let retainMouseByClick       = "Controls.RetainMouseByClick"
+        static let retainMouseByDoubleClick = "General.RetainMouseByDoubleClick"
+        static let releaseMouseByPressing   = "Controls.ReleaseMouseWithKeys"
+        static let releaseMouseByShaking    = "Controls.ReleaseMouseByShaking"
     }
 }
 
@@ -296,6 +304,14 @@ extension DefaultsProxy {
         register(Keys.Gen.ejectWithoutAsking, false)
         register(Keys.Gen.closeWithoutAsking, false)
         register(Keys.Gen.pauseInBackground, false)
+
+        // Mouse
+        register(Keys.Gen.mouseHotkey, 0)
+        register(Keys.Gen.retainMouseByPressing, true)
+        register(Keys.Gen.retainMouseByClick, true)
+        register(Keys.Gen.retainMouseByDoubleClick, false)
+        register(Keys.Gen.releaseMouseByPressing, true)
+        register(Keys.Gen.releaseMouseByShaking, true)
     }
 
     func removeGeneralUserDefaults() {
@@ -307,7 +323,14 @@ extension DefaultsProxy {
 
                      Keys.Gen.ejectWithoutAsking,
                      Keys.Gen.closeWithoutAsking,
-                     Keys.Gen.pauseInBackground
+                     Keys.Gen.pauseInBackground,
+
+                     Keys.Gen.mouseHotkey,
+                     Keys.Gen.retainMouseByPressing,
+                     Keys.Gen.retainMouseByClick,
+                     Keys.Gen.retainMouseByDoubleClick,
+                     Keys.Gen.releaseMouseByPressing,
+                     Keys.Gen.releaseMouseByShaking
         ]
 
         for key in keys { removeKey(key) }
@@ -328,6 +351,13 @@ extension Preferences {
         defaults.set(Keys.Gen.closeWithoutAsking, closeWithoutAsking)
         defaults.set(Keys.Gen.pauseInBackground, pauseInBackground)
 
+        defaults.set(Keys.Gen.mouseHotkey, mouseHotkey)
+        defaults.set(Keys.Gen.retainMouseByPressing, retainMouseByPressing)
+        defaults.set(Keys.Gen.retainMouseByClick, retainMouseByClick)
+        defaults.set(Keys.Gen.retainMouseByDoubleClick, retainMouseByDoubleClick)
+        defaults.set(Keys.Gen.releaseMouseByPressing, releaseMouseByPressing)
+        defaults.set(Keys.Gen.releaseMouseByShaking, releaseMouseByShaking)
+
         defaults.save()
     }
 
@@ -342,6 +372,13 @@ extension Preferences {
         ejectWithoutAsking = defaults.bool(Keys.Gen.ejectWithoutAsking)
         closeWithoutAsking = defaults.bool(Keys.Gen.closeWithoutAsking)
         pauseInBackground = defaults.bool(Keys.Gen.pauseInBackground)
+
+        mouseHotkey = defaults.int(Keys.Gen.mouseHotkey)
+        retainMouseByPressing = defaults.bool(Keys.Gen.retainMouseByPressing)
+        retainMouseByClick = defaults.bool(Keys.Gen.retainMouseByClick)
+        retainMouseByDoubleClick = defaults.bool(Keys.Gen.retainMouseByDoubleClick)
+        releaseMouseByPressing = defaults.bool(Keys.Gen.releaseMouseByPressing)
+        releaseMouseByShaking = defaults.bool(Keys.Gen.releaseMouseByShaking)
     }
 }
 
@@ -359,14 +396,6 @@ extension Keys {
         static let joyKeyMap2            = "Controls.JoyKeyMap2"
         static let disconnectJoyKeys     = "Controls.DisconnectKeys"
         
-        // Mouse
-        static let retainMouseKeyComb    = "Controls.RetainMouseKeyComb"
-        static let retainMouseWithKeys   = "Controls.RetainMouseWithKeys"
-        static let retainMouseByClick    = "Controls.RetainMouseByClick"
-        static let retainMouseByEntering = "Controls.RetainMouseByEntering"
-        static let releaseMouseKeyComb   = "Controls.ReleaseMouseKeyComb"
-        static let releaseMouseWithKeys  = "Controls.ReleaseMouseWithKeys"
-        static let releaseMouseByShaking = "Controls.ReleaseMouseByShaking"
     }
 }
 
@@ -402,14 +431,6 @@ extension DefaultsProxy {
         register(Keys.Con.joyKeyMap2, encodable: stdKeyMap2)
         register(Keys.Con.disconnectJoyKeys, true)
 
-        // Mouse
-        register(Keys.Con.retainMouseKeyComb, 0)
-        register(Keys.Con.retainMouseWithKeys, true)
-        register(Keys.Con.retainMouseByClick, true)
-        register(Keys.Con.retainMouseByEntering, false)
-        register(Keys.Con.releaseMouseKeyComb, 0)
-        register(Keys.Con.releaseMouseWithKeys, true)
-        register(Keys.Con.releaseMouseByShaking, true)
     }
 
     func removeControlsUserDefaults() {
@@ -419,15 +440,7 @@ extension DefaultsProxy {
         let keys = [ Keys.Con.mouseKeyMap,
                      Keys.Con.joyKeyMap1,
                      Keys.Con.joyKeyMap2,
-                     Keys.Con.disconnectJoyKeys,
-
-                     Keys.Con.retainMouseKeyComb,
-                     Keys.Con.retainMouseWithKeys,
-                     Keys.Con.retainMouseByClick,
-                     Keys.Con.retainMouseByEntering,
-                     Keys.Con.releaseMouseKeyComb,
-                     Keys.Con.releaseMouseWithKeys,
-                     Keys.Con.releaseMouseByShaking ]
+                     Keys.Con.disconnectJoyKeys ]
 
         for key in keys { removeKey(key) }
     }
@@ -445,13 +458,6 @@ extension Preferences {
         defaults.encode(Keys.Con.joyKeyMap2, keyMaps[2])
         defaults.set(Keys.Con.disconnectJoyKeys, disconnectJoyKeys)
 
-        defaults.set(Keys.Con.retainMouseKeyComb, retainMouseKeyComb)
-        defaults.set(Keys.Con.retainMouseWithKeys, retainMouseWithKeys)
-        defaults.set(Keys.Con.retainMouseByClick, retainMouseByClick)
-        defaults.set(Keys.Con.retainMouseByEntering, retainMouseByEntering)
-        defaults.set(Keys.Con.releaseMouseKeyComb, releaseMouseKeyComb)
-        defaults.set(Keys.Con.releaseMouseWithKeys, releaseMouseWithKeys)
-        defaults.set(Keys.Con.releaseMouseByShaking, releaseMouseByShaking)
 
         defaults.save()
     }
@@ -466,13 +472,6 @@ extension Preferences {
         defaults.decode(Keys.Con.joyKeyMap2, &keyMaps[2])
         disconnectJoyKeys = defaults.bool(Keys.Con.disconnectJoyKeys)
 
-        retainMouseKeyComb = defaults.int(Keys.Con.retainMouseKeyComb)
-        retainMouseWithKeys = defaults.bool(Keys.Con.retainMouseWithKeys)
-        retainMouseByClick = defaults.bool(Keys.Con.retainMouseByClick)
-        retainMouseByEntering = defaults.bool(Keys.Con.retainMouseByEntering)
-        releaseMouseKeyComb = defaults.int(Keys.Con.releaseMouseKeyComb)
-        releaseMouseWithKeys = defaults.bool(Keys.Con.releaseMouseWithKeys)
-        releaseMouseByShaking = defaults.bool(Keys.Con.releaseMouseByShaking)
     }
 }
 
