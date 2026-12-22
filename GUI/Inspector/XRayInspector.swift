@@ -37,6 +37,7 @@ class XRayInspector: Inspector {
     @IBOutlet weak var xrayOpacity: NSSlider!
     @IBOutlet weak var xrayGPU: NSButton!
     @IBOutlet weak var xrayZoomOut: NSButton!
+    @IBOutlet weak var xrayChannelBox: NSBox!
 
     @IBOutlet weak var xrayDmaView: DmaView!
 
@@ -83,8 +84,6 @@ class XRayInspector: Inspector {
                 let visible = !layers || nr < XRayInspector.layerNames.count
                 button.isHidden = !visible
                 colors[nr].isHidden = !visible
-                button.isEnabled = selectable
-                colors[nr].isEnabled = selectable
                 if !visible { continue }
 
                 button.title = layers ? XRayInspector.layerNames[nr] : XRayInspector.channelNames[nr]
@@ -92,10 +91,17 @@ class XRayInspector: Inspector {
                 colors[nr].setColor(UInt32(truncatingIfNeeded: emu.get(colorOption(nr))))
             }
 
+            // The channels only exist in the signal and the layer inspector
+            xrayChannelBox.isHidden = !selectable
+            xrayChannelBox.title = layers ? "Cut Layers" : "Signals"
+
+            // The overlay settings are grayed out while X-Ray is off
+            let active = mode != tiara.XRayMode.NONE.rawValue
+
             xrayOverlay.state = overlay ? .on : .off
-            xrayOverlay.isEnabled = mode != tiara.XRayMode.NONE.rawValue
+            xrayOverlay.isEnabled = active
             xrayDisplayMode.selectItem(withTag: emu.get(.XRAY_OVERLAY_STYLE))
-            xrayDisplayMode.isEnabled = overlay && xrayOverlay.isEnabled
+            xrayDisplayMode.isEnabled = active && overlay
             xrayOpacity.integerValue = emu.get(.XRAY_OVERLAY_OPACITY)
             xrayOpacity.isEnabled = xrayDisplayMode.isEnabled
             xrayGPU.state = emu.get(.XRAY_COMPOSITOR) == tiara.XRayCompositor.GPU.rawValue ? .on : .off
