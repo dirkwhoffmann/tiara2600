@@ -142,7 +142,7 @@
                         </connections>
                     </stepper>
                     <button hidden="YES" tag="2" id="SCM-Qu-4XG" userLabel="Servers">
-                        <rect key="frame" x="772" y="5" width="21.5" height="18"/>
+                        <rect key="frame" x="772" y="5" width="19.5" height="18"/>
                         <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMaxY="YES"/>
                         <buttonCell key="cell" type="bevel" bezelStyle="regularSquare" image="wifi.slash" catalog="system" imagePosition="only" alignment="right" imageScaling="proportionallyUpOrDown" id="o9k-Z2-bas">
                             <behavior key="behavior" lightByContents="YES"/>
