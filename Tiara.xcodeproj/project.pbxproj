@@ -2832,6 +2832,7 @@
 				8D15AC330486D014006FF6A4 /* Frameworks */,
 				503A5AC41222781A00EAA95E /* CopyFiles */,
 				50576682228C53810065D9ED /* Run Swiftlint */,
+				50B23CF530CD2F990044C18B /* Link App */,
 			);
 			buildRules = (
 			);
@@ -2945,6 +2946,25 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "if which swiftlint >/dev/null; then\nswiftlint\nelse\necho \"warning: SwiftLint not installed, download from https://github.com/realm/SwiftLint\"\nfi\n";
+		};
+		50B23CF530CD2F990044C18B /* Link App */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Link App";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# Make the latest build available as ~/tmp/Tiara.app (e.g., for Silicium).\n# This is a link, because Xcode signs the app after this script has run.\n# A copy made here would be unsigned, and macOS refuses to launch it.\n\n# Skip archives and unsigned builds\nif [ \"$ACTION\" = \"install\" ] || [ \"$CODE_SIGNING_ALLOWED\" = \"NO\" ]; then exit 0; fi\n\nlink=\"$HOME/tmp/${FULL_PRODUCT_NAME:?}\"\nmkdir -p \"$HOME/tmp\"\nrm -rf \"$link\"\nln -s \"$BUILT_PRODUCTS_DIR/$FULL_PRODUCT_NAME\" \"$link\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 

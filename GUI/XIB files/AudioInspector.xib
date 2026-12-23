@@ -1,9 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="23504" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES" customObjectInstantitationMethod="direct">
+<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="25509" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES" customObjectInstantitationMethod="direct">
     <dependencies>
         <deployment identifier="macosx"/>
-        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="23504"/>
-        <capability name="Named colors" minToolsVersion="9.0"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="25509"/>
         <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
     </dependencies>
     <objects>
@@ -49,7 +48,7 @@
             <windowStyleMask key="styleMask" titled="YES" closable="YES" miniaturizable="YES" resizable="YES"/>
             <windowPositionMask key="initialPositionMask" leftStrut="YES" rightStrut="YES" topStrut="YES" bottomStrut="YES"/>
             <rect key="contentRect" x="196" y="240" width="868" height="400"/>
-            <rect key="screenRect" x="0.0" y="0.0" width="1728" height="1079"/>
+            <rect key="screenRect" x="0.0" y="0.0" width="1496" height="939"/>
             <value key="minSize" type="size" width="868" height="400"/>
             <value key="maxSize" type="size" width="868" height="4096"/>
             <view key="contentView" wantsLayer="YES" id="EiT-Mj-1SZ">
@@ -64,11 +63,11 @@
                                 <rect key="frame" x="648" y="10" width="168" height="358"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                 <view key="contentView" id="iBm-Ny-onm">
-                                    <rect key="frame" x="4" y="5" width="160" height="338"/>
+                                    <rect key="frame" x="0.0" y="0.0" width="168" height="346"/>
                                     <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                     <subviews>
                                         <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="UW9-AU-zSF">
-                                            <rect key="frame" x="21" y="316" width="50" height="14"/>
+                                            <rect key="frame" x="29" y="324" width="50" height="14"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES"/>
                                             <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" title="Fill level:" id="VKH-43-zwP">
                                                 <font key="font" metaFont="message" size="11"/>
@@ -77,7 +76,7 @@
                                             </textFieldCell>
                                         </textField>
                                         <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="euG-WO-Cqs">
-                                            <rect key="frame" x="59" y="262" width="63" height="14"/>
+                                            <rect key="frame" x="67" y="270" width="63" height="14"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES"/>
                                             <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" alignment="left" title="underflows" id="uKv-H0-tZQ">
                                                 <font key="font" metaFont="message" size="11"/>
@@ -86,13 +85,13 @@
                                             </textFieldCell>
                                         </textField>
                                         <levelIndicator verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="p02-yc-FTP">
-                                            <rect key="frame" x="21" y="293" width="122" height="16"/>
+                                            <rect key="frame" x="29" y="301" width="122" height="16"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES"/>
                                             <levelIndicatorCell key="cell" alignment="left" doubleValue="50" maxValue="100" levelIndicatorStyle="continuousCapacity" id="eFQ-Sn-l6W"/>
                                             <color key="fillColor" name="keyboardFocusIndicatorColor" catalog="System" colorSpace="catalog"/>
                                         </levelIndicator>
                                         <textField focusRingType="none" verticalHuggingPriority="750" fixedFrame="YES" textCompletion="NO" translatesAutoresizingMaskIntoConstraints="NO" id="x0I-Ob-qBC">
-                                            <rect key="frame" x="19" y="262" width="39" height="14"/>
+                                            <rect key="frame" x="27" y="270" width="39" height="14"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES"/>
                                             <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" sendsActionOnEndEditing="YES" state="on" alignment="right" title="65536" id="aiH-bQ-Ie5">
                                                 <font key="font" metaFont="message" size="11"/>
@@ -101,7 +100,7 @@
                                             </textFieldCell>
                                         </textField>
                                         <textField focusRingType="none" verticalHuggingPriority="750" fixedFrame="YES" textCompletion="NO" translatesAutoresizingMaskIntoConstraints="NO" id="PDk-1i-ITc">
-                                            <rect key="frame" x="19" y="243" width="39" height="14"/>
+                                            <rect key="frame" x="27" y="251" width="39" height="14"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES"/>
                                             <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" sendsActionOnEndEditing="YES" state="on" alignment="right" title="65536" id="gbj-M4-baH">
                                                 <font key="font" metaFont="message" size="11"/>
@@ -110,7 +109,7 @@
                                             </textFieldCell>
                                         </textField>
                                         <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="sBI-B2-mQb">
-                                            <rect key="frame" x="71" y="316" width="31" height="14"/>
+                                            <rect key="frame" x="79" y="324" width="31" height="14"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES"/>
                                             <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" title="50 %" id="e5U-Re-dkl">
                                                 <font key="font" metaFont="message" size="11"/>
@@ -119,7 +118,7 @@
                                             </textFieldCell>
                                         </textField>
                                         <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="2QA-5l-GJ2">
-                                            <rect key="frame" x="59" y="243" width="55" height="14"/>
+                                            <rect key="frame" x="67" y="251" width="55" height="14"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES"/>
                                             <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" alignment="left" title="overflows" id="trV-DQ-qDv">
                                                 <font key="font" metaFont="message" size="11"/>
@@ -128,7 +127,7 @@
                                             </textFieldCell>
                                         </textField>
                                         <popUpButton verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="dh8-Q3-Qtj">
-                                            <rect key="frame" x="55" y="213" width="88" height="17"/>
+                                            <rect key="frame" x="63" y="221" width="88" height="17"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES"/>
                                             <popUpButtonCell key="cell" type="roundRect" title="Audio out" bezelStyle="roundedRect" alignment="left" controlSize="small" lineBreakMode="truncatingTail" state="on" borderStyle="border" imageScaling="proportionallyDown" inset="2" selectedItem="YYd-nk-6ZR" id="Aen-KP-wKT">
                                                 <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
@@ -142,7 +141,7 @@
                                             </popUpButtonCell>
                                         </popUpButton>
                                         <textField focusRingType="none" verticalHuggingPriority="750" fixedFrame="YES" textCompletion="NO" translatesAutoresizingMaskIntoConstraints="NO" id="9nF-7L-c2Q">
-                                            <rect key="frame" x="19" y="215" width="45" height="14"/>
+                                            <rect key="frame" x="27" y="223" width="45" height="14"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES"/>
                                             <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" sendsActionOnEndEditing="YES" state="on" alignment="left" title="Show" id="iX1-gP-m6B">
                                                 <font key="font" metaFont="message" size="11"/>
@@ -157,11 +156,11 @@
                                 <rect key="frame" x="6" y="10" width="316" height="358"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                 <view key="contentView" id="J07-ZW-brV">
-                                    <rect key="frame" x="4" y="5" width="308" height="338"/>
+                                    <rect key="frame" x="0.0" y="0.0" width="316" height="346"/>
                                     <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                     <subviews>
                                         <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="X7a-PU-nCb">
-                                            <rect key="frame" x="54" y="301" width="52" height="16"/>
+                                            <rect key="frame" x="54" y="309" width="52" height="16"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                             <textFieldCell key="cell" lineBreakMode="clipping" title="AUDV0:" id="l6g-C9-h7a">
                                                 <font key="font" usesAppearanceFont="YES"/>
@@ -170,7 +169,7 @@
                                             </textFieldCell>
                                         </textField>
                                         <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="uJB-cJ-N6M">
-                                            <rect key="frame" x="54" y="271" width="51" height="16"/>
+                                            <rect key="frame" x="54" y="279" width="51" height="16"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                             <textFieldCell key="cell" lineBreakMode="clipping" title="AUDF0:" id="l7c-0R-cMI">
                                                 <font key="font" usesAppearanceFont="YES"/>
@@ -179,7 +178,7 @@
                                             </textFieldCell>
                                         </textField>
                                         <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="gIq-yO-7dA">
-                                            <rect key="frame" x="54" y="241" width="53" height="16"/>
+                                            <rect key="frame" x="54" y="249" width="53" height="16"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                             <textFieldCell key="cell" lineBreakMode="clipping" title="AUDC0:" id="xm4-CU-BEE">
                                                 <font key="font" usesAppearanceFont="YES"/>
@@ -188,7 +187,7 @@
                                             </textFieldCell>
                                         </textField>
                                         <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="GIM-vy-pPA">
-                                            <rect key="frame" x="133" y="210" width="21" height="18"/>
+                                            <rect key="frame" x="133" y="218" width="21" height="18"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                             <textFieldCell key="cell" controlSize="large" lineBreakMode="clipping" title="→" id="vrt-hZ-KGe">
                                                 <font key="font" metaFont="system" size="16"/>
@@ -197,7 +196,7 @@
                                             </textFieldCell>
                                         </textField>
                                         <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="wW4-AG-6kv">
-                                            <rect key="frame" x="133" y="180" width="21" height="18"/>
+                                            <rect key="frame" x="133" y="188" width="21" height="18"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                             <textFieldCell key="cell" controlSize="large" lineBreakMode="clipping" title="→" id="II4-NZ-IHF">
                                                 <font key="font" metaFont="system" size="16"/>
@@ -206,7 +205,7 @@
                                             </textFieldCell>
                                         </textField>
                                         <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Rfq-BZ-pl4">
-                                            <rect key="frame" x="175" y="209" width="21" height="18"/>
+                                            <rect key="frame" x="175" y="217" width="21" height="18"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                             <textFieldCell key="cell" controlSize="large" lineBreakMode="clipping" title="→" id="vfy-aq-GNC">
                                                 <font key="font" metaFont="system" size="16"/>
@@ -215,7 +214,7 @@
                                             </textFieldCell>
                                         </textField>
                                         <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="gUK-Vr-Irc">
-                                            <rect key="frame" x="175" y="181" width="21" height="18"/>
+                                            <rect key="frame" x="175" y="189" width="21" height="18"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                             <textFieldCell key="cell" controlSize="large" lineBreakMode="clipping" title="→" id="Msb-rd-sgR">
                                                 <font key="font" metaFont="system" size="16"/>
@@ -224,7 +223,7 @@
                                             </textFieldCell>
                                         </textField>
                                         <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="lZ1-59-ZiI">
-                                            <rect key="frame" x="217" y="210" width="21" height="18"/>
+                                            <rect key="frame" x="217" y="218" width="21" height="18"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                             <textFieldCell key="cell" controlSize="large" lineBreakMode="clipping" title="→" id="WSf-BY-UU7">
                                                 <font key="font" metaFont="system" size="16"/>
@@ -233,7 +232,7 @@
                                             </textFieldCell>
                                         </textField>
                                         <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="dql-rc-5tM">
-                                            <rect key="frame" x="217" y="181" width="21" height="18"/>
+                                            <rect key="frame" x="217" y="189" width="21" height="18"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                             <textFieldCell key="cell" controlSize="large" lineBreakMode="clipping" title="→" id="gF7-SH-atM">
                                                 <font key="font" metaFont="system" size="16"/>
@@ -242,7 +241,7 @@
                                             </textFieldCell>
                                         </textField>
                                         <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="OJ5-db-DxY">
-                                            <rect key="frame" x="259" y="211" width="21" height="18"/>
+                                            <rect key="frame" x="259" y="219" width="21" height="18"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                             <textFieldCell key="cell" controlSize="large" lineBreakMode="clipping" title="→" id="J5i-zj-nDl">
                                                 <font key="font" metaFont="system" size="16"/>
@@ -251,7 +250,7 @@
                                             </textFieldCell>
                                         </textField>
                                         <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="lBk-Of-O7U">
-                                            <rect key="frame" x="14" y="211" width="92" height="16"/>
+                                            <rect key="frame" x="14" y="219" width="92" height="16"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                             <textFieldCell key="cell" lineBreakMode="clipping" title="5-bit shift reg:" id="Fjs-Q3-aBP">
                                                 <font key="font" usesAppearanceFont="YES"/>
@@ -260,7 +259,7 @@
                                             </textFieldCell>
                                         </textField>
                                         <textField focusRingType="none" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="w2N-Ey-3tw">
-                                            <rect key="frame" x="112" y="209" width="17" height="21"/>
+                                            <rect key="frame" x="112" y="217" width="17" height="21"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                             <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" borderStyle="bezel" title="0" drawsBackground="YES" id="vx1-4h-4AL">
                                                 <font key="font" metaFont="system"/>
@@ -269,7 +268,7 @@
                                             </textFieldCell>
                                         </textField>
                                         <textField focusRingType="none" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="mLZ-5M-eNL">
-                                            <rect key="frame" x="114" y="298" width="30" height="22"/>
+                                            <rect key="frame" x="114" y="306" width="30" height="22"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                             <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" borderStyle="bezel" title="0" drawsBackground="YES" id="ThS-FJ-fwE">
                                                 <font key="font" metaFont="system"/>
@@ -278,7 +277,7 @@
                                             </textFieldCell>
                                         </textField>
                                         <textField focusRingType="none" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="NgO-X6-oXf">
-                                            <rect key="frame" x="114" y="268" width="30" height="22"/>
+                                            <rect key="frame" x="114" y="276" width="30" height="22"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                             <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" borderStyle="bezel" title="0" drawsBackground="YES" id="aiz-Qc-whH">
                                                 <font key="font" metaFont="system"/>
@@ -287,7 +286,7 @@
                                             </textFieldCell>
                                         </textField>
                                         <textField focusRingType="none" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="JHG-1m-ZMC">
-                                            <rect key="frame" x="154" y="209" width="17" height="21"/>
+                                            <rect key="frame" x="154" y="217" width="17" height="21"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                             <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" borderStyle="bezel" title="0" drawsBackground="YES" id="mnO-UK-GHV">
                                                 <font key="font" metaFont="system"/>
@@ -296,7 +295,7 @@
                                             </textFieldCell>
                                         </textField>
                                         <textField focusRingType="none" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="tkf-ND-i6J">
-                                            <rect key="frame" x="196" y="209" width="17" height="21"/>
+                                            <rect key="frame" x="196" y="217" width="17" height="21"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                             <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" borderStyle="bezel" title="0" drawsBackground="YES" id="du2-9c-XgQ">
                                                 <font key="font" metaFont="system"/>
@@ -305,7 +304,7 @@
                                             </textFieldCell>
                                         </textField>
                                         <textField focusRingType="none" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="c9Y-WQ-IcA">
-                                            <rect key="frame" x="238" y="209" width="17" height="21"/>
+                                            <rect key="frame" x="238" y="217" width="17" height="21"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                             <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" borderStyle="bezel" title="0" drawsBackground="YES" id="OBh-S4-bKN">
                                                 <font key="font" metaFont="system"/>
@@ -314,7 +313,7 @@
                                             </textFieldCell>
                                         </textField>
                                         <textField focusRingType="none" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="1Bt-Z3-mPO">
-                                            <rect key="frame" x="280" y="209" width="17" height="21"/>
+                                            <rect key="frame" x="280" y="217" width="17" height="21"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                             <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" borderStyle="bezel" title="0" drawsBackground="YES" id="adh-dM-lL7">
                                                 <font key="font" metaFont="system"/>
@@ -323,7 +322,7 @@
                                             </textFieldCell>
                                         </textField>
                                         <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="UXc-xx-ePZ">
-                                            <rect key="frame" x="14" y="182" width="92" height="16"/>
+                                            <rect key="frame" x="14" y="190" width="92" height="16"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                             <textFieldCell key="cell" lineBreakMode="clipping" title="4-bit shift reg:" id="uVe-sh-COI">
                                                 <font key="font" usesAppearanceFont="YES"/>
@@ -332,7 +331,7 @@
                                             </textFieldCell>
                                         </textField>
                                         <textField focusRingType="none" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Nsr-1S-oj8">
-                                            <rect key="frame" x="112" y="179" width="17" height="21"/>
+                                            <rect key="frame" x="112" y="187" width="17" height="21"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                             <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" borderStyle="bezel" title="0" drawsBackground="YES" id="OEa-fA-REw">
                                                 <font key="font" metaFont="system"/>
@@ -341,7 +340,7 @@
                                             </textFieldCell>
                                         </textField>
                                         <textField focusRingType="none" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="CM2-C4-9xI">
-                                            <rect key="frame" x="154" y="179" width="17" height="21"/>
+                                            <rect key="frame" x="154" y="187" width="17" height="21"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                             <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" borderStyle="bezel" title="0" drawsBackground="YES" id="oUg-q2-cBe">
                                                 <font key="font" metaFont="system"/>
@@ -350,7 +349,7 @@
                                             </textFieldCell>
                                         </textField>
                                         <textField focusRingType="none" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Skg-2Z-aaP">
-                                            <rect key="frame" x="196" y="179" width="17" height="21"/>
+                                            <rect key="frame" x="196" y="187" width="17" height="21"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                             <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" borderStyle="bezel" title="0" drawsBackground="YES" id="bp7-EI-dKz">
                                                 <font key="font" metaFont="system"/>
@@ -359,7 +358,7 @@
                                             </textFieldCell>
                                         </textField>
                                         <textField focusRingType="none" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="LKi-GC-ObS">
-                                            <rect key="frame" x="238" y="179" width="17" height="21"/>
+                                            <rect key="frame" x="238" y="187" width="17" height="21"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                             <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" borderStyle="bezel" title="0" drawsBackground="YES" id="oxD-RM-2s7">
                                                 <font key="font" metaFont="system"/>
@@ -368,7 +367,7 @@
                                             </textFieldCell>
                                         </textField>
                                         <textField focusRingType="none" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="VWS-ox-BYq">
-                                            <rect key="frame" x="113" y="238" width="30" height="22"/>
+                                            <rect key="frame" x="113" y="246" width="30" height="22"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                             <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" borderStyle="bezel" title="0" drawsBackground="YES" id="o32-YV-Mg9">
                                                 <font key="font" metaFont="system"/>
@@ -377,7 +376,7 @@
                                             </textFieldCell>
                                         </textField>
                                         <imageView horizontalHuggingPriority="251" verticalHuggingPriority="251" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="ndh-ZM-l08" customClass="WaveformView" customModule="Tiara" customModuleProvider="target">
-                                            <rect key="frame" x="12" y="20" width="284" height="128"/>
+                                            <rect key="frame" x="12" y="28" width="284" height="128"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                             <imageCell key="cell" refusesFirstResponder="YES" alignment="left" imageScaling="axesIndependently" image="monitorTemplate" id="fdN-mc-Kp8"/>
                                             <connections>
@@ -391,11 +390,11 @@
                                 <rect key="frame" x="327" y="10" width="316" height="358"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                 <view key="contentView" id="E8m-kp-ydf">
-                                    <rect key="frame" x="4" y="5" width="308" height="338"/>
+                                    <rect key="frame" x="0.0" y="0.0" width="316" height="346"/>
                                     <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                     <subviews>
                                         <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="gCY-mj-zXN">
-                                            <rect key="frame" x="54" y="302" width="50" height="16"/>
+                                            <rect key="frame" x="54" y="310" width="50" height="16"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                             <textFieldCell key="cell" lineBreakMode="clipping" title="AUDV1:" id="X09-Zd-f80">
                                                 <font key="font" usesAppearanceFont="YES"/>
@@ -404,7 +403,7 @@
                                             </textFieldCell>
                                         </textField>
                                         <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="yti-0N-zON">
-                                            <rect key="frame" x="54" y="272" width="49" height="16"/>
+                                            <rect key="frame" x="54" y="280" width="49" height="16"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                             <textFieldCell key="cell" lineBreakMode="clipping" title="AUDF1:" id="I6J-1y-YWD">
                                                 <font key="font" usesAppearanceFont="YES"/>
@@ -413,7 +412,7 @@
                                             </textFieldCell>
                                         </textField>
                                         <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="kmI-kO-aIx">
-                                            <rect key="frame" x="54" y="242" width="51" height="16"/>
+                                            <rect key="frame" x="54" y="250" width="51" height="16"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                             <textFieldCell key="cell" lineBreakMode="clipping" title="AUDC1:" id="ncO-Wo-bu2">
                                                 <font key="font" usesAppearanceFont="YES"/>
@@ -422,7 +421,7 @@
                                             </textFieldCell>
                                         </textField>
                                         <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="qVR-ST-DvJ">
-                                            <rect key="frame" x="133" y="210" width="21" height="18"/>
+                                            <rect key="frame" x="133" y="218" width="21" height="18"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                             <textFieldCell key="cell" controlSize="large" lineBreakMode="clipping" title="→" id="9uC-tB-NIg">
                                                 <font key="font" metaFont="system" size="16"/>
@@ -431,7 +430,7 @@
                                             </textFieldCell>
                                         </textField>
                                         <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="p9q-h9-tDF">
-                                            <rect key="frame" x="133" y="180" width="21" height="18"/>
+                                            <rect key="frame" x="133" y="188" width="21" height="18"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                             <textFieldCell key="cell" controlSize="large" lineBreakMode="clipping" title="→" id="epc-UY-FCT">
                                                 <font key="font" metaFont="system" size="16"/>
@@ -440,7 +439,7 @@
                                             </textFieldCell>
                                         </textField>
                                         <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="4Ax-lf-iIH">
-                                            <rect key="frame" x="175" y="209" width="21" height="18"/>
+                                            <rect key="frame" x="175" y="217" width="21" height="18"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                             <textFieldCell key="cell" controlSize="large" lineBreakMode="clipping" title="→" id="1w5-at-fDe">
                                                 <font key="font" metaFont="system" size="16"/>
@@ -449,7 +448,7 @@
                                             </textFieldCell>
                                         </textField>
                                         <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="BqN-EG-KoH">
-                                            <rect key="frame" x="175" y="181" width="21" height="18"/>
+                                            <rect key="frame" x="175" y="189" width="21" height="18"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                             <textFieldCell key="cell" controlSize="large" lineBreakMode="clipping" title="→" id="Y5e-aW-00O">
                                                 <font key="font" metaFont="system" size="16"/>
@@ -458,7 +457,7 @@
                                             </textFieldCell>
                                         </textField>
                                         <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="7qq-gF-HWI">
-                                            <rect key="frame" x="217" y="210" width="21" height="18"/>
+                                            <rect key="frame" x="217" y="218" width="21" height="18"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                             <textFieldCell key="cell" controlSize="large" lineBreakMode="clipping" title="→" id="fTA-hy-FTZ">
                                                 <font key="font" metaFont="system" size="16"/>
@@ -467,7 +466,7 @@
                                             </textFieldCell>
                                         </textField>
                                         <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="yix-QW-qHd">
-                                            <rect key="frame" x="217" y="181" width="21" height="18"/>
+                                            <rect key="frame" x="217" y="189" width="21" height="18"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                             <textFieldCell key="cell" controlSize="large" lineBreakMode="clipping" title="→" id="fWq-ya-foi">
                                                 <font key="font" metaFont="system" size="16"/>
@@ -476,7 +475,7 @@
                                             </textFieldCell>
                                         </textField>
                                         <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="ont-d6-Uh2">
-                                            <rect key="frame" x="259" y="211" width="21" height="18"/>
+                                            <rect key="frame" x="259" y="219" width="21" height="18"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                             <textFieldCell key="cell" controlSize="large" lineBreakMode="clipping" title="→" id="xDM-wI-0Xx">
                                                 <font key="font" metaFont="system" size="16"/>
@@ -485,7 +484,7 @@
                                             </textFieldCell>
                                         </textField>
                                         <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="BEE-Du-ANt">
-                                            <rect key="frame" x="14" y="211" width="92" height="16"/>
+                                            <rect key="frame" x="14" y="219" width="92" height="16"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                             <textFieldCell key="cell" lineBreakMode="clipping" title="5-bit shift reg:" id="zQ1-6I-fRs">
                                                 <font key="font" usesAppearanceFont="YES"/>
@@ -494,7 +493,7 @@
                                             </textFieldCell>
                                         </textField>
                                         <textField focusRingType="none" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Tc8-PS-OGg">
-                                            <rect key="frame" x="112" y="209" width="17" height="21"/>
+                                            <rect key="frame" x="112" y="217" width="17" height="21"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                             <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" borderStyle="bezel" title="0" drawsBackground="YES" id="V0x-tC-vqc">
                                                 <font key="font" metaFont="system"/>
@@ -503,7 +502,7 @@
                                             </textFieldCell>
                                         </textField>
                                         <textField focusRingType="none" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="KE3-N7-Msa">
-                                            <rect key="frame" x="114" y="299" width="30" height="22"/>
+                                            <rect key="frame" x="114" y="307" width="30" height="22"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                             <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" borderStyle="bezel" title="0" drawsBackground="YES" id="v0Q-ah-yim">
                                                 <font key="font" metaFont="system"/>
@@ -512,7 +511,7 @@
                                             </textFieldCell>
                                         </textField>
                                         <textField focusRingType="none" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Stw-36-vzU">
-                                            <rect key="frame" x="114" y="269" width="30" height="22"/>
+                                            <rect key="frame" x="114" y="277" width="30" height="22"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                             <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" borderStyle="bezel" title="0" drawsBackground="YES" id="QXW-5t-mKN">
                                                 <font key="font" metaFont="system"/>
@@ -521,7 +520,7 @@
                                             </textFieldCell>
                                         </textField>
                                         <textField focusRingType="none" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="eXX-xi-mwI">
-                                            <rect key="frame" x="154" y="209" width="17" height="21"/>
+                                            <rect key="frame" x="154" y="217" width="17" height="21"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                             <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" borderStyle="bezel" title="0" drawsBackground="YES" id="yId-tc-BAa">
                                                 <font key="font" metaFont="system"/>
@@ -530,7 +529,7 @@
                                             </textFieldCell>
                                         </textField>
                                         <textField focusRingType="none" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="nq7-by-ZCy">
-                                            <rect key="frame" x="196" y="209" width="17" height="21"/>
+                                            <rect key="frame" x="196" y="217" width="17" height="21"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                             <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" borderStyle="bezel" title="0" drawsBackground="YES" id="okm-Zh-r0r">
                                                 <font key="font" metaFont="system"/>
@@ -539,7 +538,7 @@
                                             </textFieldCell>
                                         </textField>
                                         <textField focusRingType="none" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="wDZ-KC-QYp">
-                                            <rect key="frame" x="238" y="209" width="17" height="21"/>
+                                            <rect key="frame" x="238" y="217" width="17" height="21"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                             <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" borderStyle="bezel" title="0" drawsBackground="YES" id="ida-66-YYM">
                                                 <font key="font" metaFont="system"/>
@@ -548,7 +547,7 @@
                                             </textFieldCell>
                                         </textField>
                                         <textField focusRingType="none" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Sw2-fw-016">
-                                            <rect key="frame" x="280" y="209" width="17" height="21"/>
+                                            <rect key="frame" x="280" y="217" width="17" height="21"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                             <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" borderStyle="bezel" title="0" drawsBackground="YES" id="5cY-Oj-ljx">
                                                 <font key="font" metaFont="system"/>
@@ -557,7 +556,7 @@
                                             </textFieldCell>
                                         </textField>
                                         <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Ktl-Nf-LzZ">
-                                            <rect key="frame" x="14" y="182" width="92" height="16"/>
+                                            <rect key="frame" x="14" y="190" width="92" height="16"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                             <textFieldCell key="cell" lineBreakMode="clipping" title="4-bit shift reg:" id="vok-ju-FYC">
                                                 <font key="font" usesAppearanceFont="YES"/>
@@ -566,7 +565,7 @@
                                             </textFieldCell>
                                         </textField>
                                         <textField focusRingType="none" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="5wr-1s-HhB">
-                                            <rect key="frame" x="112" y="179" width="17" height="21"/>
+                                            <rect key="frame" x="112" y="187" width="17" height="21"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                             <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" borderStyle="bezel" title="0" drawsBackground="YES" id="XFq-0A-tnt">
                                                 <font key="font" metaFont="system"/>
@@ -575,7 +574,7 @@
                                             </textFieldCell>
                                         </textField>
                                         <textField focusRingType="none" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="xM2-51-I7p">
-                                            <rect key="frame" x="154" y="179" width="17" height="21"/>
+                                            <rect key="frame" x="154" y="187" width="17" height="21"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                             <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" borderStyle="bezel" title="0" drawsBackground="YES" id="Ra6-EK-2XV">
                                                 <font key="font" metaFont="system"/>
@@ -584,7 +583,7 @@
                                             </textFieldCell>
                                         </textField>
                                         <textField focusRingType="none" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="FQv-WJ-7sP">
-                                            <rect key="frame" x="196" y="179" width="17" height="21"/>
+                                            <rect key="frame" x="196" y="187" width="17" height="21"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                             <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" borderStyle="bezel" title="0" drawsBackground="YES" id="VcT-Vb-xFu">
                                                 <font key="font" metaFont="system"/>
@@ -593,7 +592,7 @@
                                             </textFieldCell>
                                         </textField>
                                         <textField focusRingType="none" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="wiK-ja-MxV">
-                                            <rect key="frame" x="238" y="179" width="17" height="21"/>
+                                            <rect key="frame" x="238" y="187" width="17" height="21"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                             <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" borderStyle="bezel" title="0" drawsBackground="YES" id="QeH-qM-IFr">
                                                 <font key="font" metaFont="system"/>
@@ -602,7 +601,7 @@
                                             </textFieldCell>
                                         </textField>
                                         <textField focusRingType="none" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Euy-CB-Hia">
-                                            <rect key="frame" x="113" y="239" width="30" height="22"/>
+                                            <rect key="frame" x="113" y="247" width="30" height="22"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                             <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" borderStyle="bezel" title="0" drawsBackground="YES" id="Ilx-Yh-aun">
                                                 <font key="font" metaFont="system"/>
@@ -611,7 +610,7 @@
                                             </textFieldCell>
                                         </textField>
                                         <imageView horizontalHuggingPriority="251" verticalHuggingPriority="251" fixedFrame="YES" tag="1" translatesAutoresizingMaskIntoConstraints="NO" id="5Lz-i2-7O7" customClass="WaveformView" customModule="Tiara" customModuleProvider="target">
-                                            <rect key="frame" x="12" y="20" width="284" height="128"/>
+                                            <rect key="frame" x="12" y="28" width="284" height="128"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                             <imageCell key="cell" refusesFirstResponder="YES" alignment="left" animates="YES" imageScaling="axesIndependently" image="monitorTemplate" id="n19-8O-NVT"/>
                                             <connections>
