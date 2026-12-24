@@ -55,12 +55,9 @@ endif()
 # Add include paths
 target_include_directories(TICore PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
-# Core framework
-include(corelib/corelib.cmake)
-add_corelib(TICore)
-
 # Subdirectories
 add_subdirectory(utlib)
+add_subdirectory(corelib)
 add_subdirectory(rvlib)
 add_subdirectory(Infrastructure)
 add_subdirectory(Components)
@@ -76,7 +73,7 @@ set(THREADS_PREFER_PTHREAD_FLAG ON)
 find_package(Threads REQUIRED)
 
 # Link external libs
-target_link_libraries(TICore utlib rvlib Threads::Threads)
+target_link_libraries(TICore corelib utlib rvlib Threads::Threads)
 
 
 # Link ZLIB if available

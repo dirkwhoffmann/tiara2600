@@ -49,8 +49,6 @@
 		3CC34E796240DB258FD6851A /* XRay.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F5F231F72ABA711DCE94262C /* XRay.cpp */; };
 		0701BAB47B14A0FDD67DF79A /* XRayBase.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A4477F35AAC9860738BEC5E5 /* XRayBase.cpp */; };
 		3C06CA426E4D3D6CD9292274 /* XRayBase.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A4477F35AAC9860738BEC5E5 /* XRayBase.cpp */; };
-		1E69D2805D778596C6F7200C /* CmdQueue.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 90586248C5EDDD96CC507BC2 /* CmdQueue.cpp */; };
-		534879020F1860B9A8F98615 /* CmdQueue.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 90586248C5EDDD96CC507BC2 /* CmdQueue.cpp */; };
 		00629FD2AA9D41499999C9B2 /* Configurable.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 26C49ED55BDBFD18A2249303 /* Configurable.cpp */; };
 		7DA40DBC1766267E14BCE9E9 /* Configurable.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 26C49ED55BDBFD18A2249303 /* Configurable.cpp */; };
 		5D4CDD1FE17897802D38199A /* CoreComponent.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 3CBA27F9BAC676964954365C /* CoreComponent.cpp */; };
@@ -59,8 +57,8 @@
 		84F5DA5B610155132ADF8D61 /* CoreObject.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 0AE473C50EE69450908BA0EE /* CoreObject.cpp */; };
 		C2CA131ED0FAC61867064F44 /* Defaults.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 331584FCB56CED144B92E8C2 /* Defaults.cpp */; };
 		4FD0F8E44290CA5305BDAA59 /* Defaults.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 331584FCB56CED144B92E8C2 /* Defaults.cpp */; };
-		970C509213978D8F6A7E47F7 /* MsgQueue.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 50D4B777ECE3722A057A2C61 /* MsgQueue.cpp */; };
-		53136BF512821D200FB239EC /* MsgQueue.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 50D4B777ECE3722A057A2C61 /* MsgQueue.cpp */; };
+		970C509213978D8F6A7E47F7 /* coredebug.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 50D4B777ECE3722A057A2C61 /* coredebug.cpp */; };
+		53136BF512821D200FB239EC /* coredebug.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 50D4B777ECE3722A057A2C61 /* coredebug.cpp */; };
 		57BA89A66160B31E4FF7BAFE /* Thread.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A3D6A6CC6A34D48C37073CA4 /* Thread.cpp */; };
 		D6E50AAD9FB1DC262DD64FEC /* Thread.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A3D6A6CC6A34D48C37073CA4 /* Thread.cpp */; };
 		B6A76BB4899FC71AA97D0A36 /* Headless.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 322D64AD2B7A894FD97226A0 /* Headless.cpp */; };
@@ -77,7 +75,9 @@
 		0D0694AD3E3F6916ACF95357 /* Option.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 67802BAE21C098DBDC1A979F /* Option.cpp */; };
 		448141E0A81EA168FBCE2E6C /* Option.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 67802BAE21C098DBDC1A979F /* Option.cpp */; };
 		D5D91074C536BDD561EBCEE4 /* SubComponent.cpp in Sources */ = {isa = PBXBuildFile; fileRef = DCFDCF468777170F6B453A6D /* SubComponent.cpp */; };
+		617867F7C7159A11802FFA93 /* ConfigurableComponent.cpp in Sources */ = {isa = PBXBuildFile; fileRef = EB26A26CB31A53D024E5C163 /* ConfigurableComponent.cpp */; };
 		BB387FF846C217F0A15202F2 /* SubComponent.cpp in Sources */ = {isa = PBXBuildFile; fileRef = DCFDCF468777170F6B453A6D /* SubComponent.cpp */; };
+		57F4584722E16EEF91E23440 /* ConfigurableComponent.cpp in Sources */ = {isa = PBXBuildFile; fileRef = EB26A26CB31A53D024E5C163 /* ConfigurableComponent.cpp */; };
 		3C61C73B9AD3D9C7A76A2682 /* AnyFile.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 1C374B8D884E4095CB72811B /* AnyFile.cpp */; };
 		F9A81F6D300421FB0A8565AD /* AnyFile.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 1C374B8D884E4095CB72811B /* AnyFile.cpp */; };
 		5533BD7266198FBD131A1668 /* Cartridge.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 88E8450FFC3AA8122798BC0C /* Cartridge.cpp */; };
@@ -575,6 +575,11 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		371C515ECED4888DB059A164 /* Cloneable.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Cloneable.h; sourceTree = "<group>"; };
+		94EBF397DF826619937CC4AA /* CommandQueue.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = CommandQueue.h; sourceTree = "<group>"; };
+		704D9EE29A7A2FC85C1F4B28 /* CorelibTypes.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = CorelibTypes.h; sourceTree = "<group>"; };
+		E6DC45729CE527CC4EEEBF41 /* MessageQueue.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MessageQueue.h; sourceTree = "<group>"; };
+		DB50BC22596C464C67F58873 /* coredebug.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = coredebug.h; sourceTree = "<group>"; };
 		C9086766B530ECF078986289 /* CMakeLists.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = CMakeLists.txt; sourceTree = "<group>"; };
 		3F5A7D2DC823EA75D9F0C14E /* Atari.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Atari.cpp; sourceTree = "<group>"; };
 		104EDE5D67F51B1CD71D822D /* Atari.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Atari.h; sourceTree = "<group>"; };
@@ -641,22 +646,20 @@
 		0B1ED928085644024B662F4C /* XRay.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = XRay.h; sourceTree = "<group>"; };
 		A4477F35AAC9860738BEC5E5 /* XRayBase.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = XRayBase.cpp; sourceTree = "<group>"; };
 		EC0ECF9E3194A6447C6003AE /* XRayTypes.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = XRayTypes.h; sourceTree = "<group>"; };
-		216CCDBB716DD70BB4EF2B85 /* CoreConfig.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = CoreConfig.h; sourceTree = "<group>"; };
 		888DD449F65A822AC14BBE92 /* BasicTypes.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = BasicTypes.h; sourceTree = "<group>"; };
-		90586248C5EDDD96CC507BC2 /* CmdQueue.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = CmdQueue.cpp; sourceTree = "<group>"; };
 		053F7ECA6CF2F54059638E23 /* CmdQueue.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = CmdQueue.h; sourceTree = "<group>"; };
 		26C49ED55BDBFD18A2249303 /* Configurable.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Configurable.cpp; sourceTree = "<group>"; };
 		52DEF999879B7CAB75EB7F4D /* Configurable.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Configurable.h; sourceTree = "<group>"; };
 		3CBA27F9BAC676964954365C /* CoreComponent.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = CoreComponent.cpp; sourceTree = "<group>"; };
 		FFE1B52B3C8BA22B2439FCEE /* CoreComponent.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = CoreComponent.h; sourceTree = "<group>"; };
-		FBF896D085019F0AC49474B3 /* corelib.cmake */ = {isa = PBXFileReference; lastKnownFileType = text; path = corelib.cmake; sourceTree = "<group>"; };
+		FBF896D085019F0AC49474B3 /* CMakeLists.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = CMakeLists.txt; sourceTree = "<group>"; };
 		0AE473C50EE69450908BA0EE /* CoreObject.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = CoreObject.cpp; sourceTree = "<group>"; };
 		D9497201F2362A29CBC36158 /* CoreObject.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = CoreObject.h; sourceTree = "<group>"; };
 		331584FCB56CED144B92E8C2 /* Defaults.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Defaults.cpp; sourceTree = "<group>"; };
 		B179459F703ACF83D6E62F55 /* Defaults.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Defaults.h; sourceTree = "<group>"; };
 		6AB30F05BDAA29E403688C42 /* Host.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Host.h; sourceTree = "<group>"; };
 		E56293BA0D8C65835E2BD48A /* HostTypes.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = HostTypes.h; sourceTree = "<group>"; };
-		50D4B777ECE3722A057A2C61 /* MsgQueue.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = MsgQueue.cpp; sourceTree = "<group>"; };
+		50D4B777ECE3722A057A2C61 /* coredebug.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = coredebug.cpp; sourceTree = "<group>"; };
 		3A60AA99F2618819A7BFA691 /* MsgQueue.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MsgQueue.h; sourceTree = "<group>"; };
 		02D91CF29A995E72E482B4ED /* Option.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Option.h; sourceTree = "<group>"; };
 		8C1FF18BB848EB4B5C787775 /* Serializable.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Serializable.h; sourceTree = "<group>"; };
@@ -683,7 +686,9 @@
 		67802BAE21C098DBDC1A979F /* Option.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Option.cpp; sourceTree = "<group>"; };
 		3F781E95ABF7C8E99E962DFD /* OptionTypes.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = OptionTypes.h; sourceTree = "<group>"; };
 		DCFDCF468777170F6B453A6D /* SubComponent.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = SubComponent.cpp; sourceTree = "<group>"; };
+		EB26A26CB31A53D024E5C163 /* ConfigurableComponent.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ConfigurableComponent.cpp; sourceTree = "<group>"; };
 		8D9C2135899A452FB8E5E50C /* SubComponent.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SubComponent.h; sourceTree = "<group>"; };
+		939D5B878E2DE7AF6707145F /* ConfigurableComponent.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ConfigurableComponent.h; sourceTree = "<group>"; };
 		1C374B8D884E4095CB72811B /* AnyFile.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = AnyFile.cpp; sourceTree = "<group>"; };
 		DDD3A0DC36995A9BF816D89C /* AnyFile.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = AnyFile.h; sourceTree = "<group>"; };
 		ADF5E5DE18E64E47D3ACE7AC /* ActivisionCartridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ActivisionCartridge.h; sourceTree = "<group>"; };
@@ -1446,24 +1451,18 @@
 		68BFA16C9879FF80FB8C1E59 /* corelib */ = {
 			isa = PBXGroup;
 			children = (
-				888DD449F65A822AC14BBE92 /* BasicTypes.h */,
-				90586248C5EDDD96CC507BC2 /* CmdQueue.cpp */,
-				053F7ECA6CF2F54059638E23 /* CmdQueue.h */,
-				26C49ED55BDBFD18A2249303 /* Configurable.cpp */,
-				52DEF999879B7CAB75EB7F4D /* Configurable.h */,
+				FBF896D085019F0AC49474B3 /* CMakeLists.txt */,
+				371C515ECED4888DB059A164 /* Cloneable.h */,
+				94EBF397DF826619937CC4AA /* CommandQueue.h */,
 				3CBA27F9BAC676964954365C /* CoreComponent.cpp */,
 				FFE1B52B3C8BA22B2439FCEE /* CoreComponent.h */,
-				FBF896D085019F0AC49474B3 /* corelib.cmake */,
+				50D4B777ECE3722A057A2C61 /* coredebug.cpp */,
+				DB50BC22596C464C67F58873 /* coredebug.h */,
+				704D9EE29A7A2FC85C1F4B28 /* CorelibTypes.h */,
 				0AE473C50EE69450908BA0EE /* CoreObject.cpp */,
 				D9497201F2362A29CBC36158 /* CoreObject.h */,
-				331584FCB56CED144B92E8C2 /* Defaults.cpp */,
-				B179459F703ACF83D6E62F55 /* Defaults.h */,
-				6AB30F05BDAA29E403688C42 /* Host.h */,
-				E56293BA0D8C65835E2BD48A /* HostTypes.h */,
-				50D4B777ECE3722A057A2C61 /* MsgQueue.cpp */,
-				3A60AA99F2618819A7BFA691 /* MsgQueue.h */,
-				02D91CF29A995E72E482B4ED /* Option.h */,
-				8C1FF18BB848EB4B5C787775 /* Serializable.h */,
+				7A25167F59C2D6CF6C09A807 /* CoreObjectTypes.h */,
+				E6DC45729CE527CC4EEEBF41 /* MessageQueue.h */,
 				A3D6A6CC6A34D48C37073CA4 /* Thread.cpp */,
 				4F7962E6D7B4D34CAF0A1B87 /* Thread.h */,
 				E1B75C64DF7451B40200F432 /* ThreadTypes.h */,
@@ -1474,13 +1473,20 @@
 		F604DB2D0FCDE5C98CFA1085 /* Infrastructure */ = {
 			isa = PBXGroup;
 			children = (
+				888DD449F65A822AC14BBE92 /* BasicTypes.h */,
 				D140F4353AE10252527508D1 /* CMakeLists.txt */,
+				053F7ECA6CF2F54059638E23 /* CmdQueue.h */,
 				F41039BCC036D1F588FB9CEF /* CmdQueueTypes.h */,
+				26C49ED55BDBFD18A2249303 /* Configurable.cpp */,
+				52DEF999879B7CAB75EB7F4D /* Configurable.h */,
+				EB26A26CB31A53D024E5C163 /* ConfigurableComponent.cpp */,
+				939D5B878E2DE7AF6707145F /* ConfigurableComponent.h */,
 				4A9BCA863275E85E6647D2C4 /* Constants.h */,
 				915B128F2B2BC63AB9337718 /* CoreComponentTypes.h */,
 				A341AD73CB5CB492CF28BB1A /* CoreError.cpp */,
 				B10758F043163548530181ED /* CoreError.h */,
-				7A25167F59C2D6CF6C09A807 /* CoreObjectTypes.h */,
+				331584FCB56CED144B92E8C2 /* Defaults.cpp */,
+				B179459F703ACF83D6E62F55 /* Defaults.h */,
 				DCADA5ABC3EF7882554CB48C /* DefaultsTable.cpp */,
 				0EDA18E6F39DBF0061C4A8EE /* Dumpable.cpp */,
 				B6DAB5B94A57FFC4F6E103EF /* Dumpable.h */,
@@ -1488,8 +1494,12 @@
 				A5E16AB6BBF8B79AD0290B2E /* Emulator.h */,
 				19B2F813552CE22A30F033AE /* EmulatorTypes.h */,
 				04A5E675A379F971684B9DB9 /* Host.cpp */,
+				6AB30F05BDAA29E403688C42 /* Host.h */,
+				E56293BA0D8C65835E2BD48A /* HostTypes.h */,
+				3A60AA99F2618819A7BFA691 /* MsgQueue.h */,
 				619353FF88C37245A8942AD3 /* MsgQueueTypes.h */,
 				67802BAE21C098DBDC1A979F /* Option.cpp */,
+				02D91CF29A995E72E482B4ED /* Option.h */,
 				3F781E95ABF7C8E99E962DFD /* OptionTypes.h */,
 				DCFDCF468777170F6B453A6D /* SubComponent.cpp */,
 				8D9C2135899A452FB8E5E50C /* SubComponent.h */,
@@ -2077,6 +2087,7 @@
 				C0145DE4497788FD71FE8351 /* LogMacros.h */,
 				C9BF2F2EBB22A5CFE03BD2E8 /* Reflectable.h */,
 				BE18F223329094267EDD2D9A /* Reportable.h */,
+				8C1FF18BB848EB4B5C787775 /* Serializable.h */,
 				BDAB8AA82B40BEE62753158E /* Streamable.h */,
 				47386135DEC034590F440592 /* Synchronizable.h */,
 				50E6215B8BBD06832DB54539 /* Wakeable.h */,
@@ -2330,7 +2341,6 @@
 			children = (
 				C9086766B530ECF078986289 /* CMakeLists.txt */,
 				8019E77A33AEABAD9A841B4D /* Components */,
-				216CCDBB716DD70BB4EF2B85 /* CoreConfig.h */,
 				68BFA16C9879FF80FB8C1E59 /* corelib */,
 				322D64AD2B7A894FD97226A0 /* Headless.cpp */,
 				E334F74DA3DD15828C3F85AE /* Headless.h */,
@@ -3000,12 +3010,11 @@
 				16F27F1313F646C6161F5FFD /* TIABase.cpp in Sources */,
 				3CC34E796240DB258FD6851A /* XRay.cpp in Sources */,
 				3C06CA426E4D3D6CD9292274 /* XRayBase.cpp in Sources */,
-				534879020F1860B9A8F98615 /* CmdQueue.cpp in Sources */,
 				7DA40DBC1766267E14BCE9E9 /* Configurable.cpp in Sources */,
 				E92BA43E5E23DDF606A99786 /* CoreComponent.cpp in Sources */,
 				84F5DA5B610155132ADF8D61 /* CoreObject.cpp in Sources */,
 				4FD0F8E44290CA5305BDAA59 /* Defaults.cpp in Sources */,
-				53136BF512821D200FB239EC /* MsgQueue.cpp in Sources */,
+				53136BF512821D200FB239EC /* coredebug.cpp in Sources */,
 				D6E50AAD9FB1DC262DD64FEC /* Thread.cpp in Sources */,
 				B6A76BB4899FC71AA97D0A36 /* Headless.cpp in Sources */,
 				A935478FA00BB2234D1EB9E2 /* CoreError.cpp in Sources */,
@@ -3015,6 +3024,7 @@
 				B5AF0FBEE4CCEEE4F805B6C7 /* Host.cpp in Sources */,
 				448141E0A81EA168FBCE2E6C /* Option.cpp in Sources */,
 				BB387FF846C217F0A15202F2 /* SubComponent.cpp in Sources */,
+				57F4584722E16EEF91E23440 /* ConfigurableComponent.cpp in Sources */,
 				F9A81F6D300421FB0A8565AD /* AnyFile.cpp in Sources */,
 				B78D6D9E822E38CAD525668B /* Cartridge.cpp in Sources */,
 				03A00A4E9BCD291D08091E62 /* MediaError.cpp in Sources */,
@@ -3192,12 +3202,11 @@
 				5EBA498F2B386E72FF12575A /* TIABase.cpp in Sources */,
 				BCE986969F3719B156BF6012 /* XRay.cpp in Sources */,
 				0701BAB47B14A0FDD67DF79A /* XRayBase.cpp in Sources */,
-				1E69D2805D778596C6F7200C /* CmdQueue.cpp in Sources */,
 				00629FD2AA9D41499999C9B2 /* Configurable.cpp in Sources */,
 				5D4CDD1FE17897802D38199A /* CoreComponent.cpp in Sources */,
 				A01D65429AB8C22ECEEC96C9 /* CoreObject.cpp in Sources */,
 				C2CA131ED0FAC61867064F44 /* Defaults.cpp in Sources */,
-				970C509213978D8F6A7E47F7 /* MsgQueue.cpp in Sources */,
+				970C509213978D8F6A7E47F7 /* coredebug.cpp in Sources */,
 				57BA89A66160B31E4FF7BAFE /* Thread.cpp in Sources */,
 				523415EE0A0878D031BA4BA2 /* CoreError.cpp in Sources */,
 				C26EAE4EA2961671BBE7166E /* DefaultsTable.cpp in Sources */,
@@ -3206,6 +3215,7 @@
 				5D74A28EB4086BD87208D647 /* Host.cpp in Sources */,
 				0D0694AD3E3F6916ACF95357 /* Option.cpp in Sources */,
 				D5D91074C536BDD561EBCEE4 /* SubComponent.cpp in Sources */,
+				617867F7C7159A11802FFA93 /* ConfigurableComponent.cpp in Sources */,
 				3C61C73B9AD3D9C7A76A2682 /* AnyFile.cpp in Sources */,
 				5533BD7266198FBD131A1668 /* Cartridge.cpp in Sources */,
 				F9C396905E72E9AE10106130 /* MediaError.cpp in Sources */,

@@ -12,31 +12,12 @@
 
 #pragma once
 
+#include "CommandQueue.h"
+#include "CmdQueueTypes.h"
+
 namespace tiara {
 
-enum class Category : long
-{
-    BankMap,
-    Beamtraps,
-    Breakpoints,
-    Checksums,
-    Config,
-    Current,
-    Debug,
-    Defaults,
-    Disk,
-    Dma,
-    Layout,
-    Properties,
-    Registers,
-    RunAhead,
-    Slots,
-    State,
-    Stats,
-    Summary,
-    Tod,
-    Trace,
-    Watchpoints
-};
+// The framework's command queue, set up for the commands of this emulator
+class CmdQueue final : public corelib::CommandQueue<Command, CmdEnum> { };
 
 }

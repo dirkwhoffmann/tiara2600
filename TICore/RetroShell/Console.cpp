@@ -1228,13 +1228,13 @@ Console::initCommonCommands(RSCommand &root)
 }
 
 const char *
-Console::registerComponent(CoreComponent &c, usize flags)
+Console::registerComponent(ConfigurableComponent &c, usize flags)
 {
     return registerComponent(c, root, flags);
 }
 
 const char *
-Console::registerComponent(CoreComponent &c, RSCommand &root, usize flags)
+Console::registerComponent(ConfigurableComponent &c, RSCommand &root, usize flags)
 {
     // Get the shell name and the options for this component
     auto cmd = c.shellName();
@@ -2916,10 +2916,10 @@ Console::initDebuggerCommands(RSCommand &root)
      */
 
     static const std::vector<const std::vector<utl::FlagInfo> *> logTables = {
-        &tiara::logFlags, &retro::vault::logFlags
+        &tiara::logFlags, &corelib::logFlags, &retro::vault::logFlags
     };
     static const std::vector<const std::vector<utl::FlagInfo> *> debugTables = {
-        &tiara::debugFlags, &retro::vault::debugFlags
+        &tiara::debugFlags, &corelib::debugFlags, &retro::vault::debugFlags
     };
 
     root.add({

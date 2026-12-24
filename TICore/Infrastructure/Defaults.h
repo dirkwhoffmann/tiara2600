@@ -1,5 +1,5 @@
 // -----------------------------------------------------------------------------
-// This file is part of corelib - The emulator core framework
+// This file is part of Tiara
 //
 // Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
 // This FILE is dual-licensed. You are free to choose between:
@@ -12,14 +12,13 @@
 
 #pragma once
 
-#include "CoreConfig.h"
 #include "CoreObject.h"
 #include "OptionTypes.h"
 #include "utl/abilities/Synchronizable.h"
 #include "utl/concurrency.h"
 #include <map>
 
-namespace CORE_NAMESPACE {
+namespace tiara {
 
 class Defaults final : public CoreObject, public utl::Synchronizable {
 

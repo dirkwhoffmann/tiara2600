@@ -1,5 +1,5 @@
 // -----------------------------------------------------------------------------
-// This file is part of Tiara
+// This file is part of corelib - The emulator core framework
 //
 // Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
 // This FILE is dual-licensed. You are free to choose between:
@@ -12,11 +12,11 @@
 
 #pragma once
 
-/* Configuration of the core framework (corelib). The framework is shared by all
- * emulators and compiled into the namespace of each emulator core.
+#include <algorithm>
+#include <iterator>
+
+/* Helper macros for implementing assignment operators. They copy a member or
+ * an array from another object named 'other'.
  */
-#define CORE_NAMESPACE  tiara
-#define CORE_CONFIG     "tiaraconfig.h"
-#define CORE_MACHINE    Atari
-#define CORE_PRODUCT    "Tiara"
-#define CORE_HOMEPAGE   "dirkwhoffmann.github.io/tiara"
+#define CLONE(x) x = other.x;
+#define CLONE_ARRAY(x) std::copy(std::begin(other.x), std::end(other.x), std::begin(x));
