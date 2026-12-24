@@ -417,6 +417,9 @@ extension MyController {
                 .SNAPSHOT_SAVED, .HIBERNATED, .RVM_CHANGED, .RVM_UPDATED:
             break
 
+        case .SHADER_SETTING:
+            break // Only used by Silicium
+
         case .SRV_RECEIVE, .SRV_SEND:
             break
             

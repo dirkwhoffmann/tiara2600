@@ -103,7 +103,9 @@
 		B7E74E3095C762EE769485D7 /* Monitor.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 1459650655B0BC4DD0983DC9 /* Monitor.cpp */; };
 		CDFA89563894B522C9DF9B17 /* Monitor.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 1459650655B0BC4DD0983DC9 /* Monitor.cpp */; };
 		FA25C9A1F274DAF8BD00961A /* MonitorBase.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 8877D953B45D7B6F78EDC47C /* MonitorBase.cpp */; };
+		FA25C9A1F274DAF82E0A0003 /* ShaderSettings.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 8877D953B45D7B6F2E0A0002 /* ShaderSettings.cpp */; };
 		E73E759DFC6883460818D8A9 /* MonitorBase.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 8877D953B45D7B6F78EDC47C /* MonitorBase.cpp */; };
+		E73E759DFC6883462E0A0004 /* ShaderSettings.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 8877D953B45D7B6F2E0A0002 /* ShaderSettings.cpp */; };
 		3F465569DD5EE44E70F7F022 /* Paddle.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5738B44E9B51227CD2214490 /* Paddle.cpp */; };
 		9657E6F8D832BEA59F14BCF7 /* Paddle.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5738B44E9B51227CD2214490 /* Paddle.cpp */; };
 		42D703882CA54622A236E374 /* AudioPort.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 7A03CDDC30E13A9C905F95CD /* AudioPort.cpp */; };
@@ -736,7 +738,9 @@
 		64439D83B6AB43B68C32968B /* CMakeLists.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = CMakeLists.txt; sourceTree = "<group>"; };
 		1459650655B0BC4DD0983DC9 /* Monitor.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Monitor.cpp; sourceTree = "<group>"; };
 		257E549E68CD9793D4EB76D6 /* Monitor.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Monitor.h; sourceTree = "<group>"; };
+		257E549E68CD97932E0A0001 /* ShaderSettings.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ShaderSettings.h; sourceTree = "<group>"; };
 		8877D953B45D7B6F78EDC47C /* MonitorBase.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = MonitorBase.cpp; sourceTree = "<group>"; };
+		8877D953B45D7B6F2E0A0002 /* ShaderSettings.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ShaderSettings.cpp; sourceTree = "<group>"; };
 		EF7CD9E5E181E69A0DC50A41 /* MonitorTypes.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MonitorTypes.h; sourceTree = "<group>"; };
 		C1FF40AB6AE974EF857CEAEE /* CMakeLists.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = CMakeLists.txt; sourceTree = "<group>"; };
 		5738B44E9B51227CD2214490 /* Paddle.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Paddle.cpp; sourceTree = "<group>"; };
@@ -1608,7 +1612,9 @@
 				64439D83B6AB43B68C32968B /* CMakeLists.txt */,
 				1459650655B0BC4DD0983DC9 /* Monitor.cpp */,
 				257E549E68CD9793D4EB76D6 /* Monitor.h */,
+				257E549E68CD97932E0A0001 /* ShaderSettings.h */,
 				8877D953B45D7B6F78EDC47C /* MonitorBase.cpp */,
+				8877D953B45D7B6F2E0A0002 /* ShaderSettings.cpp */,
 				EF7CD9E5E181E69A0DC50A41 /* MonitorTypes.h */,
 			);
 			path = Monitor;
@@ -3038,6 +3044,7 @@
 				BE3C405BA86F7AF0ED1AF1B5 /* Keypad.cpp in Sources */,
 				CDFA89563894B522C9DF9B17 /* Monitor.cpp in Sources */,
 				E73E759DFC6883460818D8A9 /* MonitorBase.cpp in Sources */,
+				E73E759DFC6883462E0A0004 /* ShaderSettings.cpp in Sources */,
 				9657E6F8D832BEA59F14BCF7 /* Paddle.cpp in Sources */,
 				8CE4FD5D9DC2EC815815E944 /* AudioPort.cpp in Sources */,
 				5A1E5B00000000000000B003 /* AudioPortBase.cpp in Sources */,
@@ -3229,6 +3236,7 @@
 				F1791D6A9531C7B4CCFA75D2 /* Keypad.cpp in Sources */,
 				B7E74E3095C762EE769485D7 /* Monitor.cpp in Sources */,
 				FA25C9A1F274DAF8BD00961A /* MonitorBase.cpp in Sources */,
+				FA25C9A1F274DAF82E0A0003 /* ShaderSettings.cpp in Sources */,
 				3F465569DD5EE44E70F7F022 /* Paddle.cpp in Sources */,
 				42D703882CA54622A236E374 /* AudioPort.cpp in Sources */,
 				5A1E5B00000000000000B002 /* AudioPortBase.cpp in Sources */,
