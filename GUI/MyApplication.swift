@@ -75,6 +75,7 @@ class MyApplication: NSApplication {
         
         loginfo(.lifetime)
         gamepads.shutDown()
+        MediaFile.cleanUp()
         ProcessInfo.processInfo.endActivity(token)
     }
 }

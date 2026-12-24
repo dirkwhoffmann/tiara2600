@@ -121,7 +121,7 @@ class MediaManager {
 
         loginfo(.media, "Reading file \(url.lastPathComponent)")
 
-        // If the provided URL points to compressed file, decompress it first
+        // If the provided URL points to a gz file, decompress it first
         let newUrl = url.unpacked(maxSize: 2048 * 1024)
 
         // Iterate through all allowed file types
@@ -158,6 +158,22 @@ class MediaManager {
     //
     // Importing media files
     //
+
+    /* Attaches the cartridge the user has dropped or selected. If it is an
+     * archive or a folder, the user is asked if it contains several cartridges.
+     * The recently used list remembers the archive.
+     */
+    func open(cartridge url: URL, completion: @escaping @MainActor () -> Void = { }) {
+
+        MediaArchive.open(url, suffixes: URL.cartridgeSuffixes, window: controller.window) { file in
+
+            // Unpacked files vanish after use
+            try self.addMedia(url: file.url, allowedTypes: [.CART], options: file.isTemporary ? [] : [.remember])
+            if file.isTemporary { MediaManager.noteNewRecentlyAtachedCartridgeURL(file.origin) }
+            completion()
+
+        } failure: { self.controller.showAlert(.cantAttach, error: $0, async: true) }
+    }
 
     func addMedia(url: URL,
                   allowedTypes types: [FileType] = FileType.all,

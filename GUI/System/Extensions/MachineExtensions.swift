@@ -14,7 +14,9 @@ extension URL {
     // Name of the application's folder in Application Support
     static let appName = "Tiara"
 
-    // File types that are extracted from zip and gz archives
-    // TODO: This is still the list of VirtualC64
-    static let unpackableTypes = ["VC64", "CRT", "D64", "T64", "PRG", "P00", "G64", "TAP"]
+    // File types that are extracted from gz archives
+    static let unpackableTypes = ["A26", "BIN"]
+
+    // Suffixes of the media files (the same as in Si2600)
+    static let cartridgeSuffixes = ["a26", "bin"]
 }

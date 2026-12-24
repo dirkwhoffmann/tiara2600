@@ -60,6 +60,7 @@ NS_SWIFT_UI_ACTOR
 @class TIAProxy;
 @class VideoPortProxy;
 @class XRayProxy;
+@class ZipArchiveProxy;
 
 
 //
@@ -568,6 +569,24 @@ NS_SWIFT_UI_ACTOR
 //
 // MediaFile
 //
+
+/* Gives access to the files in a zip archive (see class MediaArchive in swiftlib).
+ * The files are addressed by their position in 'files'.
+ */
+@interface ZipArchiveProxy : Proxy { }
+
++ (instancetype)openWithUrl:(NSURL *)url exception:(ExceptionWrapper *)ex;
+
+// The names, including the folders inside the archive
+@property (readonly) NSArray<NSString *> *files;
+
+// Reads a file into memory. Returns nil on error or if the file exceeds the limit (in bytes).
+- (NSData *)uncompress:(NSInteger)nr limit:(NSInteger)limit exception:(ExceptionWrapper *)ex;
+
+// Writes a file to disk without loading it into memory. Returns NO on error.
+- (BOOL)unpack:(NSInteger)nr to:(NSURL *)url exception:(ExceptionWrapper *)ex;
+
+@end
 
 /* A file the GUI handles: a snapshot (kept in memory), or a cartridge or a
  * script (kept as a path and the file's contents).

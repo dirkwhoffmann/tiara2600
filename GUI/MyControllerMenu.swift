@@ -457,16 +457,12 @@ extension MyController: NSMenuItemValidation {
         openPanel.canCreateDirectories = false
         openPanel.canChooseFiles = true
         openPanel.prompt = "Attach"
-        // Note: macOS classifies CRT files as a .x509Certificate
-        openPanel.allowedContentTypes = [.crt, .zip, .gzip, .x509Certificate]
+        let types = URL.cartridgeSuffixes.compactMap { UTType(filenameExtension: $0) }
+        openPanel.allowedContentTypes = types + [.zip, .gzip]
         openPanel.beginSheetModal(for: window!, completionHandler: { result in
             if result == .OK, let url = openPanel.url {
 
-                do {
-                    try self.mm.addMedia(url: url, allowedTypes: [ .CART ])
-                } catch {
-                    self.showAlert(.cantAttach, error: error, async: true)
-                }
+                DispatchQueue.main.async { self.mm.open(cartridge: url) }
             }
         })
     }
@@ -477,11 +473,7 @@ extension MyController: NSMenuItemValidation {
         
         if let url = MediaManager.getRecentlyAtachedCartridgeURL(slot) {
 
-            do {
-                try self.mm.addMedia(url: url, allowedTypes: [ .CART ])
-            } catch {
-                self.showAlert(.cantAttach, error: error, async: true)
-            }
+            mm.open(cartridge: url)
         }
     }
 

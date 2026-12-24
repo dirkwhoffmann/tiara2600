@@ -376,6 +376,8 @@
 		63983D543FD46A9F5A43E4E6 /* lz4.c in Sources */ = {isa = PBXBuildFile; fileRef = 5D3AC6A9A9A1295C781BF8A0 /* lz4.c */; };
 		DA75C6486403D560EDF63A6C /* zip.c in Sources */ = {isa = PBXBuildFile; fileRef = 7FDDC289D001B6BAFCCBBE13 /* zip.c */; };
 		B033778FFD9B7BB942408975 /* zip.c in Sources */ = {isa = PBXBuildFile; fileRef = 7FDDC289D001B6BAFCCBBE13 /* zip.c */; };
+		08C49D6DE846DA6307D8A4CB /* MediaArchive.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B3B48DEF1061D65E35BC2BC /* MediaArchive.swift */; };
+		321A194D62BA09F959D66208 /* MediaFolder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77A742BD02FE21F03C59FDE4 /* MediaFolder.swift */; };
 		91D7A05E146C76C26551C42A /* Speedometer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 237D57F13B84D914D9716DE2 /* Speedometer.swift */; };
 		82CD150A5E5E80567DECA0E6 /* Logging.swift in Sources */ = {isa = PBXBuildFile; fileRef = C22B41D39F72C30287F81EB7 /* Logging.swift */; };
 		06CB47D4DBA9D6400AC2FDB7 /* FilePanels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 912E7F5E5D3962423707A937 /* FilePanels.swift */; };
@@ -1084,6 +1086,8 @@
 		ACDE016DED918FB78AF6E13D /* miniz.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = miniz.h; sourceTree = "<group>"; };
 		7FDDC289D001B6BAFCCBBE13 /* zip.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = zip.c; sourceTree = "<group>"; };
 		62112FBAF66DDD3B4B1F77FB /* zip.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = zip.h; sourceTree = "<group>"; };
+		2B3B48DEF1061D65E35BC2BC /* MediaArchive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaArchive.swift; sourceTree = "<group>"; };
+		77A742BD02FE21F03C59FDE4 /* MediaFolder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaFolder.swift; sourceTree = "<group>"; };
 		237D57F13B84D914D9716DE2 /* Speedometer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Speedometer.swift; sourceTree = "<group>"; };
 		C22B41D39F72C30287F81EB7 /* Logging.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Logging.swift; sourceTree = "<group>"; };
 		912E7F5E5D3962423707A937 /* FilePanels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilePanels.swift; sourceTree = "<group>"; };
@@ -2636,6 +2640,8 @@
 				58C9737E529095FC2F3CC478 /* Alerts.swift */,
 				912E7F5E5D3962423707A937 /* FilePanels.swift */,
 				C22B41D39F72C30287F81EB7 /* Logging.swift */,
+				2B3B48DEF1061D65E35BC2BC /* MediaArchive.swift */,
+				77A742BD02FE21F03C59FDE4 /* MediaFolder.swift */,
 				237D57F13B84D914D9716DE2 /* Speedometer.swift */,
 			);
 			path = Support;
@@ -3442,6 +3448,8 @@
 				50EAFFEA24B2600D00024CD2 /* MyToolbar.swift in Sources */,
 				5A71B0C22F00000100A1B2C3 /* MyToolbarItems.swift in Sources */,
 				5018BFB124B48DC400551848 /* Renderer.swift in Sources */,
+				08C49D6DE846DA6307D8A4CB /* MediaArchive.swift in Sources */,
+				321A194D62BA09F959D66208 /* MediaFolder.swift in Sources */,
 				91D7A05E146C76C26551C42A /* Speedometer.swift in Sources */,
 				82CD150A5E5E80567DECA0E6 /* Logging.swift in Sources */,
 				06CB47D4DBA9D6400AC2FDB7 /* FilePanels.swift in Sources */,

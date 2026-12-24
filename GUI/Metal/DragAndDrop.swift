@@ -37,7 +37,7 @@ extension MetalView {
 
             if let url = NSURL(from: pasteBoard) as URL? {
             
-                // Unpack the file if it is compressed
+                // Unpack the file if it is a gz file. ZIP archives are unpacked when they are dropped.
                 dropUrl = url.unpacked(maxSize: 2048 * 1024)
                 
                 // Analyze the file type
@@ -91,6 +91,13 @@ extension MetalView {
         // Only proceed if an URL is given
         guard let url = dropUrl else { return false }
 
+        // Let the user choose a cartridge if an archive or a folder is given
+        if MediaArchive.isArchive(url) {
+
+            DispatchQueue.main.async { self.attachCartridge(url: url) }
+            return true
+        }
+
         // Only proceed if a file type can be derived
         guard let type = FileType(url: dropUrl) else { return false }
 
@@ -103,10 +110,7 @@ extension MetalView {
                 
             case .CART:
                 
-                try parent.mm.addMedia(url: url, allowedTypes: [type])
-                parent.emu?.pauseAsync()
-                parent.emu?.hardResetAsync()
-                try? parent.emu?.runAsync()
+                attachCartridge(url: url)
                 
             case .SNAPSHOT:
                 
@@ -130,6 +134,17 @@ extension MetalView {
         
         
         return true
+    }
+
+    // Attaches a cartridge and restarts the emulator
+    private func attachCartridge(url: URL) {
+
+        parent.mm.open(cartridge: url) {
+
+            self.parent.emu?.pauseAsync()
+            self.parent.emu?.hardResetAsync()
+            try? self.parent.emu?.runAsync()
+        }
     }
 
     override func concludeDragOperation(_ sender: NSDraggingInfo?) {
