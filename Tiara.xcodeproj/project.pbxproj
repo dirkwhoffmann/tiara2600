@@ -700,6 +700,9 @@
 		8B66F48AFA9D6BE8877E5059 /* CMakeLists.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = CMakeLists.txt; sourceTree = "<group>"; };
 		F93BEA2E094D3603AB8909D7 /* CommaVidCartridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = CommaVidCartridge.h; sourceTree = "<group>"; };
 		4FF4446D624031D2281B0A7A /* DPCCartridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = DPCCartridge.h; sourceTree = "<group>"; };
+		5A1E60C27B9D4F3808C1D2E4 /* SuperchargerCartridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SuperchargerCartridge.h; sourceTree = "<group>"; };
+		5A1E60C27B9D4F3808C1D2E6 /* TigervisionPlusCartridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TigervisionPlusCartridge.h; sourceTree = "<group>"; };
+		5A1E60C27B9D4F3808C1D2E5 /* HarmonyCartridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = HarmonyCartridge.h; sourceTree = "<group>"; };
 		986B91AFC1A0D5CC6B072E24 /* MegaboyCartridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MegaboyCartridge.h; sourceTree = "<group>"; };
 		24E62D257509DF8D5EFD4A90 /* MNetworkCartridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MNetworkCartridge.h; sourceTree = "<group>"; };
 		FA82C0FEC163B1D1CA69446A /* MultiCartridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MultiCartridge.h; sourceTree = "<group>"; };
@@ -1521,6 +1524,9 @@
 				8B66F48AFA9D6BE8877E5059 /* CMakeLists.txt */,
 				F93BEA2E094D3603AB8909D7 /* CommaVidCartridge.h */,
 				4FF4446D624031D2281B0A7A /* DPCCartridge.h */,
+				5A1E60C27B9D4F3808C1D2E4 /* SuperchargerCartridge.h */,
+				5A1E60C27B9D4F3808C1D2E6 /* TigervisionPlusCartridge.h */,
+				5A1E60C27B9D4F3808C1D2E5 /* HarmonyCartridge.h */,
 				986B91AFC1A0D5CC6B072E24 /* MegaboyCartridge.h */,
 				24E62D257509DF8D5EFD4A90 /* MNetworkCartridge.h */,
 				FA82C0FEC163B1D1CA69446A /* MultiCartridge.h */,

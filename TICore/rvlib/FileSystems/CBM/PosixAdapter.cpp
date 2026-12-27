@@ -136,7 +136,7 @@ PosixAdapter::open(const fs::path &path, u32 flags)
 
     // Evaluate flags
     if ((flags & O_TRUNC) && (flags & (O_WRONLY | O_RDWR))) {
-        fs.resize(node, 0);
+        resizeFile(node, 0);
     }
     if (flags & O_APPEND) {
         handle.offset = lseek(ref, 0, SEEK_END);
@@ -170,17 +170,15 @@ PosixAdapter::unlink(const fs::path &path)
 
     auto node = fs.seek(path);
 
-    if (auto *info = getMeta(node); info) {
+    // Remove directory entry
+    auto &info = ensureMeta(node);
+    fs.unlink(node);
 
-        // Remove directory entry
-        fs.unlink(node);
+    // Decrement link count
+    if (info.linkCount > 0) info.linkCount--;
 
-        // Decrement link count
-        if (info->linkCount > 0) info->linkCount--;
-
-        // Maybe delete
-        tryReclaim(node);
-    }
+    // Maybe delete
+    tryReclaim(node);
 }
 
 void
@@ -214,8 +212,7 @@ PosixAdapter::getHandle(HandleRef ref)
 BlockNr
 PosixAdapter::ensureFile(const fs::path &path)
 {
-    // TODO
-    return 0;
+    return fs.seek(path);
 }
 
 /*
@@ -265,8 +262,15 @@ isize
 PosixAdapter::lseek(HandleRef ref, isize offset, u16 whence)
 {
     auto &handle  = getHandle(ref);
-    // auto &node    = fs.fetch(handle.node);
-    auto fileSize = 0; // TODO // isize(node.getFileSize());
+
+    auto fileSize = [&]() {
+
+        // Cache the file if necessary
+        auto &meta = ensureMeta(handle.node);
+        if (meta.cache.empty()) { fs.extractData(handle.node, meta.cache); }
+
+        return meta.cache.size;
+    };
 
     isize newOffset;
 
@@ -274,7 +278,7 @@ PosixAdapter::lseek(HandleRef ref, isize offset, u16 whence)
 
         case SEEK_SET:  newOffset = offset; break;
         case SEEK_CUR:  newOffset = handle.offset + offset; break;
-        case SEEK_END:  newOffset = fileSize + offset; break;
+        case SEEK_END:  newOffset = fileSize() + offset; break;
 
         default:
             throw FSError(FSError::FS_INVALID_ARGUMENT, "whence: " + std::to_string(whence));
@@ -312,7 +316,16 @@ PosixAdapter::resize(const fs::path &path, isize size)
 {
     if (wp) throw FSError(FSError::FS_READ_ONLY);
     
-    fs.resize(ensureFile(path), size);
+    resizeFile(ensureFile(path), size);
+}
+
+void
+PosixAdapter::resizeFile(BlockNr node, isize size)
+{
+    fs.resize(node, size);
+
+    // Discard the outdated copy. The file is read from disk again when needed.
+    if (auto *info = getMeta(node); info) info->cache.dealloc();
 }
 
 isize
@@ -363,8 +376,17 @@ PosixAdapter::write(HandleRef ref, std::span<const u8> buffer)
     // Update data
     std::memcpy(meta.cache.ptr + handle.offset, buffer.data(), count);
 
-    // Write back
-    fs.replace(handle.node, meta.cache);
+    try {
+
+        // Write back
+        fs.replace(handle.node, meta.cache);
+
+    } catch(...) {
+
+        // Discard the unsaved data. The file is read from disk again when needed.
+        meta.cache.dealloc();
+        throw;
+    }
 
     return isize(count);
 }

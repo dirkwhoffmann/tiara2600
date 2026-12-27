@@ -23,7 +23,7 @@ class CartridgeSettingsViewController: SettingsViewController {
         super.viewDidLoad()
 
         let first = CartType.A26_2K.rawValue
-        let last = CartType.A26_32IN1.rawValue
+        let last = CartType.A26_4IN1.rawValue
 
         for i in first ... last {
 

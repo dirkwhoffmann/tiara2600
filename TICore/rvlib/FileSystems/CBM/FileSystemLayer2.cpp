@@ -69,7 +69,7 @@ FileSystem::formatBAM(FSFormat dos, const PETName<16> &name) {
 
         } else {
 
-            p[0] = (u8)traits.numSectors(k);
+            p[0] = (u8)traits.numSectors(k - 1); // Tracks are counted from 0 here
             p[1] = 0xFF;
             p[2] = 0xFF;
             p[3] = p[0] == 21 ? 0x1F : p[0] == 19 ? 0x07 : p[0] == 18 ? 0x03 : 0x01;
@@ -163,7 +163,16 @@ FileSystem::unlink(BlockNr node)
         for (auto &b : dirBlocks) {
 
             forEachDirEntry(b, [&](FSDirEntry *e) {
-                if (e->firstDataTrack == ts->t && e->firstDataSector == ts->s) *e = {};
+
+                if (e->firstDataTrack == ts->t && e->firstDataSector == ts->s) {
+
+                    // The first entry holds the link to the next directory block
+                    auto track = e->nextDirTrack, sector = e->nextDirSector;
+
+                    *e = {};
+                    e->nextDirTrack  = track;
+                    e->nextDirSector = sector;
+                }
             });
         }
     }
@@ -262,7 +271,7 @@ FileSystem::createFile(const PETName<16> &name, const u8 *buf, isize size)
     auto first  = traits.tsLink(blocks[0]);
 
     // Add data
-    if (buf) replace(blocks, buf, size);
+    replace(blocks, buf, buf ? size : 0);
 
     // Create a directory entry
     FSDirEntry entry;
@@ -381,18 +390,47 @@ FileSystem::replace(BlockNr at, const u8 *buf, isize size)
     // Collect all blocks occupied by this file
     auto blocks = collectDataBlocks(at);
 
-    // Compute how many blocks we need
-    auto needed = allocator.requiredBlocks(size);
+    auto oldCount = isize(blocks.size());
+
+    // Compute how many blocks we need (an empty file occupies a single block)
+    auto needed = std::max(isize(1), allocator.requiredBlocks(size));
 
     // Allocate additional blocks if necessary
-    if (needed > isize(blocks.size())) {
+    if (needed > oldCount) {
 
-        auto more = allocator.allocate(needed - isize(blocks.size()));
+        auto more = allocator.allocate(needed - oldCount);
         blocks.insert(blocks.end(), more.begin(), more.end());
     }
 
+    // Separate the surplus blocks
+    vector<BlockNr> surplus(blocks.begin() + needed, blocks.end());
+    blocks.resize(needed);
+
     // Update the file contents
     replace(blocks, buf, size);
+
+    // Release the surplus blocks
+    for (auto &block : surplus) {
+
+        allocator.markAsFree(block);
+        cache.erase(block);
+    }
+
+    // Update the block count in the directory
+    if (auto ts = traits.tsLink(at); ts && needed != oldCount) {
+
+        for (auto &b : collectDirBlocks()) {
+
+            forEachDirEntry(b, [&](FSDirEntry *e) {
+
+                if (e->firstDataTrack == ts->t && e->firstDataSector == ts->s) {
+
+                    e->fileSizeHi = HI_BYTE(needed);
+                    e->fileSizeLo = LO_BYTE(needed);
+                }
+            });
+        }
+    }
 }
 
 void
@@ -410,7 +448,7 @@ FileSystem::replace(BlockNr at, const string &str)
 void
 FileSystem::replace(std::vector<BlockNr> blocks, const u8 *buf, isize size)
 {
-    for (usize i = 0; i < blocks.size() && size > 0; ++i) {
+    for (usize i = 0; i < blocks.size(); ++i) {
 
         auto &block  = fetch(blocks[i]).mutate();
         auto *data   = block.data();
@@ -420,10 +458,12 @@ FileSystem::replace(std::vector<BlockNr> blocks, const u8 *buf, isize size)
         block.type = FSBlockType::DATA;
 
         // Write payload
-        std::memcpy(data + 2, buf, written);
+        if (written > 0) {
 
-        buf  += written;
-        size -= written;
+            std::memcpy(data + 2, buf, written);
+            buf  += written;
+            size -= written;
+        }
 
         if (i < blocks.size() - 1) {
 
