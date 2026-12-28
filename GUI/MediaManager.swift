@@ -28,7 +28,9 @@ class MediaManager {
     var console: Console { return controller.renderer.console }
 
     // Shared list of recently attached cartridges
-    static var attachedCartridges: [URL] = []
+    static var attachedCartridges = UserDefaults.standard.recentFiles("Recent.Cartridges") {
+        didSet { UserDefaults.standard.setRecentFiles(attachedCartridges, "Recent.Cartridges") }
+    }
 
     //
     // Initializing
@@ -46,14 +48,12 @@ class MediaManager {
 
     static func noteRecentlyUsedURL(_ url: URL, to list: inout [URL], size: Int) {
 
-        if !list.contains(url) {
+        // Move the item to the beginning if it is already in the list
+        list.removeAll { $0 == url }
+        list.insert(url, at: 0)
 
-            // Shorten the list if it is too large
-            if list.count == size { list.remove(at: size - 1) }
-
-            // Add new item at the beginning
-            list.insert(url, at: 0)
-        }
+        // Shorten the list if it is too large
+        if list.count > size { list.removeLast(list.count - size) }
     }
 
     static func getRecentlyUsedURL(_ pos: Int, from list: [URL]) -> URL? {
