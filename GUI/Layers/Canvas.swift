@@ -23,10 +23,8 @@ class Canvas: Layer {
     // Textures
     //
     
-    /* Emulator texture as provided by the emulator. The C64 screen is 428
-     * pixels wide and 284 high and covers the upper left part of the emulator
-     * texture. The emulator texture is updated in function updateTexture()
-     * which is called periodically in drawRect().
+    /* Emulator texture as provided by the emulator. It is updated
+     * in function updateTexture() which is called periodically in drawRect().
      */
     var emulatorTexture: MTLTexture! = nil
 

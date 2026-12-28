@@ -18,10 +18,10 @@ extension MyController {
 
         if let emu = emu {
 
-            let c64state = emu.info
-            let running = c64state.running
-            let tracking = c64state.tracking
-            let warping = c64state.warping
+            let info = emu.info
+            let running = info.running
+            let tracking = info.tracking
+            let warping = info.warping
             let boost = emu.get(.ATARI_SPEED_BOOST)
 
             // Remote server icon

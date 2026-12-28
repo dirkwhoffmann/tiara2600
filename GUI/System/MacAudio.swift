@@ -26,9 +26,6 @@ public class MacAudio: NSObject {
     // Lock that is kept while the component is active
     var lock = NSLock()
 
-    // Cached audio players
-    var audioPlayers: [String: [AVAudioPlayer]] = [:]
-
     convenience init?(with controller: MyController) {
 
         loginfo(.lifetime, "Initializing audio interface")
@@ -190,72 +187,6 @@ public class MacAudio: NSObject {
 
             memset(ptr1, 0, 4 * n)
             memset(ptr2, 0, 4 * n)
-        }
-    }
-
-    //
-    // Playing sound files
-    //
-
-    func playPowerSound(volume: Int, pan: Int) {
-
-        playSound(name: "1541_power_on_0", volume: volume, pan: pan)
-    }
-
-    func playStepSound(volume: Int, pan: Int) {
-
-        playSound(name: "1541_track_change_2", volume: volume, pan: pan)
-    }
-
-    func playInsertSound(volume: Int, pan: Int) {
-
-        playSound(name: "1541_door_closed_2", volume: volume, pan: pan)
-    }
-
-    func playEjectSound(volume: Int, pan: Int) {
-
-        playSound(name: "1541_door_open_1", volume: volume, pan: pan)
-    }
-
-    func playSound(name: String, volume: Int, pan: Int) {
-
-        let p = pan <= 50 ? pan : pan <= 150 ? 100 - pan : -200 + pan
-
-        let scaledVolume = Float(volume) / 100.0
-        let scaledPan = Float(p) / 50.0
-
-        playSound(name: name, volume: scaledVolume, pan: scaledPan)
-    }
-
-    func playSound(name: String, volume: Float, pan: Float) {
-
-        // Check for cached players for this sound file
-        if audioPlayers[name] == nil {
-
-            // Lookup sound file in bundle
-            guard let url = Bundle.main.url(forResource: name, withExtension: "aiff") else {
-                warn("Cannot open sound file \(name)")
-                return
-            }
-
-            // Create a couple of player instances for this sound file
-            do {
-                audioPlayers[name] = []
-                try audioPlayers[name]!.append(AVAudioPlayer(contentsOf: url))
-                try audioPlayers[name]!.append(AVAudioPlayer(contentsOf: url))
-                try audioPlayers[name]!.append(AVAudioPlayer(contentsOf: url))
-            } catch let error {
-                print(error.localizedDescription)
-            }
-        }
-
-        // Play sound if a free is available
-        for player in audioPlayers[name]! where !player.isPlaying {
-
-            player.volume = volume
-            player.pan = pan
-            player.play()
-            return
         }
     }
 }

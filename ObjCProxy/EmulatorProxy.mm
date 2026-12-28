@@ -814,40 +814,40 @@ static void forwardMessage(const void *context, Message msg, std::exception_ptr 
 
 @implementation AtariProxy
 
-- (AtariAPI *)c64
+- (AtariAPI *)atari
 {
     return (AtariAPI *)obj;
 }
 
 - (AtariInfo)info
 {
-    return [self c64]->getInfo();
+    return [self atari]->getInfo();
 }
 
 - (AtariInfo)cachedInfo
 {
-    return [self c64]->getCachedInfo();
+    return [self atari]->getCachedInfo();
 }
 
 - (NSInteger)autoInspectionMask
 {
-    return (NSInteger)[self c64]->getAutoInspectionMask();
+    return (NSInteger)[self atari]->getAutoInspectionMask();
 }
 
 - (void)setAutoInspectionMask:(NSInteger)mask
 {
-    return [self c64]->setAutoInspectionMask(u64(mask));
+    return [self atari]->setAutoInspectionMask(u64(mask));
 }
 
 - (EventSlotInfo)cachedSlotInfo:(NSInteger)slot
 {
-    // return [self c64]->getSlotInfo(slot);
-    return [self c64]->getCachedInfo().slotInfo[slot];
+    // return [self atari]->getSlotInfo(slot);
+    return [self atari]->getCachedInfo().slotInfo[slot];
 }
 
 - (MediaFileProxy *)takeSnapshot:(Compressor)compressor
 {
-    return [MediaFileProxy make:[self c64]->takeSnapshot(compressor).release()];
+    return [MediaFileProxy make:[self atari]->takeSnapshot(compressor).release()];
 }
 
 @end
@@ -1693,7 +1693,7 @@ static NSString *padded(const string &dump, isize pad)
     if (ext == ".A26" || ext == ".BIN") return FileType::CART;
     if (retro::vault::CartDetector::typeOf(path) != CartType::UNKNOWN) return FileType::CART;
     if (Snapshot::isCompatible(path)) return FileType::SNAPSHOT;
-    if (ext == ".INI") return FileType::SCRIPT;
+    if (ext == ".RETROSH") return FileType::SCRIPT;
     return FileType::UNKNOWN;
 }
 

@@ -27,17 +27,8 @@ class MediaManager {
     var controller: MyController { return document.parent }
     var console: Console { return controller.renderer.console }
 
-    // Shared list of recently inserted tapes
-    static var insertedTapes: [URL] = []
-
     // Shared list of recently attached cartridges
     static var attachedCartridges: [URL] = []
-
-    // Shared list of recently inserted floppy disks
-    static var insertedFloppyDisks: [URL] = []
-
-    // Unshared list of recently exported floppy disks
-    var exportedFloppyDisks: [[URL]] = [[URL]](repeating: [URL](), count: 2)
 
     //
     // Initializing
@@ -71,46 +62,12 @@ class MediaManager {
 
     // Import URLs (shared among all emulator instances and drives)
 
-    static func noteNewRecentlyInsertedTapeURL(_ url: URL) {
-        noteRecentlyUsedURL(url, to: &insertedTapes, size: 10)
-    }
-
-    static func getRecentlyInsertedTapeURL(_ pos: Int) -> URL? {
-        return getRecentlyUsedURL(pos, from: insertedTapes)
-    }
-
     static func noteNewRecentlyAtachedCartridgeURL(_ url: URL) {
         noteRecentlyUsedURL(url, to: &attachedCartridges, size: 10)
     }
 
     static func getRecentlyAtachedCartridgeURL(_ pos: Int) -> URL? {
         return getRecentlyUsedURL(pos, from: attachedCartridges)
-    }
-
-    static func noteNewRecentlyInsertedDiskURL(_ url: URL) {
-        noteRecentlyUsedURL(url, to: &insertedFloppyDisks, size: 10)
-    }
-
-    static func getRecentlyInsertedDiskURL(_ pos: Int) -> URL? {
-        return getRecentlyUsedURL(pos, from: insertedFloppyDisks)
-    }
-
-    static func noteNewRecentlyUsedURL(_ url: URL) {
-
-        switch url.pathExtension.uppercased() {
-
-        case "D64", "T64", "G64", "PRG", "P00":
-            noteNewRecentlyInsertedDiskURL(url)
-
-        case "TAP":
-            noteNewRecentlyInsertedTapeURL(url)
-
-        case "CRT":
-            noteNewRecentlyAtachedCartridgeURL(url)
-
-        default:
-            break
-        }
     }
 
     //

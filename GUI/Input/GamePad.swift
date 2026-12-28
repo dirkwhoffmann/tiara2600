@@ -317,18 +317,18 @@ class GamePad {
     }
 
     //
-    // Emulate events on the C64 side
+    // Emulate events on the Atari side
     //
     
     @discardableResult
     func processJoystickEvents(events: [GamePadAction]) -> Bool {
 
-        let c64 = manager.parent.emu!
+        let emu = manager.parent.emu!
 
         if let id = port {
 
             for event in events {
-                (id == 0 ? c64.port1 : c64.port2).joystick.trigger(event)
+                (id == 0 ? emu.port1 : emu.port2).joystick.trigger(event)
             }
         }
 
@@ -437,12 +437,12 @@ class GamePad {
 
     func processKeyboardEvent(events: [GamePadAction]) {
 
-        let c64 = manager.parent.emu!
+        let emu = manager.parent.emu!
 
         if let id = port {
 
             for e in events {
-                c64.putAsync(.JOY_EVENT, action: GamePadCmd(port: id, action: e))
+                emu.putAsync(.JOY_EVENT, action: GamePadCmd(port: id, action: e))
             }
         }
     }

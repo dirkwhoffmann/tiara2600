@@ -353,64 +353,6 @@ class Configuration {
     init(with controller: MyController) { parent = controller }
 
     //
-    // Roms
-    //
-
-    func loadRomUserDefaults() {
-
-        func load(_ url: URL?, type: FileType) {
-
-            if url != nil {
-                if let file = try? MediaFileProxy.make(with: url!) {
-                    if file.type == type { emu?.cartPort.attachCartridge(file, reset: false) }
-                }
-            }
-        }
-
-        loginfo(.defaults)
-
-        /*
-        if let emu = emu {
-
-            emu.suspend()
-            load(UserDefaults.basicRomUrl, type: .BASIC_ROM)
-            load(UserDefaults.charRomUrl, type: .CHAR_ROM)
-            load(UserDefaults.kernalRomUrl, type: .KERNAL_ROM)
-            load(UserDefaults.vc1541RomUrl, type: .VC1541_ROM)
-            emu.resume()
-        }
-        */
-    }
-
-    func saveRomUserDefaults() throws {
-
-        loginfo(.defaults)
-
-        // var url: URL?
-
-        /*
-        if let emu = emu {
-
-            emu.suspend()
-
-            do {
-                url = UserDefaults.basicRomUrl;  try save(.BASIC)
-                url = UserDefaults.charRomUrl;   try save(.CHAR)
-                url = UserDefaults.kernalRomUrl; try save(.KERNAL)
-                url = UserDefaults.vc1541RomUrl; try save(.VC1541)
-
-            } catch {
-
-                emu.resume()
-                throw error
-            }
-
-            emu.resume()
-        }
-        */
-    }
-
-    //
     // Servers
     //
 

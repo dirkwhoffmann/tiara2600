@@ -167,7 +167,7 @@ extension MyController {
         if mydocument.launchUrl == nil { emu?.cartPort.attachTestCartridge() }
 
         do {
-            // Let the C64 throw an exception if it is not ready to power on
+            // Let the emulator throw an exception if it is not ready to power on
             try emu?.checkReady()
 
             // Start emulation

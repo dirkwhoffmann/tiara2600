@@ -135,7 +135,7 @@ extension MyController: NSMenuItemValidation {
         openPanel.canCreateDirectories = false
         openPanel.canChooseFiles = true
         openPanel.prompt = "Import"
-        openPanel.allowedContentTypes = [.ini]
+        openPanel.allowedContentTypes = [.retrosh]
         openPanel.beginSheetModal(for: window!, completionHandler: { result in
 
             if result == .OK, let url = openPanel.url {
@@ -157,7 +157,7 @@ extension MyController: NSMenuItemValidation {
         savePanel.prompt = "Export"
         savePanel.title = "Export"
         savePanel.nameFieldLabel = "Export As:"
-        savePanel.nameFieldStringValue = "tiara.ini"
+        savePanel.nameFieldStringValue = "tiara.retrosh"
         savePanel.canCreateDirectories = true
         savePanel.beginSheetModal(for: window!, completionHandler: { result in
 
@@ -475,6 +475,11 @@ extension MyController: NSMenuItemValidation {
 
             mm.open(cartridge: url)
         }
+    }
+
+    @IBAction func clearRecentlyAttachedCartridgesAction(_ sender: Any!) {
+
+        MediaManager.attachedCartridges = []
     }
 
     //

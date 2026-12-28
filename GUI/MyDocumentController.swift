@@ -15,7 +15,7 @@ class MyDocumentController: NSDocumentController {
                                ofType typeName: String) throws -> NSDocument {
         
         // For media files, attach the file to a new untitled document
-        if typeName != UTType.tiara.identifier {
+        if typeName != UTType.snapshot.identifier {
 
             let doc = try super.makeUntitledDocument(ofType: typeName)
 

@@ -205,11 +205,6 @@ extension UserDefaults {
         let folder = try? URL.appSupportFolder("Media")
         return folder?.appendingPathComponent(name)
     }
-
-    static var basicRomUrl: URL? { return romUrl(name: "basic.bin") }
-    static var charRomUrl: URL? { return romUrl(name: "char.bin") }
-    static var kernalRomUrl: URL? { return romUrl(name: "kernal.bin") }
-    static var vc1541RomUrl: URL? { return romUrl(name: "vc1541.bin") }
 }
 
 //

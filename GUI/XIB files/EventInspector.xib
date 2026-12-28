@@ -32,7 +32,7 @@
                         <rect key="frame" x="23" y="9" width="822" height="382"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
-                            <box fixedFrame="YES" title="VICII progress" translatesAutoresizingMaskIntoConstraints="NO" id="x3w-09-rEk">
+                            <box fixedFrame="YES" title="TIA progress" translatesAutoresizingMaskIntoConstraints="NO" id="x3w-09-rEk">
                                 <rect key="frame" x="213" y="315" width="197" height="58"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                 <view key="contentView" id="q72-Gb-VfL">

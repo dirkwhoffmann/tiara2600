@@ -11,15 +11,8 @@ import UniformTypeIdentifiers
 
 extension UTType {
 
-    static let tiara = UTType("de.dirkwhoffmann.retro.tiara")!
-    static let ini = UTType("de.dirkwhoffmann.retro.ini")!
-    static let d64 = UTType("de.dirkwhoffmann.retro.d64")!
-    static let g64 = UTType("de.dirkwhoffmann.retro.g64")!
-    static let t64 = UTType("de.dirkwhoffmann.retro.t64")!
-    static let prg = UTType("de.dirkwhoffmann.retro.prg")!
-    static let p00 = UTType("de.dirkwhoffmann.retro.p00")!
-    static let crt = UTType("de.dirkwhoffmann.retro.crt")!
-    static let tap = UTType("de.dirkwhoffmann.retro.tap")!
+    static let snapshot = UTType("de.dirkwhoffmann.retro.tiasnap")!
+    static let retrosh = UTType("de.dirkwhoffmann.retro.retrosh")!
 }
 
 class MyDocument: NSDocument {
@@ -135,7 +128,7 @@ class MyDocument: NSDocument {
 
         loginfo(.media)
 
-        if typeName == UTType.tiara.identifier {
+        if typeName == UTType.snapshot.identifier {
 
             if let snapshot = MediaFileProxy.make(withTiara: emu) {
 
