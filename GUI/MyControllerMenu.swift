@@ -69,6 +69,17 @@ extension MyController: NSMenuItemValidation {
             case #selector(MyController.attachRecentCartridgeAction(_:)):
                 return validateURLlist(MediaManager.attachedCartridges, image: smallCart)
 
+            case #selector(MyController.detachCartridgeAction(_:)):
+                return emu.cartPort.type != .UNKNOWN
+
+            case #selector(MyController.addIncludedCartridgesAction(_:)):
+                return mydocument.rvm?.isReadOnly == false
+
+            case #selector(MyController.includedCartridgesDummyAction(_:)):
+                return updateIncludedMedia(item, files: mediaFolder?.files(URL.cartridgeSuffixes) ?? [], image: smallCart,
+                                           insert: #selector(MyController.insertIncludedCartridgeAction(_:)),
+                                           add: #selector(MyController.addIncludedCartridgesAction(_:)))
+
             default:
                 return true
             }
@@ -122,7 +133,7 @@ extension MyController: NSMenuItemValidation {
         try? emu?.runAsync()
     }
 
-    @IBAction func importConfigAction(_ sender: Any!) {
+    @IBAction func importScriptAction(_ sender: Any!) {
 
         let openPanel = NSOpenPanel()
 
@@ -149,38 +160,10 @@ extension MyController: NSMenuItemValidation {
         })
     }
 
-    @IBAction func exportConfigAction(_ sender: Any!) {
-
-        let savePanel = NSSavePanel()
-
-        // Show file panel
-        savePanel.prompt = "Export"
-        savePanel.title = "Export"
-        savePanel.nameFieldLabel = "Export As:"
-        savePanel.nameFieldStringValue = "tiara.retrosh"
-        savePanel.canCreateDirectories = true
-        savePanel.beginSheetModal(for: window!, completionHandler: { result in
-
-            if result == .OK, let url = savePanel.url {
-
-                do {
-                    try self.emu?.exportConfig(url: url)
-                } catch {
-                    self.showAlert(.cantExport(url: url), error: error, async: true)
-                }
-            }
-        })
-    }
-
     //
     // Action methods (Machine menu)
     //
     
-    @IBAction func configureAction(_ sender: Any!) {
-        
-        showSettings(pane: "Cartridge")
-    }
-
     @IBAction func inspectorAction(_ sender: Any!) {
 
         let tag = (sender as? NSMenuItem)?.tag ?? 0
@@ -358,6 +341,20 @@ extension MyController: NSMenuItemValidation {
             emu.stepOver()
         }
     }
+
+    @IBAction func finishLineAction(_ sender: Any!) {
+
+        if let emu = emu {
+            emu.finishLine()
+        }
+    }
+
+    @IBAction func finishFrameAction(_ sender: Any!) {
+
+        if let emu = emu {
+            emu.finishFrame()
+        }
+    }
     
     @IBAction func resetAction(_ sender: Any!) {
 
@@ -484,6 +481,92 @@ extension MyController: NSMenuItemValidation {
 
         MediaManager.attachedCartridges = []
     }
+
+    @IBAction func detachCartridgeAction(_ sender: Any!) {
+
+        if let emu = emu {
+
+            emu.cartPort.detachCartridge()
+            emu.hardResetAsync()
+        }
+    }
+
+    //
+    // Action methods (Included media)
+    //
+
+    // The media folder of the virtual machine (nil if the machine has not been saved yet)
+    var mediaFolder: MediaFolder? { mydocument.rvm.map { MediaFolder(url: $0.mediaUrl) } }
+
+    /* Updates one of the submenus listing the media that are kept in the virtual
+     * machine. Returns false if there is nothing to offer: The machine has not
+     * been saved yet, or it is write-protected and contains no media.
+     */
+    func updateIncludedMedia(_ item: NSMenuItem, files: [URL], image: NSImage, insert: Selector, add: Selector) -> Bool {
+
+        item.submenu?.fill(media: files, tag: item.tag, image: image, insert: insert, add: add,
+                           browse: #selector(MyController.browseIncludedMediaAction(_:)))
+
+        return mydocument.rvm.map { !$0.isReadOnly || !files.isEmpty } ?? false
+    }
+
+    @IBAction func browseIncludedMediaAction(_ sender: NSMenuItem!) {
+
+        guard let folder = mediaFolder else { return }
+
+        do {
+            if !FileManager.default.fileExists(atPath: folder.url.path) {
+
+                try folder.create()
+                mydocument.refreshRVM()
+            }
+            NSWorkspace.shared.open(folder.url)
+
+        } catch {
+            showAlert(.cantOpen(url: folder.url), error: error, async: true)
+        }
+    }
+
+    // Lets the user choose media to be kept in the virtual machine
+    func chooseIncludedMedia(_ suffixes: [String], proceed: @escaping ([URL]) -> Void) {
+
+        let openPanel = MyOpenPanel()
+        openPanel.configure(prompt: "Add")
+        openPanel.allowedExtensions = suffixes + ["zip"]
+        openPanel.panel.allowsMultipleSelection = true
+        openPanel.open(for: window, { result in
+
+            // Referring to the object keeps it alive. The panel doesn't own its delegate.
+            let urls = openPanel.panel.urls
+            if result == .OK { DispatchQueue.main.async { proceed(urls) } }
+        })
+    }
+
+    func addIncludedMedia(_ suffixes: [String]) {
+
+        guard let folder = mediaFolder else { return }
+
+        chooseIncludedMedia(suffixes) { urls in
+
+            do {
+                for url in urls { try folder.add(url, suffixes: suffixes) }
+            } catch {
+                self.showAlert(.cantAddMedia, error: error, async: true)
+            }
+
+            // The folder may have been created
+            self.mydocument.refreshRVM()
+        }
+    }
+
+    @IBAction func includedCartridgesDummyAction(_ sender: NSMenuItem!) {}
+    @IBAction func insertIncludedCartridgeAction(_ sender: NSMenuItem!) {
+
+        // The media of the virtual machine are not added to the recently used lists
+        if let url = sender.representedObject as? URL { mm.open(cartridge: url, options: []) }
+    }
+
+    @IBAction func addIncludedCartridgesAction(_ sender: NSMenuItem!) { addIncludedMedia(URL.cartridgeSuffixes) }
 
     //
     // Action methods (Window menu)

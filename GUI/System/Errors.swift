@@ -48,6 +48,7 @@ extension NSError {
 
 enum Failure {
 
+    case cantAddMedia
     case cantAttach
     case cantDecode
     case cantExport(url: URL)
@@ -96,6 +97,9 @@ enum Failure {
     var description: String {
 
         switch self {
+
+        case .cantAddMedia:
+            return "Failed to add the files to the virtual machine."
 
         case .cantAttach:
             return "Failed to attach cartridge."

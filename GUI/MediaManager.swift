@@ -117,13 +117,14 @@ class MediaManager {
      * archive or a folder, the user is asked if it contains several cartridges.
      * The recently used list remembers the archive.
      */
-    func open(cartridge url: URL, completion: @escaping @MainActor () -> Void = { }) {
+    func open(cartridge url: URL, options: [Option] = [.remember],
+              completion: @escaping @MainActor () -> Void = { }) {
 
         MediaArchive.open(url, suffixes: URL.cartridgeSuffixes, window: controller.window) { file in
 
             // Unpacked files vanish after use
-            try self.addMedia(url: file.url, allowedTypes: [.CART], options: file.isTemporary ? [] : [.remember])
-            if file.isTemporary { MediaManager.noteNewRecentlyAtachedCartridgeURL(file.origin) }
+            try self.addMedia(url: file.url, allowedTypes: [.CART], options: file.isTemporary ? [] : options)
+            if file.isTemporary && options.contains(.remember) { MediaManager.noteNewRecentlyAtachedCartridgeURL(file.origin) }
             completion()
 
         } failure: { self.controller.showAlert(.cantAttach, error: $0, async: true) }

@@ -30,6 +30,74 @@
                                     <action selector="preferencesAction:" target="-1" id="WOg-iI-awC"/>
                                 </connections>
                             </menuItem>
+                            <menuItem isSeparatorItem="YES" id="InT-Mi-008"/>
+                            <menuItem title="Inspector" id="lLA-nI-jYm">
+                                <modifierMask key="keyEquivalentModifierMask"/>
+                                <menu key="submenu" title="Inspector" id="InM-Mn-000">
+                                    <items>
+                                        <menuItem title="CPU..." keyEquivalent="" id="In0-Mi-000">
+                                            <modifierMask key="keyEquivalentModifierMask" shift="YES"/>
+                                            <connections>
+                                                <action selector="inspectorAction:" target="-1" id="In0-Ac-000"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Memory..." tag="1" id="In1-Mi-001">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <connections>
+                                                <action selector="inspectorAction:" target="-1" id="In1-Ac-001"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="PIA..." tag="3" id="In2-Mi-002">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <connections>
+                                                <action selector="inspectorAction:" target="-1" id="In2-Ac-002"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="TIA..." tag="2" id="In3-Mi-003">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <connections>
+                                                <action selector="inspectorAction:" target="-1" id="In3-Ac-003"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Audio..." tag="4" id="In4-Mi-004">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <connections>
+                                                <action selector="inspectorAction:" target="-1" id="In4-Ac-004"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Events..." tag="5" id="In5-Mi-005">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <connections>
+                                                <action selector="inspectorAction:" target="-1" id="In5-Ac-005"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem isSeparatorItem="YES" id="InS-Mi-007"/>
+                                        <menuItem title="Logic Analyzer..." id="02W-sT-jHS">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <connections>
+                                                <action selector="monitorAction:" target="-1" id="PAk-Ig-aX3"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="XRay..." tag="6" id="In6-Mi-006">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <connections>
+                                                <action selector="inspectorAction:" target="-1" id="In6-Ac-006"/>
+                                            </connections>
+                                        </menuItem>
+                                    </items>
+                                </menu>
+                            </menuItem>
+                            <menuItem title="Dashboard..." id="Db0-Mi-001">
+                                <modifierMask key="keyEquivalentModifierMask"/>
+                                <connections>
+                                    <action selector="dashboardAction:" target="-1" id="Db0-Ac-001"/>
+                                </connections>
+                            </menuItem>
+                            <menuItem title="Console..." keyEquivalent="^" id="A7q-Kf-Mey">
+                                <connections>
+                                    <action selector="consoleAction:" target="-1" id="8XI-rS-RBA"/>
+                                </connections>
+                            </menuItem>
                             <menuItem isSeparatorItem="YES" id="202">
                                 <modifierMask key="keyEquivalentModifierMask" command="YES"/>
                             </menuItem>
@@ -109,98 +177,6 @@
                                 </connections>
                             </menuItem>
                             <menuItem isSeparatorItem="YES" id="aWt-rp-gig"/>
-                            <menuItem title="Configure..." keyEquivalent="" id="8Bd-jD-aLS">
-                                <modifierMask key="keyEquivalentModifierMask"/>
-                                <connections>
-                                    <action selector="configureAction:" target="-1" id="t8g-gP-hF2"/>
-                                </connections>
-                            </menuItem>
-                            <menuItem title="Inspector" id="lLA-nI-jYm">
-                                <modifierMask key="keyEquivalentModifierMask"/>
-                                <menu key="submenu" title="Inspector" id="InM-Mn-000">
-                                    <items>
-                                        <menuItem title="CPU..." keyEquivalent="" id="In0-Mi-000">
-                                            <modifierMask key="keyEquivalentModifierMask" shift="YES"/>
-                                            <connections>
-                                                <action selector="inspectorAction:" target="-1" id="In0-Ac-000"/>
-                                            </connections>
-                                        </menuItem>
-                                        <menuItem title="Memory..." tag="1" id="In1-Mi-001">
-                                            <modifierMask key="keyEquivalentModifierMask"/>
-                                            <connections>
-                                                <action selector="inspectorAction:" target="-1" id="In1-Ac-001"/>
-                                            </connections>
-                                        </menuItem>
-                                        <menuItem title="PIA..." tag="3" id="In2-Mi-002">
-                                            <modifierMask key="keyEquivalentModifierMask"/>
-                                            <connections>
-                                                <action selector="inspectorAction:" target="-1" id="In2-Ac-002"/>
-                                            </connections>
-                                        </menuItem>
-                                        <menuItem title="TIA..." tag="2" id="In3-Mi-003">
-                                            <modifierMask key="keyEquivalentModifierMask"/>
-                                            <connections>
-                                                <action selector="inspectorAction:" target="-1" id="In3-Ac-003"/>
-                                            </connections>
-                                        </menuItem>
-                                        <menuItem title="Audio..." tag="4" id="In4-Mi-004">
-                                            <modifierMask key="keyEquivalentModifierMask"/>
-                                            <connections>
-                                                <action selector="inspectorAction:" target="-1" id="In4-Ac-004"/>
-                                            </connections>
-                                        </menuItem>
-                                        <menuItem title="Events..." tag="5" id="In5-Mi-005">
-                                            <modifierMask key="keyEquivalentModifierMask"/>
-                                            <connections>
-                                                <action selector="inspectorAction:" target="-1" id="In5-Ac-005"/>
-                                            </connections>
-                                        </menuItem>
-                                    </items>
-                                </menu>
-                            </menuItem>
-                            <menuItem title="Dashboard..." id="Db0-Mi-001">
-                                <modifierMask key="keyEquivalentModifierMask"/>
-                                <connections>
-                                    <action selector="dashboardAction:" target="-1" id="Db0-Ac-001"/>
-                                </connections>
-                            </menuItem>
-                            <menuItem title="Logic Analyzer..." id="02W-sT-jHS">
-                                <modifierMask key="keyEquivalentModifierMask"/>
-                                <connections>
-                                    <action selector="monitorAction:" target="-1" id="PAk-Ig-aX3"/>
-                                </connections>
-                            </menuItem>
-                            <menuItem title="XRay..." tag="6" id="In6-Mi-006">
-                                <modifierMask key="keyEquivalentModifierMask"/>
-                                <connections>
-                                    <action selector="inspectorAction:" target="-1" id="In6-Ac-006"/>
-                                </connections>
-                            </menuItem>
-                            <menuItem title="Console..." keyEquivalent="^" id="A7q-Kf-Mey">
-                                <connections>
-                                    <action selector="consoleAction:" target="-1" id="8XI-rS-RBA"/>
-                                </connections>
-                            </menuItem>
-                            <menuItem isSeparatorItem="YES" id="f6W-1J-YBf"/>
-                            <menuItem title="Import Script..." id="wOE-dg-0WH">
-                                <modifierMask key="keyEquivalentModifierMask"/>
-                                <connections>
-                                    <action selector="importConfigAction:" target="-1" id="dBf-W1-X97"/>
-                                </connections>
-                            </menuItem>
-                            <menuItem title="Export Configuration Script..." id="kqX-GG-E6Q">
-                                <modifierMask key="keyEquivalentModifierMask"/>
-                                <connections>
-                                    <action selector="exportConfigAction:" target="-1" id="jX3-Pt-TIs"/>
-                                </connections>
-                            </menuItem>
-                            <menuItem title="Restore Factory Settings" id="A2y-TS-y6Z">
-                                <modifierMask key="keyEquivalentModifierMask"/>
-                                <connections>
-                                    <action selector="factorySettingsAction:" target="-1" id="yJ4-Kp-1ir"/>
-                                </connections>
-                            </menuItem>
-                            <menuItem isSeparatorItem="YES" id="7Yz-nT-kS2"/>
                             <menuItem title="Take Snapshot" keyEquivalent="+" id="BX4-y5-PoI">
                                 <connections>
                                     <action selector="takeSnapshotAction:" target="-1" id="jhF-O1-8rn"/>
@@ -229,6 +205,20 @@
                                 <modifierMask key="keyEquivalentModifierMask"/>
                                 <connections>
                                     <action selector="browseScreenshotsAction:" target="-1" id="2lN-BD-hwW"/>
+                                </connections>
+                            </menuItem>
+                            <menuItem isSeparatorItem="YES" id="f6W-1J-YBf"/>
+                            <menuItem title="Import Script..." id="wOE-dg-0WH">
+                                <modifierMask key="keyEquivalentModifierMask"/>
+                                <connections>
+                                    <action selector="importScriptAction:" target="-1" id="dBf-W1-X97"/>
+                                </connections>
+                            </menuItem>
+                            <menuItem isSeparatorItem="YES" id="InU-Mi-009"/>
+                            <menuItem title="Restore Factory Settings" id="A2y-TS-y6Z">
+                                <modifierMask key="keyEquivalentModifierMask"/>
+                                <connections>
+                                    <action selector="factorySettingsAction:" target="-1" id="yJ4-Kp-1ir"/>
                                 </connections>
                             </menuItem>
                         </items>
@@ -266,6 +256,12 @@
                                 </connections>
                             </menuItem>
                             <menuItem isSeparatorItem="YES" id="rh0-lG-FJ7"/>
+                            <menuItem title="Capture Mouse" keyEquivalent="g" id="TiM-ca-p02">
+                                <connections>
+                                    <action selector="grabMouseAction:" target="-1" id="TiM-ac-p03"/>
+                                </connections>
+                            </menuItem>
+                            <menuItem isSeparatorItem="YES" id="TiM-se-p01"/>
                             <menuItem title="Pause" keyEquivalent="y" id="430">
                                 <modifierMask key="keyEquivalentModifierMask" control="YES" command="YES"/>
                                 <connections>
@@ -309,6 +305,18 @@
                                     <action selector="stepIntoAction:" target="-1" id="488"/>
                                 </connections>
                             </menuItem>
+                            <menuItem title="Finish line" id="EIy-tF-ngZ">
+                                <modifierMask key="keyEquivalentModifierMask"/>
+                                <connections>
+                                    <action selector="finishLineAction:" target="-1" id="XB2-CF-U3x"/>
+                                </connections>
+                            </menuItem>
+                            <menuItem title="Finish frame" id="OxB-ce-XbO">
+                                <modifierMask key="keyEquivalentModifierMask"/>
+                                <connections>
+                                    <action selector="finishFrameAction:" target="-1" id="w1t-8q-JH2"/>
+                                </connections>
+                            </menuItem>
                             <menuItem isSeparatorItem="YES" id="qq8-Qm-VmD"/>
                             <menuItem title="Toggle Warp Mode" id="CFb-bT-O6K">
                                 <string key="keyEquivalent" base64-UTF8="YES">
@@ -317,12 +325,6 @@ CQ
                                 <modifierMask key="keyEquivalentModifierMask" control="YES"/>
                                 <connections>
                                     <action selector="warpAction:" target="-1" id="CCK-ZP-fyP"/>
-                                </connections>
-                            </menuItem>
-                            <menuItem isSeparatorItem="YES" id="TiM-se-p01"/>
-                            <menuItem title="Capture Mouse" keyEquivalent="g" id="TiM-ca-p02">
-                                <connections>
-                                    <action selector="grabMouseAction:" target="-1" id="TiM-ac-p03"/>
                                 </connections>
                             </menuItem>
                         </items>
@@ -478,6 +480,20 @@ CQ
                                         </menuItem>
                                     </items>
                                 </menu>
+                            </menuItem>
+                            <menuItem title="Included Cartridges" id="iCr-Md-itm">
+                                <modifierMask key="keyEquivalentModifierMask"/>
+                                <menu key="submenu" title="Included Cartridges" id="iCr-Md-mnu"/>
+                                <connections>
+                                    <action selector="includedCartridgesDummyAction:" target="-1" id="iCr-Md-act"/>
+                                </connections>
+                            </menuItem>
+                            <menuItem isSeparatorItem="YES" id="hdS-qK-f9s"/>
+                            <menuItem title="Detach Cartridge" id="d8T-Ms-VBm">
+                                <modifierMask key="keyEquivalentModifierMask"/>
+                                <connections>
+                                    <action selector="detachCartridgeAction:" target="-1" id="cg8-3B-XuP"/>
+                                </connections>
                             </menuItem>
                         </items>
                     </menu>
