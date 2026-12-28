@@ -542,8 +542,5 @@ CQ
             </items>
             <point key="canvasLocation" x="140" y="154"/>
         </menu>
-        <menuItem title="Color" id="AAa-Hs-vSa">
-            <modifierMask key="keyEquivalentModifierMask"/>
-        </menuItem>
     </objects>
 </document>

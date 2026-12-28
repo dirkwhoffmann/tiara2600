@@ -11,7 +11,6 @@
                 <outlet property="activityBar" destination="9Nj-IT-cDl" id="QvU-2F-QaA"/>
                 <outlet property="activityInfo" destination="tD7-Kt-2R4" id="vjY-Pa-Shn"/>
                 <outlet property="activityType" destination="ApN-dX-M4Z" id="zMi-4l-Cko"/>
-                <outlet property="crtIcon" destination="2003" id="CVl-nZ-xP2"/>
                 <outlet property="haltIcon" destination="LJd-96-8ze" id="t1x-xJ-LfW"/>
                 <outlet property="metal" destination="DD4-5B-w9h" id="rGV-rL-MLo"/>
                 <outlet property="muteIcon" destination="1v4-GY-YOm" id="Quj-qX-AH1"/>
@@ -54,41 +53,24 @@
                     <button hidden="YES" tag="2" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="LJd-96-8ze">
                         <rect key="frame" x="416" y="3" width="20" height="20"/>
                         <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMaxY="YES"/>
-                        <buttonCell key="cell" type="bevel" bezelStyle="regularSquare" image="haltTemplate" imagePosition="only" alignment="right" alternateImage="crtButtonOnTemplate" imageScaling="proportionallyUpOrDown" id="f5d-Lu-xCR">
+                        <buttonCell key="cell" type="bevel" bezelStyle="regularSquare" image="haltTemplate" imagePosition="only" alignment="right" imageScaling="proportionallyUpOrDown" id="f5d-Lu-xCR">
                             <behavior key="behavior" lightByContents="YES"/>
                             <font key="font" metaFont="menu" size="10"/>
                         </buttonCell>
-                        <connections>
-                            <action selector="pressCartridgeButton2Action:" target="-1" id="7Od-Ip-uUN"/>
-                        </connections>
                     </button>
                     <button hidden="YES" tag="2" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="6c9-VQ-Wmb">
                         <rect key="frame" x="443" y="3" width="20" height="20"/>
                         <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMaxY="YES"/>
-                        <buttonCell key="cell" type="bevel" bezelStyle="regularSquare" image="inspectTemplate" imagePosition="only" alignment="right" alternateImage="crtButtonOnTemplate" imageScaling="proportionallyUpOrDown" id="9FI-3x-DAh">
+                        <buttonCell key="cell" type="bevel" bezelStyle="regularSquare" image="inspectTemplate" imagePosition="only" alignment="right" imageScaling="proportionallyUpOrDown" id="9FI-3x-DAh">
                             <behavior key="behavior" lightByContents="YES"/>
                             <font key="font" metaFont="menu" size="10"/>
                         </buttonCell>
-                        <connections>
-                            <action selector="pressCartridgeButton2Action:" target="-1" id="sCr-sT-2Kn"/>
-                        </connections>
                     </button>
                     <button hidden="YES" tag="2" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="1v4-GY-YOm">
                         <rect key="frame" x="471" y="3" width="20" height="20"/>
                         <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMaxY="YES"/>
                         <buttonCell key="cell" type="bevel" bezelStyle="regularSquare" image="muteTemplate" imagePosition="only" alignment="right" imageScaling="proportionallyUpOrDown" id="7dZ-BU-MtG">
                             <behavior key="behavior" lightByContents="YES"/>
-                            <font key="font" metaFont="menu" size="10"/>
-                        </buttonCell>
-                        <connections>
-                            <action selector="pressCartridgeButton2Action:" target="-1" id="r8J-zq-Djz"/>
-                        </connections>
-                    </button>
-                    <button hidden="YES" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="2003">
-                        <rect key="frame" x="345" y="3" width="20" height="20"/>
-                        <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
-                        <buttonCell key="cell" type="bevel" bezelStyle="regularSquare" image="crtTemplate" imagePosition="only" alignment="right" imageScaling="proportionallyUpOrDown" id="2004">
-                            <behavior key="behavior" lightByBackground="YES" lightByGray="YES"/>
                             <font key="font" metaFont="menu" size="10"/>
                         </buttonCell>
                     </button>
@@ -162,8 +144,6 @@
         </window>
     </objects>
     <resources>
-        <image name="crtButtonOnTemplate" width="24" height="24"/>
-        <image name="crtTemplate" width="24" height="24"/>
         <image name="haltTemplate" width="240" height="241"/>
         <image name="hourglass1Template" width="241" height="241"/>
         <image name="inspectTemplate" width="36" height="36"/>

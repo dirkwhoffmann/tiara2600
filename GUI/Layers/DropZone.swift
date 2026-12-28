@@ -218,7 +218,6 @@ class DropZone: Layer {
             fatalError()
         }
 
-        print("Zone \(zone) clicked")
         close()
     }
 }

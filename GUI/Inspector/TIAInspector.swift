@@ -291,8 +291,6 @@ class TIAInspector: Inspector {
 
     @IBAction func tiaColorAction(_ sender: NSPopUpButton!) {
 
-        print("colorAction \(sender.tag) \(sender.selectedTag())")
-
         let reg = TIARegister(rawValue: sender.tag)
         let val = sender.selectedTag()
 
@@ -306,8 +304,6 @@ class TIAInspector: Inspector {
     }
 
     @IBAction func tiaLockAction(_ sender: NSButton!) {
-
-        print("tiaLockAction \(sender.tag)")
 
         let reg = TIARegister(rawValue: sender.tag)
         emu?.tia.toggleRegLock(reg)

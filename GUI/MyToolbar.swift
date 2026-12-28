@@ -351,10 +351,8 @@ class MyToolbar: NSToolbar, NSToolbarDelegate {
     @objc private func switchesAction() {
 
         if controller.renderer.dropZone.isVisible {
-            print("Closing drop zone...")
             controller.renderer.dropZone.close()
         } else {
-            print("Opening drop zone...")
             controller.renderer.dropZone.open(type: .CART, delay: 0.25)
         }
     }
