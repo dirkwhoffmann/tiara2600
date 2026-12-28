@@ -30,10 +30,10 @@ using namespace corelib;
 //
 
 // Version number
-static constexpr int VER_MAJOR      = 0;
-static constexpr int VER_MINOR      = 1;
+static constexpr int VER_MAJOR      = 1;
+static constexpr int VER_MINOR      = 0;
 static constexpr int VER_SUBMINOR   = 0;
-static constexpr int VER_BETA       = 0;
+static constexpr int VER_BETA       = 1;
 
 // Snapshot version number
 static constexpr int SNP_MAJOR      = 0;

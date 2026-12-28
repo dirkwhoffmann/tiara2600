@@ -39,7 +39,6 @@ class AudioInspector: Inspector {
     @IBOutlet weak var aud0WaveformView: WaveformView!
     @IBOutlet weak var aud1WaveformView: WaveformView!
 
-    @IBOutlet weak var sidWaveformSource: NSPopUpButton!
     @IBOutlet weak var sidAudioBufferLevel: NSLevelIndicator!
     @IBOutlet weak var sidAudioBufferLevelText: NSTextField!
     @IBOutlet weak var sidBufferUnderflows: NSTextField!
