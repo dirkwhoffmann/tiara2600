@@ -645,7 +645,7 @@ testCartridges()
     {
         using retro::vault::CartDetector;
 
-        struct { CartType type; isize kb; std::vector<u8> code; } list[] = {
+        struct { CartType type; isize kb; std::vector<u8> code; } types[] = {
 
             { CartType::A26_0FA0, 8,  { 0x2C, 0xA0, 0x0F, 0x2C, 0xC0, 0x0F } },
             { CartType::A26_E7,   8,  { 0xAD, 0xE4, 0xFF, 0xAD, 0xE7, 0xFF } },
@@ -658,7 +658,7 @@ testCartridges()
             { CartType::A26_FA2,  32, { } }
         };
 
-        for (auto &it : list) {
+        for (auto &it : types) {
 
             // Endless loop in each 1 KB block. Everything behind 29 KB is empty
             std::vector<u8> image(it.kb * 1024);
@@ -677,7 +677,7 @@ testCartridges()
             for (isize i = 0; i < 1000; i++) a.atari.executeCycle();
 
             // Put the cartridge into a state that differs from the initial one
-            for (u16 addr : { 0x003E, 0x0FA0, 0x1000, 0x1FE5, 0x1FE9, 0x1FF6 }) a.atari.mem.poke(addr, 0x41);
+            for (int addr : { 0x003E, 0x0FA0, 0x1000, 0x1FE5, 0x1FE9, 0x1FF6 }) a.atari.mem.poke(u16(addr), 0x41);
 
             auto snapshot = a.atari.takeSnapshot(Compressor::NONE);
             b.atari.loadSnapshot(*snapshot);
@@ -711,7 +711,7 @@ testCartridges()
         if (second) rom[0x1FFD] = 0xF0;
         cart = Cartridge::make(CartType::A26_F8, rom);
         cart->reset();
-        EXPECT(cart->getBank() == second);
+        EXPECT(cart->getBank() == isize(second));
     }
 
     // Snapshots and clones contain the RAM and the selected bank
@@ -1657,7 +1657,7 @@ testLogicAnalyzer()
 
         // Probes
         equal &= it.values[0] == it.state.intim;
-        equal &= it.values[1] == (it.hpos < 68);
+        equal &= it.values[1] == (it.hpos < 68 ? 1 : 0);
         equal &= it.values[2] == -1 && it.values[3] == -1;
 
         // Only write accesses reach a TIA register
@@ -1974,7 +1974,7 @@ testRegisterGuards()
 
     // A value can be forced, no matter if the register is locked or not
     set(Opt::TIA_REG_LOCK, bit(TIA_CXCLR));
-    for (u8 value : { 0x24, 0x42 }) {
+    for (auto value : { u8(0x24), u8(0x42) }) {
 
         t.forceRegister(TIA_COLUBK, value);
         EXPECT(t.get(Opt::TIA_REG_LOCK) == (bit(TIA_COLUBK) | bit(TIA_CXCLR)));

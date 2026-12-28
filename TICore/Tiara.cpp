@@ -1445,6 +1445,12 @@ CPUDebuggerAPI::disassemble(u16 addr, const string &fmt, const DasmStyle &style,
 }
 
 string
+CPUDebuggerAPI::disassemble(u16 addr, const string &fmt, DasmNumbers numbers, isize *len) const
+{
+    return disassemble(addr, fmt, cpu->dasmStyle(numbers), len);
+}
+
+string
 CPUDebuggerAPI::disassembleRecorded(isize nr, const string &fmt, isize *len) const
 {
     checkDisassemblyFormat(fmt);
@@ -1466,6 +1472,12 @@ CPUDebuggerAPI::disassembleRecorded(isize nr, const string &fmt, const DasmStyle
     if (len) *len = length;
 
     return result;
+}
+
+string
+CPUDebuggerAPI::disassembleRecorded(isize nr, const string &fmt, DasmNumbers numbers, isize *len) const
+{
+    return disassembleRecorded(nr, fmt, cpu->dasmStyle(numbers), len);
 }
 
 
@@ -1929,31 +1941,39 @@ RemoteManagerAPI::getCachedInfo() const
 string
 RetroShellAPI::text() const
 {
-    return retroShell->text();
+    emu->suspend();
+    string result = retroShell->text();
+    emu->resume();
+
+    return result;
 }
 
 isize
 RetroShellAPI::cursorRel()
 {
-    return retroShell->cursorRel();
+    emu->suspend();
+    isize result = retroShell->cursorRel();
+    emu->resume();
+
+    return result;
 }
 
 void
 RetroShellAPI::press(RSKey key, bool shift)
 {
-    retroShell->press(key, shift);
+    emu->put(Command(Cmd::RSH_PRESS_KEY, i64(key), i64(shift)));
 }
 
 void
 RetroShellAPI::press(char c)
 {
-    retroShell->press(c);
+    emu->put(Cmd::RSH_PRESS_CHAR, i64(c));
 }
 
 void
 RetroShellAPI::press(const string &s)
 {
-    retroShell->press(s);
+    emu->put(Cmd::RSH_PRESS_TEXT, s);
 }
 
 void
@@ -1977,7 +1997,7 @@ RetroShellAPI::execScript(const string &contents)
 void
 RetroShellAPI::setStream(std::ostream &os)
 {
-    retroShell->setStream(os);
+    emu->call([&] { retroShell->setStream(os); });
 }
 
 
