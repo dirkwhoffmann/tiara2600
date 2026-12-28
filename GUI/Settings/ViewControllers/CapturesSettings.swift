@@ -41,7 +41,7 @@ class CapturesSettingsViewController: SettingsViewController {
         snapshotsCompressorPopup.selectItem(withTag: pref.snapshotCompressorIntValue)
         snapshotsAutoDelete.state = pref.snapshotAutoDelete ? .on : .off
 
-        let limit = "Each window keeps up to \(MyDocument.maxSnapshots) snapshots in memory. "
+        let limit = "Each virtual machine stores up to \(MyDocument.maxSnapshots) snapshots. "
         snapshotHelp.stringValue = limit + (pref.snapshotAutoDelete
             ? "The oldest is deleted automatically once the limit is reached."
             : "Manual deletion is required to add another.")

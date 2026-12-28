@@ -52,11 +52,11 @@ class MyDocument: NSDocument {
      */
     private var loadingRVM = false
 
-    // Snapshot storage
-    private(set) var snapshots = ManagedArray<MediaFileProxy>(maxSize: 512 * 1024 * 1024)
+    // The maximum number of snapshots an RVM keeps
+    static var maxSnapshots: Int { AtariProxy.maxSnapshots }
 
-    // Number of snapshots the user can take before the storage is full
-    static let maxSnapshots = 16
+    // The snapshots stored in the RVM, oldest first
+    var snapshots: [RVMSnapshot] { rvm?.snapshots ?? [] }
 
     //
     // Initializing
@@ -330,5 +330,102 @@ class MyDocument: NSDocument {
         if let url = fileURL {
             fileModificationDate = (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
         }
+    }
+
+    //
+    // Handling snapshots
+    //
+
+    /* Snapshots and screenshots are stored in the RVM. Returns false and
+     * tells the user why if this machine has none (or none it may write to).
+     * 'items' names what is stored (e.g., "snapshots").
+     */
+    func checkRVM(writable: Bool, for items: String) -> Bool {
+
+        if rvm == nil {
+
+            showAlert(.noRVM, what: "\(items.capitalized) are stored in the virtual machine file. " +
+                      "Save the machine first.")
+            return false
+        }
+        if writable && rvm!.isReadOnly {
+
+            showAlert(.noRVM, what: "\(items.capitalized) are stored in the virtual machine file, " +
+                      "which is read-only. Save the machine under a new name to get a " +
+                      "file that can store \(items).")
+            return false
+        }
+        return true
+    }
+
+    // Saves a snapshot into the RVM. The emulator thread does the work.
+    func takeSnapshot() {
+
+        guard checkRVM(writable: true, for: "snapshots"), let emu = emu else { return }
+
+        // A full RVM loses its oldest snapshot. Ask first if the preferences say so.
+        if snapshots.count >= MyDocument.maxSnapshots && !pref.snapshotAutoDelete {
+
+            showAlert(.cantSaveSnapshot, what: "The snapshot storage is full. " +
+                      "Delete snapshots in the snapshot browser or enable " +
+                      "auto-deletion in the settings.")
+            return
+        }
+
+        // The emulator thread does the work and reports completion (see snapshotDidSave)
+        emu.atari.saveSnapshotAsync(pref.snapshotCompressor)
+    }
+
+    // Called by the controller when the core has finished saving a snapshot
+    func snapshotDidSave(error: AppError?) {
+
+        // Every snapshot that goes into the RVM counts, wherever it comes from
+        if let error = error {
+            showAlert(.cantSaveSnapshot, what: error.what, async: true)
+        } else {
+            parent.renderer.flash()
+        }
+
+        parent.toolbar.validateVisibleItems()
+    }
+
+    // Deletes a snapshot from the RVM
+    func removeSnapshot(_ snapshot: RVMSnapshot) throws {
+
+        guard let emu = emu else { return }
+
+        defer { refreshRVM() }
+        try emu.atari.removeSnapshot(uuid: snapshot.uuid)
+    }
+
+    func restoreSnapshot(_ snapshot: RVMSnapshot) throws {
+
+        try emu?.atari.loadSnapshot(url: snapshot.url)
+    }
+
+    //
+    // Handling screenshots
+    //
+
+    // The screenshots stored in the RVM, oldest first
+    var screenshots: [RVMScreenshot] { rvm?.screenshots ?? [] }
+
+    // Saves a screenshot into the RVM
+    func saveScreenshot(_ screenshot: Screenshot) throws {
+
+        guard rvm != nil, let emu = emu else { return }
+        guard let data = screenshot.data else { throw AppError(what: "Failed to encode the screenshot.") }
+
+        defer { refreshRVM() }
+        screenshot.uuid = try emu.atari.saveScreenshot(data: data, extension: screenshot.fileExtension)
+    }
+
+    // Deletes a screenshot from the RVM
+    func removeScreenshot(uuid: String) throws {
+
+        guard rvm != nil, let emu = emu else { return }
+
+        defer { refreshRVM() }
+        try emu.atari.removeScreenshot(uuid: uuid)
     }
 }

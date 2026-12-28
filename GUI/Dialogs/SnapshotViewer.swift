@@ -32,8 +32,11 @@ class SnapshotViewer: DialogController {
     var lastItem: Int { return numItems - 1 }
     var empty: Bool { return numItems == 0 }
 
-    override func windowWillLoad() {
-   
+    // The snapshots of the document's RVM, oldest first
+    func snapshot(at index: Int) -> RVMSnapshot? {
+
+        let snapshots = myDocument.snapshots
+        return snapshots.indices.contains(index) ? snapshots[index] : nil
     }
     
     override func sheetDidShow() {
@@ -53,24 +56,20 @@ class SnapshotViewer: DialogController {
         moveDown.isEnabled = currentItem > 0
         nr.stringValue = "Snapshot \(currentItem + 1) / \(numItems)"
 
-        if let snapshot = myDocument.snapshots.element(at: currentItem) {
-            let takenAt = snapshot.timeStamp
-            let compressed = snapshot.compressed ? "(Compressed)" : ""
-            text1.stringValue = "Taken at " + timeInfo(time: takenAt)
-            text2.stringValue = Date.elapsed(time: takenAt)
-            text3.stringValue = "\(snapshot.size / 1024) KB " + compressed
+        if let snapshot = snapshot(at: currentItem) {
+            text1.stringValue = "Taken at " + timeInfo(date: snapshot.date)
+            text2.stringValue = Date.elapsed(time: time_t(snapshot.date.timeIntervalSince1970))
+            text3.stringValue = "\(snapshot.size / 1024) KB"
             message.stringValue = ""
         } else {
             nr.stringValue = "No snapshots taken"
             message.stringValue = ""
         }
 
-        let MB = 1024 * 1024
-        let fill = myDocument.snapshots.fill 
-        let size = myDocument.snapshots.used / MB
-        let max = myDocument.snapshots.maxSize / MB
-        indicator.doubleValue = fill
-        indicatorText.stringValue = "\(size) MB / \(max) MB"
+        let count = myDocument.snapshots.count
+        let max = MyDocument.maxSnapshots
+        indicator.doubleValue = 100.0 * Double(count) / Double(max)
+        indicatorText.stringValue = "\(count) / \(max)"
 
         text1.isHidden  = empty
         text2.isHidden  = empty
@@ -135,17 +134,24 @@ class SnapshotViewer: DialogController {
 
     @IBAction func trashAction(_ sender: NSButton!) {
 
-        myDocument.snapshots.remove(at: currentItem)
-        updateCarousel()
+        if let snapshot = snapshot(at: currentItem) {
+
+            do {
+                try myDocument.removeSnapshot(snapshot)
+            } catch {
+                parent.showAlert(.cantSaveSnapshot, error: error, window: window)
+            }
+        }
+        updateCarousel(goto: currentItem, animated: false)
     }
 
     @IBAction func revertAction(_ sender: NSButton!) {
 
         do {
-            try parent.restoreSnapshot(item: currentItem)
+            if let snapshot = snapshot(at: currentItem) { try myDocument.restoreSnapshot(snapshot) }
             hideSheet()
         } catch {
-            NSSound.beep()
+            parent.showAlert(.cantRestore, error: error, window: window)
         }
     }
         
@@ -187,7 +193,7 @@ extension SnapshotViewer: iCarouselDataSource, iCarouselDelegate {
         let w = h * 4 / 3
         let itemView = NSImageView(frame: CGRect(x: 0, y: 0, width: w, height: h))
         
-        itemView.image = myDocument.snapshots.element(at: index)?.previewImage?.roundCorners()
+        itemView.image = snapshot(at: index)?.previewImage?.roundCorners()
         
         /*
         itemView.wantsLayer = true

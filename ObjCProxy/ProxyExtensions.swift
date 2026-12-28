@@ -101,13 +101,6 @@ extension EmulatorProxy {
         exportConfig(url, exception: exception)
         if exception.fault != nil { throw AppError(exception) }
     }
-
-    func flash(_ proxy: MediaFileProxy) throws {
-
-        let exception = ExceptionWrapper()
-        flash(proxy, exception: exception)
-        if exception.fault != nil { throw AppError(exception) }
-    }
 }
 
 extension AtariProxy {
@@ -117,6 +110,13 @@ extension AtariProxy {
 
         let exc = ExceptionWrapper()
         loadVm(url, exception: exc)
+        if exc.fault != nil { throw AppError(exc) }
+    }
+
+    func loadSnapshot(url: URL) throws {
+
+        let exc = ExceptionWrapper()
+        loadSnapshot(from: url, exception: exc)
         if exc.fault != nil { throw AppError(exc) }
     }
 

@@ -251,29 +251,14 @@ extension MyController: NSMenuItemValidation {
     
     @IBAction func takeSnapshotAction(_ sender: Any!) {
 
-        // A full storage loses its oldest snapshot, if the preferences allow it
-        let full = mydocument.snapshots.count >= MyDocument.maxSnapshots
-
-        if full && !pref.snapshotAutoDelete {
-
-            showAlert(.cantSaveSnapshot, what: "The snapshot storage is full. " +
-                      "Delete snapshots in the snapshot browser or enable " +
-                      "auto-deletion in the settings.")
-            return
-        }
-
-        if let snapshot = emu?.atari.takeSnapshot(pref.snapshotCompressor) {
-
-            while mydocument.snapshots.count >= MyDocument.maxSnapshots {
-                mydocument.snapshots.remove(at: 0)
-            }
-            mydocument.snapshots.append(snapshot, size: snapshot.size)
-            renderer.flash()
-        }
+        // The flash comes when the snapshot has been saved (see snapshotDidSave)
+        mydocument.takeSnapshot()
     }
     
     @IBAction func restoreSnapshotAction(_ sender: Any!) {
         
+        guard mydocument.checkRVM(writable: false, for: "snapshots") else { return }
+
         do {
             try restoreLatestSnapshot()
         } catch {
@@ -283,6 +268,8 @@ extension MyController: NSMenuItemValidation {
     
     @IBAction func browseSnapshotsAction(_ sender: Any!) {
         
+        guard mydocument.checkRVM(writable: false, for: "snapshots") else { return }
+
         if snapshotBrowser == nil {
             snapshotBrowser = SnapshotViewer(with: self, nibName: "SnapshotViewer")
         }
@@ -290,6 +277,8 @@ extension MyController: NSMenuItemValidation {
     }
     
     @IBAction func takeScreenshotAction(_ sender: Any!) {
+
+        guard mydocument.checkRVM(writable: true, for: "screenshots") else { return }
 
         // Take screenshot
         guard let screen = renderer.canvas.screenshot(source: pref.screenshotSource,
@@ -304,14 +293,21 @@ extension MyController: NSMenuItemValidation {
         // Convert to Screenshot object
         let screenshot = Screenshot(screen: screen, format: pref.screenshotFormat)
 
-        // Save to disk
-        try? screenshot.save()
-        
+        // Save into the RVM
+        do {
+            try mydocument.saveScreenshot(screenshot)
+        } catch {
+            showAlert(.cantSaveScreenshot, error: error)
+            return
+        }
+
         // Create a visual effect
         renderer.flash()
     }
     
     @IBAction func browseScreenshotsAction(_ sender: Any!) {
+
+        guard mydocument.checkRVM(writable: false, for: "screenshots") else { return }
 
         if screenshotBrowser == nil {
             screenshotBrowser = ScreenshotViewer(with: self, nibName: "ScreenshotViewer")

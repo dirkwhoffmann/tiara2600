@@ -93,10 +93,10 @@ extension FileType {
     }
 
     static var all: [FileType] {
-        return [ .SNAPSHOT, .SCRIPT, .CART ]
+        return [ .SCRIPT, .CART ]
     }
 
     static var draggable: [FileType] {
-        return [ .SNAPSHOT, .SCRIPT, .CART ]
+        return [ .SCRIPT, .CART ]
     }
 }

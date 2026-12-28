@@ -238,7 +238,6 @@ NS_SWIFT_UI_ACTOR
 - (BOOL)isRom:(NSURL *)url;
 
 
-- (void)flash:(MediaFileProxy *)container exception:(ExceptionWrapper *)ex;
 
 @end
 
@@ -326,7 +325,7 @@ NS_SWIFT_UI_ACTOR
 - (NSString *)saveScreenshot:(NSData *)data extension:(NSString *)ext exception:(ExceptionWrapper *)ex;
 - (void)removeScreenshot:(NSString *)uuid exception:(ExceptionWrapper *)ex;
 
-- (MediaFileProxy *)takeSnapshot:(Compressor)compressor;
+- (void)loadSnapshotFromUrl:(NSURL *)url exception:(ExceptionWrapper *)ex;
 
 @end
 
@@ -630,17 +629,13 @@ NS_SWIFT_UI_ACTOR
 
 @end
 
-/* A file the GUI handles: a snapshot (kept in memory), or a cartridge or a
- * script (kept as a path and the file's contents).
+/* A file the GUI handles: a cartridge or a script (kept as a path and the
+ * file's contents).
  */
-@interface MediaFileProxy : Proxy
-{
-    NSImage *preview;
-}
+@interface MediaFileProxy : Proxy { }
 
 + (FileType) typeOfUrl:(NSURL *)url;
 
-+ (instancetype)make:(void *)snapshot;
 + (instancetype)makeWithFile:(NSString *)path exception:(ExceptionWrapper *)ex;
 + (instancetype)makeWithFile:(NSString *)path type:(FileType)t exception:(ExceptionWrapper *)ex;
 + (instancetype)makeWithBuffer:(const void *)buf length:(NSInteger)len type:(FileType)t exception:(ExceptionWrapper *)ex;
@@ -650,11 +645,7 @@ NS_SWIFT_UI_ACTOR
 @property (readonly, strong) NSData *data;
 @property (readonly) u64 fnv;
 @property (readonly) NSInteger size;
-@property (readonly) BOOL compressed;
 
 - (void)writeToFile:(NSString *)path exception:(ExceptionWrapper *)ex;
-
-@property (readonly, strong) NSImage *previewImage;
-@property (readonly) time_t timeStamp;
 
 @end

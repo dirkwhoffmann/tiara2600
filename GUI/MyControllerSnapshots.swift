@@ -7,20 +7,14 @@
 // See https://www.gnu.org for license information
 // -----------------------------------------------------------------------------
 
-// import Foundation
-
 extension MyController {
 
-    func restoreSnapshot(item: Int) throws {
-        
-        if let snapshot = mydocument.snapshots.element(at: item) {
-            try emu?.flash(snapshot)
-        }
-    }
-    
     func restoreLatestSnapshot() throws {
-        
-        let count = mydocument!.snapshots.count
-        if count > 0 { try restoreSnapshot(item: count - 1) }
+
+        if let latest = mydocument.snapshots.last {
+            try mydocument.restoreSnapshot(latest)
+        } else {
+            NSSound.beep()
+        }
     }
 }

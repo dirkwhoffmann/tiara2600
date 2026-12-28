@@ -87,9 +87,6 @@ class MediaManager {
             do {
                 switch type {
 
-                case .SNAPSHOT:
-                    return try MediaFileProxy.make(with: newUrl, type: .SNAPSHOT)
-
                 case .SCRIPT:
                     return try MediaFileProxy.make(with: newUrl, type: .SCRIPT)
 
@@ -146,9 +143,6 @@ class MediaManager {
 
             switch file.type {
 
-            case .SNAPSHOT:
-                document.snapshots.append(file, size: file.size)
-
             case .CART:
                 MediaManager.noteNewRecentlyAtachedCartridgeURL(url)
 
@@ -168,12 +162,6 @@ class MediaManager {
 
             switch proxy.type {
 
-            case .SNAPSHOT:
-
-                loginfo(.media, "Snapshot")
-                try emu.flash(proxy)
-                loginfo(.media, "Snapshot flashed")
-
             case .CART:
 
                 loginfo(.media, "CART")
@@ -189,35 +177,6 @@ class MediaManager {
             }
         }
     }
-
-    /*
-    func flashMedia(proxy: MediaFileProxy, options: [Option] = []) throws {
-
-        if let emu = emu {
-
-            switch proxy.type {
-
-            case .SNAPSHOT:
-
-                loginfo(.media, "Snapshot")
-                try emu.flash(proxy)
-
-            case .CART:
-
-                loginfo(.media, "CART")
-                // try emu.expansionport.attachCartridge(proxy, reset: true)
-
-            case .SCRIPT:
-
-                loginfo(.media, "Script")
-                console.runScript(script: proxy)
-
-            default:
-                break
-            }
-        }
-    }
-    */
 
     //
     // Exporting

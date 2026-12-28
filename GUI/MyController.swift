@@ -416,6 +416,9 @@ extension MyController {
             refreshStatusBar()
             myAppDelegate.settingsController?.refresh()
 
+        case .SNAPSHOT_SAVED:
+            mydocument.snapshotDidSave(error: exception.map { AppError($0) })
+
         case .HIBERNATED:
             mydocument.hibernateDidFinish(error: exception.map { AppError($0) })
 
@@ -434,8 +437,7 @@ extension MyController {
             warn("The command queue is full. Commands are dropped.")
 
         // Messages the GUI does not need to react to
-        case .NONE, .EOL_REACHED, .EOF_REACHED, .RSH_SWITCH, .RSH_DONE, .MON_SETTING,
-                .SNAPSHOT_SAVED:
+        case .NONE, .EOL_REACHED, .EOF_REACHED, .RSH_SWITCH, .RSH_DONE, .MON_SETTING:
             break
 
         case .SHADER_SETTING:

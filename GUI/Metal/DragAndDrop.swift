@@ -121,11 +121,6 @@ extension MetalView {
                 
                 attachCartridge(url: url)
                 
-            case .SNAPSHOT:
-                
-                try parent.mm.addMedia(url: url, allowedTypes: [type])
-                try parent.emu?.runAsync()
-                
             case .SCRIPT:
                 
                 try parent.mm.addMedia(url: url, allowedTypes: [type])

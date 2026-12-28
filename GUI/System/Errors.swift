@@ -57,7 +57,9 @@ enum Failure {
     case cantRestore
     case cantRun
     case cantSaveRoms
+    case cantSaveScreenshot
     case cantSaveSnapshot
+    case noRVM
     case noMetalSupport
     case unknown
 
@@ -122,8 +124,14 @@ enum Failure {
         case .cantSaveRoms:
             return "Failed to save Roms."
 
+        case .cantSaveScreenshot:
+            return "Failed to save screenshot."
+
         case .cantSaveSnapshot:
             return "Failed to save snapshot."
+
+        case .noRVM:
+            return "This function requires a saved virtual machine."
 
         case .noMetalSupport:
             return "No suitable GPU hardware found."

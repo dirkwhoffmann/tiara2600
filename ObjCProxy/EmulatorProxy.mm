@@ -548,18 +548,6 @@ static void forwardMessage(const void *context, Message msg, std::exception_ptr 
     return [MediaFileProxy typeOfUrl:url] == FileType::CART;
 }
 
-- (void)flash:(MediaFileProxy *)proxy exception:(ExceptionWrapper *)ex
-{
-    try {
-
-        // Snapshots are the only files that can be flashed
-        if (proxy.type == FileType::SNAPSHOT) {
-            [self emu]->atari.loadSnapshot(*(Snapshot *)proxy->obj);
-        }
-    }
-    catch (tiara::Error &error) { [ex save:error]; }
-}
-
 - (void)putAsync:(Cmd)type
 {
     [self emu]->putAsync(type, 0);
@@ -902,9 +890,10 @@ static void forwardMessage(const void *context, Message msg, std::exception_ptr 
     catch (const std::exception &error) { [ex save:error]; }
 }
 
-- (MediaFileProxy *)takeSnapshot:(Compressor)compressor
+- (void)loadSnapshotFromUrl:(NSURL *)url exception:(ExceptionWrapper *)ex
 {
-    return [MediaFileProxy make:[self atari]->takeSnapshot(compressor).release()];
+    try { [self atari]->loadSnapshot(fs::path([url fileSystemRepresentation])); }
+    catch (const std::exception &error) { [ex save:error]; }
 }
 
 @end
@@ -1858,16 +1847,6 @@ static NSString *padded(const string &dump, isize pad)
 @synthesize url;
 @synthesize data;
 
-- (Snapshot *)snapshot
-{
-    return (Snapshot *)obj;
-}
-
-- (void)dealloc
-{
-    delete [self snapshot];
-}
-
 + (FileType)typeOfUrl:(NSURL *)url
 {
     if (!url) return FileType::UNKNOWN;
@@ -1888,14 +1867,6 @@ static NSString *padded(const string &dump, isize pad)
     return self;
 }
 
-+ (instancetype)make:(void *)snapshot
-{
-    if (!snapshot) return nil;
-    MediaFileProxy *proxy = [[self alloc] initWithType:FileType::SNAPSHOT];
-    proxy->obj = snapshot;
-    return proxy;
-}
-
 + (instancetype)makeWithFile:(NSString *)path
                    exception:(ExceptionWrapper *)ex
 {
@@ -1913,10 +1884,6 @@ static NSString *padded(const string &dump, isize pad)
         if (!fs::is_regular_file(fspath)) throw IOError(IOError::FILE_NOT_FOUND, fspath);
 
         switch (type) {
-
-            case FileType::SNAPSHOT:
-
-                return [self make:new Snapshot(fspath)];
 
             case FileType::CART:
             case FileType::SCRIPT:
@@ -1947,10 +1914,6 @@ static NSString *padded(const string &dump, isize pad)
 
         switch (type) {
 
-            case FileType::SNAPSHOT:
-
-                return [self make:new Snapshot((const u8 *)buf, len)];
-
             case FileType::SCRIPT:
             {
                 MediaFileProxy *proxy = [[self alloc] initWithType:type];
@@ -1971,70 +1934,23 @@ static NSString *padded(const string &dump, isize pad)
 
 - (u64)fnv
 {
-    if ([self snapshot]) return [self snapshot]->fnv64();
     return data ? utl::Hashable::fnv64((const u8 *)data.bytes, (isize)data.length) : 0;
 }
 
 - (NSInteger)size
 {
-    if ([self snapshot]) return [self snapshot]->getSize();
     return data ? (NSInteger)data.length : 0;
-}
-
-- (BOOL)compressed
-{
-    return [self snapshot] ? [self snapshot]->isCompressed() : NO;
 }
 
 - (void)writeToFile:(NSString *)path exception:(ExceptionWrapper *)ex
 {
     try {
 
-        if ([self snapshot]) {
-            [self snapshot]->writeToFile(fs::path([path fileSystemRepresentation]));
-        } else if (data && ![data writeToFile:path atomically:YES]) {
+        if (data && ![data writeToFile:path atomically:YES]) {
             throw IOError(IOError::FILE_CANT_WRITE, fs::path([path fileSystemRepresentation]));
         }
     }
     catch (tiara::Error &err) { [ex save:err]; }
-}
-
-- (NSImage *)previewImage
-{
-    // Return cached image (if any)
-    if (preview) { return preview; }
-
-    // Only snapshots have a preview image
-    if (![self snapshot]) { return nil; }
-
-    // Get dimensions and data
-    auto size = [self snapshot]->previewImageSize();
-    auto pixels = (unsigned char *)[self snapshot]->previewImageData();
-
-    // Create preview image
-    if (pixels) {
-
-        NSBitmapImageRep *rep = [[NSBitmapImageRep alloc]
-                                 initWithBitmapDataPlanes: &pixels
-                                 pixelsWide:size.first
-                                 pixelsHigh:size.second
-                                 bitsPerSample:8
-                                 samplesPerPixel:4
-                                 hasAlpha:true
-                                 isPlanar:false
-                                 colorSpaceName:NSCalibratedRGBColorSpace
-                                 bytesPerRow:4*size.first
-                                 bitsPerPixel:32];
-
-        preview = [[NSImage alloc] initWithSize:[rep size]];
-        [preview addRepresentation:rep];
-    }
-    return preview;
-}
-
-- (time_t)timeStamp
-{
-    return [self snapshot] ? [self snapshot]->timestamp() : 0;
 }
 
 @end
