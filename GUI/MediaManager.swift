@@ -177,7 +177,7 @@ class MediaManager {
             case .CART:
 
                 loginfo(.media, "CART")
-                emu.cartPort.attachCartridge(proxy, reset: true)
+                if let url = proxy.url { try emu.cartPort.attachCartridge(url, reset: true) }
 
             case .SCRIPT:
 

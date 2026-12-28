@@ -57,6 +57,7 @@ NS_SWIFT_UI_ACTOR
 @class MyController;
 @class RemoteManagerProxy;
 @class RetroShellProxy;
+@class RVMProxy;
 @class TIAProxy;
 @class VideoPortProxy;
 @class XRayProxy;
@@ -313,6 +314,17 @@ NS_SWIFT_UI_ACTOR
 - (EventSlotInfo)cachedSlotInfo:(NSInteger)slot;
 @property NSInteger autoInspectionMask;
 
+// The RVM the machine is stored in (a copy of its details), or nil
+@property (readonly) RVMProxy *rvm;
+- (BOOL)isWorkspaceOption:(NSInteger)opt;
+- (void)loadVm:(NSURL *)url exception:(ExceptionWrapper *)ex;
+- (void)saveVmAsAsync:(NSURL *)url NS_SWIFT_NAME(saveVmAsAsync(_:));
+- (void)saveSnapshotAsync:(Compressor)c;
+- (void)removeSnapshot:(NSString *)uuid exception:(ExceptionWrapper *)ex;
+// The number of snapshots an RVM keeps (the GUI leaves the core's default)
+@property (class, readonly) NSInteger maxSnapshots;
+- (NSString *)saveScreenshot:(NSData *)data extension:(NSString *)ext exception:(ExceptionWrapper *)ex;
+- (void)removeScreenshot:(NSString *)uuid exception:(ExceptionWrapper *)ex;
 
 - (MediaFileProxy *)takeSnapshot:(Compressor)compressor;
 
@@ -463,7 +475,6 @@ NS_SWIFT_UI_ACTOR
 @property (readonly) CartController controller;
 
 - (void)attachCartridge:(NSURL *)url reset:(BOOL)reset exception:(ExceptionWrapper *)ex;
-- (void)attachCartridge:(MediaFileProxy *)proxy reset:(BOOL)reset;
 - (void)attachTestCartridge;
 - (void)detachCartridge;
 
@@ -588,6 +599,37 @@ NS_SWIFT_UI_ACTOR
 
 @end
 
+/* The details of an RVM: its path and a copy of its manifest. The object does
+ * not change when the RVM is written later. The machine's RVM is described by
+ * AtariProxy.rvm, any other RVM by openWithUrl.
+ */
+@interface RVMProxy : Proxy { }
+
++ (instancetype)openWithUrl:(NSURL *)url exception:(ExceptionWrapper *)ex;
+
+@property (readonly) NSURL *url;
+@property (readonly) NSURL *workspaceUrl;
+@property (readonly) NSURL *mediaUrl;
+@property (readonly) NSURL *screenshotUrl;
+@property (readonly) NSString *name;
+@property (readonly) BOOL isAtari2600;
+@property (readonly) BOOL isReadOnly;
+
+// Snapshots, newest first
+@property (readonly) NSInteger snapshotCount;
+- (NSString *)snapshotUuid:(NSInteger)nr;
+- (NSDate *)snapshotDate:(NSInteger)nr;
+- (NSURL *)snapshotUrl:(NSInteger)nr;
+- (NSURL *)snapshotPreviewUrl:(NSInteger)nr;
+
+// Screenshots, newest first
+@property (readonly) NSInteger screenshotCount;
+- (NSString *)screenshotUuid:(NSInteger)nr;
+- (NSDate *)screenshotDate:(NSInteger)nr;
+- (NSURL *)screenshotFileUrl:(NSInteger)nr;
+
+@end
+
 /* A file the GUI handles: a snapshot (kept in memory), or a cartridge or a
  * script (kept as a path and the file's contents).
  */
@@ -602,7 +644,6 @@ NS_SWIFT_UI_ACTOR
 + (instancetype)makeWithFile:(NSString *)path exception:(ExceptionWrapper *)ex;
 + (instancetype)makeWithFile:(NSString *)path type:(FileType)t exception:(ExceptionWrapper *)ex;
 + (instancetype)makeWithBuffer:(const void *)buf length:(NSInteger)len type:(FileType)t exception:(ExceptionWrapper *)ex;
-+ (instancetype)makeWithTiara:(EmulatorProxy *)proxy;
 
 @property (readonly) FileType type;
 @property (readonly, strong) NSURL *url;

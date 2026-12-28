@@ -110,6 +110,51 @@ extension EmulatorProxy {
     }
 }
 
+extension AtariProxy {
+
+    // Loads an RVM, which becomes the machine's RVM
+    func loadVm(url: URL) throws {
+
+        let exc = ExceptionWrapper()
+        loadVm(url, exception: exc)
+        if exc.fault != nil { throw AppError(exc) }
+    }
+
+    func removeSnapshot(uuid: String) throws {
+
+        let exc = ExceptionWrapper()
+        removeSnapshot(uuid, exception: exc)
+        if exc.fault != nil { throw AppError(exc) }
+    }
+
+    // Stores an encoded image in the machine's RVM. Returns the screenshot's UUID.
+    @discardableResult
+    func saveScreenshot(data: Data, extension ext: String) throws -> String {
+
+        let exc = ExceptionWrapper()
+        let uuid = saveScreenshot(data, extension: ext, exception: exc)
+        if exc.fault != nil { throw AppError(exc) }
+        return uuid ?? ""
+    }
+
+    func removeScreenshot(uuid: String) throws {
+
+        let exc = ExceptionWrapper()
+        removeScreenshot(uuid, exception: exc)
+        if exc.fault != nil { throw AppError(exc) }
+    }
+}
+
+extension CartPortProxy {
+
+    func attachCartridge(_ url: URL, reset: Bool) throws {
+
+        let exception = ExceptionWrapper()
+        attachCartridge(url, reset: reset, exception: exception)
+        if exception.fault != nil { throw AppError(exception) }
+    }
+}
+
 extension GuardsProxy {
 
     func set(at addr: Int) throws {
@@ -235,6 +280,73 @@ extension RemoteManagerProxy {
         }
         return Symbol.get(.serverOff)
     }
+}
+
+extension RVMProxy {
+
+    // Opens an existing RVM, refusing those of other platforms
+    static func open(url: URL) throws -> RVMProxy {
+
+        let exc = ExceptionWrapper()
+        let result = RVMProxy.open(with: url, exception: exc)
+        if exc.fault != nil { throw AppError(exc) }
+        guard let rvm = result else { throw AppError(what: "Failed to open \(url.path).") }
+        if !rvm.isAtari2600 { throw AppError(what: "\(url.lastPathComponent) does not contain an Atari 2600.") }
+        return rvm
+    }
+}
+
+extension RVMProxy {
+
+    // The snapshots stored in the RVM, oldest first
+    var snapshots: [RVMSnapshot] {
+
+        var result: [RVMSnapshot] = []
+        for nr in (0..<snapshotCount).reversed() {
+            if let uuid = snapshotUuid(nr), let date = snapshotDate(nr), let url = snapshotUrl(nr) {
+                result.append(RVMSnapshot(uuid: uuid, date: date, url: url, previewUrl: snapshotPreviewUrl(nr)))
+            }
+        }
+        return result
+    }
+
+    // The screenshots stored in the RVM, oldest first
+    var screenshots: [RVMScreenshot] {
+
+        var result: [RVMScreenshot] = []
+        for nr in (0..<screenshotCount).reversed() {
+            if let uuid = screenshotUuid(nr), let date = screenshotDate(nr), let url = screenshotFileUrl(nr) {
+                result.append(RVMScreenshot(uuid: uuid, date: date, url: url))
+            }
+        }
+        return result
+    }
+}
+
+//
+// Helper types
+//
+
+// A screenshot stored in an RVM
+struct RVMScreenshot {
+
+    let uuid: String
+    let date: Date
+    let url: URL
+}
+
+// A snapshot stored in an RVM
+struct RVMSnapshot {
+
+    let uuid: String
+    let date: Date
+    let url: URL
+    let previewUrl: URL?
+
+    // Size of the snapshot file in bytes
+    var size: Int { (try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0 }
+
+    var previewImage: NSImage? { previewUrl.flatMap { NSImage(contentsOf: $0) } }
 }
 
 extension MediaFileProxy {

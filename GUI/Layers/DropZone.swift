@@ -208,9 +208,9 @@ class DropZone: Layer {
 
         switch zone {
 
-        case 0:  emu?.setSwitchAsync(.COLOR, value: val)
-        case 1:  emu?.setSwitchAsync(.DIFF_A, value: val)
-        case 2:  emu?.setSwitchAsync(.DIFF_B, value: val)
+        case 0:  controller.flipSwitch(.COLOR, value: val)
+        case 1:  controller.flipSwitch(.DIFF_A, value: val)
+        case 2:  controller.flipSwitch(.DIFF_B, value: val)
         case 3:  controller.pressButton(.SELECT)
         case 4:  controller.pressButton(.RESET)
 

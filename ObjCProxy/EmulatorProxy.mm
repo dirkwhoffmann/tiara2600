@@ -12,6 +12,7 @@
 #import "Tiara.h"
 #import "Snapshot.h"
 #import "CartDetector.h"
+#import "RVMFile.h"
 #import "utl/abilities/Hashable.h"
 #import "utl/storage/ZipArchive.h"
 
@@ -845,6 +846,62 @@ static void forwardMessage(const void *context, Message msg, std::exception_ptr 
     return [self atari]->getCachedInfo().slotInfo[slot];
 }
 
+- (RVMProxy *)rvm
+{
+    auto info = [self atari]->getRVMInfo();
+    return info ? [[RVMProxy alloc] initWith:new RVMInfo(*info)] : nil;
+}
+
+- (BOOL)isWorkspaceOption:(NSInteger)opt
+{
+    return [self atari]->isWorkspaceOption(Opt(opt));
+}
+
+- (void)loadVm:(NSURL *)url exception:(ExceptionWrapper *)ex
+{
+    try { [self atari]->loadVm([url fileSystemRepresentation]); }
+    catch (const std::exception &error) { [ex save:error]; }
+}
+
+- (void)saveVmAsAsync:(NSURL *)url
+{
+    [self atari]->saveVmAsAsync([url fileSystemRepresentation]);
+}
+
+- (void)saveSnapshotAsync:(Compressor)c
+{
+    [self atari]->saveSnapshotAsync(c);
+}
+
+- (void)removeSnapshot:(NSString *)uuid exception:(ExceptionWrapper *)ex
+{
+    try { [self atari]->removeSnapshot(utl::UUID::fromString([uuid UTF8String])); }
+    catch (const std::exception &error) { [ex save:error]; }
+}
+
++ (NSInteger)maxSnapshots
+{
+    return AtariAPI::defaultSnapshotLimit();
+}
+
+- (NSString *)saveScreenshot:(NSData *)data extension:(NSString *)ext exception:(ExceptionWrapper *)ex
+{
+    try {
+
+        auto uuid = [self atari]->saveScreenshot((const u8 *)data.bytes, isize(data.length),
+                                               [ext UTF8String]);
+        return @(uuid.toString().c_str());
+
+    } catch (const std::exception &error) { [ex save:error]; }
+    return nil;
+}
+
+- (void)removeScreenshot:(NSString *)uuid exception:(ExceptionWrapper *)ex
+{
+    try { [self atari]->removeScreenshot(utl::UUID::fromString([uuid UTF8String])); }
+    catch (const std::exception &error) { [ex save:error]; }
+}
+
 - (MediaFileProxy *)takeSnapshot:(Compressor)compressor
 {
     return [MediaFileProxy make:[self atari]->takeSnapshot(compressor).release()];
@@ -1314,12 +1371,6 @@ static NSString *padded(const string &dump, isize pad)
     catch (tiara::Error &error) { [ex save:error]; }
 }
 
-- (void)attachCartridge:(MediaFileProxy *)proxy reset:(BOOL)reset
-{
-    if (!proxy.url) return;
-    try { [self cartPort]->attachCartridge(string([proxy.url fileSystemRepresentation]), reset); } catch (tiara::Error &) { }
-}
-
 - (void)attachTestCartridge
 {
     try { [self cartPort]->attachTestCartridge(); } catch (tiara::Error &) { }
@@ -1665,6 +1716,140 @@ static NSString *padded(const string &dump, isize pad)
 
 @end
 
+@implementation RVMProxy
+
+- (RVMInfo *)info
+{
+    return (RVMInfo *)obj;
+}
+
++ (instancetype)openWithUrl:(NSURL *)url exception:(ExceptionWrapper *)ex
+{
+    using namespace retro::vault;
+
+    try {
+
+        RVMFile rvm(RVMFile::Open, [url fileSystemRepresentation]);
+        return [[self alloc] initWith:new RVMInfo { rvm.root(), rvm.getManifest() }];
+
+    } catch (const std::exception &error) { [ex save:error]; }
+    return nil;
+}
+
+- (void)dealloc
+{
+    delete [self info];
+}
+
+- (NSURL *)url
+{
+    return [NSURL fileURLWithPath:@([self info]->path.c_str())];
+}
+
+- (NSURL *)workspaceUrl
+{
+    auto path = [self info]->path / retro::vault::RVMFile::workspaceDir;
+    return [NSURL fileURLWithPath:@(path.c_str())];
+}
+
+- (NSURL *)mediaUrl
+{
+    auto path = [self info]->path / retro::vault::RVMFile::mediaDir;
+    return [NSURL fileURLWithPath:@(path.c_str())];
+}
+
+- (NSURL *)screenshotUrl
+{
+    auto path = [self info]->path / retro::vault::RVMFile::screenshotDir;
+    return [NSURL fileURLWithPath:@(path.c_str())];
+}
+
+- (NSString *)name
+{
+    return @([self info]->manifest.name.c_str());
+}
+
+- (BOOL)isAtari2600
+{
+    return [self info]->manifest.isAtari2600();
+}
+
+- (BOOL)isReadOnly
+{
+    return [self info]->manifest.isReadOnly();
+}
+
+- (NSInteger)snapshotCount
+{
+    return [self info]->manifest.numSnapshots();
+}
+
+- (const retro::vault::SnapshotInfo *)snapshotInfo:(NSInteger)nr
+{
+    return [self info]->manifest.lookupSnapshot(isize(nr));
+}
+
+- (NSString *)snapshotUuid:(NSInteger)nr
+{
+    auto *info = [self snapshotInfo:nr];
+    return info ? @(info->uuid.toString().c_str()) : nil;
+}
+
+- (NSDate *)snapshotDate:(NSInteger)nr
+{
+    auto *info = [self snapshotInfo:nr];
+    return info ? [NSDate dateWithTimeIntervalSince1970:NSTimeInterval(info->created)] : nil;
+}
+
+- (NSURL *)snapshotUrl:(NSInteger)nr
+{
+    auto *info = [self snapshotInfo:nr];
+    if (!info) return nil;
+    auto path = [self info]->path / retro::vault::RVMFile::snapshotDir / info->binary;
+    return [NSURL fileURLWithPath:@(path.c_str())];
+}
+
+- (NSURL *)snapshotPreviewUrl:(NSInteger)nr
+{
+    auto *info = [self snapshotInfo:nr];
+    if (!info || info->screenshot.empty()) return nil;
+    auto path = [self info]->path / retro::vault::RVMFile::snapshotDir / info->screenshot;
+    return [NSURL fileURLWithPath:@(path.c_str())];
+}
+
+- (NSInteger)screenshotCount
+{
+    return [self info]->manifest.numScreenshots();
+}
+
+- (const retro::vault::ScreenshotInfo *)screenshotInfo:(NSInteger)nr
+{
+    auto &list = [self info]->manifest.screenshots;
+    return nr >= 0 && nr < NSInteger(list.size()) ? &list[nr] : nullptr;
+}
+
+- (NSString *)screenshotUuid:(NSInteger)nr
+{
+    auto *info = [self screenshotInfo:nr];
+    return info ? @(info->uuid.toString().c_str()) : nil;
+}
+
+- (NSDate *)screenshotDate:(NSInteger)nr
+{
+    auto *info = [self screenshotInfo:nr];
+    return info ? [NSDate dateWithTimeIntervalSince1970:NSTimeInterval(info->created)] : nil;
+}
+
+- (NSURL *)screenshotFileUrl:(NSInteger)nr
+{
+    auto *info = [self screenshotInfo:nr];
+    if (!info) return nil;
+    auto path = [self info]->path / retro::vault::RVMFile::screenshotDir / info->file;
+    return [NSURL fileURLWithPath:@(path.c_str())];
+}
+
+@end
+
 @implementation MediaFileProxy
 {
     FileType fileType;
@@ -1777,12 +1962,6 @@ static NSString *padded(const string &dump, isize pad)
         }
     }
     catch (tiara::Error &error) { [ex save:error]; return nil; }
-}
-
-+ (instancetype)makeWithTiara:(EmulatorProxy *)proxy
-{
-    auto tiara = (Tiara *)proxy->obj;
-    return [self make:tiara->atari.takeSnapshot(utl::Compressor::RLE2).release()];
 }
 
 - (FileType)type

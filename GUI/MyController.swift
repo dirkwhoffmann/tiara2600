@@ -105,20 +105,6 @@ extension MyController {
     // Provides the undo manager
     override open var undoManager: UndoManager? { return metal.undoManager }
 
-    // Indicates if the emulator needs saving
-    var needsSaving: Bool {
-        get {
-            return document?.changeCount != 0
-        }
-        set {
-            if newValue && !pref.closeWithoutAsking {
-                document?.updateChangeCount(.changeDone)
-            } else {
-                document?.updateChangeCount(.changeCleared)
-            }
-        }
-    }
-    
     //
     // Initializing
     //
@@ -163,8 +149,9 @@ extension MyController {
         // Start receiving game pad events
         gamePadManager.registerWithBackend()
 
-        // Run the built-in test cartridge if no file is provided on startup
-        if mydocument.launchUrl == nil { emu?.cartPort.attachTestCartridge() }
+        // Start with the built-in test cartridge. A file provided on startup is
+        // processed when the emulator has been powered on (see process(message:)).
+        emu?.cartPort.attachTestCartridge()
 
         do {
             // Let the emulator throw an exception if it is not ready to power on
@@ -178,9 +165,6 @@ extension MyController {
             // Open the Rom dialog
             showSettings(pane: "Cartridge")
         }
-
-        // Add media file (if provided on startup)
-        if let url = mydocument.launchUrl { try? mm.addMedia(url: url) }
 
         // Create speed monitor
         speedometer = Speedometer()
@@ -302,12 +286,36 @@ extension MyController {
             myAppDelegate.settingsController?.refresh()
             refreshStatusBar()
 
+            // A setting of the workspace has changed (a scheme changes several)
+            if exception == nil &&
+                (msg.config.option < 0 || emu!.atari.isWorkspaceOption(Int(msg.config.option))) {
+                mydocument.noteChange()
+            }
+
         case .POWER:
 
             if value != 0 {
 
+                // The setup is complete. From now on, changes need saving.
+                mydocument.setupDidFinish()
+
                 renderer.canvas.open(delay: 2)
                 for inspector in inspectors { inspector.powerOn() }
+
+                // Process the file provided on startup
+                if let url = mydocument.launchUrl {
+
+                    mydocument.launchUrl = nil
+                    do {
+                        if url.pathExtension.lowercased() == "rvm" {
+                            try mydocument.loadRVM()
+                        } else {
+                            try mm.addMedia(url: url)
+                        }
+                    } catch {
+                        showAlert(.cantOpen(url: url), error: error, async: true)
+                    }
+                }
 
             } else {
 
@@ -319,7 +327,6 @@ extension MyController {
             myAppDelegate.updateSleepPrevention()
 
         case .RUN:
-            needsSaving = true
             jammed = false
             toolbar.updateToolbar()
             for inspector in inspectors { inspector.run() }
@@ -335,7 +342,6 @@ extension MyController {
             myAppDelegate.updateSleepPrevention()
 
         case .STEP:
-            needsSaving = true
             for inspector in inspectors { inspector.step() }
             analyzer?.step()
 
@@ -395,9 +401,10 @@ extension MyController {
 
         case .CRT_ATTACHED:
             refreshStatusBar()
+            if exception == nil { mydocument.noteChange() }
 
         case .SNAPSHOT_RESTORED:
-            // renderer.canvas.updateTextureRect()
+            if exception == nil { mydocument.noteChange() }
             refreshStatusBar()
             hideOrShowDriveMenus()
 
@@ -405,7 +412,21 @@ extension MyController {
             refreshStatusBar()
             myAppDelegate.settingsController?.refresh()
 
-        case .PORT_DEVICE, .WORKSPACE_LOADED:
+        case .PORT_DEVICE:
+            refreshStatusBar()
+            myAppDelegate.settingsController?.refresh()
+
+        case .HIBERNATED:
+            mydocument.hibernateDidFinish(error: exception.map { AppError($0) })
+
+        case .RVM_CHANGED:
+            mydocument.rvmDidChange()
+
+        case .RVM_UPDATED:
+            mydocument.refreshRVM()
+
+        case .WORKSPACE_LOADED:
+            mydocument.workspaceDidLoad()
             refreshStatusBar()
             myAppDelegate.settingsController?.refresh()
 
@@ -414,7 +435,7 @@ extension MyController {
 
         // Messages the GUI does not need to react to
         case .NONE, .EOL_REACHED, .EOF_REACHED, .RSH_SWITCH, .RSH_DONE, .MON_SETTING,
-                .SNAPSHOT_SAVED, .HIBERNATED, .RVM_CHANGED, .RVM_UPDATED:
+                .SNAPSHOT_SAVED:
             break
 
         case .SHADER_SETTING:

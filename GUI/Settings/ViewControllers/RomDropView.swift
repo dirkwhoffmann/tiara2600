@@ -71,8 +71,7 @@ class RomDropView: DropView {
 
         do {
 
-            let rom = try MediaFileProxy.make(with: url)
-            emu?.cartPort.attachCartridge(rom, reset: true)
+            try emu?.cartPort.attachCartridge(url, reset: true)
 
             return true
 

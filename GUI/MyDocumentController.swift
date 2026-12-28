@@ -14,19 +14,20 @@ class MyDocumentController: NSDocumentController {
     override func makeDocument(withContentsOf url: URL,
                                ofType typeName: String) throws -> NSDocument {
         
-        // For media files, attach the file to a new untitled document
-        if typeName != UTType.snapshot.identifier {
+        var doc: NSDocument
 
-            let doc = try super.makeUntitledDocument(ofType: typeName)
+        if typeName != UTType.rvm.identifier {
 
-            if let mydoc = doc as? MyDocument {
+            // For media files and scripts, process the file in a new untitled document
+            doc = try super.makeUntitledDocument(ofType: UTType.rvm.identifier)
 
-                mydoc.launchUrl = url
-                return mydoc
-            }
+        } else {
+
+            // For RVMs, follow the standard procedure
+            doc = try super.makeDocument(withContentsOf: url, ofType: typeName)
         }
-        
-        // For snapshot files, follow the standard procedure
-        return try super.makeDocument(withContentsOf: url, ofType: typeName)
+
+        (doc as? MyDocument)?.launchUrl = url
+        return doc
     }
 }

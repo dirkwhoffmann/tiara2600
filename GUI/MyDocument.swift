@@ -11,7 +11,7 @@ import UniformTypeIdentifiers
 
 extension UTType {
 
-    static let snapshot = UTType("de.dirkwhoffmann.retro.tiasnap")!
+    static let rvm = UTType("de.dirkwhoffmann.rvm")!
     static let retrosh = UTType("de.dirkwhoffmann.retro.retrosh")!
 }
 
@@ -30,6 +30,27 @@ class MyDocument: NSDocument {
 
     // Gateway to the core emulator
     var emu: EmulatorProxy?
+
+    /* The RVM this document is stored in (nil if it has not been saved yet).
+     * The core owns the RVM. This is a copy of its details, which is updated
+     * whenever the core has written the RVM or switched to another one (see
+     * refreshRVM). Before the emulator runs, it describes the RVM the document
+     * has been opened from (see read and loadRVM).
+     */
+    private(set) var rvm: RVMProxy?
+
+    // Resumed when the core has finished saving the machine (see save(to:))
+    private var hibernated: CheckedContinuation<AppError?, Never>?
+
+    /* Unsaved changes are recorded once the machine has been set up (see
+     * setupDidFinish). What happens before belongs to the setup.
+     */
+    private var tracksChanges = false
+
+    /* Set while the document loads its RVM. The workspace that arrives next
+     * is the stored one, not a change (see workspaceDidLoad).
+     */
+    private var loadingRVM = false
 
     // Snapshot storage
     private(set) var snapshots = ManagedArray<MediaFileProxy>(maxSize: 512 * 1024 * 1024)
@@ -68,6 +89,11 @@ class MyDocument: NSDocument {
         emu = EmulatorProxy()
     }
 
+    override class var autosavesInPlace: Bool {
+
+        return false
+    }
+
     override open func makeWindowControllers() {
         
         loginfo(.lifetime)
@@ -75,6 +101,18 @@ class MyDocument: NSDocument {
         // Create the window controller
         let controller = MyController(windowNibName: "MyDocument")
         self.addWindowController(controller)
+    }
+
+    override func canClose(withDelegate delegate: Any,
+                           shouldClose shouldCloseSelector: Selector?,
+                           contextInfo: UnsafeMutableRawPointer?) {
+
+        // Skip the "save changes?" sheet if the user opted out of it
+        if pref.closeWithoutAsking { updateChangeCount(.changeCleared) }
+
+        super.canClose(withDelegate: delegate,
+                       shouldClose: shouldCloseSelector,
+                       contextInfo: contextInfo)
     }
 
     func shutDown() {
@@ -95,16 +133,21 @@ class MyDocument: NSDocument {
 
         loginfo(.media)
 
-        launchUrl = url
-        /*
-        do {
-            try mm.addMedia(url: url, allowedTypes: FileType.draggable)
+        /* Only RVMs are opened as documents. The workspace is loaded once
+         * the emulator has powered up (see MyController).
+         */
+        if typeName == UTType.rvm.identifier {
 
-        } catch let error as AppError {
+            do {
+                let opened = try RVMProxy.open(url: url)
 
-            throw NSError(error: error)
+                // Documents are read on the main thread (concurrent reading is not enabled)
+                MainActor.assumeIsolated { rvm = opened }
+
+            } catch let error as AppError {
+                throw NSError(error: error)
+            }
         }
-        */
     }
 
     override open func revert(toContentsOf url: URL, ofType typeName: String) throws {
@@ -112,7 +155,7 @@ class MyDocument: NSDocument {
         loginfo(.media)
 
         do {
-            try mm.addMedia(url: url, allowedTypes: [.SNAPSHOT])
+            try loadRVM(url: url)
 
         } catch let error as AppError {
 
@@ -124,22 +167,168 @@ class MyDocument: NSDocument {
     // Saving
     //
 
-    override func write(to url: URL, ofType typeName: String) throws {
+    /* Save (from the menu or the "save changes?" sheet) can't write into a
+     * read-only RVM. Ask for a new location instead, as Save As does.
+     */
+    override func save(withDelegate delegate: Any?,
+                       didSave didSaveSelector: Selector?,
+                       contextInfo: UnsafeMutableRawPointer?) {
 
-        loginfo(.media)
+        if rvm?.isReadOnly == true {
+            runModalSavePanel(for: .saveAsOperation,
+                              delegate: delegate,
+                              didSave: didSaveSelector,
+                              contextInfo: contextInfo)
+        } else {
+            super.save(withDelegate: delegate,
+                       didSave: didSaveSelector,
+                       contextInfo: contextInfo)
+        }
+    }
 
-        if typeName == UTType.snapshot.identifier {
+    override func save(to url: URL, ofType typeName: String, for saveOperation: NSDocument.SaveOperationType) async throws {
 
-            if let snapshot = MediaFileProxy.make(withTiara: emu) {
+        loginfo(.media, "url = \(url)")
 
-                do {
-                    try snapshot.writeToFile(url: url)
+        guard typeName == UTType.rvm.identifier, let emu = emu else { return }
 
-                } catch let error as AppError {
-
-                    throw NSError(error: error)
-                }
+        do {
+            // A copy would leave the document's RVM behind, which the core can't do
+            if saveOperation == .saveToOperation {
+                throw AppError(what: "The machine can't be saved to a copy. Use Save As instead.")
             }
+
+            /* If the destination is the machine's RVM, the core writes into
+             * it. Otherwise (first save, Save As), it creates a new RVM, takes
+             * the snapshots and screenshots along, and switches to it. The
+             * core refuses to replace an existing item. The save panel has
+             * asked the user already, so move the item to the trash first.
+             */
+            let current = emu.atari.rvm.map { MyDocument.sameItem($0.url, url) } ?? false
+            if !current && FileManager.default.fileExists(atPath: url.path) {
+                try FileManager.default.trashItem(at: url, resultingItemURL: nil)
+            }
+
+            // The emulator thread does the work and reports completion
+            let error = await withCheckedContinuation { (continuation: CheckedContinuation<AppError?, Never>) in
+                hibernated = continuation
+                emu.atari.saveVmAsAsync(url)
+            }
+            if let error = error { throw error }
+
+        } catch let error as AppError {
+            throw NSError(error: error)
+        }
+
+        /* Let Cocoa do its bookkeeping (file URL and file identity,
+         * modification date, change count, title). Its write step is
+         * skipped, as the RVM has been written already (see writeSafely).
+         */
+        try await super.save(to: url, ofType: typeName, for: saveOperation)
+    }
+
+    // Checks if two URLs refer to the same item on disk
+    private static func sameItem(_ a: URL, _ b: URL) -> Bool {
+
+        if a.standardizedFileURL == b.standardizedFileURL { return true }
+
+        let key: Set<URLResourceKey> = [.fileResourceIdentifierKey]
+        guard let idA = try? a.resourceValues(forKeys: key).fileResourceIdentifier,
+              let idB = try? b.resourceValues(forKeys: key).fileResourceIdentifier else { return false }
+        return idA.isEqual(idB)
+    }
+
+    // The core writes RVMs in place (see save(to:ofType:for:))
+    override func writeSafely(to url: URL, ofType typeName: String, for saveOperation: NSDocument.SaveOperationType) throws {
+
+    }
+
+    // Called by the controller when the core has finished saving the machine
+    func hibernateDidFinish(error: AppError?) {
+
+        hibernated?.resume(returning: error)
+        hibernated = nil
+    }
+
+    /* Called by the controller when the core has switched to another RVM.
+     * This happens when the document is saved under a new name and when an
+     * RVM is loaded or saved in RetroShell. The document follows the core.
+     */
+    func rvmDidChange() {
+
+        if let url = emu?.atari.rvm?.url, fileURL.map({ !MyDocument.sameItem($0, url) }) ?? true {
+            fileURL = url
+        }
+        refreshRVM()
+    }
+
+    //
+    // Tracking unsaved changes
+    //
+
+    /* Records a change of the machine that a save would store: a setting of
+     * the workspace, a cartridge attached or removed, or a console switch
+     * flipped. Only Save, Revert, and loading the document's RVM undo this.
+     */
+    func noteChange() {
+
+        guard tracksChanges, !pref.closeWithoutAsking, !isDocumentEdited else { return }
+        updateChangeCount(.changeDone)
+    }
+
+    // Called by the controller when the machine has been set up and powered on
+    func setupDidFinish() {
+
+        if tracksChanges { return }
+        tracksChanges = true
+        updateChangeCount(.changeCleared)
+    }
+
+    /* Called by the controller when a workspace script has run. The RVM the
+     * document loads leaves it unchanged. Any other workspace (one loaded in
+     * RetroShell) is a change.
+     */
+    func workspaceDidLoad() {
+
+        if loadingRVM {
+            loadingRVM = false
+            updateChangeCount(.changeCleared)
+        } else {
+            noteChange()
+        }
+    }
+
+    //
+    // Handling workspaces
+    //
+
+    // Loads the RVM the document has been opened from (see read)
+    func loadRVM() throws {
+
+        if let url = rvm?.url { try loadRVM(url: url) }
+    }
+
+    // Loads an RVM, which becomes the machine's RVM
+    private func loadRVM(url: URL) throws {
+
+        loadingRVM = true
+        do { try emu?.atari.loadVm(url: url) } catch { loadingRVM = false; throw error }
+        refreshRVM()
+    }
+
+    /* Rereads the details of the machine's RVM from the core. Called when
+     * the core has written the RVM (RVM_UPDATED), and right after the
+     * document has asked the core to write it, so that the caller sees the
+     * result at once.
+     */
+    func refreshRVM() {
+
+        rvm = emu?.atari.rvm
+
+        // Cocoa would take the write for a change made by another application
+        // and warn on the next save
+        if let url = fileURL {
+            fileModificationDate = (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
         }
     }
 }

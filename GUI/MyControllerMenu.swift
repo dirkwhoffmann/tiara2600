@@ -430,10 +430,17 @@ extension MyController: NSMenuItemValidation {
         case .RESET, .SELECT:
             pressButton(s)
         case .COLOR, .DIFF_A, .DIFF_B:
-            emu?.setSwitchAsync(s, value: sender.state == .off)
+            flipSwitch(s, value: sender.state == .off)
         default:
             fatalError()
         }
+    }
+
+    // Flips a console switch. The core sends no message for this.
+    func flipSwitch(_ s: PanelSwitch, value: Bool) {
+
+        emu?.setSwitchAsync(s, value: value)
+        mydocument.noteChange()
     }
 
     // Presses a console button and releases it after a short while

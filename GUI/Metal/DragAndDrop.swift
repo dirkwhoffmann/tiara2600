@@ -91,6 +91,15 @@ extension MetalView {
         // Only proceed if an URL is given
         guard let url = dropUrl else { return false }
 
+        // Open virtual machines in a window of their own
+        if url.pathExtension.lowercased() == "rvm" {
+
+            NSDocumentController.shared.openDocument(withContentsOf: url, display: true) { _, _, error in
+                if let error = error { self.parent.showAlert(.cantOpen(url: url), error: error, async: true) }
+            }
+            return true
+        }
+
         // Let the user choose a cartridge if an archive or a folder is given
         if MediaArchive.isArchive(url) {
 
